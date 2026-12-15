@@ -1,0 +1,144 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	33683	tarnished_battleaxe	areas/area_castle_drakan	configs/castle_drakan.obj	medium	near venator items of castle drakan
+obj	33689	tarnished_bracelet	areas/area_castle_drakan	configs/castle_drakan.obj	medium	near venator items of castle drakan
+obj	32450	cargo_crate_crystal_seeds_ardougne	sailing	configs/sailing.obj	high	sailing crate or icon; near sailing ids
+obj	33685	tarnished_halberd	areas/area_castle_drakan	configs/castle_drakan.obj	medium	near venator items of castle drakan
+obj	33677	tarnished_longsword	areas/area_castle_drakan	configs/castle_drakan.obj	medium	near venator items of castle drakan
+obj	33691	tarnished_necklace	areas/area_castle_drakan	configs/castle_drakan.obj	medium	near venator items of castle drakan
+obj	33687	tarnished_ring	areas/area_castle_drakan	configs/castle_drakan.obj	medium	near venator items of castle drakan
+obj	33679	tarnished_spear	areas/area_castle_drakan	configs/castle_drakan.obj	medium	near venator items of castle drakan
+obj	22565	task_icon_dummy	general	configs/icon_dummy.obj	low	icon dummy; near ids only
+obj	11996	team_leader_helper	seasonal	configs/seasonal.obj	low	event helper; near seasonal
+obj	21373	teleportscroll_cerberus_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	21386	teleportscroll_cerberus_selected_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	30742	teleportscroll_chasmoffire_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	30743	teleportscroll_chasmoffire_selected_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	29865	teleportscroll_colossal_wyrm_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	29866	teleportscroll_colossal_wyrm_selected_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	21362	teleportscroll_digsite_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	21375	teleportscroll_digsite_selected_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	21369	teleportscroll_elf_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	21382	teleportscroll_elf_selected_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	21363	teleportscroll_feldip_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	21376	teleportscroll_feldip_selected_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	29682	teleportscroll_guthixian_temple_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	29683	teleportscroll_guthixian_temple_selected_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	21371	teleportscroll_lumberyard_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	21384	teleportscroll_lumberyard_selected_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	21364	teleportscroll_lunarisle_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	21377	teleportscroll_lunarisle_selected_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	21365	teleportscroll_mortton_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	21378	teleportscroll_mortton_selected_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	21370	teleportscroll_mosles_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	21383	teleportscroll_mosles_selected_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	21361	teleportscroll_nardah_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	21374	teleportscroll_nardah_selected_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	21366	teleportscroll_pestcontrol_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	21379	teleportscroll_pestcontrol_selected_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	21367	teleportscroll_piscatoris_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	21380	teleportscroll_piscatoris_selected_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	21789	teleportscroll_revenants_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	21790	teleportscroll_revenants_selected_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	29778	teleportscroll_spidercave_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	29779	teleportscroll_spidercave_selected_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	21368	teleportscroll_taibwo_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	21381	teleportscroll_taibwo_selected_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	21372	teleportscroll_zulandra_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	21385	teleportscroll_zulandra_selected_dummy	skill_magic	configs/magic.obj	medium	teleport scroll dummy; near magic scrolls
+obj	26981	temp_lion_helm01	general	configs/placeholder.obj	low	near ids only; enum 4959 placeholders
+obj	13189	template_for_bought	general	configs/templates.obj	medium	templates used by every area
+obj	14401	template_for_placeholder	general	configs/templates.obj	medium	templates used by every area
+obj	22049	the_weeping	general	configs/books.obj	medium	book near general books
+obj	30966	tonali_portable_teleporter	quests/quest_finaldawn	configs/finaldawn.obj	medium	near final dawn vmq4 items
+obj	7928	easter06_egg_01	seasonal	configs/seasonal.obj	high	family lives in seasonal
+obj	29958	tonameyo_white	quests/quest_deathontheisle	configs/deathontheisle.obj	medium	wine family near death on the isle
+obj	30303	torva_chest_legacy	seasonal	configs/seasonal.obj	low	halloween reward; near hw24 items
+obj	30302	torva_helm_legacy	seasonal	configs/seasonal.obj	low	halloween reward; near hw24 items
+obj	30304	torva_legs_legacy	seasonal	configs/seasonal.obj	low	halloween reward; near hw24 items
+obj	21730	tourmaline_core	cannon	configs/cannon.obj	low	near granite cannonball only
+obj	9905	tourtrap_qip_barrel	areas/area_desert	configs/desert.obj	low	tourist trap items; no quest folder
+obj	9904	tourtrap_qip_sailing_book	areas/area_desert	configs/desert.obj	low	tourist trap items; no quest folder
+obj	28690	toxic_blowpipe_ornament_kit	skill_combat	configs/combat.obj	medium	combat upgrade kit or ring; near combat
+obj	22562	transport_icon_dummy	general	configs/icon_dummy.obj	low	icon dummy; near ids only
+obj	29277	trappers_tipple	skill_hunter	configs/hunter.obj	medium	trapper drink near hunter ids
+obj	32920	trawling_icon_dummy	sailing	configs/sailing.obj	high	sailing crate or icon; near sailing ids
+obj	9713	tree_icon_dummy	skill_woodcutting	configs/woodcutting.obj	medium	skill icon dummy family
+obj	6722	trick_or_treat_head	seasonal	configs/seasonal.obj	low	halloween head; near ids differ
+obj	9663	trollrecue_snowfall	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.obj	low	near myq3 ids only
+obj	9664	trollrecue_snowfall2	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.obj	low	near myq3 ids only
+obj	24187	trouver_parchment	skill_combat	configs/combat.obj	medium	combat upgrade kit or ring; near combat
+obj	25987	tumekens_heka	minigames/minigame_toa	configs/toa.obj	medium	toa weapon; near elidinis ward
+obj	25989	tumekens_heka_uncharged	minigames/minigame_toa	configs/toa.obj	medium	toa weapon; near elidinis ward
+obj	22519	twitch_jun18_package	seasonal	configs/seasonal.obj	medium	event item; near seasonal ids
+obj	22520	twitch_jun18_package_unbuy	seasonal	configs/seasonal.obj	medium	event item; near seasonal ids
+obj	24994	twitch_oct20_package	seasonal	configs/seasonal.obj	medium	event item; near seasonal ids
+obj	24996	twitch_oct20_package_unbuy	seasonal	configs/seasonal.obj	medium	event item; near seasonal ids
+obj	22999	uncharged_dragonbreath	skill_farming	configs/farming.obj	low	dragonfruit item near farming ids
+obj	8416	poh_dummy_formal_garden	skill_construction	configs/construction.obj	high	poh builder script and near dummies
+obj	22191	useful_rock	skill_construction	configs/construction.obj	low	near poh helmets only
+obj	21140	vampyre_ring	skill_magic	configs/magic.obj	medium	enchant spell dbrow user
+obj	29092	varlamore_mining_teleport_1	areas/area_varlamore	configs/varlamore.obj	high	varlamore family and near
+obj	30122	varlamore_nasty_surprise	areas/area_varlamore	configs/varlamore.obj	high	varlamore family and near
+obj	24514	volatile_orb	bosses/boss_nightmare	configs/nightmare.obj	medium	nightmare orb; near nightmare staff
+obj	22265	placeholder_magic_shield	skill_combat	configs/combat.obj	high	near forms of combat gear
+obj	12802	ward_upgrade_kit	skill_combat	configs/combat.obj	medium	combat upgrade kit or ring; near combat
+obj	33669	warm_maggot_egg	areas/area_castle_drakan	configs/castle_drakan.obj	medium	near venator items of castle drakan
+obj	28301	warrior_icon	skill_crafting	configs/crafting.obj	medium	icon family near archer icon
+obj	20305	trail_slidingpuzzle_zulrah_23	minigames/game_trail	configs/trail.obj	high	family in trail
+obj	6735	warrior_ring	skill_combat	configs/combat.obj	medium	combat upgrade kit or ring; near combat
+obj	22563	water_icon_dummy	general	configs/icon_dummy.obj	low	icon dummy; near ids only
+obj	5984	watermelon_slice	skill_farming	configs/farming.obj	medium	near watermelon in farming
+obj	25711	wearable_stool_blue	minigames/game_gamesroom/general	configs/general.obj	medium	gz sitting seqs; near boardgame
+obj	25710	wearable_stool_red	minigames/game_gamesroom/general	configs/general.obj	medium	gz sitting seqs; near boardgame
+obj	30808	wet_cloth	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.obj	low	near death charge scroll
+obj	30874	wet_cloth_dummy	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.obj	low	near death charge scroll
+obj	29455	wilderness_blip_blocking_scroll	areas/area_wilderness	configs/wilderness.obj	medium	near wilderness zombie pirate keys
+obj	5507	wom_book_1	areas/draynor	configs/draynor.obj	low	wise old man of draynor items
+obj	5508	wom_book_2	areas/draynor	configs/draynor.obj	low	wise old man of draynor items
+obj	7464	wom_chicken_book	areas/draynor	configs/draynor.obj	low	wise old man of draynor items
+obj	12399	wom_head	areas/draynor	configs/draynor.obj	low	wise old man of draynor items
+obj	5506	wom_message	areas/draynor	configs/draynor.obj	low	wise old man of draynor items
+obj	22570	woodcutting_tutor_icon_dummy	tutorial	configs/tutorial.obj	medium	tutor icon dummy near main tutor icon
+obj	12600	wreath	general	configs/costume.obj	low	costume; aprilfools and construction users
+obj	33673	wriggling_maggot_egg	areas/area_castle_drakan	configs/castle_drakan.obj	medium	near venator items of castle drakan
+obj	33675	writhing_maggot_egg	areas/area_castle_drakan	configs/castle_drakan.obj	medium	near venator items of castle drakan
+obj	13220	wwf_farming_helper	seasonal	configs/seasonal.obj	medium	event item; near seasonal ids
+obj	13212	wwf_grass_seed_2	seasonal	configs/seasonal.obj	high	family lives in seasonal
+obj	13213	wwf_grass_seed_3	seasonal	configs/seasonal.obj	high	family lives in seasonal
+obj	13214	wwf_grass_seed_4	seasonal	configs/seasonal.obj	high	family lives in seasonal
+obj	13207	wwf_pine_tree_seed_2	seasonal	configs/seasonal.obj	high	family lives in seasonal
+obj	13208	wwf_pine_tree_seed_3	seasonal	configs/seasonal.obj	high	family lives in seasonal
+obj	13209	wwf_pine_tree_seed_4	seasonal	configs/seasonal.obj	high	family lives in seasonal
+obj	13210	wwf_pine_tree_seed_5	seasonal	configs/seasonal.obj	high	family lives in seasonal
+obj	21637	wyvern_visage	skill_combat	configs/combat.obj	high	near forms of combat gear
+obj	25291	xmas20_dummy_correct1	seasonal	configs/seasonal.obj	high	xmas20 family in seasonal
+obj	25292	xmas20_dummy_correct2	seasonal	configs/seasonal.obj	high	xmas20 family in seasonal
+obj	25293	xmas20_dummy_correct3	seasonal	configs/seasonal.obj	high	xmas20 family in seasonal
+obj	25294	xmas20_dummy_correct4	seasonal	configs/seasonal.obj	high	xmas20 family in seasonal
+obj	25295	xmas20_dummy_correct5	seasonal	configs/seasonal.obj	high	xmas20 family in seasonal
+obj	25296	xmas20_dummy_correct6	seasonal	configs/seasonal.obj	high	xmas20 family in seasonal
+obj	25297	xmas20_dummy_correct7	seasonal	configs/seasonal.obj	high	xmas20 family in seasonal
+obj	25298	xmas20_dummy_correct8	seasonal	configs/seasonal.obj	high	xmas20 family in seasonal
+obj	25299	xmas20_dummy_correct9	seasonal	configs/seasonal.obj	high	xmas20 family in seasonal
+obj	25300	xmas20_dummy_wrong1	seasonal	configs/seasonal.obj	high	xmas20 family in seasonal
+obj	25301	xmas20_dummy_wrong2	seasonal	configs/seasonal.obj	high	xmas20 family in seasonal
+obj	25302	xmas20_dummy_wrong3	seasonal	configs/seasonal.obj	high	xmas20 family in seasonal
+obj	25303	xmas20_dummy_wrong4	seasonal	configs/seasonal.obj	high	xmas20 family in seasonal
+obj	25304	xmas20_dummy_wrong5	seasonal	configs/seasonal.obj	high	xmas20 family in seasonal
+obj	25305	xmas20_dummy_wrong6	seasonal	configs/seasonal.obj	high	xmas20 family in seasonal
+obj	25306	xmas20_dummy_wrong7	seasonal	configs/seasonal.obj	high	xmas20 family in seasonal
+obj	25307	xmas20_dummy_wrong8	seasonal	configs/seasonal.obj	high	xmas20 family in seasonal
+obj	25308	xmas20_dummy_wrong9	seasonal	configs/seasonal.obj	high	xmas20 family in seasonal
+obj	25309	xmas20_dummy_wrong10	seasonal	configs/seasonal.obj	high	xmas20 family in seasonal
+obj	25310	xmas20_dummy_wrong11	seasonal	configs/seasonal.obj	high	xmas20 family in seasonal
+obj	25311	xmas20_dummy_wrong12	seasonal	configs/seasonal.obj	high	xmas20 family in seasonal
+obj	25312	xmas20_dummy_wrong13	seasonal	configs/seasonal.obj	high	xmas20 family in seasonal
+obj	25313	xmas20_dummy_wrong14	seasonal	configs/seasonal.obj	high	xmas20 family in seasonal
+obj	25318	xmas20_tree_dummy	seasonal	configs/seasonal.obj	high	family lives in seasonal
+obj	29969	xochipaltic_rose	quests/quest_deathontheisle	configs/deathontheisle.obj	medium	wine family near death on the isle
+obj	10511	zanarischoir_dummy	seasonal	configs/seasonal.obj	low	near seasonal ids; dbrow users
+obj	26237	zaryte_bow	areas/area_godwars	configs/godwars.obj	medium	zaryte near godwars
+obj	4672	fd_diamond_fire	quests/quest_deserttreasure	configs/deserttreasure.obj	high	dt scripts and near diamonds
+obj	26239	zaryte_bow_charged	areas/area_godwars	configs/godwars.obj	medium	zaryte near godwars
+obj	28813	zombie_axe_broken	skill_combat	configs/combat.obj	high	near forms of combat gear
+obj	30324	zombie_helmet_broken	skill_combat	configs/combat.obj	high	near forms of combat gear

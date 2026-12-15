@@ -28,7 +28,7 @@ it does not take use the OSRS wiki's text (`Transcript:Romeo & Juliet`, the npcs
 - the Apothecary's berry questions, his other states and his gossip;
 - the potion's Look-at and Drink.
 
-Files: `areas/varrock/scripts/{romeo,juliet,phillipa,draul_leptoc,father_lawrence,apothecary,
+Files: `areas/area_varrock/scripts/{romeo,juliet,phillipa,draul_leptoc,father_lawrence,apothecary,
 cadava_bush,romeo_juliet_pews}.rs2`, `quests/quest_romeojuliet/scripts/{quest_romeojuliet,
 romeojuliet_items}.rs2` and its `configs/`; `test/quests/romeojuliet.lua`.
 

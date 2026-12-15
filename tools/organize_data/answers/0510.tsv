@@ -1,0 +1,255 @@
+type	id	name	home_folder	home_file	confidence	reason
+dbrow	9843	skill_feature_agility_viyeldicavescliffclimb	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9845	skill_feature_agility_viyeldicavescrevice	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9827	skill_feature_agility_waterbirthdungeoncrevice	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9837	skill_feature_agility_waterbirthislandrockclimb	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9684	skill_feature_agility_werewolfagilitycourse	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9672	skill_feature_agility_werewolfskullballgame	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9764	skill_feature_agility_westernaldarincliffscramble	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9683	skill_feature_agility_wildernesscourse	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow		snakeskin_body	skill_crafting	configs/snakeskin.dbrow	high	crafting snakeskin script user
+dbrow	9774	skill_feature_agility_wildernessfromthegodwarsdungeonareaclimb	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9822	skill_feature_agility_wildernessslayerdungeoncrevices	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	7134	skill_feature_agility_wyrmscraig_stepping_stone_east	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	7136	skill_feature_agility_wyrmscraig_stepping_stone_north	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	7137	skill_feature_agility_wyrmscraig_stepping_stone_south	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9711	skill_feature_agility_yanilleagilityshortcut	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9702	skill_feature_agility_yanilledungeonsrubbleclimb	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	7223	skill_feature_agility_yanillewallclimb_overlevelled	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9904	skill_feature_attack_abyssal_tentacle	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9897	skill_feature_attack_abyssal_whip	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9873	skill_feature_attack_adamant	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9902	skill_feature_attack_arclight	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9885	skill_feature_attack_arkan_blade	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9901	skill_feature_attack_avernic_defender	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9875	skill_feature_attack_barronite_mace	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9898	skill_feature_attack_barrows_guthan_weapon	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9899	skill_feature_attack_barrows_verac_weapon	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9893	skill_feature_attack_belles_folly	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9870	skill_feature_attack_black	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9913	skill_feature_attack_blade_of_saeldor	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9905	skill_feature_attack_blessed_saradomin_sword	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9878	skill_feature_attack_blisterwood_flail	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9886	skill_feature_attack_bone_claws	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9876	skill_feature_attack_brine_sabre	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9867	skill_feature_attack_bronze	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9889	skill_feature_attack_colossal_blade	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9906	skill_feature_attack_dinhs_bulwark	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9884	skill_feature_attack_dragon	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9910	skill_feature_attack_dragonhunter_lance	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9883	skill_feature_attack_earthbound_tecpatl	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9909	skill_feature_attack_emberlight	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9917	skill_feature_attack_ferocious_gloves	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9911	skill_feature_attack_ghrazi_rapier	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9882	skill_feature_attack_glacial_temotli	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9903	skill_feature_attack_godswords	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	7138	skill_feature_attack_hallowfell	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9912	skill_feature_attack_inquisitors_mace	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9868	skill_feature_attack_iron	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9877	skill_feature_attack_ivandis_flail	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9879	skill_feature_attack_keris	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9894	skill_feature_attack_keris_partisan	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9915	skill_feature_attack_keris_partisan_corruption	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9872	skill_feature_attack_mithril	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9914	skill_feature_attack_noxious_halberd	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	17163	skill_feature_attack_obligator	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9916	skill_feature_attack_osmumtens_fang	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9864	skill_feature_attack_overview_0	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9865	skill_feature_attack_overview_1	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9866	skill_feature_attack_overview_2	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9880	skill_feature_attack_rat_bone_mace	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9874	skill_feature_attack_rune	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9891	skill_feature_attack_sarachnis_cudgel	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9895	skill_feature_attack_saradomin_sword	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9918	skill_feature_attack_skillcape	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9869	skill_feature_attack_steel	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9881	skill_feature_attack_sulphur_blades	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9890	skill_feature_attack_trail_fighter_sword	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9887	skill_feature_attack_tzhaar	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9907	skill_feature_attack_vestas_longsword	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9908	skill_feature_attack_voidwaker	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9871	skill_feature_attack_white	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9888	skill_feature_attack_wild_cave_chainmace	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9900	skill_feature_attack_wild_cave_ursine	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9896	skill_feature_attack_zamorak_spear	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	9892	skill_feature_attack_zombie_axe	skill_combat	configs/skill_features.dbrow	medium	attack skill guide weapon row
+dbrow	10203	skill_feature_construction_achievementgallery_adventurelog_1	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10207	skill_feature_construction_achievementgallery_adventurelog_2	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10208	skill_feature_construction_achievementgallery_adventurelog_3	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	9993	skill_feature_construction_achievementgallery_altar_ancient	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	9995	skill_feature_construction_achievementgallery_altar_arceuus	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	9996	skill_feature_construction_achievementgallery_altar_ecumenical_fromancient	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	9998	skill_feature_construction_achievementgallery_altar_ecumenical_fromarceuus	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	9997	skill_feature_construction_achievementgallery_altar_ecumenical_fromlunar	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	9994	skill_feature_construction_achievementgallery_altar_lunar	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10206	skill_feature_construction_achievementgallery_bosslair_blank	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	7751	sailing_charting_generic_wreck_weight	sailing	configs/sailing_charting.dbrow	high	sailing charting script user
+dbrow	10097	skill_feature_construction_achievementgallery_jewellerybox_1	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10101	skill_feature_construction_achievementgallery_jewellerybox_2	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10106	skill_feature_construction_achievementgallery_jewellerybox_3	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10198	skill_feature_construction_achievementgallery_mounteddisplay_capestand	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10197	skill_feature_construction_achievementgallery_mounteddisplay_coins	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10196	skill_feature_construction_achievementgallery_mounteddisplay_emblem	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10195	skill_feature_construction_achievementgallery_questlist	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	9955	skill_feature_construction_advertboard	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10362	skill_feature_construction_altar_limestone	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10360	skill_feature_construction_altar_mahogany	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10368	skill_feature_construction_altar_marble	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10370	skill_feature_construction_altar_marblegilt	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10342	skill_feature_construction_altar_oak	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10352	skill_feature_construction_altar_teak	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10354	skill_feature_construction_altar_teak_cloth	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10397	skill_feature_construction_amenity_anvil	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10421	skill_feature_construction_amenity_bankchest	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10379	skill_feature_construction_amenity_cooking_pot	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10408	skill_feature_construction_amenity_furnace	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10388	skill_feature_construction_amenity_loom	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10392	skill_feature_construction_amenity_pottery_oven	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10382	skill_feature_construction_amenity_pottery_wheel	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10403	skill_feature_construction_amenity_rowboat	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10381	skill_feature_construction_amenity_spinning_wheel	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10377	skill_feature_construction_amenity_water_pump	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10199	skill_feature_construction_amulet_digsite	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10186	skill_feature_construction_amulet_xeric	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	9999	skill_feature_construction_armchair_1	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10000	skill_feature_construction_armchair_2	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10004	skill_feature_construction_armchair_3	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10005	skill_feature_construction_armchair_4	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10009	skill_feature_construction_armchair_5	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10015	skill_feature_construction_armchair_6	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow		spin_yak_hair	skill_crafting	configs/spinning.dbrow	medium	spinning table; crafting
+dbrow	10022	skill_feature_construction_armchair_7	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10215	skill_feature_construction_attack_stone_1	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10228	skill_feature_construction_attack_stone_2	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10234	skill_feature_construction_attack_stone_3	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10039	skill_feature_construction_barrel_1	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10041	skill_feature_construction_barrel_2	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10044	skill_feature_construction_barrel_3	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10049	skill_feature_construction_barrel_4	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10056	skill_feature_construction_barrel_5	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10068	skill_feature_construction_barrel_6	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10006	skill_feature_construction_bed_1	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10010	skill_feature_construction_bed_2	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10014	skill_feature_construction_bed_3	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10018	skill_feature_construction_bed_4	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10021	skill_feature_construction_bed_5	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10026	skill_feature_construction_bed_6	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10028	skill_feature_construction_bed_7	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10383	skill_feature_construction_bellpull_1	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10390	skill_feature_construction_bellpull_2	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10412	skill_feature_construction_bellpull_3	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10356	skill_feature_construction_bells	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10467	skill_feature_construction_boat_repair_camphor	sailing	configs/skill_features.dbrow	medium	boat repair kit; sailing icon objs
+dbrow	10468	skill_feature_construction_boat_repair_ironwood	sailing	configs/skill_features.dbrow	medium	boat repair kit; sailing icon objs
+dbrow	10466	skill_feature_construction_boat_repair_mahogany	sailing	configs/skill_features.dbrow	medium	boat repair kit; sailing icon objs
+dbrow	10464	skill_feature_construction_boat_repair_oak	sailing	configs/skill_features.dbrow	medium	boat repair kit; sailing icon objs
+dbrow	10469	skill_feature_construction_boat_repair_rosewood	sailing	configs/skill_features.dbrow	medium	boat repair kit; sailing icon objs
+dbrow	10465	skill_feature_construction_boat_repair_teak	sailing	configs/skill_features.dbrow	medium	boat repair kit; sailing icon objs
+dbrow	10463	skill_feature_construction_boat_repair_wood	sailing	configs/skill_features.dbrow	medium	boat repair kit; sailing icon objs
+dbrow	10037	skill_feature_construction_bookcase_1	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10051	skill_feature_construction_bookcase_2	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10060	skill_feature_construction_bookcase_3	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10330	skill_feature_construction_cage_dungeon_bones	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10303	skill_feature_construction_cage_dungeon_oak	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10306	skill_feature_construction_cage_dungeon_oaksteel	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10315	skill_feature_construction_cage_dungeon_steel	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10320	skill_feature_construction_cage_dungeon_steelspikes	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10355	skill_feature_construction_candlesticks_gilt	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10353	skill_feature_construction_candlesticks_steel	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10374	skill_feature_construction_cat_basket_1	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10378	skill_feature_construction_cat_basket_2	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10389	skill_feature_construction_cat_basket_3	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10366	skill_feature_construction_chapel_window_decorative	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10351	skill_feature_construction_chapel_window_shutters	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10372	skill_feature_construction_chapel_window_stainedglass	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10114	skill_feature_construction_clock_1	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10125	skill_feature_construction_clock_2	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10144	skill_feature_construction_clock_3	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10219	skill_feature_construction_combat_dummy	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10222	skill_feature_construction_combat_dummy_undeadslayer	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10227	skill_feature_construction_combat_dummy_upgraded_1_undead	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10210	skill_feature_construction_combat_ring_1	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10216	skill_feature_construction_combat_ring_2	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10221	skill_feature_construction_combat_ring_3	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10231	skill_feature_construction_combat_ring_4	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10236	skill_feature_construction_combat_ring_5	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10100	skill_feature_construction_cos_room_armour_case_mahogany	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10066	skill_feature_construction_cos_room_armour_case_oak	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10085	skill_feature_construction_cos_room_armour_case_teak	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10109	skill_feature_construction_cos_room_cape_rack_magic_stone	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10092	skill_feature_construction_cos_room_cape_rack_mahogany	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10098	skill_feature_construction_cos_room_cape_rack_mahogany_gilded	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10105	skill_feature_construction_cos_room_cape_rack_marble	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10074	skill_feature_construction_cos_room_cape_rack_oak	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	15096	league_task_catch_50_grey_chinchompas	seasonal	configs/league_tasks.dbrow	medium	league task rows; near seasonal
+dbrow	10083	skill_feature_construction_cos_room_cape_rack_teak	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10096	skill_feature_construction_cos_room_fancy_dress_box_mahogany	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10063	skill_feature_construction_cos_room_fancy_dress_box_oak	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10082	skill_feature_construction_cos_room_fancy_dress_box_teak	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10072	skill_feature_construction_cos_room_magic_wardrobe_carved_oak	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10095	skill_feature_construction_cos_room_magic_wardrobe_mahogany	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10103	skill_feature_construction_cos_room_magic_wardrobe_mahogany_gilded	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10108	skill_feature_construction_cos_room_magic_wardrobe_marble	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10061	skill_feature_construction_cos_room_magic_wardrobe_oak	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10080	skill_feature_construction_cos_room_magic_wardrobe_teak	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10090	skill_feature_construction_cos_room_magic_wardrobe_teak_carved	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10102	skill_feature_construction_cos_room_toy_box_mahogany	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10071	skill_feature_construction_cos_room_toy_box_oak	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10089	skill_feature_construction_cos_room_toy_box_teak	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	16950	skill_feature_construction_cos_room_treasure_chest_mahogany	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10069	skill_feature_construction_cos_room_treasure_chest_oak	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10087	skill_feature_construction_cos_room_treasure_chest_teak	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	9970	skill_feature_construction_crafting_table_1	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	9974	skill_feature_construction_crafting_table_2	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	9979	skill_feature_construction_crafting_table_3	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	9984	skill_feature_construction_crafting_table_4	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10395	skill_feature_construction_crystalball_1	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10405	skill_feature_construction_crystalball_2	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10416	skill_feature_construction_crystalball_3	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10111	skill_feature_construction_curtains_1	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10113	skill_feature_construction_curtains_2	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10117	skill_feature_construction_curtains_3	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10336	skill_feature_construction_dagganoth	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10314	skill_feature_construction_demon	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10002	skill_feature_construction_dining_chairs_1	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10008	skill_feature_construction_dining_chairs_2	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10012	skill_feature_construction_dining_chairs_3	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10017	skill_feature_construction_dining_chairs_4	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10019	skill_feature_construction_dining_chairs_5	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10024	skill_feature_construction_dining_chairs_6	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow		maplink_0_23_57_3_39	areas/area_shayzien	configs/shayzien_maplinks.dbrow	medium	shayzien_handholds loc; square Shayzien
+dbrow	10029	skill_feature_construction_dining_chairs_7	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10001	skill_feature_construction_dining_table_1	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10007	skill_feature_construction_dining_table_2	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10011	skill_feature_construction_dining_table_3	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10016	skill_feature_construction_dining_table_4	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10020	skill_feature_construction_dining_table_5	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10023	skill_feature_construction_dining_table_6	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10031	skill_feature_construction_dining_table_7	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10324	skill_feature_construction_dragon	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10136	skill_feature_construction_dungeon_bloodstain	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10135	skill_feature_construction_dungeon_candle	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10338	skill_feature_construction_dungeon_door_marble	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10311	skill_feature_construction_dungeon_door_oak	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10327	skill_feature_construction_dungeon_door_steel	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10430	skill_feature_construction_dungeon_ladder_mag	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10418	skill_feature_construction_dungeon_ladder_oak	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10424	skill_feature_construction_dungeon_ladder_teak	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10141	skill_feature_construction_dungeon_pipe	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10146	skill_feature_construction_dungeon_skeleton_decorative	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10147	skill_feature_construction_dungeon_skulltorch	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10142	skill_feature_construction_dungeon_torch	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10213	skill_feature_construction_elemental_balance_1	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10226	skill_feature_construction_elemental_balance_2	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10233	skill_feature_construction_elemental_balance_3	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10253	skill_feature_construction_fencing1	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10256	skill_feature_construction_fencing2	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10259	skill_feature_construction_fencing3	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10268	skill_feature_construction_fencing4	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10275	skill_feature_construction_fencing5	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10282	skill_feature_construction_fencing6	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	10289	skill_feature_construction_fencing7	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow		tob_nylo_spawn_19_e0	minigames/minigame_tob	configs/tob_nylo.dbrow	high	tob nylo spawn table
+dbrow	9964	skill_feature_construction_fireplace_1	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	9978	skill_feature_construction_fireplace_2	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon
+dbrow	9990	skill_feature_construction_fireplace_3	skill_construction	configs/skill_features.dbrow	high	construction guide row; poh icon

@@ -24,7 +24,7 @@ them.
 **Ours:** `quests/quest_itexam/` (scripts `quest_itexam.rs2`, `examiner.rs2`, `student1..3.rs2`,
 `archaeological_expert.rs2`, `researcher.rs2` (new), `panning_guide.rs2`, `digsite_workman.rs2`,
 `private_dig_worker.rs2`, `area_digsite.rs2`, `area_exam_centre.rs2`, `itexam_chemistry.rs2`,
-`itexam_journal.rs2`); `areas/varrock/scripts/curator.rs2` (the stamp, the menu);
+`itexam_journal.rs2`); `areas/area_varrock/scripts/curator.rs2` (the stamp, the menu);
 `general_use/scripts/chests.rs2` (the Exam Centre's chests); `skill_magic/scripts/spells/
 teleport_scroll.rs2` (the Digsite scroll); `areas/world/configs/m52_52.spawn`, `m52_153.spawn`;
 `npc/configs/npc_movement.generated.npc` (Terry Balando).

@@ -264,7 +264,7 @@ fail the same way on the live client.
   (confirmdestroy).
 - Clientscript coord arguments are typed `i` on our wire.
 - The orb's band edges are ours (no feel between 12 and 61, nor beyond 95).
-- Scroll boxes (2026-10-23, `trail/scripts/trail_scrollbox.rs2`, test
+- Scroll boxes (2026-10-23, `minigames/game_trail/scripts/trail_scrollbox.rs2`, test
   `test/quests/_scrollbox.lua`): Open, the cap, and box drops after this quest,
   from eleven recorded opens (indexes 1025, 3907, 3909) and the refusal and
   cap lines (indexes 231, 3910, 938). Not built: picking up boxes past the cap

@@ -169,7 +169,7 @@ write_fixture(void)
     write_at(g_content, "configs/osrs243/all.inv.compack", "900=lumbridge_general\n3=generalshop1\n");
     write_at(g_content, "configs/osrs243/all.dbrow", "[quest_cook]\ntable=quest\ndata=points,1\ndata=difficulty,novice\n");
     write_at(g_content, "configs/osrs243/all.dbrow.compack", "1=quest_cook\n");
-    write_at(g_content, "server/scripts/osrs243/areas/lumbridge/scripts/keepers.rs2",
+    write_at(g_content, "server/scripts/osrs243/areas/area_lumbridge/scripts/keepers.rs2",
         "[opnpc3,other_keeper]\nmes(\"I've nothing to trade just now.\");\n");
     write_at(g_content, "wiki/shop_stock.csv",
         "shop_key,item_name,obj_gameval,stock,restock,match_rule,review\n"
@@ -440,7 +440,7 @@ test_shop(void)
             const char* p = Editor_Shop_Problem(&g_ui, i);
             overflow |= strstr(p, "overflow inv lumbridge_general's 2 slots") != NULL;
             trigger |= strstr(p, "[opnpc3,other_keeper] is already declared in "
-                                 "server/scripts/osrs243/areas/lumbridge/scripts/keepers.rs2:1")
+                                 "server/scripts/osrs243/areas/area_lumbridge/scripts/keepers.rs2:1")
                        != NULL;
             missing |= strstr(p, "unobtainium is not an obj") != NULL;
         }

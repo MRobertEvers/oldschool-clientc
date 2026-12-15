@@ -73,6 +73,13 @@ struct CP_OrganizeOptions
     const char* dry_run;
     /** Where the reports go (the dry-run folder when NULL). */
     const char* report;
+    /** `--allow-unpack`: a record whose home is `_unpack` is written to the
+     *  revision's dump (work in progress on a new revision's mapping). Without
+     *  it such a record is an error: the dump is the cache's raw dump, which git
+     *  does not keep (docs/UNPACK.md), so no committed record may live there;
+     *  and a record the fallback homed only for absent fields goes to that
+     *  home even when its block says what the dump says. */
+    int allow_unpack;
 };
 
 /** Organize the open world (cp_rev_open). 1 when every record found its home

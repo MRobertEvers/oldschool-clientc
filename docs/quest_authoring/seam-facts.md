@@ -1947,7 +1947,7 @@ arrival mesbox. End the `chat.play` list at `player:Let's go!`, `t.await` the la
 Sources: wiki Transcript:Sailor oldid 15095248, Sailor oldid 15351110.
 
 (j) **The Port Sarim monk sails you to Entrana armed** -- FIXED,
-`areas/port_sarim/scripts/monk_of_entrana.rs2` `~has_entrana_restricted_items` (LostCity's proc).
+`areas/area_port_sarim/scripts/monk_of_entrana.rs2` `~has_entrana_restricted_items` (LostCity's proc).
 After "The monk quickly searches you." the monk checks worn AND carried items. Any `weapon_*` obj,
 any wearable with an attack or defence bonus (outside the neck and ring slots and the wiki's
 exceptions: ice gloves, wizard and other robes, god capes and books, and so on), and cannon parts

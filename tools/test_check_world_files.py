@@ -37,6 +37,15 @@ class CheckWorldFiles(unittest.TestCase):
         self.assertIn('file("osrs243/m50_50")', problems[0])
         self.assertEqual(check_world_files.main(["--content", root]), 1)
 
+    def test_dump_line_fails_only_when_the_dump_is_not_kept(self):
+        root = tempfile.mkdtemp(prefix="check_world_files_")
+        write(root, "pack/rv/npc.packsources", "// npc records\nserver/scripts/rv/_unpack/all.npc\n"
+                                               "server/scripts/rv/areas/a/configs/a.npc\n")
+        self.assertEqual(check_world_files.dump_lines(root)[0][:27], "pack/rv/npc.packsources:2: ")
+        self.assertFalse(check_world_files.dump_untracked(root))
+        write(root, ".gitignore", "# the raw dumps\nserver/scripts/*/_unpack/\n")
+        self.assertTrue(check_world_files.dump_untracked(root))
+
     def test_own_line_passes(self):
         root = self.tree('12850 = m50_50 file("wa/m50_50")\n12851 = m50_51 file("osrs243/m50_51")\n')
         self.assertEqual(check_world_files.check_world(root, "wa"), [])

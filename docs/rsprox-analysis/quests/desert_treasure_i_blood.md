@@ -1,7 +1,7 @@
 # Desert Treasure I: the Blood Diamond hunt (Malak, Ruantun, the pot)
 
 Rebuilt from RSProx 4628 [3222..3941] and 4629 [0..3520] (rev 242, 2026-11-20). Files: `quest_deserttreasure/scripts/dt_blood.rs2`
-(owner), the Desert Treasure part of `areas/entrana/scripts/high_priest_of_entrana.rs2`, one message in
+(owner), the Desert Treasure part of `areas/area_entrana/scripts/high_priest_of_entrana.rs2`, one message in
 `skill_herblore/configs/grinding/grind.dbrow`, the blood rows of `test/quests/deserttreasure.lua` (all marked `UNRUN`).
 Nothing was run: the only check is the private compile (clean).
 

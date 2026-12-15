@@ -1,0 +1,16 @@
+folder	what it is	records_final_0500_0622	merges / proposals	status
+macro_surprise_exam	Surprise Exam random event (Mr Mordaut): the pattern_*_dummy item icons and the Book of Knowledge reward; like the other macro_<event> folders	104	proposal 0560/0561	new
+macro_beekeeper	Beekeeper random event: its npcs, outfit, start/destination varbits, bee position varps and component varcs; like the other macro_<event> folders	28	proposal 0600/0610	new
+floors	LostCity's scripts/floors: every overlay and underlay a map paints (LostCity overlay.flo/underlay.flo); ours overlay.overlay / underlay.underlay under configs/	0	LostCity floors (rules_lostcity_tables.tsv)	new
+minigames/minigame_trouble_brewing	already a folder of the tree (accepted in rounds 1-3); the agents' taxonomy.md predated the organized tree	42	proposed again in 0500-0622	exists
+minigames/minigame_adventurepaths	already a folder of the tree (accepted in rounds 1-3); the agents' taxonomy.md predated the organized tree	304	proposed again in 0500-0622	exists
+bosses/boss_amoxliatl	already a folder of the tree (accepted in rounds 1-3); the agents' taxonomy.md predated the organized tree	47	proposed again in 0500-0622	exists
+minigames/minigame_bingo	already a folder of the tree (accepted in rounds 1-3); the agents' taxonomy.md predated the organized tree	64	proposed again in 0500-0622	exists
+areas/area_tapoyauik	already a folder of the tree (accepted in rounds 1-3); the agents' taxonomy.md predated the organized tree	52	proposed again in 0500-0622	exists
+quests/quest_barbariantraining	already a folder of the tree (accepted in rounds 1-3); the agents' taxonomy.md predated the organized tree	62	proposed again in 0500-0622	exists
+areas/area_deaths_office	already a folder of the tree (accepted in rounds 1-3); the agents' taxonomy.md predated the organized tree	0	proposed again in 0500-0622	exists
+bosses/boss_gryphon	already a folder of the tree (accepted in rounds 1-3); the agents' taxonomy.md predated the organized tree	23	proposed again in 0500-0622	exists
+macro_gravedigger	already a folder of the tree (accepted in rounds 1-3); the agents' taxonomy.md predated the organized tree	6	proposed again in 0500-0622	exists
+transport_fairyrings	already a folder of the tree (accepted in rounds 1-3); the agents' taxonomy.md predated the organized tree	67	proposed again in 0500-0622	exists
+quests/quest_touristtrap	Tourist Trap, a second folder for LostCity's quests/quest_desertrescue (both in the tree: 77 and 67 tourtrap_ records); round 4 files new tourtrap_ records to quest_desertrescue; a folder rename (touristtrap -> desertrescue) is recommended	0	proposal 0550	duplicate of quests/quest_desertrescue
+areas/area_world	not a place: kingdom/region map labels go to general/configs/map_labels.mapelement	0	answers 0552-0555	rejected

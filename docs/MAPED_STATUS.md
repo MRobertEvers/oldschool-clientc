@@ -594,7 +594,7 @@ moves the camera and filters the picker for a photograph
 CFG keys: `<type>:<name>` is the `[name]` block of `configs/osrs243/all.<type>`;
 `<type>:<name>@<overlay>` is that block in a SERVER OVERLAY, `<overlay>` a
 path under `server/scripts` ending `.<type>`
-(`npc:giantspider1@areas/lumbridge/configs/lumbridge.npc`,
+(`npc:giantspider1@areas/area_lumbridge/configs/lumbridge.npc`,
 `npc:giantspider1@_explicit/configs/server_fields.generated.npc`). Either is
 block-scoped (the 10 MB generated overlay is never loaded whole) and saved
 back over its block with every other byte kept. `fields:<type>.ini` is the

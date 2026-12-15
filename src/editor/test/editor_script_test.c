@@ -151,7 +151,7 @@ test_paths(void)
         subject[sizeof(subject) - 1] = '\0';
         CHECK(!Editor_ScriptEditedPath(world, subject, out, sizeof(out)), "path: one that does not fit says so");
     }
-    CHECK(Editor_ScriptPathValid("areas/lumbridge/scripts/hans.rs2"), "path: hans.rs2 valid");
+    CHECK(Editor_ScriptPathValid("areas/area_lumbridge/scripts/hans.rs2"), "path: hans.rs2 valid");
     CHECK(!Editor_ScriptPathValid("/abs/x.rs2") && !Editor_ScriptPathValid("../x.rs2")
               && !Editor_ScriptPathValid("a/../x.rs2") && !Editor_ScriptPathValid("x.cs2")
               && !Editor_ScriptPathValid("a b.rs2") && !Editor_ScriptPathValid(".rs2")
@@ -280,10 +280,10 @@ test_diags(void)
     static const char k_stage[] = "/tmp/work/scripts";
     static const char k_output[] =
         "sscompile: reading 3184 units\n"
-        "/tmp/work/scripts/areas/lumbridge/scripts/hans.rs2:21: unknown command 'mes_typo'\n"
-        "/tmp/work/scripts/areas/lumbridge/scripts/hans.rs2:21: expected ';'\n"
-        "/tmp/work/scripts/areas/lumbridge/scripts/hans.rs2:9: warning: unused local $x\n"
-        "/tmp/work/scripts/areas/lumbridge/scripts/hans.rs2:4: type mismatch\n"
+        "/tmp/work/scripts/areas/area_lumbridge/scripts/hans.rs2:21: unknown command 'mes_typo'\n"
+        "/tmp/work/scripts/areas/area_lumbridge/scripts/hans.rs2:21: expected ';'\n"
+        "/tmp/work/scripts/areas/area_lumbridge/scripts/hans.rs2:9: warning: unused local $x\n"
+        "/tmp/work/scripts/areas/area_lumbridge/scripts/hans.rs2:4: type mismatch\n"
         "/tmp/work/scripts/edited/crate/scripts/crate.rs2:3: unknown loc 'crate'\n"
         "sscompile: 3183 compiled, 0 reused, 2 failed\n";
     struct Builder_SscResult* result = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*result));
@@ -295,17 +295,17 @@ test_diags(void)
     Builder_SscParseOutput(k_stage, k_output, strlen(k_output), result);
     CHECK(result->diag_count == 5 && strcmp(result->summary, "3183 compiled, 0 reused, 2 failed") == 0,
         "diags: five located lines and the summary (%d)", result->diag_count);
-    n = Editor_ScriptDiagLines(result, "areas/lumbridge/scripts/hans.rs2", lines, 8);
+    n = Editor_ScriptDiagLines(result, "areas/area_lumbridge/scripts/hans.rs2", lines, 8);
     CHECK(n == 2 && lines[0] == 3 && lines[1] == 20,
         "diags: hans.rs2's errors on 0-based lines 3 and 20, sorted, once; the warning left out (%d: %d %d)", n,
         n > 0 ? lines[0] : -1, n > 1 ? lines[1] : -1);
-    n = Editor_ScriptDiagLines(result, "areas/lumbridge/scripts/hans.rs2", lines, 1);
+    n = Editor_ScriptDiagLines(result, "areas/area_lumbridge/scripts/hans.rs2", lines, 1);
     CHECK(n == 1 && lines[0] == 3, "diags: max respected (the lowest kept)");
     n = Editor_ScriptDiagLines(result, "edited/crate/scripts/crate.rs2", lines, 8);
     CHECK(n == 1 && lines[0] == 2, "diags: another file's own");
     CHECK(Editor_ScriptDiagLines(result, "areas/x.rs2", lines, 8) == 0, "diags: none for a clean file");
     Editor_ScriptDiagFormat(&result->diags[0], text, sizeof(text));
-    CHECK(strcmp(text, "areas/lumbridge/scripts/hans.rs2:21: unknown command 'mes_typo'") == 0,
+    CHECK(strcmp(text, "areas/area_lumbridge/scripts/hans.rs2:21: unknown command 'mes_typo'") == 0,
         "diags: the row text is relative to server/scripts (%s)", text);
     Editor_ScriptDiagFormat(&result->diags[2], text, sizeof(text));
     CHECK(strstr(text, ":9: warning: unused local $x") != NULL, "diags: a warning says so");

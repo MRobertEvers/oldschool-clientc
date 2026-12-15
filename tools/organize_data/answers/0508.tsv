@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+dbrow	15404	node1	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15405	node2	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15406	node3	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15407	node4	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15408	node5	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15409	node6	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15410	node7	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15411	node8	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15412	node9	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15413	node10	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15414	node11	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15415	node12	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15416	node13	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15417	node14	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15418	node15	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15419	node16	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15420	node17	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15421	node18	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15422	node19	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15423	node20	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15424	node21	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15425	node22	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15426	node23	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15427	node24	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15428	node25	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15429	node26	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15430	node27	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15431	node28	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15432	node29	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15433	node30	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15434	node31	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15435	node32	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15436	node33	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15437	node34	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15438	node38	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15439	node39	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15440	node43	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15441	node44	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15442	node45	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15443	node46	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15444	node47	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15445	node48	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15446	node53	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15447	node54	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	13672	league_task_150_lizardmen_shaman_kills	seasonal	configs/league_tasks.dbrow	medium	league task rows; near seasonal
+dbrow	15448	node55	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15449	node56	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15450	node57	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15451	node58	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15452	node59	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15453	node60	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15454	node61	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15455	node62	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15456	node63	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15457	node64	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15458	node65	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15459	node66	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15460	node67	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15461	node68	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15462	node69	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15463	node70	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15464	node71	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15465	node72	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15466	node73	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15467	node74	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15468	node79	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow		poh_balance_state_244	skill_construction	configs/poh_elemental_balance.dbrow	high	poh balance family; table construction
+dbrow	15469	node80	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15470	node81	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15471	node82	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15472	node83	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15473	node84	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15474	node85	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15475	node86	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15476	node87	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15477	node88	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15478	node91	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15479	node92	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15480	node93	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15481	node94	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15482	node95	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15483	node96	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15484	node97	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15485	node98	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15486	node99	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15487	node100	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15488	node101	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15489	node102	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15490	node103	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15491	node106	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15492	node107	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15493	node108	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15494	node109	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15495	node111	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15496	node112	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15497	node113	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15498	node114	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15499	node117	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15500	node118	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15501	node119	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15502	node122	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15503	node123	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15504	node124	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15505	node127	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15506	node128	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15507	node129	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15508	node131	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15509	node133	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15510	node134	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15511	node135	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15512	node136	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15513	node139	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15514	node140	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15515	node141	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15516	node142	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15517	node143	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15518	node144	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15519	node145	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15520	node146	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15521	node150	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15522	node151	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15523	node152	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15524	node153	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15525	node154	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15526	node155	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15527	node156	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15528	node157	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15529	node161	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15530	node162	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15531	node163	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15532	node164	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15533	node165	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15534	node166	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	15535	node167	seasonal	configs/talent_tree.dbrow	medium	league talent tree; table seasonal
+dbrow	7148	npc_contact_advisor_ghrim	skill_magic	configs/npc_contact.dbrow	medium	astral NPC Contact spell table
+dbrow	7167	npc_contact_amy	skill_magic	configs/npc_contact.dbrow	medium	astral NPC Contact spell table
+dbrow	4096	npc_contact_anim_toggle_list	seasonal	configs/league_toggle_lists.dbrow	low	league cosmetic toggle list
+dbrow	7166	npc_contact_barbarian_guard	skill_magic	configs/npc_contact.dbrow	medium	astral NPC Contact spell table
+dbrow	7147	npc_contact_bert	skill_magic	configs/npc_contact.dbrow	medium	astral NPC Contact spell table
+dbrow	7164	npc_contact_captain_ginea	skill_magic	configs/npc_contact.dbrow	medium	astral NPC Contact spell table
+dbrow	7162	npc_contact_cyrisus	skill_magic	configs/npc_contact.dbrow	medium	astral NPC Contact spell table
+dbrow	7149	npc_contact_dark_mage	skill_magic	configs/npc_contact.dbrow	medium	astral NPC Contact spell table
+dbrow	7146	npc_contact_honest_jimmy	skill_magic	configs/npc_contact.dbrow	medium	astral NPC Contact spell table
+dbrow	7150	npc_contact_lanthus	skill_magic	configs/npc_contact.dbrow	medium	astral NPC Contact spell table
+dbrow	7161	npc_contact_murphy	skill_magic	configs/npc_contact.dbrow	medium	astral NPC Contact spell table
+dbrow		hunter_box_chin_grey	skill_hunter	configs/box_trap.dbrow	high	hunter box trap table and users
+dbrow	7168	npc_contact_random	skill_magic	configs/npc_contact.dbrow	medium	astral NPC Contact spell table
+dbrow	7152	npc_contact_slayer_master_burthorpe	skill_magic	configs/npc_contact.dbrow	medium	astral NPC Contact spell table
+dbrow	7153	npc_contact_slayer_master_canifis	skill_magic	configs/npc_contact.dbrow	medium	astral NPC Contact spell table
+dbrow	7151	npc_contact_slayer_master_draynor	skill_magic	configs/npc_contact.dbrow	medium	astral NPC Contact spell table
+dbrow	7154	npc_contact_slayer_master_edgeville	skill_magic	configs/npc_contact.dbrow	medium	astral NPC Contact spell table
+dbrow	7156	npc_contact_slayer_master_gnome_stronghold	skill_magic	configs/npc_contact.dbrow	medium	astral NPC Contact spell table
+dbrow	7159	npc_contact_slayer_master_mount_karuulm	skill_magic	configs/npc_contact.dbrow	medium	astral NPC Contact spell table
+dbrow	7157	npc_contact_slayer_master_shilo_village	skill_magic	configs/npc_contact.dbrow	medium	astral NPC Contact spell table
+dbrow	7158	npc_contact_slayer_master_wilderness	skill_magic	configs/npc_contact.dbrow	medium	astral NPC Contact spell table
+dbrow	7160	npc_contact_slayer_master_wyrmscraig	skill_magic	configs/npc_contact.dbrow	medium	astral NPC Contact spell table
+dbrow	7155	npc_contact_slayer_master_zanaris	skill_magic	configs/npc_contact.dbrow	medium	astral NPC Contact spell table
+dbrow	7163	npc_contact_smoggy	skill_magic	configs/npc_contact.dbrow	medium	astral NPC Contact spell table
+dbrow	7165	npc_contact_watson	skill_magic	configs/npc_contact.dbrow	medium	astral NPC Contact spell table
+dbrow	17125	obligator_charged_anims	skill_combat	configs/combat_dynamic_anims.dbrow	medium	table combat_dynamic_anims skill_combat
+dbrow	17126	obligator_uncharged_anims	skill_combat	configs/combat_dynamic_anims.dbrow	medium	table combat_dynamic_anims skill_combat
+dbrow	2486	omnishop_currency_omni_points	shop	configs/omnishop.dbrow	medium	omnishop currency; shop family
+dbrow	2487	omnishop_purse_test_1	shop	configs/omnishop.dbrow	medium	omnishop purse; table shop
+dbrow	2468	omnishop_test_shop_1	shop	configs/omnishop.dbrow	medium	omnishop test shop; near shop
+dbrow	2478	omnishop_test_shop_2	shop	configs/omnishop.dbrow	medium	omnishop test shop; near shop
+dbrow	2479	omnishop_test_shop_3	shop	configs/omnishop.dbrow	medium	omnishop test shop; near shop
+dbrow	2469	omnishop_test_shop_1_stock_0	shop	configs/omnishop.dbrow	medium	omnishop test stock; near shop
+dbrow	2470	omnishop_test_shop_1_stock_1	shop	configs/omnishop.dbrow	medium	omnishop test stock; near shop
+dbrow	2471	omnishop_test_shop_1_stock_2	shop	configs/omnishop.dbrow	medium	omnishop test stock; near shop
+dbrow	2472	omnishop_test_shop_1_stock_3	shop	configs/omnishop.dbrow	medium	omnishop test stock; near shop
+dbrow	2473	omnishop_test_shop_1_stock_4	shop	configs/omnishop.dbrow	medium	omnishop test stock; near shop
+dbrow	2474	omnishop_test_shop_1_stock_5	shop	configs/omnishop.dbrow	medium	omnishop test stock; near shop
+dbrow	2475	omnishop_test_shop_1_stock_6	shop	configs/omnishop.dbrow	medium	omnishop test stock; near shop
+dbrow	2476	omnishop_test_shop_1_stock_7	shop	configs/omnishop.dbrow	medium	omnishop test stock; near shop
+dbrow	2477	omnishop_test_shop_1_stock_8	shop	configs/omnishop.dbrow	medium	omnishop test stock; near shop
+dbrow	2480	omnishop_test_shop_3_stock_0	shop	configs/omnishop.dbrow	medium	omnishop test stock; near shop
+dbrow	2481	omnishop_test_shop_3_stock_1	shop	configs/omnishop.dbrow	medium	omnishop test stock; near shop
+dbrow	2482	omnishop_test_shop_3_stock_2	shop	configs/omnishop.dbrow	medium	omnishop test stock; near shop
+dbrow	2483	omnishop_test_shop_3_stock_3	shop	configs/omnishop.dbrow	medium	omnishop test stock; near shop
+dbrow	2484	omnishop_test_shop_3_stock_4	shop	configs/omnishop.dbrow	medium	omnishop test stock; near shop
+dbrow	16918	pastry_dough_recipe	skill_cooking	configs/preparation_recipe.dbrow	medium	cooking preparation recipe table
+dbrow	5122	patchy_data_bandana_eyepatch_blue	general	configs/patchy.dbrow	low	Patchy item combiner; users many folders
+dbrow	7052	patchy_data_bandana_eyepatch_brown	general	configs/patchy.dbrow	low	Patchy item combiner; users many folders
+dbrow	7067	patchy_data_bandana_eyepatch_red	general	configs/patchy.dbrow	low	Patchy item combiner; users many folders
+dbrow	9455	patchy_data_bandana_eyepatch_white	general	configs/patchy.dbrow	low	Patchy item combiner; users many folders
+dbrow	4970	patchy_data_big_hat_eyepatch	general	configs/patchy.dbrow	low	Patchy item combiner; users many folders
+dbrow	9461	patchy_data_crabclaw_hook	general	configs/patchy.dbrow	low	Patchy item combiner; users many folders
+dbrow	9462	patchy_data_dark_flippers	general	configs/patchy.dbrow	low	Patchy item combiner; users many folders
+dbrow	9457	patchy_data_double_eye_patch	general	configs/patchy.dbrow	low	Patchy item combiner; users many folders
+dbrow	9458	patchy_data_hat_berret_mime_mask	general	configs/patchy.dbrow	low	Patchy item combiner; users many folders
+dbrow	9456	patchy_data_hat_cavalier_mask	general	configs/patchy.dbrow	low	Patchy item combiner; users many folders
+dbrow	5121	patchy_data_small_hat_eyepatch	general	configs/patchy.dbrow	low	Patchy item combiner; users many folders
+dbrow	9460	patchy_data_tophat_monacle	general	configs/patchy.dbrow	low	Patchy item combiner; users many folders
+dbrow	9459	patchy_data_wom_head	general	configs/patchy.dbrow	low	Patchy item combiner; users many folders
+dbrow	7755	sailing_charting_generic_scary_shadow	sailing	configs/sailing_charting.dbrow	high	sailing charting script user
+dbrow	184	pendant_of_ates_aldarin	areas/area_varlamore	configs/pendant_of_ates.dbrow	high	pendant of ates; Varlamore teleports
+dbrow	3785	pendant_of_ates_auburn	areas/area_varlamore	configs/pendant_of_ates.dbrow	high	pendant of ates; Varlamore teleports
+dbrow	181	pendant_of_ates_darkfrost	areas/area_varlamore	configs/pendant_of_ates.dbrow	high	pendant of ates; Varlamore teleports
+dbrow	183	pendant_of_ates_ralos_rise	areas/area_varlamore	configs/pendant_of_ates.dbrow	high	pendant of ates; Varlamore teleports
+dbrow	3784	pendant_of_ates_tlati	areas/area_varlamore	configs/pendant_of_ates.dbrow	high	pendant of ates; Varlamore teleports
+dbrow	182	pendant_of_ates_twilight_temple	areas/area_varlamore	configs/pendant_of_ates.dbrow	high	pendant of ates; Varlamore teleports
+dbrow	16916	pie_shell_recipe	skill_cooking	configs/preparation_recipe.dbrow	medium	cooking preparation recipe table
+dbrow	7027	poll_category_greenlight	general	configs/poll_filters.dbrow	medium	poll interface filters, table general
+dbrow	7026	poll_category_lockin	general	configs/poll_filters.dbrow	medium	poll interface filters, table general
+dbrow	7028	poll_category_opinion	general	configs/poll_filters.dbrow	medium	poll interface filters, table general
+dbrow	7032	poll_status_canvote	general	configs/poll_filters.dbrow	medium	poll interface filters, table general
+dbrow	7030	poll_status_hasvoted	general	configs/poll_filters.dbrow	medium	poll interface filters, table general
+dbrow	7031	poll_status_ineligible	general	configs/poll_filters.dbrow	medium	poll interface filters, table general
+dbrow	7029	poll_status_notopen	general	configs/poll_filters.dbrow	medium	poll interface filters, table general
+dbrow	4195	prepot_device_loadout_0_ui	interface_bank	configs/prepot_device.dbrow	low	bankside components; no users
+dbrow	4196	prepot_device_loadout_1_ui	interface_bank	configs/prepot_device.dbrow	low	bankside components; no users
+dbrow	4197	prepot_device_loadout_2_ui	interface_bank	configs/prepot_device.dbrow	low	bankside components; no users
+dbrow	4198	prepot_device_loadout_3_ui	interface_bank	configs/prepot_device.dbrow	low	bankside components; no users
+dbrow	2506	pride_2023	seasonal	configs/events.dbrow	medium	pride event rows; table seasonal
+dbrow	7326	sailing_chance_encounter_lost_goods	sailing	configs/sailing_chance_encounters.dbrow	high	sailing encounter; near sailing
+dbrow	3594	pride_2024	seasonal	configs/events.dbrow	medium	pride event rows; table seasonal
+dbrow	14133	league_task_equip_the_colossal_blade	seasonal	configs/league_tasks.dbrow	medium	league task rows; near seasonal
+dbrow	174	pride22_flower_crown_pride	seasonal	configs/pride_transmog.dbrow	medium	pride cosmetic transmog; table seasonal
+dbrow	3576	pride24_cape_pride	seasonal	configs/pride_transmog.dbrow	medium	pride cosmetic transmog; table seasonal
+dbrow	3585	pride24_shirt_pride	seasonal	configs/pride_transmog.dbrow	medium	pride cosmetic transmog; table seasonal
+dbrow	4071	region_asgarnia	general	configs/region_data.dbrow	medium	table region_data general; league regions
+dbrow	4090	region_boat_travel_instance	general	configs/region_data.dbrow	medium	table region_data general; league regions
+dbrow	4087	region_deaths_office	general	configs/region_data.dbrow	medium	table region_data general; league regions
+dbrow	4074	region_desert	general	configs/region_data.dbrow	medium	table region_data general; league regions
+dbrow	4089	region_dorgeshuun_trainstation	general	configs/region_data.dbrow	medium	table region_data general; league regions
+dbrow	4088	region_essence_mines	general	configs/region_data.dbrow	medium	table region_data general; league regions
+dbrow	4077	region_fremennik	general	configs/region_data.dbrow	medium	table region_data general; league regions
+dbrow	4227	region_ignore	general	configs/region_data.dbrow	medium	table region_data general; league regions
+dbrow	4073	region_kandarin	general	configs/region_data.dbrow	medium	table region_data general; league regions
+dbrow	4072	region_karamja	general	configs/region_data.dbrow	medium	table region_data general; league regions
+dbrow	4082	region_kebos	general	configs/region_data.dbrow	medium	table region_data general; league regions
+dbrow	4081	region_kourend	general	configs/region_data.dbrow	medium	table region_data general; league regions
+dbrow	4079	region_kourend_and_kebos	general	configs/region_data.dbrow	medium	table region_data general; league regions
+dbrow	4070	region_misthalin	general	configs/region_data.dbrow	medium	table region_data general; league regions
+dbrow	4075	region_morytania	general	configs/region_data.dbrow	medium	table region_data general; league regions
+dbrow	7038	region_oceans	general	configs/region_data.dbrow	medium	table region_data general; league regions
+dbrow	4085	region_poh	general	configs/region_data.dbrow	medium	table region_data general; league regions
+dbrow	4084	region_random_event	general	configs/region_data.dbrow	medium	table region_data general; league regions
+dbrow	4078	region_tirannwn	general	configs/region_data.dbrow	medium	table region_data general; league regions
+dbrow	4083	region_tutorial_island	general	configs/region_data.dbrow	medium	table region_data general; league regions
+dbrow	4080	region_varlamore	general	configs/region_data.dbrow	medium	table region_data general; league regions
+dbrow	4086	region_void	general	configs/region_data.dbrow	medium	table region_data general; league regions
+dbrow	4076	region_wilderness	general	configs/region_data.dbrow	medium	table region_data general; league regions
+dbrow	9423	reinforced_pirate_thieving_chest	skill_thieving	configs/chests/pirate_chest.dbrow	medium	thieving chest table
+dbrow	7072	restrict_content_sailing_obj_categories	sailing	configs/restrict_content_sailing.dbrow	medium	sailing obj categories restriction
+dbrow	8116	resurrection_cosmetic_toggle_list_ghost	seasonal	configs/league_toggle_lists.dbrow	low	league cosmetic toggle list
+dbrow	8115	resurrection_cosmetic_toggle_list_skeleton	seasonal	configs/league_toggle_lists.dbrow	low	league cosmetic toggle list
+dbrow	8114	resurrection_cosmetic_toggle_list_zombie	seasonal	configs/league_toggle_lists.dbrow	low	league cosmetic toggle list
+dbrow	17038	right_point	areas/area_guthixian_archive	configs/tfa_ezekiel_star.dbrow	high	tfa_ezekiel_star table; archive
+dbrow	9421	rusty_pirate_thieving_chest	skill_thieving	configs/chests/pirate_chest.dbrow	medium	thieving chest table
+dbrow	8109	sailing_combat_support_facility_heat_shield_high	sailing	configs/sailing_combat.dbrow	high	sailing combat facility; table sailing
+dbrow	8107	sailing_combat_support_facility_heat_shield_low	sailing	configs/sailing_combat.dbrow	high	sailing combat facility; table sailing
+dbrow	8108	sailing_combat_support_facility_heat_shield_medium	sailing	configs/sailing_combat.dbrow	high	sailing combat facility; table sailing
+dbrow	8106	sailing_combat_support_facility_runic_shield_high	sailing	configs/sailing_combat.dbrow	high	sailing combat facility; table sailing
+dbrow	8104	sailing_combat_support_facility_runic_shield_low	sailing	configs/sailing_combat.dbrow	high	sailing combat facility; table sailing
+dbrow	8105	sailing_combat_support_facility_runic_shield_medium	sailing	configs/sailing_combat.dbrow	high	sailing combat facility; table sailing

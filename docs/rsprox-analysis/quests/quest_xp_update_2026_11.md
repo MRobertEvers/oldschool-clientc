@@ -14,7 +14,7 @@ Code (OSRS-Content `osrs-content/server/scripts/`):
 - `quests/scripts/quest_xp_rewards.rs2`: the fixed XP, the back pay and the login line.
 - `quests/scripts/quest_xp_lamps.rs2`: the five lamps.
 - `shop/lost_property/scripts/perdu.rs2`: Perdu's talk and shop.
-- `areas/lumbridge/scripts/lumbridge_guide.rs2`: the Lumbridge Guide.
+- `areas/area_lumbridge/scripts/lumbridge_guide.rs2`: the Lumbridge Guide.
 
 Test: `test/quests/quest_xp_update.lua` (102/102 on scriptrun).
 

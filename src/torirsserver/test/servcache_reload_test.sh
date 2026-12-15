@@ -44,13 +44,13 @@ CHECKS=0 FAILS=0
 check(){ CHECKS=$((CHECKS+1)); if [ "$1" = 0 ]; then echo "servcache-reload: ok   $2"; else FAILS=$((FAILS+1)); echo "servcache-reload: FAIL $2"; fi; }
 
 # The tree's files the steps edit, put back however the test ends.
-NPC=server/scripts/osrs243/areas/lumbridge/configs/lumbridge.npc
-SPAWN=server/scripts/osrs243/areas/lumbridge/configs/lumbridge.spawn
-SCRIPT=server/scripts/osrs243/areas/lumbridge/scripts/bob.rs2
+NPC=server/scripts/osrs243/areas/area_lumbridge/configs/lumbridge.npc
+SPAWN=server/scripts/osrs243/areas/area_lumbridge/configs/lumbridge.spawn
+SCRIPT=server/scripts/osrs243/areas/area_lumbridge/scripts/bob.rs2
 ALLNPC=configs/osrs243/all.npc
 ALLENUM=configs/osrs243/all.enum
 ALLUNDERLAY=configs/osrs243/all.underlay
-VARP=server/scripts/osrs243/areas/alkharid/configs/tanner.varp
+VARP=server/scripts/osrs243/areas/area_alkharid/configs/tanner.varp
 mkdir -p "$SCR/orig"
 for f in $NPC $SPAWN $SCRIPT $ALLNPC $ALLENUM $ALLUNDERLAY $VARP; do cp -p "$TREE/$f" "$SCR/orig/$(basename $f)"; done
 restore(){ for f in $NPC $SPAWN $SCRIPT $ALLNPC $ALLENUM $ALLUNDERLAY $VARP; do cp -p "$SCR/orig/$(basename $f)" "$TREE/$f"; done; }
@@ -135,7 +135,7 @@ reload_both(){ # step, old reload args
   [ "$(status old)" = 0 ]; check $? "$step: today's reload OK ($(grep '^counts' $SCR/$step.old.answer))"
   [ "$(status new)" = 0 ]; check $? "$step: the server-cache reload OK ($(grep '^counts' $SCR/$step.new.answer))"
 }
-SPAWNREL=osrs243/areas/lumbridge/configs/lumbridge.spawn
+SPAWNREL=osrs243/areas/area_lumbridge/configs/lumbridge.spawn
 
 dumps boot
 

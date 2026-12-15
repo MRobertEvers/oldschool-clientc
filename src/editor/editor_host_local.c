@@ -489,6 +489,7 @@ Editor_HostListTextEdit(
     const char* add,
     const char* add_note,
     const char* remove,
+    int ordered,
     char** out,
     size_t* out_length)
 {
@@ -499,6 +500,8 @@ Editor_HostListTextEdit(
     size_t insert_at = length;
     int have_add = 0;
     int insert_found = 0;
+    int remove_found = 0;
+    size_t after_last = length;
     size_t note_run = (size_t)-1;
     char* merged;
     size_t w = 0;
@@ -532,10 +535,12 @@ Editor_HostListTextEdit(
         {
             cut_start = note_run != (size_t)-1 ? note_run : at;
             cut_end = next;
+            remove_found = 1;
         }
+        after_last = next;
         if( add && list_cmp(text, at, end, add) == 0 )
             have_add = 1;
-        if( add && !insert_found && list_cmp(text, at, end, add) > 0 )
+        if( add && !ordered && !insert_found && list_cmp(text, at, end, add) > 0 )
         {
             insert_at = note_run != (size_t)-1 ? note_run : at;
             insert_found = 1;
@@ -547,6 +552,9 @@ Editor_HostListTextEdit(
         add = NULL;
     if( !add && cut_end == cut_start )
         return 0;
+    if( ordered )
+        /* The load order: in the removed line's place, else after the last. */
+        insert_at = remove_found ? cut_start : after_last;
 
     merged = ToriMem_Alloc(ToriMem_Editor(), length + add_length + note_length + 4);
     for( size_t at = 0; at <= length; at++ )
@@ -887,7 +895,10 @@ list_note_file(
         add = official[0] ? official : NULL;
         drop = rel;
     }
-    if( Editor_HostListTextEdit(blob.data, blob.size, add, note[0] ? note : NULL, drop, &edited, &edited_length) )
+    /* spawn.packsources keeps its load order: a new spawn file goes at the end,
+     * a world's copy takes its original's place (Editor_HostListTextEdit). */
+    if( Editor_HostListTextEdit(blob.data, blob.size, add, note[0] ? note : NULL, drop,
+            strcmp(list, "spawn.packsources") == 0, &edited, &edited_length) )
     {
         if( write_file_atomic(host, list_path, edited, edited_length) == EDITOR_HOST_OK )
             TORIRS_LOG("editor: %s %s %s\n", list_rel, created ? "names" : "no longer names", rel);
@@ -2762,7 +2773,8 @@ list_follow_organize(
                 names_dump = 1;
             at = next;
         }
-        if( names_dump && Editor_HostListTextEdit(blob.data, blob.size, home, NULL, NULL, &edited, &edited_length) )
+        if( names_dump && Editor_HostListTextEdit(blob.data, blob.size, home, NULL, NULL,
+                strcmp(list, "spawn.packsources") == 0, &edited, &edited_length) )
         {
             if( write_file_atomic(host, list_path, edited, edited_length) == EDITOR_HOST_OK )
                 TORIRS_LOG("editor: pack/%s/%s names %s too (it names the dump the record left)\n", entry->d_name, list,

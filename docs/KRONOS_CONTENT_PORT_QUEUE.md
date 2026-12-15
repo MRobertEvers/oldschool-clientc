@@ -156,7 +156,7 @@ re-arm. Stop only when the user stops the loop.
 | 73 | wilderness: Wilderness Sword teleports | done | `minigame_wilderness_sword/`: sword 3 daily FoR + sword 4 unlimited; Kronos coords; worn op / web-slash deferred |
 | 74 | skill: Imbued heart | done | `skill_slayer/imbued_heart.rs2`: Invigorate `stat_boost(magic,1,10)` + 700t CD; saturated upgrade 150k essence + `(4,10)`/500t; death clears CD; non-drain / Ferox pool reset deferred |
 | 75 | wilderness: Supply / Bloody chest stubs | done | withdrawn — Kronos SupplyChest/BloodyChest are private-server (blood money / bloody keys); Deadman supply chests skip-listed; muddy chest already LC CONTENT_PORT 9f |
-| 76 | wilderness: Rogues' Castle chests | done | `areas/wilderness/rogue_chests.rs2`: Search for traps 84 / 701.7 XP / 34t restock; Open trap 16–43; medium diary loot table + hard qty bump; `wilderness_rogue` aggro; clue/RoW(i)/looting-bag deferred; skipped Kronos PVP/CB87 |
+| 76 | wilderness: Rogues' Castle chests | done | `areas/area_wilderness/rogue_chests.rs2`: Search for traps 84 / 701.7 XP / 34t restock; Open trap 16–43; medium diary loot table + hard qty bump; `wilderness_rogue` aggro; clue/RoW(i)/looting-bag deferred; skipped Kronos PVP/CB87 |
 | 77 | wilderness: Lava Dragon / Lava Maze shortcuts | done | `agility_shortcuts_osrs.rs2`: Cross stepping stones req 74/82; relative `p_telejump`; diary gate removed (wiki May 2024); 0 XP |
 | 78 | bosses: Corporeal Beast cave | blocked | → SCAPE2009 (2008 Corp handlers exist there); Kronos instance dialogue is custom |
 | 79 | wilderness: Obelisks | blocked | → SCAPE2009 `WildernessObeliskPlugin`; hard-diary destination picker is OSRS follow-up after mid-era land |

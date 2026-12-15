@@ -109,7 +109,7 @@ minimum passes a range check and is still wrong.
    name-bound list. `[opheld1,_]` would claim Read on every held obj in the
    game. The cache already groups them; two categories it left unnamed are
    named in `pack/category.pack` and two objs it left uncategorised are given
-   one in `trail/configs/trail.obj`.
+   one in `minigames/game_trail/configs/trail.obj`.
 5. **A selftest on the shared player must put the backpack back.** The first
    draft `inv_clear`ed it and got away with it only because of stanza ordering.
 

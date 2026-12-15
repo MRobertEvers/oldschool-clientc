@@ -655,7 +655,7 @@ spawn_reload_refused(const char* content)
     const struct ToriRSServerMapNpcSpawn* npcs;
     struct ToriRSServerMapNpcSpawn* before;
     char scripts_dir[1100];
-    const char* file = "areas/lumbridge/configs/lumbridge.spawn";
+    const char* file = "areas/area_lumbridge/configs/lumbridge.spawn";
     int count_before = 0;
     int count_after = 0;
     int ok = 1;

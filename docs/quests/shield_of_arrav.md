@@ -67,7 +67,7 @@ varp has moved; a player who walks straight to Charlie (as this port's
 `tramp.rs2` -- correctly -- does) reaches stage 1 (`talkToCharlie`/
 `talkToKatrine`) without ever seeing that fallback.
 
-**This port's `areas/varrock/scripts/tramp.rs2` is correct as written.** No
+**This port's `areas/area_varrock/scripts/tramp.rs2` is correct as written.** No
 Reldo gate should be added; doing so would be the same failure mode as the
 already-reverted `gertrude.rs2` "prerequisite" edit documented in
 `docs/QUEST_CONTENT_AUDIT_2026-09-22.md` B1 -- inventing a mechanic on an
@@ -146,7 +146,7 @@ wikitext this time (`?action=raw`, fetched 2026-09-25):
   think they would let me join?" is "If the player has not yet joined
   either gang" -- no Reldo/book gate. Unchanged.
 - **Transcript:Reldo** is where the OSRS form DIFFERS from LostCity, in two
-  details, both now ported (`areas/varrock/scripts/reldo.rs2`):
+  details, both now ported (`areas/area_varrock/scripts/reldo.rs2`):
   1. `{{topt|cond=If Shield of Arrav has not been started:|I'm in search of
      a quest.}}` -- the offer is withdrawn once EITHER route has started, so
      Reldo's four menus now read `%blackarmgang` as well as `%phoenixgang`.
@@ -181,7 +181,7 @@ I have something, if you're definitely interested?":
 `{{tbox|Before starting this quest, be aware that you combat level is lower
 than the recommended level of 10.}}`, then the "Start the Shield of Arrav
 quest?" select. An OSRS-era detail (LostCity's reldo.rs2 has no box and no
-confirm). Ported in `areas/varrock/scripts/reldo.rs2` `[label,
+confirm). Ported in `areas/area_varrock/scripts/reldo.rs2` `[label,
 reldo_phoenixstart]` as `if (~player_combat_level < 10) ~mesbox(...)` -- the
 pack's idiom for a recommended-level advisory (`kaqemeex.rs2:103`, Druidic
 Ritual). The box has no choice of its own (unlike Kaqemeex's, the transcript

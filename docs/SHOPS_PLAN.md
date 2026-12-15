@@ -215,7 +215,7 @@ row in any `*.spawn`), covering 844 tables.
 Spot-check: `Lumbridge General Store` → `Shop keeper (Lumbridge)` id 2813 →
 `generalshopkeeper1`, and `Shop assistant (Lumbridge)` id 2814 →
 `generalassistant1`. Both spawned. Both already have stubbed `[opnpc1]` handlers
-in `areas/lumbridge/scripts/tutors.rs2`.
+in `areas/area_lumbridge/scripts/tutors.rs2`.
 
 ### 2.3 Shop → cache inv: the join that cannot be computed
 
@@ -500,7 +500,7 @@ if ($option = 1) {
 ~openshop(generalshop1, 400, 1300, 30, "Lumbridge General Store");
 ```
 
-Note this **replaces** the stub in `areas/lumbridge/scripts/tutors.rs2`
+Note this **replaces** the stub in `areas/area_lumbridge/scripts/tutors.rs2`
 (`"I've nothing to trade just now."`). 87 files in the tree carry a
 "nothing to trade" stub; each one a generated shop lands on is a stub to
 delete, and the generator must report collisions rather than produce a

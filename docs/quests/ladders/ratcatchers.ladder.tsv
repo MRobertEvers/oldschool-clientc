@@ -1,7 +1,7 @@
 # ladder ratcatchers quest_dir=quest_ratcatchers guide=src/main/java/com/questhelper/helpers/quests/ratcatchers/RatCatchers.java steps=45 legs=1:1-9@s0 2:10-21@s30 3:22-33@s55 4:34-45@s95
 #(leg.n s<stage> step kind target (x,y,z); npc:x = NpcID.X, loc:x = ObjectID.X, obj:x = ItemID.X, x? = no content symbol; trig = OSRS-Content/osrs-content/server/scripts/<file>:<line>, op1 first, +N more; items = means the row above's)
 leg	n	stage	step	kind	target	point	text	substeps	items	dialog	triggers
-1	1	0	talkToGertrude	NpcStep	npc:gertrude_post	3151,3413,0	Talk to Gertrude west of Varrock.		Catspeak amulet	Yes.	areas/varrock/scripts/gertrude.rs2:29 opnpc1; +2
+1	1	0	talkToGertrude	NpcStep	npc:gertrude_post	3151,3413,0	Talk to Gertrude west of Varrock.		Catspeak amulet	Yes.	areas/area_varrock/scripts/gertrude.rs2:29 opnpc1; +2
 1	2	5	enterSewer	ObjectStep	loc:manholeopen	3237,3458,0	Go down into Varrock Sewer via the Manhole south east of Varrock Castle.		A non-overgrown cat		general_use/scripts/manholes.rs2:13 oploc1; +3
 1	3	5	talkToPhingspet	NpcStep	npc:vc_phingspet	3243,9867,0	Talk to Phingspet in Varrock Sewer.		=		quests/quest_ratcatchers/scripts/ratcatchers.rs2:62 opnpc1
 1	4	10	catch8Rats	NpcStep	npc:pitrat_sarim_def	3243,9867,0	Have your cat catch 8 rats.				
@@ -24,7 +24,7 @@ leg	n	stage	step	kind	target	point	text	substeps	items	dialog	triggers
 2	21	50	useCheeseOnHole1	ObjectStep	loc:ratcatchers_rathole1 loc:ratcatchers_rathole2 loc:ratcatchers_rathole3 loc:ratcatchers_rathole4	3265,3378,1	Use a poisoned cheese on the rat holes.	useCheeseOnHole2 useCheeseOnHole3 useCheeseOnHole4	=		quests/quest_ratcatchers/scripts/ratcatchers.rs2:390 oplocu; +3
 3	22	55	goDownToJack	ObjectStep	loc:fai_varrock_laddertop	3268,3379,1	Return to Jack.				ladders_stairs/scripts/ladders.rs2:202 oploc1; +2
 3	23	55	talkToJackAfterCheese	NpcStep	npc:vc_hooknosed_jack loc:fai_varrock_laddertop	3268,3401,0	Return to Jack.	goDownToJack	A non-overgrown cat		quests/quest_ratcatchers/scripts/ratcatchers.rs2:272 opnpc1
-3	24	60	talkToApoth	NpcStep	npc:apothecary	3196,3404,0	Talk to the Apothecary in west Varrock.		Bucket of milk; Unicorn horn dust; Marrentill	Talk about something else. | Talk about the Ratcatchers Que…	areas/varrock/scripts/apothecary.rs2:8 opnpc1; +1
+3	24	60	talkToApoth	NpcStep	npc:apothecary	3196,3404,0	Talk to the Apothecary in west Varrock.		Bucket of milk; Unicorn horn dust; Marrentill	Talk about something else. | Talk about the Ratcatchers Que…	areas/area_varrock/scripts/apothecary.rs2:8 opnpc1; +1
 3	25	75	talkToJackAfterCure	NpcStep	npc:vc_hooknosed_jack	3268,3401,0	Talk to Jack again.		Cat antipoison; A non-overgrown cat		quests/quest_ratcatchers/scripts/ratcatchers.rs2:272 opnpc1
 3	26	70	talkToJackAfterApoth	NpcStep	npc:vc_hooknosed_jack	3268,3401,0	Talk to Jack again.	talkToJackAfterCure	=		quests/quest_ratcatchers/scripts/ratcatchers.rs2:272 opnpc1
 3	27	80	climbJackLadderAgain	ObjectStep	loc:fai_varrock_ladder	3268,3379,0	Climb up the ladder south of Jack.		A non-overgrown cat; Fish or more, raw or cooked		ladders_stairs/scripts/ladders.rs2:199 oploc1; +1

@@ -68,7 +68,7 @@ Evidence: build/quest_gate/currentaffairs ledger (mirrored at OSRS-Content/.../s
 
 ## content: gertrude-dispatch-hides-the-two-cats-topic
 Quests: atailoftwocats  
-Files: /Users/matthewevers/Documents/git_repos/3draster-quest-driver/OSRS-Content/osrs-content/server/scripts/osrs243/areas/varrock/scripts/gertrude.rs2
+Files: /Users/matthewevers/Documents/git_repos/3draster-quest-driver/OSRS-Content/osrs-content/server/scripts/osrs243/areas/area_varrock/scripts/gertrude.rs2
 
 CONFIRMED. [opnpc1,gertrude] (gertrude.rs2:10-63) is a first-match ladder over %fluffs, and its trailing `else { ~gertrude_route_topics; }` is the ONLY path to the A Tail of Two Cats topic. A fresh character's %fluffs is 0 (^fluffs_not_started), which matches the FIRST branch, so the Bob's-parents topic -- gated correctly on 20<=%twocats_quest<=28 inside [proc,gertrude_route_topics] (gertrude.rs2:85-114) -- is unreachable until the unrelated Gertrude's Cat quest is fully complete. That prerequisite does not exist in live OSRS. Fix in gertrude.rs2: test the A Tail window BEFORE the %fluffs ladder (if %twocats_quest is in [20,28], call ~gertrude_route_topics, which already composes Ratcatchers + A Tail + 'Something else' correctly with ~p_choice3) -- the composer was written for exactly this and the author's own comment at gertrude.rs2:83-84 says the first-match hiding was already known about once. twocats.rs2:108-120 needs no change; its [opnpc1,gertrude_post] trigger stays correct for the post-Fluffs form.
 

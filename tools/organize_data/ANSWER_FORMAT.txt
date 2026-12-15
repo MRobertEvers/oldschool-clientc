@@ -10,4 +10,5 @@ type	id	name	home_folder	home_file	confidence	reason
                    that type when it has one)
   confidence       high | medium | low
   reason           at most eight words
-  or, to leave the record in _unpack: home_folder `stay`, home_file `-`
+  or, to leave the record in _unpack: home_folder `stay`, home_file `-` (batches before
+  0500 only; from 0500 every record gets a folder: unsure is confidence `low` with the reason)

@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	4236	loc_4236	areas/area_rellekka	configs/rellekka.loc	low	rellekka plus piscatoris shared
+loc	4237	loc_4237	areas/area_rellekka	configs/rellekka.loc	low	rellekka plus piscatoris shared
+loc	4238	loc_4238	areas/area_rellekka	configs/rellekka.loc	low	rellekka plus piscatoris shared
+loc	4239	loc_4239	areas/area_rellekka	configs/rellekka.loc	low	rellekka plus piscatoris shared
+loc	4240	loc_4240	areas/area_rellekka	configs/rellekka.loc	low	rellekka plus piscatoris shared
+loc	4241	loc_4241	areas/area_rellekka	configs/rellekka.loc	low	placed 41_57 rellekka; near doors
+loc	4242	loc_4242	areas/area_rellekka	configs/rellekka.loc	low	placed 41_57 rellekka; near doors
+loc	4243	loc_4243	areas/area_rellekka	configs/rellekka.loc	low	placed 41_57 rellekka; near doors
+loc	4244	loc_4244	areas/area_rellekka	configs/rellekka.loc	low	placed 41_57 rellekka; near doors
+loc	4245	loc_4245	areas/area_rellekka	configs/rellekka.loc	low	placed 41_57 rellekka; near doors
+loc	4246	loc_4246	areas/area_rellekka	configs/rellekka.loc	low	placed 41_57 rellekka; near doors
+loc	4254	loc_4254	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4255	loc_4255	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4256	loc_4256	quests/quest_viking	configs/viking.loc	low	near viking ids; placed spread
+loc	4257	loc_4257	quests/quest_viking	configs/viking.loc	low	near viking ids; placed spread
+loc	4258	loc_4258	quests/quest_viking	configs/viking.loc	low	near viking ids; placed spread
+loc	4259	loc_4259	quests/quest_viking	configs/viking.loc	low	near viking ids; placed spread
+loc	4260	loc_4260	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4261	loc_4261	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4262	loc_4262	quests/quest_viking	configs/viking.loc	low	near viking ids; placed spread
+loc	4263	loc_4263	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4264	loc_4264	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4268	loc_4268	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4279	loc_4279	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4280	loc_4280	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4281	loc_4281	quests/quest_viking	configs/viking.loc	low	near viking ids; placed spread
+loc	4282	loc_4282	quests/quest_viking	configs/viking.loc	low	near viking ids; placed spread
+loc	4284	loc_4284	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4289	loc_4289	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4290	loc_4290	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4291	loc_4291	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4292	loc_4292	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4293	loc_4293	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4294	loc_4294	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4295	loc_4295	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4302	loc_4302	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4303	loc_4303	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4305	loc_4305	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4315	loc_4315	quests/quest_viking	configs/viking.loc	low	unknown cave squares; near viking
+loc	4316	loc_4316	quests/quest_viking	configs/viking.loc	low	unknown cave squares; near viking
+loc	4317	loc_4317	quests/quest_viking	configs/viking.loc	low	unknown cave squares; near viking
+loc	4318	loc_4318	quests/quest_viking	configs/viking.loc	low	unknown cave squares; near viking
+loc	4319	loc_4319	quests/quest_viking	configs/viking.loc	low	unknown cave squares; near viking
+loc	4323	loc_4323	quests/quest_viking	configs/viking.loc	low	unknown cave squares; near viking
+loc	4324	loc_4324	quests/quest_viking	configs/viking.loc	low	unknown cave squares; near viking
+loc	4325	loc_4325	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4326	loc_4326	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4327	loc_4327	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4330	loc_4330	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4331	loc_4331	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4332	loc_4332	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4333	loc_4333	quests/quest_viking	configs/viking.loc	low	near viking ids; placed spread
+loc	4334	loc_4334	quests/quest_viking	configs/viking.loc	low	near viking ids; placed spread
+loc	4335	loc_4335	quests/quest_viking	configs/viking.loc	low	near viking ids; placed spread
+loc	4336	loc_4336	quests/quest_viking	configs/viking.loc	low	near viking ids; placed spread
+loc	4337	loc_4337	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4338	loc_4338	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4339	loc_4339	quests/quest_viking	configs/viking.loc	low	near viking ids; placed spread
+loc	4340	loc_4340	quests/quest_viking	configs/viking.loc	low	near viking ids; placed spread
+loc	4341	loc_4341	quests/quest_viking	configs/viking.loc	low	near viking ids; placed spread
+loc	4342	loc_4342	general	configs/scenery.loc	low	feldip and piscatoris spread
+loc	4343	loc_4343	general	configs/scenery.loc	low	feldip and piscatoris spread
+loc	4344	loc_4344	general	configs/scenery.loc	low	feldip and piscatoris spread
+loc	4345	loc_4345	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4346	loc_4346	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4347	loc_4347	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4353	loc_4353	quests/quest_viking	configs/viking.loc	low	unknown cave squares; near viking
+loc	4354	loc_4354	quests/quest_viking	configs/viking.loc	low	unknown cave squares; near viking
+loc	4355	loc_4355	quests/quest_viking	configs/viking.loc	low	unknown cave squares; near viking
+loc	4356	loc_4356	quests/quest_viking	configs/viking.loc	low	unknown cave squares; near viking
+loc	4357	loc_4357	quests/quest_viking	configs/viking.loc	low	unknown cave squares; near viking
+loc	4358	loc_4358	quests/quest_viking	configs/viking.loc	low	unknown cave squares; near viking
+loc	4359	loc_4359	quests/quest_viking	configs/viking.loc	low	unknown cave squares; near viking
+loc	4360	loc_4360	quests/quest_viking	configs/viking.loc	low	unknown cave squares; near viking
+loc	4361	loc_4361	quests/quest_viking	configs/viking.loc	low	unknown cave squares; near viking
+loc	4362	loc_4362	quests/quest_viking	configs/viking.loc	low	unknown cave squares; near viking
+loc	4363	loc_4363	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4364	loc_4364	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4365	loc_4365	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4374	loc_4374	quests/quest_viking	configs/viking.loc	medium	rellekka squares; near viking ids
+loc	4384	loc_4384	areas/area_waterbirth_island	configs/waterbirth_island.loc	low	placed waterbirth only
+loc	4391	loc_4391	ladders_stairs	configs/ladders.loc	low	rellekka and miscellania paired; near ladders
+loc	4392	loc_4392	ladders_stairs	configs/ladders.loc	low	rellekka and miscellania paired; near ladders
+loc	4393	loc_4393	ladders_stairs	configs/ladders.loc	low	rellekka and miscellania paired; near ladders
+loc	4394	loc_4394	ladders_stairs	configs/ladders.loc	low	rellekka and miscellania paired; near ladders
+loc	4395	loc_4395	ladders_stairs	configs/ladders.loc	low	rellekka and miscellania paired; near ladders
+loc	4396	loc_4396	ladders_stairs	configs/ladders.loc	low	rellekka and miscellania paired; near ladders
+loc	4397	loc_4397	ladders_stairs	configs/ladders.loc	low	rellekka and miscellania paired; near ladders
+loc	4398	loc_4398	ladders_stairs	configs/ladders.loc	low	rellekka and miscellania paired; near ladders
+loc	4399	loc_4399	ladders_stairs	configs/ladders.loc	low	rellekka and miscellania paired; near ladders
+loc	4400	loc_4400	ladders_stairs	configs/ladders.loc	low	rellekka and miscellania paired; near ladders
+loc	4401	loc_4401	ladders_stairs	configs/ladders.loc	low	rellekka and miscellania paired; near ladders
+loc	4402	loc_4402	ladders_stairs	configs/ladders.loc	low	rellekka and miscellania paired; near ladders
+loc	4403	loc_4403	ladders_stairs	configs/ladders.loc	low	rellekka and miscellania paired; near ladders
+loc	4404	loc_4404	ladders_stairs	configs/ladders.loc	low	rellekka and miscellania paired; near ladders
+loc	4405	loc_4405	ladders_stairs	configs/ladders.loc	low	rellekka and miscellania paired; near ladders
+loc	4409	loc_4409	minigames/minigame_castlewars	configs/castlewars.loc	medium	castle wars squares; near castlewars
+loc	4410	loc_4410	minigames/minigame_castlewars	configs/castlewars.loc	medium	castle wars squares; near castlewars
+loc	4435	loc_4435	minigames/minigame_castlewars	configs/castlewars.loc	medium	castle wars squares; near castlewars
+loc	4436	loc_4436	minigames/minigame_castlewars	configs/castlewars.loc	medium	castle wars squares; near castlewars
+loc	4440	loc_4440	minigames/minigame_castlewars	configs/castlewars.loc	medium	castle wars squares; near castlewars
+loc	4441	loc_4441	minigames/minigame_castlewars	configs/castlewars.loc	medium	castle wars squares; near castlewars
+loc	4442	loc_4442	minigames/minigame_castlewars	configs/castlewars.loc	medium	castle wars squares; near castlewars
+loc	4443	loc_4443	minigames/minigame_castlewars	configs/castlewars.loc	medium	castle wars squares; near castlewars
+loc	4445	loc_4445	minigames/minigame_castlewars	configs/castlewars.loc	medium	castle wars squares; near castlewars
+loc	4451	loc_4451	minigames/minigame_castlewars	configs/castlewars.loc	low	near castlewars ids
+loc	4452	loc_4452	minigames/minigame_castlewars	configs/castlewars.loc	medium	castle wars squares; near castlewars
+loc	4453	loc_4453	minigames/minigame_castlewars	configs/castlewars.loc	medium	castle wars squares; near castlewars
+loc	4454	loc_4454	minigames/minigame_castlewars	configs/castlewars.loc	medium	castle wars squares; near castlewars
+loc	4455	loc_4455	minigames/minigame_castlewars	configs/castlewars.loc	medium	castle wars squares; near castlewars
+loc	4456	loc_4456	minigames/minigame_castlewars	configs/castlewars.loc	medium	castle wars squares; near castlewars
+loc	4457	loc_4457	minigames/minigame_castlewars	configs/castlewars.loc	medium	castle wars squares; near castlewars
+loc	4479	loc_4479	minigames/minigame_castlewars	configs/castlewars.loc	medium	castle wars squares; near castlewars
+loc	4480	loc_4480	minigames/minigame_castlewars	configs/castlewars.loc	medium	castle wars squares; near castlewars
+loc	4481	loc_4481	minigames/minigame_castlewars	configs/castlewars.loc	medium	castle wars squares; near castlewars
+loc	4485	loc_4485	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4486	loc_4486	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4487	loc_4487	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4488	loc_4488	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4489	loc_4489	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4490	loc_4490	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4493	loc_4493	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4494	loc_4494	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4495	loc_4495	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4496	loc_4496	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4499	loc_4499	areas/area_fremennik_slayer_cave	configs/fremennik_slayer_cave.loc	low	cave entrance at rellekka
+loc	4501	loc_4501	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4502	loc_4502	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4503	loc_4503	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4504	loc_4504	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4505	loc_4505	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4506	loc_4506	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4507	loc_4507	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4508	loc_4508	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4509	loc_4509	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4510	loc_4510	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4511	loc_4511	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4512	loc_4512	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4514	loc_4514	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4515	loc_4515	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4516	loc_4516	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4517	loc_4517	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4521	loc_4521	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4522	loc_4522	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4523	loc_4523	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4524	loc_4524	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4525	loc_4525	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4526	loc_4526	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed 53_55 slayer tower
+loc	4533	loc_4533	general	configs/scenery.loc	low	cave scenery in two areas
+loc	4534	loc_4534	areas/area_morytania_underground	configs/morytania_underground.loc	medium	placed morytania underground
+loc	4535	loc_4535	areas/area_morytania_underground	configs/morytania_underground.loc	medium	placed morytania underground
+loc	4536	loc_4536	general	configs/scenery.loc	low	cave scenery in two areas
+loc	4537	loc_4537	general	configs/scenery.loc	low	cave scenery in two areas
+loc	4538	loc_4538	general	configs/scenery.loc	low	cave scenery in two areas
+loc	4539	loc_4539	areas/area_morytania_underground	configs/morytania_underground.loc	medium	placed morytania underground
+loc	4542	loc_4542	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4547	loc_4547	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4560	loc_4560	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4561	loc_4561	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4562	loc_4562	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4563	loc_4563	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4564	loc_4564	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4565	loc_4565	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4566	loc_4566	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4567	loc_4567	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4571	loc_4571	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4572	loc_4572	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4573	loc_4573	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4574	loc_4574	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4579	loc_4579	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4580	loc_4580	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4581	loc_4581	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4582	loc_4582	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4583	loc_4583	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4584	loc_4584	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4585	loc_4585	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4586	loc_4586	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4591	loc_4591	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4592	loc_4592	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4593	loc_4593	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4594	loc_4594	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4595	loc_4595	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4596	loc_4596	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4597	loc_4597	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4598	loc_4598	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4599	loc_4599	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4600	loc_4600	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4601	loc_4601	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4602	loc_4602	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4603	loc_4603	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4604	loc_4604	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4605	loc_4605	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4606	loc_4606	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4607	loc_4607	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4608	loc_4608	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4609	loc_4609	quests/quest_horror	configs/horror.loc	medium	lighthouse squares 39_56; near horror
+loc	4619	loc_4619	minigames/game_gamesroom/general	configs/general.loc	low	names gamesroom; near gamesroom
+loc	4628	loc_4628	minigames/game_gamesroom/general	configs/general.loc	low	names gamesroom; near gamesroom
+loc	4635	loc_4635	minigames/game_gamesroom/general	configs/general.loc	low	names gamesroom; near gamesroom
+loc	4649	loc_4649	minigames/game_gamesroom/general	configs/general.loc	low	names gamesroom; near gamesroom
+loc	4654	loc_4654	minigames/game_gamesroom/general	configs/general.loc	medium	near gamesroom ids; 34_77
+loc	4655	loc_4655	minigames/game_gamesroom/general	configs/general.loc	medium	near gamesroom ids; 34_77
+loc	4657	loc_4657	minigames/game_gamesroom/general	configs/general.loc	low	names gamesroom; near gamesroom
+loc	4662	loc_4662	minigames/game_gamesroom/general	configs/general.loc	medium	near gamesroom ids; 34_77
+loc	4663	loc_4663	minigames/game_gamesroom/general	configs/general.loc	medium	near gamesroom ids; 34_77
+loc	4664	loc_4664	minigames/game_gamesroom/general	configs/general.loc	medium	near gamesroom ids; 34_77
+loc	4665	loc_4665	minigames/game_gamesroom/general	configs/general.loc	medium	near gamesroom ids; 34_77
+loc	4666	loc_4666	minigames/game_gamesroom/general	configs/general.loc	medium	near gamesroom ids; 34_77
+loc	4668	loc_4668	minigames/game_gamesroom/general	configs/general.loc	medium	near gamesroom ids; 34_77
+loc	4676	loc_4676	skill_mining	configs/rocks.loc	medium	rocks Mine Prospect
+loc	4687	loc_4687	areas/area_miscellania	configs/miscellania.loc	low	near miscellania ids
+loc	4688	loc_4688	areas/area_miscellania	configs/miscellania.loc	low	near miscellania ids
+loc	4689	loc_4689	areas/area_miscellania	configs/miscellania.loc	low	near miscellania ids
+loc	4691	loc_4691	areas/area_miscellania	configs/miscellania.loc	medium	placed miscellania high
+loc	4694	loc_4694	areas/area_miscellania	configs/miscellania.loc	medium	placed miscellania high
+loc	4695	loc_4695	areas/area_miscellania	configs/miscellania.loc	medium	placed miscellania high
+loc	4698	loc_4698	areas/area_miscellania	configs/miscellania.loc	low	near miscellania ids
+loc	4699	loc_4699	areas/area_miscellania	configs/miscellania.loc	low	near miscellania ids
+loc	4700	loc_4700	areas/area_miscellania	configs/miscellania.loc	low	near miscellania ids
+loc	4709	loc_4709	areas/area_miscellania	configs/miscellania.loc	medium	placed miscellania high
+loc	4730	loc_4730	quests/quest_mm	configs/mm.loc	medium	lostcity quest_mm
+loc	4731	loc_4731	quests/quest_mm	configs/mm.loc	medium	lostcity quest_mm
+loc	4732	loc_4732	quests/quest_mm	configs/mm.loc	medium	lostcity quest_mm
+loc	4733	loc_4733	quests/quest_mm	configs/mm.loc	medium	lostcity quest_mm
+loc	4734	loc_4734	quests/quest_mm	configs/mm.loc	medium	lostcity quest_mm
+loc	4735	loc_4735	quests/quest_mm	configs/mm.loc	medium	lostcity quest_mm
+loc	4736	loc_4736	quests/quest_mm	configs/mm.loc	medium	lostcity quest_mm
+loc	4737	loc_4737	quests/quest_mm	configs/mm.loc	medium	lostcity quest_mm
+loc	4738	loc_4738	quests/quest_mm	configs/mm.loc	medium	lostcity quest_mm
+loc	4739	loc_4739	quests/quest_mm	configs/mm.loc	medium	lostcity quest_mm
+loc	4740	loc_4740	quests/quest_mm	configs/mm.loc	medium	lostcity quest_mm
+loc	4741	loc_4741	quests/quest_mm	configs/mm.loc	medium	lostcity quest_mm
+loc	4742	loc_4742	quests/quest_mm	configs/mm.loc	medium	lostcity quest_mm
+loc	4747	loc_4747	quests/quest_mm	configs/mm.loc	low	near mm ids
+loc	4748	loc_4748	quests/quest_mm	configs/mm.loc	low	near mm ids
+loc	4749	loc_4749	quests/quest_mm	configs/mm.loc	medium	ape atoll; near mm
+loc	4754	loc_4754	quests/quest_mm	configs/mm.loc	medium	ape atoll; near mm
+loc	4757	loc_4757	quests/quest_mm	configs/mm.loc	low	near mm ids
+loc	4758	loc_4758	quests/quest_mm	configs/mm.loc	low	near mm ids
+loc	4759	loc_4759	quests/quest_mm	configs/mm.loc	low	near mm ids
+loc	4760	loc_4760	quests/quest_mm	configs/mm.loc	low	near mm ids
+loc	4761	loc_4761	quests/quest_mm	configs/mm.loc	low	near mm ids
+loc	4762	loc_4762	quests/quest_mm	configs/mm.loc	medium	ape atoll; near mm
+loc	4763	loc_4763	quests/quest_mm	configs/mm.loc	medium	ape atoll; near mm
+loc	4782	loc_4782	quests/quest_mm	configs/mm.loc	medium	ape atoll; near mm
+loc	4783	loc_4783	quests/quest_mm	configs/mm.loc	medium	ape atoll; near mm
+loc	4784	loc_4784	quests/quest_mm	configs/mm.loc	medium	ape atoll; near mm
+loc	4785	loc_4785	quests/quest_mm	configs/mm.loc	medium	ape atoll; near mm
+loc	4802	loc_4802	quests/quest_mm	configs/mm.loc	medium	ape atoll; near mm
+loc	4803	loc_4803	quests/quest_mm	configs/mm.loc	medium	ape atoll; near mm

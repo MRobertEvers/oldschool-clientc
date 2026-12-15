@@ -4,7 +4,7 @@
 Reads   docs/treasure_trails/sources/Reward_casket_(<tier>).wiki
         OSRS-Content/osrs-content/configs/osrs243/all.obj{,.compack}
         tools/trail_reward_aliases.tsv       (hand-owned; see below)
-Writes  OSRS-Content/osrs-content/server/scripts/osrs243/trail/configs/trail_rewards.dbrow
+Writes  OSRS-Content/osrs-content/server/scripts/osrs243/minigames/game_trail/configs/trail_rewards.dbrow
 
 WHY THIS IS GENERATED
 ---------------------
@@ -65,7 +65,7 @@ CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
 SOURCES = os.path.join(ROOT, "docs", "treasure_trails", "sources")
 ALIASES = os.path.join(ROOT, "tools", "trail_reward_aliases.tsv")
 OUT = os.path.join(
-    CONTENT, "server", "scripts", "osrs243", "trail", "configs", "trail_rewards.dbrow"
+    CONTENT, "server", "scripts", "osrs243", "minigames", "game_trail", "configs", "trail_rewards.dbrow"
 )
 
 TIERS = ["beginner", "easy", "medium", "hard", "elite", "master"]

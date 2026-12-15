@@ -72,7 +72,11 @@ GENERATED = re.compile(r"(\.generated\.|/examine\.[a-z]+$)")
 # minigame or other feature file states it (the owner's Q3).
 ASPECT_FOLDERS = ("doors", "ladders_stairs", "shop", "shop_universal", "npc", "general")
 ASPECT_FILES = re.compile(r"^(attack_anims\w*|attack_sounds\w*|defend_anims\w*|tolerance|equipment)\.")
-ROUNDS = ((1, 0, 40, "overrides.tsv"), (2, 41, 50, "overrides2.tsv"), (3, 51, 9999, "overrides3.tsv"))
+ROUNDS = ((1, 0, 40, "overrides.tsv"), (2, 41, 50, "overrides2.tsv"), (3, 51, 499, "overrides3.tsv"),
+          (4, 500, 9999, "overrides4.tsv"))
+FOLLOW = re.compile(r"^=([a-z]+):(.+)$")
+RULE2_FILES = ("rules_unpack.tsv", "rules_lostcity_tables.tsv", "rules_unused.tsv")
+UNUSED = "=unused"
 UNPACK = "_unpack"
 HOME_FILE = re.compile(r"^configs/([\w.-]+/)*[\w-]+(\.[\w-]+)*\.[a-z]+$")
 
@@ -180,6 +184,7 @@ class Mapping:
     def __init__(self, path):
         self.path = path
         self.rule = {}        # (type, name) -> (folder, file, rule)
+        self.rule2 = {}       # rules_unpack.tsv: the same, for a record that would stay in `_unpack`
         self.answer = {}      # (type, name) -> (folder, file, batch)
         self.override = {}    # round -> {(type, name): (folder, file, why)}
         self.fallback = {}    # (type, name) -> (home path under server/scripts/<rev>, why)
@@ -194,6 +199,26 @@ class Mapping:
                 self.problems.append("%s:%d: %d fields, want 6" % (p, n, len(r)))
                 continue
             self.rule[(r[0], r[2])] = (r[4], r[5], r[3])
+        # In precedence order, each only for a record the ones before leave in
+        # `_unpack`: the evidence rules, LostCity's table files (floors, kits),
+        # and the records with no name and no user (`=unused`: unused_home.tsv
+        # says where, in one place, until the owner rules).
+        for name in RULE2_FILES:
+            p = os.path.join(path, name)
+            if not os.path.isfile(p):
+                continue
+            for n, r in rows(p):
+                if len(r) < 6:
+                    self.problems.append("%s:%d: %d fields, want 6" % (p, n, len(r)))
+                    continue
+                self.rule2.setdefault((r[0], r[2]), (r[4], r[5], r[3]))
+        self.unused = {}      # rule -> (folder, file with <type>)
+        p = os.path.join(path, "unused_home.tsv")
+        if os.path.isfile(p):
+            for n, r in rows(p):
+                if not r[0].startswith("#"):
+                    assert len(r) == 3, "%s:%d: want rule<TAB>folder<TAB>file" % (p, n)
+                    self.unused[r[0]] = (r[1], r[2])
         for p in sorted(glob.glob(os.path.join(path, "answers", "[0-9][0-9][0-9][0-9].tsv"))):
             batch = os.path.basename(p)[:4]
             for n, r in rows(p):
@@ -204,6 +229,8 @@ class Mapping:
         for rnd, _, _, name in ROUNDS:
             self.override[rnd] = {}
             p = os.path.join(path, "reconcile", name)
+            if rnd == 4 and not os.path.isfile(p):
+                continue
             for n, r in rows(p):
                 self.override[rnd][(r[0], r[2])] = (r[4], r[5], r[6] if len(r) > 6 else "")
         p = os.path.join(path, "fallback_homes.tsv")
@@ -288,6 +315,7 @@ def resolve(rev, mp):
     out, problems = [], list(mp.problems)
     notes = collections.Counter()
     used_override = set()
+    follows, feats = {}, {}
 
     # A place the tree already has under an old spelling (`areas/varrock`)
     # and not yet under the canonical one keeps the tree's folder: two folders
@@ -371,7 +399,28 @@ def resolve(rev, mp):
                     home, source = os.path.dirname(g) + "/" + base, "generated"
             if home is None:
                 home, source = UNPACK, "unmapped"
-            if home == UNPACK and key in mp.fallback:
+            if home == UNPACK and key in mp.rule2:
+                # rules_unpack.tsv: a home for a record the rest of the
+                # mapping leaves in the dump (`stay` included: the owner,
+                # 2026-12-15, "All files should have a home in the core
+                # folders"). `=<type>:<name>` follows that record's home.
+                r = mp.rule2[key]
+                if r[0] == UNUSED:
+                    if r[2] not in mp.unused:
+                        problems.append("%s [%s]: `=unused` by rule %s, which unused_home.tsv does not name"
+                                        % (t, name, r[2]))
+                        r = ("stay", "-", r[2])
+                    else:
+                        r = (mp.unused[r[2]][0], mp.unused[r[2]][1].replace("<type>", t), r[2])
+                m = FOLLOW.match(r[0])
+                if m:
+                    follows[key] = (m.group(1), m.group(2), r[2])
+                elif r[0] != "stay" and valid(r[0], r[1], "rules_unpack %s [%s]" % (t, name)):
+                    folder, home = mapped_home(r[0], r[1])
+                    source = "rule:" + r[2]
+            if home == UNPACK and key in mp.fallback and key not in follows:
+                # (a follower takes its target's home first; the fallback
+                # only if the target stays: below)
                 fb = mp.fallback[key]
                 home, source = root + fb[0], "fallback:" + fb[1]
             elif home == UNPACK and name in rev.examined.get(t, ()):
@@ -379,34 +428,72 @@ def resolve(rev, mp):
                 # a family home, as fallback.py's rule (3) gives one.
                 folder = "npc" if t == "npc" else "general"
                 home, source = root + "%s/configs/%s.%s" % (folder, family(name), t), "fallback:examine"
-            out.append((t, rid, name, home, source))
-            # the checks
-            if home != UNPACK:
-                if not home.endswith("." + t):
-                    problems.append("%s [%s]: home %s is not a .%s file (%s)" % (t, name, home, t, source))
-                if GENERATED.search("/" + home) or "/%s/" % UNPACK in home or home.startswith("configs/"):
-                    problems.append("%s [%s]: home %s is a generated file, the export or the dump (%s)"
-                                    % (t, name, home, source))
-                if home.startswith(root):
-                    rel = home[len(root):]
-                    folder = rel.split("/configs/")[0] if "/configs/" in rel else os.path.dirname(rel)
-                    if folder in mp.spell and (source.startswith("tree") or folder in kept.values()):
-                        # The tree's own folder keeps its spelling: renaming a
-                        # folder moves its scripts too, which is not organize's.
-                        if source.startswith("tree"):
-                            notes["tree folder %s kept (the spellings say %s)" % (folder, mp.spell[folder])] += 1
-                    elif folder in mp.spell:
-                        problems.append("%s [%s]: folder %s is a spelling of %s (%s)"
-                                        % (t, name, folder, mp.spell[folder], source))
-                    if folder not in rev.folders and folder not in mp.declared and \
-                            not source.startswith(("tree", "generated")):
-                        problems.append("%s [%s]: folder %s is neither in the tree nor declared (%s)"
-                                        % (t, name, folder, source))
-                elif not source.startswith(("tree", "generated")):
-                    problems.append("%s [%s]: home %s is not the revision's (%s)" % (t, name, home, source))
-            if feat and home not in feat and not source.startswith("override"):
-                problems.append("%s [%s]: the tree states it in %s but it goes to %s (%s)"
-                                % (t, name, feat[0], home, source))
+            out.append([t, rid, name, home, source])
+            feats[key] = feat
+    # The follows, once every other record is resolved (a chain is followed
+    # to its end): the target's home file, or for another type the file of
+    # the same name beside it (a varbit beside its varp's `x.varp`: `x.varbit`).
+    at = {(l[0], l[2]): l for l in out}
+    for _ in range(8):
+        moved = 0
+        for key, (tt, tn, rule) in follows.items():
+            line, target = at[key], at.get((tt, tn))
+            if target is None:
+                notes["follow rule names a record the revision does not state: %s %s" % (tt, tn)] += 1
+                continue
+            if target[3] == UNPACK or line[3] != UNPACK:
+                continue
+            th = target[3]
+            line[3] = th if tt == key[0] else th[:-len(tt)] + key[0]
+            line[4] = "rule:" + rule
+            moved += 1
+        if not moved:
+            break
+    for key in follows:
+        if at[key][3] == UNPACK and key in mp.fallback:
+            fb = mp.fallback[key]
+            at[key][3], at[key][4] = root + fb[0], "fallback:" + fb[1]
+        if at[key][3] == UNPACK:
+            notes["follow rule whose target stays in _unpack (it follows once the target has a home)"] += 1
+    out = [tuple(l) for l in out]
+    for t, rid, name, home, source in out:
+        key = (t, name)
+        feat = feats[key]
+        # the checks
+        if home != UNPACK:
+            if not home.endswith("." + t):
+                problems.append("%s [%s]: home %s is not a .%s file (%s)" % (t, name, home, t, source))
+            if GENERATED.search("/" + home) or "/%s/" % UNPACK in home or home.startswith("configs/"):
+                problems.append("%s [%s]: home %s is a generated file, the export or the dump (%s)"
+                                % (t, name, home, source))
+            if home.startswith(root):
+                rel = home[len(root):]
+                folder = rel.split("/configs/")[0] if "/configs/" in rel else os.path.dirname(rel)
+                if folder in mp.spell and (source.startswith("tree") or folder in kept.values()):
+                    # The tree's own folder keeps its spelling: renaming a
+                    # folder moves its scripts too, which is not organize's.
+                    if source.startswith("tree"):
+                        notes["tree folder %s kept (the spellings say %s)" % (folder, mp.spell[folder])] += 1
+                elif folder in mp.spell and key in follows:
+                    # A follower shares its target's file: the tree's folder.
+                    notes["follow rule into its target's tree folder %s (the spellings say %s)"
+                          % (folder, mp.spell[folder])] += 1
+                elif folder in mp.spell:
+                    problems.append("%s [%s]: folder %s is a spelling of %s (%s)"
+                                    % (t, name, folder, mp.spell[folder], source))
+                if folder not in rev.folders and folder not in mp.declared and \
+                        not source.startswith(("tree", "generated")):
+                    problems.append("%s [%s]: folder %s is neither in the tree nor declared (%s)"
+                                    % (t, name, folder, source))
+            elif not source.startswith(("tree", "generated")):
+                problems.append("%s [%s]: home %s is not the revision's (%s)" % (t, name, home, source))
+        if feat and home not in feat and key in follows:
+            # an override sent it to `stay` (round 3: a form whose item had no
+            # home); its item has one now and it follows it
+            notes["follow rule moves a tree record its override had sent to stay"] += 1
+        elif feat and home not in feat and not source.startswith("override"):
+            problems.append("%s [%s]: the tree states it in %s but it goes to %s (%s)"
+                            % (t, name, feat[0], home, source))
     for rnd, ov in mp.override.items():
         for key in ov:
             if (rnd, key) not in used_override:
@@ -785,6 +872,8 @@ def main(argv):
     p.add_argument("--out")
     p.add_argument("--folder-renames", help="write the tree folders the spellings rename (TSV)")
     p.add_argument("--max-problems", type=int, default=40)
+    p.add_argument("--require-homes", action="store_true",
+                   help="a record left in _unpack is a problem (the dump is not kept by git)")
     e = sub.add_parser("effective", help="the engine's values for missed fields (--missed=effective)")
     e.add_argument("--content", required=True)
     e.add_argument("--rev", default="osrs243")
@@ -809,6 +898,9 @@ def main(argv):
     rev.cache_set = {t: set(v) for t, v in rev.cache.items()}
     mp = Mapping(None if args.mapping == "none" else args.mapping)
     lines, problems, notes = resolve(rev, mp)
+    if args.require_homes:
+        problems += ["%s [%s]: no home (%s): the dump is not kept, every record needs one" % (t, n, s)
+                     for t, _, n, h, s in lines if h == UNPACK]
     if args.out:
         write_resolved(args.out, lines)
     if args.folder_renames:

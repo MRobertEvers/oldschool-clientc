@@ -3,7 +3,7 @@
 
 Reads   OSRS-Content/osrs-content/wiki/monsters/*.wikitext
         OSRS-Content/osrs-content/npc_stats/*/*.stats     (title -> gameval)
-Writes  OSRS-Content/osrs-content/server/scripts/osrs243/trail/configs/trail_clue_drops.dbrow
+Writes  OSRS-Content/osrs-content/server/scripts/osrs243/minigames/game_trail/configs/trail_clue_drops.dbrow
 
 WHY THIS EXISTS
 ---------------
@@ -56,7 +56,7 @@ CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
 MONSTERS = os.path.join(CONTENT, "wiki", "monsters")
 STATS = os.path.join(CONTENT, "npc_stats")
 OUT = os.path.join(
-    CONTENT, "server", "scripts", "osrs243", "trail", "configs", "trail_clue_drops.dbrow"
+    CONTENT, "server", "scripts", "osrs243", "minigames", "game_trail", "configs", "trail_clue_drops.dbrow"
 )
 
 TIERS = {"beginner": 0, "easy": 1, "medium": 2, "hard": 3, "elite": 4, "master": 5}

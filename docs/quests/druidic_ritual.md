@@ -173,7 +173,7 @@ Herblore consumers exposed by its reward.
 | `quest_druid/scripts/quest_druid.rs2` | 46 | Completion queues and four cauldron conversions |
 | `area_taverly/scripts/kaqemeex.rs2` | 136 | Start, lore, completion owner, obsolete lesson, and post-quest dialogue |
 | `area_taverly/scripts/sanfew.rs2` | 194 | Assignment/hand-in plus One Small Favour and Eadgar's Ruse routing |
-| `areas/taverly/dungeon/scripts/prison_doors.rs2` | 50 | Two suit transforms/spawns and prison-door traversal |
+| `areas/area_dungeon/scripts/prison_doors.rs2` | 50 | Two suit transforms/spawns and prison-door traversal |
 
 Gate A also owns or consumes:
 

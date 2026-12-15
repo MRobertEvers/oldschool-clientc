@@ -28,10 +28,10 @@ facts are spread over six files, and no panel shows them together:
 |---|---|---|
 | appearance, ops ("Talk-to", "Age"), size, walk/ready anims | `configs/osrs243/all.npc` (cache block) | the cache's own record |
 | hp 10, attack/defence/strength 1, anims, death_delay, blockwalk, `facing=south`, `wanderrange=5`, `huntmode=none` | `server/scripts/osrs243/_explicit/configs/server_fields.generated.npc` (GENERATED, never written) | the defaults every npc gets |
-| `maxrange=50`, `defaultmode=patrol`, `patrol1..patrol10=<level>_<mx>_<mz>_<lx>_<lz>,<pause>` | `server/scripts/osrs243/areas/lumbridge/configs/lumbridge.npc` (authored overlay) | the ring, LostCity's verbatim |
+| `maxrange=50`, `defaultmode=patrol`, `patrol1..patrol10=<level>_<mx>_<mz>_<lx>_<lz>,<pause>` | `server/scripts/osrs243/areas/area_lumbridge/configs/lumbridge.npc` (authored overlay) | the ring, LostCity's verbatim |
 | `movement = wanders`, `restrict = outdoors`, `source = generated` | `npc_movement/h/hans.move` (ledger) | five other servers' votes |
 | where he stands: `hans 3207 3233 0` | `server/scripts/osrs243/areas/world/configs/m50_50.spawn` (GENERATED) | one spawn |
-| what he says and does: `[opnpc1,hans]`, `[ai_queue5,hans]`, the playerescape run | `areas/lumbridge/scripts/hans.rs2` (hand-authored) | the script |
+| what he says and does: `[opnpc1,hans]`, `[ai_queue5,hans]`, the playerescape run | `areas/area_lumbridge/scripts/hans.rs2` (hand-authored) | the script |
 
 What the server does with it (`torirs_server_world.c:4508-4519`): a
 `patrol_count > 0` makes the mode PATROL whatever else is stated; otherwise a
@@ -527,7 +527,7 @@ edit:
 
 1. the highest AUTHORED overlay that already states the field;
 2. else the highest authored overlay that states the record (Hans:
-   `areas/lumbridge/configs/lumbridge.npc`);
+   `areas/area_lumbridge/configs/lumbridge.npc`);
 3. else the editor's own `server/scripts/<world>/edited/<npc>/configs/<npc>.npc`
    (the builder's directory, created with a `[<npc>]` block by
    `CFG_BLOCK` -- the loader merges every `.npc` under `server/scripts`);

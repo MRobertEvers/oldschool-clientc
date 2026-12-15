@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+spotanim	3657	leagues_6_hh_hellfire_hit	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3655	leagues_6_hh_hellfire_mage_absorb	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3755	leagues_6_home_teleport_spotanim_01	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3756	leagues_6_home_teleport_spotanim_02	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3757	leagues_6_home_teleport_spotanim_03	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3758	leagues_6_home_teleport_spotanim_04	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3759	leagues_6_home_teleport_spotanim_05	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3760	leagues_6_home_teleport_spotanim_06	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3761	leagues_6_home_teleport_spotanim_07	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3762	leagues_6_home_teleport_spotanim_08	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3579	leagues_6_hotfoot	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	448	tzhaar_fire_spit_travel	minigames/minigame_fightcave	configs/fightcave.spotanim	medium	tzhaar fire attacks jad scripts
+spotanim	3688	leagues_6_hunleff_antiprayer_impact	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3687	leagues_6_hunleff_antiprayer_travel	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3581	leagues_6_impersonation_mark	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3582	leagues_6_impersonation_smokepuff	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3694	leagues_6_kalphite_glow	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3697	leagues_6_kalphite_glow_impact	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3696	leagues_6_kalphite_glow_travel	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3695	leagues_6_kalphite_queen_glow	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3702	leagues_6_kalphite_queen_lightning_strike	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3700	leagues_6_kalphite_queen_ranged	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3699	leagues_6_kalphite_queen_spine	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3698	leagues_6_kalphite_spine	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	2197	wardens_lightning	minigames/minigame_toa	configs/toa.spotanim	high	toa stem
+spotanim	3703	leagues_6_kalphite_update_flying_queen_emerge_spotanim	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3664	leagues_6_lore_dust_devil_spawn_spotanim	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3610	leagues_6_mastery_ui_scroll_close	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3609	leagues_6_mastery_ui_scroll_read	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3608	leagues_6_mastery_unlock	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3622	leagues_6_melee_mastery_crush	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3623	leagues_6_melee_mastery_slash	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3621	leagues_6_melee_mastery_stab	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3618	leagues_6_ranged_mastery_vfx	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3619	leagues_6_ranged_mastery_vfx_left	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3620	leagues_6_ranged_mastery_vfx_right	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3615	leagues_6_ranged_max_hit_cap	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3616	leagues_6_ranged_max_hit_cap_venator	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3611	leagues_6_regenerating_runes	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3583	leagues_6_sigil_of_life	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3584	leagues_6_sigil_of_life_impact	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3663	leagues_6_smoke_devil_cloud_spotanim	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3580	leagues_6_soul_harvest	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3662	leagues_6_spectre_melee_proj	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3730	leagues_6_thrall_imp_magic_attack_vfx_projanim	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3728	leagues_6_thrall_imp_magic_despawn_vfx_spotanim	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3727	leagues_6_thrall_imp_magic_spawn_vfx_spotanim	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3729	leagues_6_thrall_imp_magic_transition_vfx_spotanim	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3735	leagues_6_thrall_imp_melee_spawn_vfx_spotanim	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3737	leagues_6_thrall_imp_melee_transition_vfx_spotanim	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3734	leagues_6_thrall_imp_ranged_attack_vfx_projanim	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3732	leagues_6_thrall_imp_ranged_despawn_vfx_spotanim	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3731	leagues_6_thrall_imp_ranged_spawn_vfx_spotanim	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3733	leagues_6_thrall_imp_ranged_transition_vfx_spotanim	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3604	leagues_6_trailbound	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3605	leagues_6_trailbound_return	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3701	leagues_6_update_flying_queen_emerge_echo_spotanim	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3708	leagues_6_vfx_amoxliatl_ice_appear_01	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3717	leagues_6_vfx_amoxliatl_ice_block_explode_01	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3716	leagues_6_vfx_amoxliatl_ice_block_idle_01	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3706	leagues_6_vfx_amoxliatl_ice_block_projectile_02	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3707	leagues_6_vfx_amoxliatl_ice_block_projectile_01	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3705	leagues_6_vfx_amoxliatl_ice_block_projectile_impact_01	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3715	leagues_6_vfx_amoxliatl_ice_block_spawn_01	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3709	leagues_6_vfx_amoxliatl_ice_disappear_01	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3712	leagues_6_vfx_amoxliatl_ice_floor_attack_01	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3713	leagues_6_vfx_amoxliatl_ice_floor_combined_01	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3711	leagues_6_vfx_amoxliatl_ice_floor_idle_01	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3714	leagues_6_vfx_amoxliatl_ice_floor_single_01	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3710	leagues_6_vfx_amoxliatl_ice_floor_spawn_01	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3668	leagues_6_vfx_lore_dust_devil_attack_magic_impactanim	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3667	leagues_6_vfx_lore_dust_devil_attack_magic_projanim	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3666	leagues_6_vfx_lore_dust_devil_attack_ranged_impactanim	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3665	leagues_6_vfx_lore_dust_devil_attack_ranged_projanim	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3670	leagues_6_vfx_lore_dust_devil_attack_special_impactanim	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3669	leagues_6_vfx_lore_dust_devil_attack_special_projanim	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3675	leagues_6_vfx_smoke_devil_pool_despawn	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3673	leagues_6_vfx_smoke_devil_pool_idle_01	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3674	leagues_6_vfx_smoke_devil_pool_idle_02	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3676	leagues_6_vfx_smoke_devil_pool_shield	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3672	leagues_6_vfx_smoke_devil_pool_spawn	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3691	leagues_6_waterwave_travel	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	3992	leechfin_swim	skill_fishing	configs/fishing.spotanim	low	leechfin fish creature
+spotanim	1877	lesser_corruption_cast_spotanim	skill_magic	configs/magic.spotanim	high	arceuus spell, near magic
+spotanim	1879	lesser_corruption_hit_spotanim	skill_magic	configs/magic.spotanim	high	arceuus spell, near magic
+spotanim	1388	levelup_99_anim	levelup	configs/levelup.spotanim	high	levelup anim
+spotanim	2429	lightning_tile_blue	bosses/boss_muspah	configs/muspah.spotanim	low	anim in muspah
+spotanim	1291	lizardman_spit	general	configs/misc.spotanim	low	used by cox, tor scripts
+spotanim	3485	lobster_special_attack	quests/quest_perilousmoons	configs/perilousmoons.spotanim	low	anim perilous moons djinn
+spotanim	3484	lobster_special_idle	quests/quest_perilousmoons	configs/perilousmoons.spotanim	low	anim perilous moons djinn
+spotanim	3483	lobster_special_spawn	quests/quest_perilousmoons	configs/perilousmoons.spotanim	low	anim perilous moons djinn
+spotanim	1257	lore_polar_bear_arc_blast_impact	skill_combat	configs/combat.spotanim	low	near slayer_tots combat
+spotanim	1815	hallowed_telepad_ready_forward	minigames/minigame_sepulchre	configs/sepulchre.spotanim	high	hallowed sepulchre telepad
+spotanim	1256	lore_polar_bear_arc_blast_proj	skill_combat	configs/combat.spotanim	low	near slayer_tots combat
+spotanim	1255	lore_polar_bear_arc_blast_spot	skill_combat	configs/combat.spotanim	low	near slayer_tots combat
+spotanim	1258	lore_polar_bear_clout	skill_combat	configs/combat.spotanim	low	near slayer_tots combat
+spotanim	2873	luc2_chasm_cutscene_player_light_spot_reverse	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.spotanim	high	stem luc2 wgs
+spotanim	2865	luc2_gas_cloud	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.spotanim	high	stem luc2 wgs
+spotanim	2866	luc2_gas_cloud_short	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.spotanim	high	stem luc2 wgs
+spotanim	2835	luc2_hazelmere_seed_spot	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.spotanim	high	stem luc2 wgs
+spotanim	2840	luc2_jas_glow_dragonkin_size	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.spotanim	high	stem luc2 wgs
+spotanim	2838	luc2_jas_glow_npc_size	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.spotanim	high	stem luc2 wgs
+spotanim	2821	luc2_movario_darts_proj	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.spotanim	high	stem luc2 wgs
+spotanim	2836	luc2_potion_tray_drop_spotanim_part_one	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.spotanim	high	stem luc2 wgs
+spotanim	2837	luc2_potion_tray_drop_spotanim_part_two	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.spotanim	high	stem luc2 wgs
+spotanim	2818	luc2_to_ash_spot_mage	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.spotanim	high	stem luc2 wgs
+spotanim	2820	luc2_to_ash_spot_mage_large	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.spotanim	high	stem luc2 wgs
+spotanim	2819	luc2_to_ash_spot_mage_small	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.spotanim	high	stem luc2 wgs
+spotanim	2846	luc2_undead_demon_fireball_impact_spot	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.spotanim	high	stem luc2 wgs
+spotanim	4033	luc2_undead_demon_shield_deplete_spot	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.spotanim	high	stem luc2 wgs
+spotanim	4032	luc2_undead_demon_shield_restore_spot_big	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.spotanim	high	stem luc2 wgs
+spotanim	1512	ma2_guthix_proj	minigames/minigame_magearena2	configs/magearena2.spotanim	medium	ma2 mage arena 2 stem
+spotanim	1513	ma2_guthix_proj_small	minigames/minigame_magearena2	configs/magearena2.spotanim	medium	ma2 mage arena 2 stem
+spotanim	1514	ma2_zamorak_proj	minigames/minigame_magearena2	configs/magearena2.spotanim	medium	ma2 mage arena 2 stem
+spotanim	3798	maggot_king_blood_ground_hit	quests/quest_sinsofthefather	configs/sinsofthefather.spotanim	medium	sibling maggot king records
+spotanim	3800	maggot_king_blood_ground_idle	quests/quest_sinsofthefather	configs/sinsofthefather.spotanim	medium	sibling maggot king records
+spotanim	3796	maggot_king_blood_projectile_big	quests/quest_sinsofthefather	configs/sinsofthefather.spotanim	medium	sibling maggot king records
+spotanim	3797	maggot_king_blood_projectile_small	quests/quest_sinsofthefather	configs/sinsofthefather.spotanim	medium	sibling maggot king records
+spotanim	3799	maggot_king_ground_despawn	quests/quest_sinsofthefather	configs/sinsofthefather.spotanim	medium	sibling maggot king records
+spotanim	2052	magic_spell_double_coil_impact_spotanim	quests/quest_landofthegoblins	configs/landofthegoblins.spotanim	medium	near lotg double coil
+spotanim	519	magictraining_light_door_opens	minigames/minigame_mta	configs/mta.spotanim	high	magic training arena
+spotanim	3025	mahjarrat_zemouregal_elias_bind_impactanim_01	quests/quest_curseofarrav	configs/curseofarrav.spotanim	medium	near coa mahjarrat spots
+spotanim	3026	mahjarrat_zemouregal_elias_bind_impactanim_02	quests/quest_curseofarrav	configs/curseofarrav.spotanim	medium	near coa mahjarrat spots
+spotanim	3984	maiden_lingering_blood_ne	minigames/minigame_tob	configs/tob.spotanim	high	tob maiden/nylocas
+spotanim	3983	maiden_lingering_blood_nw	minigames/minigame_tob	configs/tob.spotanim	high	tob maiden/nylocas
+spotanim	3982	maiden_lingering_blood_sw	minigames/minigame_tob	configs/tob.spotanim	high	tob maiden/nylocas
+spotanim	2371	makeover_changing_booth_appear	general	configs/misc.spotanim	low	makeover booth, no area
+spotanim	2372	makeover_changing_booth_idle	general	configs/misc.spotanim	low	makeover booth, no area
+spotanim	1453	marble_gargoyle_rangedstun_projectile	minigames/minigame_grotesque	configs/grotesque.spotanim	low	near gargboss grotesque
+spotanim	1852	mark_of_darkness_cast_spotanim	skill_magic	configs/magic.spotanim	high	arceuus spell, near magic
+spotanim	1886	mark_of_darkness_end_spotanim	skill_magic	configs/magic.spotanim	high	arceuus spell, near magic
+spotanim	1853	mark_of_darkness_hit_spotanim	skill_magic	configs/magic.spotanim	high	arceuus spell, near magic
+spotanim	1286	max_cape	general	configs/emote.spotanim	low	max cape fx
+spotanim	2541	misty_long	general	configs/misc.spotanim	low	misty smoke, near general
+spotanim	2960	mm_conveor_travel_aaa	minigames/minigame_mastering_mixology	configs/mastering_mixology.spotanim	medium	mm conveyor vials mixology
+spotanim	2962	mm_conveor_travel_aal	minigames/minigame_mastering_mixology	configs/mastering_mixology.spotanim	medium	mm conveyor vials mixology
+spotanim	2961	mm_conveor_travel_aam	minigames/minigame_mastering_mixology	configs/mastering_mixology.spotanim	medium	mm conveyor vials mixology
+spotanim	2964	mm_conveor_travel_lla	minigames/minigame_mastering_mixology	configs/mastering_mixology.spotanim	medium	mm conveyor vials mixology
+spotanim	2963	mm_conveor_travel_lll	minigames/minigame_mastering_mixology	configs/mastering_mixology.spotanim	medium	mm conveyor vials mixology
+spotanim	2965	mm_conveor_travel_llm	minigames/minigame_mastering_mixology	configs/mastering_mixology.spotanim	medium	mm conveyor vials mixology
+spotanim	2966	mm_conveor_travel_mal	minigames/minigame_mastering_mixology	configs/mastering_mixology.spotanim	medium	mm conveyor vials mixology
+spotanim	2958	mm_conveor_travel_mma	minigames/minigame_mastering_mixology	configs/mastering_mixology.spotanim	medium	mm conveyor vials mixology
+spotanim	2959	mm_conveor_travel_mml	minigames/minigame_mastering_mixology	configs/mastering_mixology.spotanim	medium	mm conveyor vials mixology
+spotanim	2957	mm_conveor_travel_mmm	minigames/minigame_mastering_mixology	configs/mastering_mixology.spotanim	medium	mm conveyor vials mixology
+spotanim	2956	mm_vial_travel	minigames/minigame_mastering_mixology	configs/mastering_mixology.spotanim	medium	mm conveyor vials mixology
+spotanim	1029	molanisk_giant_cave_bug_explode_spotanim	skill_slayer	configs/slayer.spotanim	low	molanisk slayer monster
+spotanim	1030	molanisk_jump_east_spotanim	skill_slayer	configs/slayer.spotanim	low	molanisk slayer monster
+spotanim	1032	molanisk_jump_north_spotanim	skill_slayer	configs/slayer.spotanim	low	molanisk slayer monster
+spotanim	1033	molanisk_jump_south_spotanim	skill_slayer	configs/slayer.spotanim	low	molanisk slayer monster
+spotanim	1031	molanisk_jump_west_spotanim	skill_slayer	configs/slayer.spotanim	low	molanisk slayer monster
+spotanim	570	mole_mud_splat_spotanim	bosses/boss_giantmole	configs/giantmole.spotanim	high	giant mole
+spotanim	207	monkey_hunting_run	quests/quest_monkeymadnessii	configs/monkeymadnessii.spotanim	medium	mm2 maniacal monkey anim
+spotanim	208	monkey_hunting_run_sans_tail	quests/quest_monkeymadnessii	configs/monkeymadnessii.spotanim	medium	mm2 maniacal monkey anim
+spotanim	2920	morrigans_javelin_projanim	skill_combat	configs/combat.spotanim	high	morrigan throwing weapons
+spotanim	2919	morrigans_javelin_spotanim	skill_combat	configs/combat.spotanim	high	morrigan throwing weapons
+spotanim	2922	morrigans_taxe_projanim	skill_combat	configs/combat.spotanim	high	morrigan throwing weapons
+spotanim	2921	morrigans_taxe_spotanim	skill_combat	configs/combat.spotanim	high	morrigan throwing weapons
+spotanim	426	mourning_stars	quests/quest_mourningsendpartii	configs/mourningsendpartii.spotanim	low	name mourning; id block tbwt
+spotanim	2293	muspah_range_impact	bosses/boss_muspah	configs/muspah.spotanim	high	stem muspah
+spotanim	1315	nechryael_spell_impact	skill_slayer	configs/slayer.spotanim	low	nechryael slayer monster
+spotanim	1314	nechryael_spell_travel	skill_slayer	configs/slayer.spotanim	low	nechryael slayer monster
+spotanim	632	neck_death_spot	quests/quest_soulsbane	configs/soulsbane.spotanim	medium	anim and near soulsbane
+spotanim	194	nezik_flamestrike_casting	skill_combat	configs/combat.spotanim	medium	strike spell casting
+spotanim	196	nezik_flamestrike_impact	skill_combat	configs/combat.spotanim	medium	strike spell casting
+spotanim	195	nezik_flamestrike_travel	skill_combat	configs/combat.spotanim	medium	strike spell casting
+spotanim	715	ntk_tele	minigames/minigame_pyramidplunder	configs/pyramidplunder.spotanim	low	anim in plunder
+spotanim	588	ogre_arrow_far_launch	quests/quest_recipefordisaster	configs/recipefordisaster.spotanim	medium	anim 100_ogre_arrow rfd
+spotanim	716	onion_spotanim	skill_crafting	configs/crafting.spotanim	low	dye spotanim, aggie dyes
+spotanim	1519	osb5_slash_5_spot	seasonal	configs/osrs_birthday.spotanim	low	osb birthday event stem
+spotanim	1520	osb5_slash_rs_spot	seasonal	configs/osrs_birthday.spotanim	low	osb birthday event stem
+spotanim	2	osb8_skillcape_banana_spotanim	seasonal	configs/osrs_birthday.spotanim	low	osb birthday event stem
+spotanim	307	pickaxe_summon_spotanim	quests/quest_hauntedmine	configs/hauntedmine.spotanim	medium	anim in hauntedmine
+spotanim	575	player_human_zygomite_spores_spotanim	areas/area_fossil_island	configs/fossil_island.spotanim	medium	fungicide spores anim fossil island
+spotanim	2297	poison_vial_launch	general	configs/projectile.spotanim	low	shared vial thrown anim
+spotanim	2384	poison_vial_launch_wight	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	dt2 wight attacks
+spotanim	2296	poison_vial_travel	general	configs/projectile.spotanim	low	shared vial thrown anim
+spotanim	2383	poison_vial_travel_wight	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	dt2 wight attacks
+spotanim	953	poisonbreath	general	configs/projectile.spotanim	medium	breath like firebreath general
+spotanim	5	portalend	general	configs/misc.spotanim	low	portal end anim
+spotanim	1412	premier_club_emote_spotanim_bronze	interface_emote	configs/interface_emote.spotanim	medium	premier club emote
+spotanim	1414	premier_club_emote_spotanim_gold	interface_emote	configs/interface_emote.spotanim	medium	premier club emote
+spotanim	1413	premier_club_emote_spotanim_silver	interface_emote	configs/interface_emote.spotanim	medium	premier club emote
+spotanim	2366	pride23_enamour_arrow	seasonal	configs/pride.spotanim	medium	pride 2023 event stem
+spotanim	2367	pride23_enamour_impact	seasonal	configs/pride.spotanim	medium	pride 2023 event stem
+spotanim	3548	profane_waters_curse_spotanim	sailing	configs/sailing.spotanim	high	sailing content stem
+spotanim	3549	profane_waters_orb_spotanim	sailing	configs/sailing.spotanim	high	sailing content stem
+spotanim	3550	profane_waters_splash_spotanim	sailing	configs/sailing.spotanim	high	sailing content stem
+spotanim	2445	proj_whisperer_01_magic_01	bosses/boss_dt2	configs/dt2.spotanim	medium	dt2 boss stem
+spotanim	2444	proj_whisperer_01_ranged_01	bosses/boss_dt2	configs/dt2.spotanim	medium	dt2 boss stem
+spotanim	2472	projanim_brain_01	bosses/boss_dt2	configs/dt2.spotanim	medium	dt2 boss stem
+spotanim	2473	projanim_brain_01_impact_01	bosses/boss_dt2	configs/dt2.spotanim	medium	dt2 boss stem
+spotanim	2474	projanim_brain_01_impact_02	bosses/boss_dt2	configs/dt2.spotanim	medium	dt2 boss stem
+spotanim	3513	projanim_kraken_magic01	minigames/minigame_kraken	configs/kraken.spotanim	medium	kraken boss
+spotanim	3514	projanim_kraken_magic02	minigames/minigame_kraken	configs/kraken.spotanim	medium	kraken boss
+spotanim	3515	projanim_kraken_magic03	minigames/minigame_kraken	configs/kraken.spotanim	medium	kraken boss
+spotanim	3511	projanim_monodon_attack02	sailing	configs/sailing.spotanim	high	sailing content stem
+spotanim	3512	projanim_monodon_attack02_impact	sailing	configs/sailing.spotanim	high	sailing content stem
+spotanim	2456	projanim_whisperer_egg_01_larvae_01	bosses/boss_dt2	configs/dt2.spotanim	medium	dt2 boss stem
+spotanim	2457	projanim_whisperer_ghost_spawn_01	bosses/boss_dt2	configs/dt2.spotanim	medium	dt2 boss stem
+spotanim	2458	projanim_whisperer_ghost_spawn_02	bosses/boss_dt2	configs/dt2.spotanim	medium	dt2 boss stem
+spotanim	2330	projectile_muspah_attack_explode_03	bosses/boss_muspah	configs/muspah.spotanim	high	stem muspah
+spotanim	2331	projectile_muspah_attack_explode_03_dark	bosses/boss_muspah	configs/muspah.spotanim	high	stem muspah
+spotanim	4029	projectile_muspah_attack_magic_01_small	bosses/boss_muspah	configs/muspah.spotanim	high	stem muspah
+spotanim	3006	pumpkin_beige_travel	seasonal	configs/halloween.spotanim	medium	pumpkin throw halloween
+spotanim	3011	pumpkin_darkgreen_travel	seasonal	configs/halloween.spotanim	medium	pumpkin throw halloween
+spotanim	3009	pumpkin_orange_travel	seasonal	configs/halloween.spotanim	medium	pumpkin throw halloween
+spotanim	3012	pumpkin_powdergrey_travel	seasonal	configs/halloween.spotanim	medium	pumpkin throw halloween
+spotanim	3010	pumpkin_red_travel	seasonal	configs/halloween.spotanim	medium	pumpkin throw halloween
+spotanim	3007	pumpkin_white_travel	seasonal	configs/halloween.spotanim	medium	pumpkin throw halloween
+spotanim	3008	pumpkin_yellow_travel	seasonal	configs/halloween.spotanim	medium	pumpkin throw halloween
+spotanim	2535	pursuer_magic_impact	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	dt2 wight attacks
+spotanim	2534	pursuer_magic_travel	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	dt2 wight attacks
+spotanim	2536	pursuer_magic_travel_short	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	dt2 wight attacks
+spotanim	407	pyramid_attack	minigames/minigame_pyramidplunder	configs/pyramidplunder.spotanim	low	pyramid plunder mummy
+spotanim	2065	pyramid_waterstrike_travel	minigames/minigame_pyramidplunder	configs/pyramidplunder.spotanim	low	pyramid plunder mummy
+spotanim	1167	qip_dragon_slayer_player_impact	quests/quest_dragon	configs/dragon.spotanim	high	stem qip_dragon_slayer
+spotanim	1166	qip_dragon_slayer_player_projanim	quests/quest_dragon	configs/dragon.spotanim	high	stem qip_dragon_slayer
+spotanim	1168	qip_dragon_slayer_player_releasing_charge	quests/quest_dragon	configs/dragon.spotanim	high	stem qip_dragon_slayer
+spotanim	1174	qip_obs_telescope_lens_fitting_spotanim	quests/quest_itgronigen	configs/itgronigen.spotanim	medium	observatory itgronigen
+spotanim	4453	rag2_appear_spotanim	quests/quest_ragandboneman	configs/ragandboneman.spotanim	medium	id block 4444-4466 rag2
+spotanim	4460	rag2_left_hand_proj	quests/quest_ragandboneman	configs/ragandboneman.spotanim	medium	id block 4444-4466 rag2
+spotanim	4459	rag2_right_hand_proj	quests/quest_ragandboneman	configs/ragandboneman.spotanim	medium	id block 4444-4466 rag2
+spotanim	2843	luc2_shattered_halberd_spotanim	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.spotanim	high	stem luc2 wgs
+spotanim	4458	rag2_skeletal_beast_magic_attack_impact_a	quests/quest_ragandboneman	configs/ragandboneman.spotanim	medium	id block 4444-4466 rag2
+spotanim	4456	rag2_skeletal_beast_magic_attack_projanim_a	quests/quest_ragandboneman	configs/ragandboneman.spotanim	medium	id block 4444-4466 rag2
+spotanim	4457	rag2_skeletal_beast_magic_attack_projanim_b	quests/quest_ragandboneman	configs/ragandboneman.spotanim	medium	id block 4444-4466 rag2
+spotanim	4454	rag2_skeletal_beast_magic_attack_spotanim_a	quests/quest_ragandboneman	configs/ragandboneman.spotanim	medium	id block 4444-4466 rag2
+spotanim	4455	rag2_skeletal_beast_magic_attack_spotanim_b	quests/quest_ragandboneman	configs/ragandboneman.spotanim	medium	id block 4444-4466 rag2
+spotanim	4461	rag2_tail_proj	quests/quest_ragandboneman	configs/ragandboneman.spotanim	medium	id block 4444-4466 rag2
+spotanim	4452	rag2_teleport_spotanim	quests/quest_ragandboneman	configs/ragandboneman.spotanim	medium	id block 4444-4466 rag2
+spotanim	717	redberry_spotanim	skill_crafting	configs/crafting.spotanim	low	dye spotanim, aggie dyes
+spotanim	2634	relics_executioner_attack_spotanim	seasonal	configs/league_4.spotanim	high	stem league4 relics
+spotanim	2618	relics_executioner_projanim_01	seasonal	configs/league_4.spotanim	high	stem league4 relics
+spotanim	438	retfirebreath_travel	skill_prayer	configs/prayer.spotanim	low	retribution near prayer
+spotanim	1454	revenant_magic_impact	areas/area_wilderness	configs/wilderness.spotanim	medium	revenants wilderness
+spotanim	1415	revenant_magic_travel	areas/area_wilderness	configs/wilderness.spotanim	medium	revenants wilderness
+spotanim	2035	revenant_superior_barrage_impact	areas/area_wilderness	configs/wilderness.spotanim	medium	revenants wilderness
+spotanim	2034	revenant_superior_special_2_impact	areas/area_wilderness	configs/wilderness.spotanim	medium	revenants wilderness
+spotanim	2033	revenant_superior_standard_attack	areas/area_wilderness	configs/wilderness.spotanim	medium	revenants wilderness
+spotanim	1451	rock_thrownhammer_launch	minigames/minigame_grotesque	configs/grotesque.spotanim	low	near gargboss grotesque
+spotanim	1452	rock_thrownhammer_travel	minigames/minigame_grotesque	configs/grotesque.spotanim	low	near gargboss grotesque
+spotanim	3480	rocko_customs_officer_throw_stew_spot	sailing	configs/sailing.spotanim	low	sailing id block
+spotanim	3477	rocko_ex_parrot_recharge_spot	sailing	configs/sailing.spotanim	low	sailing id block
+spotanim	3476	rocko_hoovered_seagull_spot	sailing	configs/sailing.spotanim	low	sailing id block
+spotanim	95	waterstrike_impact	skill_combat	configs/combat.spotanim	high	water strike dbrow
+spotanim	3474	rocko_player_dive_spot	sailing	configs/sailing.spotanim	low	sailing id block
+spotanim	3479	rocko_quill_spot	sailing	configs/sailing.spotanim	low	sailing id block
+spotanim	3478	rocko_seagull_freak_out_spot	sailing	configs/sailing.spotanim	low	sailing id block
+spotanim	3481	rocko_silt_spot	sailing	configs/sailing.spotanim	low	sailing id block
+spotanim	3475	rocko_smash_bottle_spot	sailing	configs/sailing.spotanim	low	sailing id block
+spotanim	1927	sp_attack_arrow_launch_faerdhinen_iorwerth	skill_combat	configs/combat.spotanim	high	weapon special
+spotanim	3482	rocko_wreckage_spot	sailing	configs/sailing.spotanim	low	sailing id block
+spotanim	3486	rosewood_blowpipe_special_travel	skill_combat	configs/combat.spotanim	medium	blowpipe special
+spotanim	669	royal_coal_lift_spotanim	quests/quest_royaltrouble	configs/royaltrouble.spotanim	high	stem royal royal trouble
+spotanim	670	royal_coal_lift_spotanim_reversed	quests/quest_royaltrouble	configs/royaltrouble.spotanim	high	stem royal royal trouble
+spotanim	673	royal_rock_fall_spotanim_east	quests/quest_royaltrouble	configs/royaltrouble.spotanim	high	stem royal royal trouble

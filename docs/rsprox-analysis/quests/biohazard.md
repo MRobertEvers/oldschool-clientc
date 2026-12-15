@@ -51,7 +51,7 @@ dialogue since; none of the recording's 203 pages matched the port. Beyond the t
 | Elena, every stage | area_ardougne_east/scripts/elena.rs2 |
 | the Chemist (lamps, quest, impling jars) | quest_biohazard/scripts/chemist.rs2 |
 | the six errand boys | quest_biohazard/scripts/errand_boys.rs2 |
-| the Varrock gate's search | areas/varrock/scripts/east_gate.rs2 |
+| the Varrock gate's search | areas/area_varrock/scripts/east_gate.rs2 |
 | Asyff's menu and the gown | quest_eaglepeak/scripts/asyff.rs2 |
 | Julie at the door, Julie, Guidor | quest_biohazard/scripts/guidors_wife.rs2, guidor.rs2 |
 | King Lathas, the scroll, the Underground Pass offer | area_ardougne_east/scripts/king_lathas.rs2; quests/scripts/questpoints.rs2 (quest_complete_1) |

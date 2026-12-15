@@ -214,7 +214,7 @@ Content written this stretch (all under `quest_whileguthixsleeps/`; the test leg
 | `wgs_betty.rs2` + hooks | Betty's five-option menu, the seed on the counter (varbit 1537 = 2, 3, 0), pink dye, rose lens, the beam, the enriched seed (35 to 38) | 1682 [2750..2842] |
 | `wgs_castle_talk.rs2` | Thaerisk/Idria/Akrisae topic menus (wiki, UNVERIFIED text; the recording shows only the menu), Silif's line | wiki transcript |
 
-Shared files touched for this (not WGS-owned): `areas/port_sarim/scripts/betty.rs2` (5 lines at the top of `betty_chat`),
+Shared files touched for this (not WGS-owned): `areas/area_port_sarim/scripts/betty.rs2` (5 lines at the top of `betty_chat`),
 `quests/quest_handinthesand/scripts/handsand_betty.rs2` (`handsand_counter_use` and `handsand_make_rose_lens` route to
 `~wgs_counter_use` / `~wgs_make_rose_lens` while WGS stage 35..38). `wgs.spawn` gained the McGrubor and castle shells.
 
@@ -245,7 +245,7 @@ through `~npc_contact_answer`; Smoggy's line), `interfaces/lunar_contact_npc.com
 `src/torirsserver/torirs_server_world.c` (IF_SCRIPT_TRIGGER route `lunar_contact_npc:scrolllayer`, crc 1563533850, "ii": rev 241's
 picker is built by clientscript 2094 and reports the contact id through script 9732; rev 226's static component clicks do not exist in our
 cache), `minigames/minigame_warriorsguild/configs/warriorsguild.constant` (the ground-floor stairs land on level 1, 1682 [3646]; the old
-constant said level 2), `areas/port_sarim/scripts/betty.rs2` and `handsand_betty.rs2` (round 1).
+constant said level 2), `areas/area_port_sarim/scripts/betty.rs2` and `handsand_betty.rs2` (round 1).
 
 Findings: (1) rev 241's NPC Contact entries are cc children of `lunar_contact_npc:scrolllayer` three sub-ids a contact in dbrow order (Turael 18,
 Cyrisus 48): the test presses `t.ui.widget("lunar_contact_npc:scrolllayer", 3 * index)`; (2) the tower's double door (2965,3339) cannot be

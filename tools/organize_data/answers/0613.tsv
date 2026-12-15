@@ -1,0 +1,256 @@
+type	id	name	home_folder	home_file	confidence	reason
+varc	201	varc_skillmulti_suggestedquantity	interface_skillmulti	configs/skillmulti.varc	high	skillmulti scripts
+varc	1260	varc_slayer_rewards_tab_last_opened	interface_slayer	configs/slayer_rewards.varc	high	slayer_rewards scripts; user folder
+varc	1166	varc_sliding_cipher_client_value	minigames/game_trail	configs/game_trail.varc	medium	cipher clue letter rail
+varc	81	varc_slotinfo_00	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	82	varc_slotinfo_01	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	83	varc_slotinfo_02	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	84	varc_slotinfo_03	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	85	varc_slotinfo_04	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	86	varc_slotinfo_05	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	87	varc_slotinfo_06	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	88	varc_slotinfo_07	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	89	varc_slotinfo_08	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	90	varc_slotinfo_09	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	91	varc_slotinfo_10	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	92	varc_slotinfo_11	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	93	varc_slotinfo_12	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	94	varc_slotinfo_13	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	95	varc_slotinfo_14	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	96	varc_slotinfo_15	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	97	varc_slotinfo_16	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	98	varc_slotinfo_17	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	99	varc_slotinfo_18	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	100	varc_slotinfo_19	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	101	varc_slotinfo_20	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	102	varc_slotinfo_21	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	104	varc_slotinfo_22	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	105	varc_slotinfo_23	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	106	varc_slotinfo_24	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	107	varc_slotinfo_25	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	108	varc_slotinfo_26	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	109	varc_slotinfo_27	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	1512	varc_slotinfo_00_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1513	varc_slotinfo_01_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1514	varc_slotinfo_02_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1515	varc_slotinfo_03_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1516	varc_slotinfo_04_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1517	varc_slotinfo_05_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1518	varc_slotinfo_06_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1519	varc_slotinfo_07_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1520	varc_slotinfo_08_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1521	varc_slotinfo_09_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1522	varc_slotinfo_10_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1523	varc_slotinfo_11_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1524	varc_slotinfo_12_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1525	varc_slotinfo_13_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1526	varc_slotinfo_14_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1527	varc_slotinfo_15_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1528	varc_slotinfo_16_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1529	varc_slotinfo_17_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1530	varc_slotinfo_18_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1531	varc_slotinfo_19_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1532	varc_slotinfo_20_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1533	varc_slotinfo_21_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1534	varc_slotinfo_22_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1535	varc_slotinfo_23_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1536	varc_slotinfo_24_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1537	varc_slotinfo_25_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1538	varc_slotinfo_26_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1539	varc_slotinfo_27_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	110	varc_slotinfo_other_00	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	111	varc_slotinfo_other_01	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	112	varc_slotinfo_other_02	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	113	varc_slotinfo_other_03	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	114	varc_slotinfo_other_04	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	115	varc_slotinfo_other_05	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	116	varc_slotinfo_other_06	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+obj	20639	poh_superior_garden_pool_restoration	skill_construction	configs/construction.obj	high	poh dbrow users; near
+varc	117	varc_slotinfo_other_07	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	118	varc_slotinfo_other_08	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	119	varc_slotinfo_other_09	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	120	varc_slotinfo_other_10	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	121	varc_slotinfo_other_11	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	122	varc_slotinfo_other_12	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	123	varc_slotinfo_other_13	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	124	varc_slotinfo_other_14	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	125	varc_slotinfo_other_15	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	126	varc_slotinfo_other_16	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	127	varc_slotinfo_other_17	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	128	varc_slotinfo_other_18	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	129	varc_slotinfo_other_19	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	130	varc_slotinfo_other_20	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	131	varc_slotinfo_other_21	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	132	varc_slotinfo_other_22	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	133	varc_slotinfo_other_23	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	134	varc_slotinfo_other_24	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	135	varc_slotinfo_other_25	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	136	varc_slotinfo_other_26	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	137	varc_slotinfo_other_27	interface_equipment	configs/quiver.varc	medium	ge_pricechecker slot info; user folder
+varc	1540	varc_slotinfo_other_00_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1541	varc_slotinfo_other_01_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1542	varc_slotinfo_other_02_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1543	varc_slotinfo_other_03_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1544	varc_slotinfo_other_04_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+obj	7441	hundred_frying_pan	skill_combat	configs/combat.obj	low	near hundred_ items in skill_combat
+varc	1545	varc_slotinfo_other_05_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1546	varc_slotinfo_other_06_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1547	varc_slotinfo_other_07_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1548	varc_slotinfo_other_08_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1549	varc_slotinfo_other_09_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1550	varc_slotinfo_other_10_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1551	varc_slotinfo_other_11_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1552	varc_slotinfo_other_12_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1553	varc_slotinfo_other_13_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1554	varc_slotinfo_other_14_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1555	varc_slotinfo_other_15_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1556	varc_slotinfo_other_16_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1557	varc_slotinfo_other_17_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1558	varc_slotinfo_other_18_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1559	varc_slotinfo_other_19_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1560	varc_slotinfo_other_20_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1561	varc_slotinfo_other_21_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1562	varc_slotinfo_other_22_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1563	varc_slotinfo_other_23_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1564	varc_slotinfo_other_24_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1565	varc_slotinfo_other_25_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1566	varc_slotinfo_other_26_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	1567	varc_slotinfo_other_27_long	interface_equipment	configs/quiver.varc	low	slotinfo family; trade tooltip scripts
+varc	989	varc_smithing_listening	skill_smithing	configs/smithing.varc	medium	smithing_init user
+varc	11	varc_snapshot_open	interface_chat	configs/chat.varc	medium	chatdefault input scripts
+varc	140	varc_snapshot_ignore	interface_chat	configs/chat.varc	low	report abuse chat snapshot
+varc	6	varc_snapshot_mute	interface_chat	configs/chat.varc	low	report abuse chat snapshot
+varc	224	varc_snapshot_real	interface_chat	configs/chat.varc	low	report abuse chat snapshot
+varc	228	varc_social_network_account	interface_account	configs/account.varc	medium	account inbox scripts
+varc	972	varc_speedrun_qj_lastscrollpos	interface_account	configs/account.varc	medium	account inbox scripts
+varc	948	varc_stat_boosts_hud_tooltip	interface_chrome	configs/chrome.varc	low	stat boosts hud; frame overlay
+varc	949	varc_stat_boosts_timer_tooltip	interface_chrome	configs/chrome.varc	low	stat boosts hud; frame overlay
+varc	393	varc_stored_spell	skill_magic	configs/magic_spells.varc	high	magic spellbook scripts
+varc	1357	varc_talent_tree_drag_delay	general	configs/talent_tree.varc	low	pact talent tree overlay; no folder
+varc	1355	varc_talent_tree_drag_focus_x	general	configs/talent_tree.varc	low	pact talent tree overlay; no folder
+varc	1356	varc_talent_tree_drag_focus_y	general	configs/talent_tree.varc	low	pact talent tree overlay; no folder
+varc	1354	varc_talent_tree_horizontal_scroll_pos	general	configs/talent_tree.varc	low	pact talent tree overlay; no folder
+varc	1358	varc_talent_tree_mobile_op_toggle	general	configs/talent_tree.varc	low	pact talent tree overlay; no folder
+varc	1350	varc_talent_tree_overlay_height	general	configs/talent_tree.varc	low	pact talent tree overlay; no folder
+varc	1349	varc_talent_tree_overlay_width	general	configs/talent_tree.varc	low	pact talent tree overlay; no folder
+varc	1347	varc_talent_tree_overlay_x	general	configs/talent_tree.varc	low	pact talent tree overlay; no folder
+varc	1348	varc_talent_tree_overlay_y	general	configs/talent_tree.varc	low	pact talent tree overlay; no folder
+varc	1346	varc_talent_tree_selected_node	general	configs/talent_tree.varc	low	pact talent tree overlay; no folder
+varc	1352	varc_talent_tree_selected_node_amount	general	configs/talent_tree.varc	low	pact talent tree overlay; no folder
+varc	1359	varc_talent_tree_showing_info_panel	general	configs/talent_tree.varc	low	pact talent tree overlay; no folder
+varc	1353	varc_talent_tree_vertical_scroll_pos	general	configs/talent_tree.varc	low	pact talent tree overlay; no folder
+varc	1351	varc_talent_tree_zoom_scalar	general	configs/talent_tree.varc	low	pact talent tree overlay; no folder
+varc	227	varc_telenexus_cost_panel_id	skill_construction	configs/construction.varc	high	telenexus scripts; user folder
+varc	1187	varc_teletab_scroll_pos	skill_construction	configs/construction.varc	low	teletab redraw; lectern tabs
+varc	1573	varc_tfa_client_name0	areas/area_guthixian_archive	configs/guthixian_archive.varc	high	tfa_ stem; user folder
+varc	1574	varc_tfa_client_name1	areas/area_guthixian_archive	configs/guthixian_archive.varc	high	tfa_ stem; user folder
+varc	1575	varc_tfa_client_name2	areas/area_guthixian_archive	configs/guthixian_archive.varc	high	tfa_ stem; user folder
+varc	1576	varc_tfa_client_name3	areas/area_guthixian_archive	configs/guthixian_archive.varc	high	tfa_ stem; user folder
+varc	1577	varc_tfa_client_name4	areas/area_guthixian_archive	configs/guthixian_archive.varc	high	tfa_ stem; user folder
+varc	1578	varc_tfa_client_name5	areas/area_guthixian_archive	configs/guthixian_archive.varc	high	tfa_ stem; user folder
+varc	1579	varc_tfa_client_name6	areas/area_guthixian_archive	configs/guthixian_archive.varc	high	tfa_ stem; user folder
+varc	1580	varc_tfa_client_name7	areas/area_guthixian_archive	configs/guthixian_archive.varc	high	tfa_ stem; user folder
+varc	1569	varc_tfa_client_nextrefresh	areas/area_guthixian_archive	configs/guthixian_archive.varc	high	tfa_ stem; user folder
+varc	1570	varc_tfa_partylist_scrollpos	areas/area_guthixian_archive	configs/guthixian_archive.varc	high	tfa_ stem; user folder
+varc	1572	varc_tfa_raid_summary_tooltip	areas/area_guthixian_archive	configs/guthixian_archive.varc	high	tfa_ stem; user folder
+varc	1583	varc_tfa_stats_all_selected_category	areas/area_guthixian_archive	configs/guthixian_archive.varc	high	tfa_ stem; user folder
+varc	1581	varc_tfa_stats_in_active_raid	areas/area_guthixian_archive	configs/guthixian_archive.varc	high	tfa_ stem; user folder
+varc	1585	varc_tfa_stats_party_stats_table_id	areas/area_guthixian_archive	configs/guthixian_archive.varc	high	tfa_ stem; user folder
+varc	1584	varc_tfa_stats_party_times_table_id	areas/area_guthixian_archive	configs/guthixian_archive.varc	high	tfa_ stem; user folder
+varc	1582	varc_tfa_stats_tab	areas/area_guthixian_archive	configs/guthixian_archive.varc	high	tfa_ stem; user folder
+varc	1587	varc_tfa_stats_target_height	areas/area_guthixian_archive	configs/guthixian_archive.varc	high	tfa_ stem; user folder
+varc	1586	varc_tfa_stats_target_width	areas/area_guthixian_archive	configs/guthixian_archive.varc	high	tfa_ stem; user folder
+varc	1571	varc_tfa_summary_scrollpos	areas/area_guthixian_archive	configs/guthixian_archive.varc	high	tfa_ stem; user folder
+varc	1081	varc_toa_client_nextrefresh	minigames/minigame_toa	configs/toa.varc	high	toa_ stem; user folder
+varc	1086	varc_toa_invocations_layout_rewards_hidden	minigames/minigame_toa	configs/toa.varc	high	toa_ stem; user folder
+varc	1083	varc_toa_invocations_scrollpos	minigames/minigame_toa	configs/toa.varc	high	toa_ stem; user folder
+varc	1082	varc_toa_partylist_scrollpos	minigames/minigame_toa	configs/toa.varc	high	toa_ stem; user folder
+varc	1085	varc_toa_raid_summary_tooltip	minigames/minigame_toa	configs/toa.varc	high	toa_ stem; user folder
+varc	1084	varc_toa_summary_scrollpos	minigames/minigame_toa	configs/toa.varc	high	toa_ stem; user folder
+varc	220	varc_tob_client_lastprogress	minigames/minigame_tob	configs/tob.varc	high	tob_ stem; user folder
+varc	219	varc_tob_client_nextrefresh	minigames/minigame_tob	configs/tob.varc	high	tob_ stem; user folder
+varc	2	varc_tooltip_built	interface_chrome	configs/chrome.varc	medium	shared tooltip state; frame
+varc	1	varc_tooltip_time	interface_chrome	configs/chrome.varc	medium	shared tooltip state; frame
+varc	1275	varc_toplevel_floater_default_height	interface_chrome	configs/chrome.varc	high	toplevel scripts; client frame
+varc	1274	varc_toplevel_floater_default_width	interface_chrome	configs/chrome.varc	high	toplevel scripts; client frame
+varc	1273	varc_toplevel_floater_min_height	interface_chrome	configs/chrome.varc	high	toplevel scripts; client frame
+varc	1272	varc_toplevel_floater_min_width	interface_chrome	configs/chrome.varc	high	toplevel scripts; client frame
+varc	172	varc_toplevel_mainmodal_bg_colour	interface_chrome	configs/chrome.varc	high	toplevel scripts; client frame
+varc	173	varc_toplevel_mainmodal_bg_trans	interface_chrome	configs/chrome.varc	high	toplevel scripts; client frame
+varc	171	varc_toplevel_panel	interface_chrome	configs/chrome.varc	high	toplevel scripts; client frame
+varc	12	varc_trade_slot_0_changed	general	configs/trade.varc	low	trade window slot clocks; no folder
+varc	22	varc_trade_slot_10_changed	general	configs/trade.varc	low	trade window slot clocks; no folder
+varc	23	varc_trade_slot_11_changed	general	configs/trade.varc	low	trade window slot clocks; no folder
+varc	24	varc_trade_slot_12_changed	general	configs/trade.varc	low	trade window slot clocks; no folder
+varc	25	varc_trade_slot_13_changed	general	configs/trade.varc	low	trade window slot clocks; no folder
+varc	26	varc_trade_slot_14_changed	general	configs/trade.varc	low	trade window slot clocks; no folder
+varc	27	varc_trade_slot_15_changed	general	configs/trade.varc	low	trade window slot clocks; no folder
+varc	28	varc_trade_slot_16_changed	general	configs/trade.varc	low	trade window slot clocks; no folder
+varc	29	varc_trade_slot_17_changed	general	configs/trade.varc	low	trade window slot clocks; no folder
+varc	30	varc_trade_slot_18_changed	general	configs/trade.varc	low	trade window slot clocks; no folder
+varc	31	varc_trade_slot_19_changed	general	configs/trade.varc	low	trade window slot clocks; no folder
+varc	13	varc_trade_slot_1_changed	general	configs/trade.varc	low	trade window slot clocks; no folder
+varc	32	varc_trade_slot_20_changed	general	configs/trade.varc	low	trade window slot clocks; no folder
+obj	19453	placeholder_1dosemagicess	skill_herblore	configs/herblore.obj	high	placeholder of herblore potion
+varc	33	varc_trade_slot_21_changed	general	configs/trade.varc	low	trade window slot clocks; no folder
+varc	34	varc_trade_slot_22_changed	general	configs/trade.varc	low	trade window slot clocks; no folder
+varc	35	varc_trade_slot_23_changed	general	configs/trade.varc	low	trade window slot clocks; no folder
+varc	36	varc_trade_slot_24_changed	general	configs/trade.varc	low	trade window slot clocks; no folder
+varc	37	varc_trade_slot_25_changed	general	configs/trade.varc	low	trade window slot clocks; no folder
+npc	10886	arceuus_thrall_zombie_greater	skill_magic	configs/thrall.npc	medium	thrall spell script; near arceuus
+varc	38	varc_trade_slot_26_changed	general	configs/trade.varc	low	trade window slot clocks; no folder
+varc	39	varc_trade_slot_27_changed	general	configs/trade.varc	low	trade window slot clocks; no folder
+varc	14	varc_trade_slot_2_changed	general	configs/trade.varc	low	trade window slot clocks; no folder
+varc	15	varc_trade_slot_3_changed	general	configs/trade.varc	low	trade window slot clocks; no folder
+varc	16	varc_trade_slot_4_changed	general	configs/trade.varc	low	trade window slot clocks; no folder
+varc	17	varc_trade_slot_5_changed	general	configs/trade.varc	low	trade window slot clocks; no folder
+varc	18	varc_trade_slot_6_changed	general	configs/trade.varc	low	trade window slot clocks; no folder
+varc	19	varc_trade_slot_7_changed	general	configs/trade.varc	low	trade window slot clocks; no folder
+varc	20	varc_trade_slot_8_changed	general	configs/trade.varc	low	trade window slot clocks; no folder
+varc	21	varc_trade_slot_9_changed	general	configs/trade.varc	low	trade window slot clocks; no folder
+varc	1596	varc_tutorial_name_input_listening	tutorial	configs/tutorial.varc	medium	tutorial name input; user folder
+varc	380	varc_vikingexile_puzzle_attempts_check	quests/quest_fremennikexiles	configs/fremennikexiles.varc	medium	vikingexile puzzle script
+varc	1078	varc_worldmap_clue	interface_chrome	configs/chrome.varc	low	worldmap window; no folder
+varc	401	varc_worldmap_gravestone	interface_chrome	configs/chrome.varc	low	worldmap window; no folder
+varc	189	varc_worldmap_intermaplink	interface_chrome	configs/chrome.varc	low	worldmap window; no folder
+varc	192	varc_worldmap_minusheight	interface_chrome	configs/chrome.varc	low	worldmap window; no folder
+varc	191	varc_worldmap_minuswidth	interface_chrome	configs/chrome.varc	low	worldmap window; no folder
+varc	190	varc_worldmap_searching	interface_chrome	configs/chrome.varc	low	worldmap window; no folder
+varc	193	varc_worldmap_x	interface_chrome	configs/chrome.varc	low	worldmap window; no folder
+varc	194	varc_worldmap_y	interface_chrome	configs/chrome.varc	low	worldmap window; no folder
+varc	188	varc_worldmap_youarehere	interface_chrome	configs/chrome.varc	low	worldmap window; no folder
+varc	69	varc_worldswitcher_scrollpos	interface_logout	configs/logout.varc	low	world switcher panel
+npc	2625	canafis_woman5	areas/area_canifis	configs/canafis_citizen.npc	high	canafis_citizen script; near
+varc	1157	varc_worldswitcher_search_00	interface_logout	configs/logout.varc	low	worldswitcher family; str8 scripts
+varc	1158	varc_worldswitcher_search_01	interface_logout	configs/logout.varc	low	worldswitcher family; str8 scripts
+varc	1159	varc_worldswitcher_search_02	interface_logout	configs/logout.varc	low	worldswitcher family; str8 scripts
+varc	1160	varc_worldswitcher_search_03	interface_logout	configs/logout.varc	low	worldswitcher family; str8 scripts
+varc	1161	varc_worldswitcher_search_04	interface_logout	configs/logout.varc	low	worldswitcher family; str8 scripts
+varc	1162	varc_worldswitcher_search_06	interface_logout	configs/logout.varc	low	worldswitcher family; str8 scripts
+varc	1163	varc_worldswitcher_search_07	interface_logout	configs/logout.varc	low	worldswitcher family; str8 scripts
+varc	207	varc_xpdrops_fake_0	interface_chrome	configs/xpdrops.varc	low	xpdrops_fake name; reused scratch
+varc	208	varc_xpdrops_fake_1	interface_chrome	configs/xpdrops.varc	low	xpdrops_fake name; reused scratch
+varc	209	varc_xpdrops_fake_2	interface_chrome	configs/xpdrops.varc	low	xpdrops_fake name; reused scratch
+varc	210	varc_xpdrops_fake_3	interface_chrome	configs/xpdrops.varc	low	xpdrops_fake name; reused scratch
+varc	211	varc_xpdrops_fake_4	interface_chrome	configs/xpdrops.varc	low	xpdrops_fake name; reused scratch
+varc	212	varc_xpdrops_fake_5	interface_chrome	configs/xpdrops.varc	low	xpdrops_fake name; reused scratch
+varc	213	varc_xpdrops_fake_6	interface_chrome	configs/xpdrops.varc	low	xpdrops_fake name; reused scratch
+varc	953	varc_xpdrops_fake_skill_0	interface_chrome	configs/xpdrops.varc	high	xpdrops scripts; xpdrops.varp
+varc	954	varc_xpdrops_fake_skill_1	interface_chrome	configs/xpdrops.varc	high	xpdrops scripts; xpdrops.varp
+varc	955	varc_xpdrops_fake_skill_2	interface_chrome	configs/xpdrops.varc	high	xpdrops scripts; xpdrops.varp
+varc	956	varc_xpdrops_fake_skill_3	interface_chrome	configs/xpdrops.varc	high	xpdrops scripts; xpdrops.varp
+varc	957	varc_xpdrops_fake_skill_4	interface_chrome	configs/xpdrops.varc	high	xpdrops scripts; xpdrops.varp
+varc	958	varc_xpdrops_fake_skill_5	interface_chrome	configs/xpdrops.varc	high	xpdrops scripts; xpdrops.varp
+varc	959	varc_xpdrops_fake_skill_6	interface_chrome	configs/xpdrops.varc	high	xpdrops scripts; xpdrops.varp
+varc	960	varc_xpdrops_fake_xp_0	interface_chrome	configs/xpdrops.varc	high	xpdrops scripts; xpdrops.varp
+varc	961	varc_xpdrops_fake_xp_1	interface_chrome	configs/xpdrops.varc	high	xpdrops scripts; xpdrops.varp
+varc	962	varc_xpdrops_fake_xp_2	interface_chrome	configs/xpdrops.varc	high	xpdrops scripts; xpdrops.varp
+varc	963	varc_xpdrops_fake_xp_3	interface_chrome	configs/xpdrops.varc	high	xpdrops scripts; xpdrops.varp
+varc	964	varc_xpdrops_fake_xp_4	interface_chrome	configs/xpdrops.varc	high	xpdrops scripts; xpdrops.varp
+varc	965	varc_xpdrops_fake_xp_5	interface_chrome	configs/xpdrops.varc	high	xpdrops scripts; xpdrops.varp
+varc	966	varc_xpdrops_fake_xp_6	interface_chrome	configs/xpdrops.varc	high	xpdrops scripts; xpdrops.varp
+varc	76	varc_xpdrops_firstinit	interface_chrome	configs/xpdrops.varc	high	xpdrops scripts; xpdrops.varp
+obj	22279	cert_blue_dhide_shield	skill_combat	configs/combat.obj	high	cert of blue dhide shield
+varc	72	varc_xpdrops_lastskill	interface_chrome	configs/xpdrops.varc	high	xpdrops scripts; xpdrops.varp
+varc	70	varc_xpdrops_nextlayer	interface_chrome	configs/xpdrops.varc	high	xpdrops scripts; xpdrops.varp
+varc	71	varc_xpdrops_queue	interface_chrome	configs/xpdrops.varc	high	xpdrops scripts; xpdrops.varp

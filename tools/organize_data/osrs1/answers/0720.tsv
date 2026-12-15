@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	11118	loc_11118	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh; placed desert 49_45
+loc	11119	loc_11119	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh; placed desert 49_45
+loc	11120	loc_11120	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh; placed desert 49_45
+loc	11121	loc_11121	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh; placed desert 49_45
+loc	11122	loc_11122	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh; placed desert 49_45
+loc	11123	loc_11123	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh; placed desert 49_45
+loc	11124	loc_11124	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11125	loc_11125	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11126	loc_11126	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11127	loc_11127	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11128	loc_11128	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11129	loc_11129	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11130	loc_11130	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11131	loc_11131	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11132	loc_11132	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11133	loc_11133	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11134	loc_11134	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11135	loc_11135	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11136	loc_11136	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11137	loc_11137	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11138	loc_11138	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11139	loc_11139	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11140	loc_11140	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11142	loc_11142	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11143	loc_11143	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11144	loc_11144	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11145	loc_11145	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11146	loc_11146	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11147	loc_11147	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11148	loc_11148	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11149	loc_11149	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11150	loc_11150	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11154	loc_11154	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11155	loc_11155	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11156	loc_11156	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11158	loc_11158	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11159	loc_11159	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11160	loc_11160	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11161	loc_11161	quests/quest_enakhraslament	configs/enakhraslament.loc	medium	near enakh ids; square 48_145
+loc	11166	loc_11166	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11167	loc_11167	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11168	loc_11168	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11169	loc_11169	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11170	loc_11170	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11171	loc_11171	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11172	loc_11172	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11173	loc_11173	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11174	loc_11174	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11175	loc_11175	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11176	loc_11176	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11177	loc_11177	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11178	loc_11178	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11179	loc_11179	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11180	loc_11180	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11181	loc_11181	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11182	loc_11182	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11183	loc_11183	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11184	loc_11184	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11185	loc_11185	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11186	loc_11186	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11187	loc_11187	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11188	loc_11188	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11189	loc_11189	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11190	loc_11190	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11191	loc_11191	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11192	loc_11192	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11193	loc_11193	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11194	loc_11194	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11195	loc_11195	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11213	loc_11213	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11218	loc_11218	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11221	loc_11221	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11222	loc_11222	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11223	loc_11223	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11224	loc_11224	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11225	loc_11225	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11226	loc_11226	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11227	loc_11227	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11230	loc_11230	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11233	loc_11233	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11237	loc_11237	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11241	loc_11241	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11242	loc_11242	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11250	loc_11250	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11251	loc_11251	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11252	loc_11252	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11253	loc_11253	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11255	loc_11255	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11257	loc_11257	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11258	loc_11258	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11259	loc_11259	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11260	loc_11260	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11261	loc_11261	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11262	loc_11262	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11263	loc_11263	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11264	loc_11264	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11266	loc_11266	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11268	loc_11268	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11269	loc_11269	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11270	loc_11270	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11275	loc_11275	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11284	loc_11284	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11285	loc_11285	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11288	loc_11288	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11295	loc_11295	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11296	loc_11296	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11321	loc_11321	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11325	loc_11325	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11326	loc_11326	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11327	loc_11327	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11328	loc_11328	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11329	loc_11329	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11334	loc_11334	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11340	loc_11340	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11345	loc_11345	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11346	loc_11346	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11347	loc_11347	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11348	loc_11348	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11349	loc_11349	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11350	loc_11350	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11351	loc_11351	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11352	loc_11352	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11353	loc_11353	quests/quest_cabinfever	configs/cabinfever.loc	high	near fever ids; ship squares 28_75
+loc	11355	loc_11355	quests/quest_haunted	configs/quest_haunted.loc	medium	killerwatt portal; near haunted
+loc	11359	loc_11359	quests/quest_haunted	configs/quest_haunted.loc	medium	killerwatt portal; near haunted
+loc	11361	loc_11361	skill_cooking	configs/skill_cooking.loc	low	spit with raw food; near cooking
+loc	11362	loc_11362	skill_cooking	configs/skill_cooking.loc	low	spit with raw food; near cooking
+loc	11363	loc_11363	skill_cooking	configs/skill_cooking.loc	low	spit with raw food; near cooking
+loc	11364	loc_11364	quests/quest_dreammentor	configs/dreammentor.loc	low	pillars Light, 30_78; near dreammentor
+loc	11365	loc_11365	quests/quest_dreammentor	configs/dreammentor.loc	low	pillars Light, 30_78; near dreammentor
+loc	11366	loc_11366	quests/quest_dreammentor	configs/dreammentor.loc	low	pillars Light, 30_78; near dreammentor
+loc	11367	loc_11367	quests/quest_dreammentor	configs/dreammentor.loc	low	pillars Light, 30_78; near dreammentor
+loc	11368	loc_11368	quests/quest_dreammentor	configs/dreammentor.loc	low	pillars Light, 30_78; near dreammentor
+loc	11369	loc_11369	quests/quest_dreammentor	configs/dreammentor.loc	low	pillars Light, 30_78; near dreammentor
+loc	11370	loc_11370	quests/quest_dreammentor	configs/dreammentor.loc	low	pillars Light, 30_78; near dreammentor
+loc	11371	loc_11371	quests/quest_dreammentor	configs/dreammentor.loc	low	pillars Light, 30_78; near dreammentor
+loc	11372	loc_11372	quests/quest_dreammentor	configs/dreammentor.loc	low	pillars Light, 30_78; near dreammentor
+loc	11373	loc_11373	quests/quest_dreammentor	configs/dreammentor.loc	low	pillars Light, 30_78; near dreammentor
+loc	11374	loc_11374	quests/quest_dreammentor	configs/dreammentor.loc	low	pillars Light, 30_78; near dreammentor
+loc	11375	loc_11375	quests/quest_dreammentor	configs/dreammentor.loc	low	pillars Light, 30_78; near dreammentor
+loc	11376	loc_11376	quests/quest_dreammentor	configs/dreammentor.loc	low	pillars Light, 30_78; near dreammentor
+loc	11377	loc_11377	quests/quest_dreammentor	configs/dreammentor.loc	low	pillars Light, 30_78; near dreammentor
+loc	11378	loc_11378	quests/quest_dreammentor	configs/dreammentor.loc	low	pillars Light, 30_78; near dreammentor
+loc	11381	loc_11381	quests/quest_dreammentor	configs/dreammentor.loc	low	pillars Light, 30_78; near dreammentor
+loc	11384	loc_11384	quests/quest_dreammentor	configs/dreammentor.loc	low	pillars Light, 30_78; near dreammentor
+loc	11385	loc_11385	quests/quest_dreammentor	configs/dreammentor.loc	low	pillars Light, 30_78; near dreammentor
+loc	11387	loc_11387	quests/quest_dreammentor	configs/dreammentor.loc	low	pillars Light, 30_78; near dreammentor
+loc	11388	loc_11388	quests/quest_dreammentor	configs/dreammentor.loc	low	pillars Light, 30_78; near dreammentor
+loc	11390	loc_11390	quests/quest_dreammentor	configs/dreammentor.loc	low	pillars Light, 30_78; near dreammentor
+loc	11391	loc_11391	quests/quest_dreammentor	configs/dreammentor.loc	low	pillars Light, 30_78; near dreammentor
+loc	11393	loc_11393	quests/quest_dreammentor	configs/dreammentor.loc	low	pillars Light, 30_78; near dreammentor
+loc	11394	loc_11394	quests/quest_dreammentor	configs/dreammentor.loc	low	pillars Light, 30_78; near dreammentor
+loc	11397	loc_11397	quests/quest_dreammentor	configs/dreammentor.loc	low	pillars Light, 30_78; near dreammentor
+loc	11407	loc_11407	areas/area_combat_training	configs/combat_training.loc	medium	placed combat_training
+loc	11408	loc_11408	areas/area_combat_training	configs/combat_training.loc	medium	placed combat_training
+loc	11419	loc_11419	quests/quest_elena	configs/elena.loc	low	near elena ids
+loc	11420	loc_11420	quests/quest_elena	configs/elena.loc	low	near elena ids
+loc	11421	loc_11421	quests/quest_elena	configs/elena.loc	low	near elena ids
+loc	11422	loc_11422	quests/quest_elena	configs/elena.loc	low	near elena ids
+loc	11424	loc_11424	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11425	loc_11425	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11426	loc_11426	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11427	loc_11427	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11428	loc_11428	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11429	loc_11429	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11430	loc_11430	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11431	loc_11431	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11432	loc_11432	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11433	loc_11433	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11434	loc_11434	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11435	loc_11435	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11436	loc_11436	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11437	loc_11437	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11438	loc_11438	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11439	loc_11439	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11440	loc_11440	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11442	loc_11442	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11443	loc_11443	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11444	loc_11444	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11463	loc_11463	quests/quest_haunted	configs/quest_haunted.loc	medium	placed draynor manor; near haunted
+loc	11464	loc_11464	quests/quest_haunted	configs/quest_haunted.loc	medium	placed draynor manor; near haunted
+loc	11465	loc_11465	quests/quest_haunted	configs/quest_haunted.loc	medium	placed draynor manor; near haunted
+loc	11466	loc_11466	quests/quest_haunted	configs/quest_haunted.loc	medium	placed draynor manor; near haunted
+loc	11467	loc_11467	quests/quest_haunted	configs/quest_haunted.loc	medium	placed draynor manor; near haunted
+loc	11474	loc_11474	quests/quest_vampire	configs/vampire.loc	low	near vampire ids; draynor first
+loc	11475	loc_11475	quests/quest_vampire	configs/vampire.loc	low	near vampire ids; draynor first
+loc	11476	loc_11476	quests/quest_vampire	configs/vampire.loc	low	near vampire ids; draynor first
+loc	11477	loc_11477	quests/quest_vampire	configs/vampire.loc	low	near vampire ids; draynor first
+loc	11478	loc_11478	quests/quest_vampire	configs/vampire.loc	low	near vampire ids; draynor first
+loc	11479	loc_11479	quests/quest_vampire	configs/vampire.loc	low	near vampire ids; draynor first
+loc	11480	loc_11480	quests/quest_vampire	configs/vampire.loc	low	near vampire ids; draynor first
+loc	11481	loc_11481	quests/quest_vampire	configs/vampire.loc	low	near vampire ids; draynor first
+loc	11482	loc_11482	quests/quest_vampire	configs/vampire.loc	low	near vampire ids; draynor first
+loc	11505	loc_11505	areas/draynor	configs/draynor.loc	medium	placed draynor; near draynor
+loc	11506	loc_11506	areas/draynor	configs/draynor.loc	medium	placed draynor; near draynor
+loc	11507	loc_11507	areas/draynor	configs/draynor.loc	medium	placed draynor; near draynor
+loc	11508	loc_11508	areas/draynor	configs/draynor.loc	medium	placed draynor; near draynor
+loc	11509	loc_11509	areas/draynor	configs/draynor.loc	medium	placed draynor; near draynor
+loc	11512	loc_11512	areas/draynor	configs/draynor.loc	medium	placed draynor; near draynor
+loc	11513	loc_11513	areas/draynor	configs/draynor.loc	medium	placed draynor; near draynor
+loc	11515	loc_11515	areas/draynor	configs/draynor.loc	medium	placed draynor; near draynor
+loc	11516	loc_11516	areas/draynor	configs/draynor.loc	medium	placed draynor; near draynor
+loc	11517	loc_11517	areas/draynor	configs/draynor.loc	medium	placed draynor; near draynor
+loc	11518	loc_11518	areas/draynor	configs/draynor.loc	medium	placed draynor; near draynor
+loc	11519	loc_11519	areas/draynor	configs/draynor.loc	medium	placed draynor; near draynor
+loc	11521	loc_11521	areas/draynor	configs/draynor.loc	medium	placed draynor; near draynor
+loc	11528	loc_11528	areas/draynor	configs/draynor.loc	medium	placed draynor; near draynor
+loc	11529	loc_11529	areas/draynor	configs/draynor.loc	medium	placed draynor; near draynor
+loc	11530	loc_11530	areas/draynor	configs/draynor.loc	medium	placed draynor; near draynor
+loc	11531	loc_11531	areas/draynor	configs/draynor.loc	medium	placed draynor; near draynor
+loc	11532	loc_11532	areas/draynor	configs/draynor.loc	medium	placed draynor; near draynor
+loc	11533	loc_11533	areas/draynor	configs/draynor.loc	medium	placed draynor; near draynor
+loc	11536	loc_11536	areas/draynor	configs/draynor.loc	medium	placed draynor; near draynor
+loc	11537	loc_11537	areas/draynor	configs/draynor.loc	medium	placed draynor; near draynor
+loc	11539	loc_11539	areas/draynor	configs/draynor.loc	medium	placed draynor; near draynor
+loc	11540	loc_11540	areas/draynor	configs/draynor.loc	medium	placed draynor; near draynor
+loc	11541	loc_11541	areas/draynor	configs/draynor.loc	medium	placed draynor; near draynor
+loc	11542	loc_11542	areas/draynor	configs/draynor.loc	medium	placed draynor; near draynor
+loc	11556	loc_11556	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11557	loc_11557	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
+loc	11558	loc_11558	areas/area_barbarian_outpost	configs/barbarian_outpost.loc	medium	placed 39_55 barbarian outpost high
+loc	11559	loc_11559	areas/area_barbarian_outpost	configs/barbarian_outpost.loc	medium	placed 39_55 barbarian outpost high
+loc	11560	loc_11560	areas/barbarian_village	configs/barbarian_village.loc	medium	placed 48_53; near barbarian_village
+loc	11561	loc_11561	areas/barbarian_village	configs/barbarian_village.loc	medium	placed 48_53; near barbarian_village
+loc	11562	loc_11562	areas/area_barbarian_outpost	configs/barbarian_outpost.loc	medium	placed 39_55 barbarian outpost high
+loc	11563	loc_11563	areas/area_barbarian_outpost	configs/barbarian_outpost.loc	medium	placed 39_55 barbarian outpost high
+loc	11564	loc_11564	areas/area_barbarian_outpost	configs/barbarian_outpost.loc	medium	placed 39_55 barbarian outpost high
+loc	11565	loc_11565	areas/area_barbarian_outpost	configs/barbarian_outpost.loc	medium	placed 39_55 barbarian outpost high
+loc	11566	loc_11566	areas/area_barbarian_outpost	configs/barbarian_outpost.loc	medium	placed 39_55 barbarian outpost high
+loc	11567	loc_11567	areas/area_barbarian_outpost	configs/barbarian_outpost.loc	medium	placed 39_55 barbarian outpost high
+loc	11568	loc_11568	areas/area_barbarian_outpost	configs/barbarian_outpost.loc	medium	placed 39_55 barbarian outpost high
+loc	11569	loc_11569	areas/area_barbarian_outpost	configs/barbarian_outpost.loc	medium	placed 39_55 barbarian outpost high
+loc	11573	loc_11573	areas/area_barbarian_outpost	configs/barbarian_outpost.loc	medium	placed 39_55 barbarian outpost high
+loc	11577	loc_11577	areas/area_barbarian_outpost	configs/barbarian_outpost.loc	medium	placed 39_55 barbarian outpost high
+loc	11578	loc_11578	areas/area_barbarian_outpost	configs/barbarian_outpost.loc	medium	placed 39_55 barbarian outpost high
+loc	11579	loc_11579	areas/area_barbarian_outpost	configs/barbarian_outpost.loc	medium	placed 39_55 barbarian outpost high
+loc	11580	loc_11580	areas/area_barbarian_outpost	configs/barbarian_outpost.loc	medium	placed 39_55 barbarian outpost high
+loc	11581	loc_11581	areas/area_barbarian_outpost	configs/barbarian_outpost.loc	medium	placed 39_55 barbarian outpost high
+loc	11582	loc_11582	areas/area_barbarian_outpost	configs/barbarian_outpost.loc	medium	placed 39_55 barbarian outpost high
+loc	11583	loc_11583	areas/area_barbarian_outpost	configs/barbarian_outpost.loc	medium	placed 39_55 barbarian outpost high
+loc	11584	loc_11584	areas/area_barbarian_outpost	configs/barbarian_outpost.loc	medium	placed 39_55 barbarian outpost high
+loc	11585	loc_11585	areas/barbarian_village	configs/barbarian_village.loc	medium	placed 48_53; near barbarian_village
+loc	11586	loc_11586	areas/area_barbarian_outpost	configs/barbarian_outpost.loc	medium	placed 39_55 barbarian outpost high
+loc	11587	loc_11587	areas/barbarian_village	configs/barbarian_village.loc	medium	placed 48_53; near barbarian_village
+loc	11588	loc_11588	areas/barbarian_village	configs/barbarian_village.loc	medium	placed 48_53; near barbarian_village
+loc	11591	loc_11591	areas/barbarian_village	configs/barbarian_village.loc	medium	placed 48_53; near barbarian_village
+loc	11592	loc_11592	areas/barbarian_village	configs/barbarian_village.loc	medium	placed 48_53; near barbarian_village
+loc	11593	loc_11593	areas/barbarian_village	configs/barbarian_village.loc	medium	placed 48_53; near barbarian_village
+loc	11594	loc_11594	areas/barbarian_village	configs/barbarian_village.loc	medium	placed 48_53; near barbarian_village
+loc	11595	loc_11595	areas/barbarian_village	configs/barbarian_village.loc	medium	placed 48_53; near barbarian_village

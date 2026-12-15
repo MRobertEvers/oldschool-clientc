@@ -122,7 +122,7 @@ Mandatory external owners:
 | Path / subsystem | Relationship | Audit result / required ownership |
 | --- | --- | --- |
 | `quest_makingfriendswithmyarm/scripts/makingfriendswithmyarm.rs2` | Shared Wise Old Man dispatcher | Swan Song wins first, Garden second, then RFD/My Arm; first-match returns can hide simultaneously valid topics and Garden currently owns only local state 1 |
-| `areas/varrock/scripts/king_roald.rs2` | Shared King Roald dispatcher | Garden state 50 wins before Dragon Slayer II, Defender of Varrock, Priest in Peril, and Shield of Arrav; compose topics instead of stealing them |
+| `areas/area_varrock/scripts/king_roald.rs2` | Shared King Roald dispatcher | Garden state 50 wins before Dragon Slayer II, Defender of Varrock, Priest in Peril, and Shield of Arrav; compose topics instead of stealing them |
 | `quest_fenkenstrain/scripts/fenkenstrain_finish.rs2` | Ring replacement | Always returns the unactivated ring, ignores the ring-in-well flag, and does not capacity-check; it can duplicate a well-held ring and breaks permanent activation |
 | `skill_farming/scripts/farming_plant.rs2` / `farming_harvest.rs2` | Elstan marigold lifecycle | Correctly scopes callbacks to Falador flower patch 1; extend the same durable shared Farming model to Lyra/Kragen rather than bespoke quest growers |
 | `general_use/scripts/hammer.rs2` / `skill_herblore/scripts/grind_ingredient.rs2` | Essence→shards→dust dispatch | Correct shared trigger seam; transaction and relevance rules belong in the Garden procs |

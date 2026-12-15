@@ -1733,10 +1733,18 @@ organize_type(
         R->home = resolved->homes[at];
         R->source = resolved->sources[at];
         R->to_unpack = strcmp(R->home, "_unpack") == 0;
+        if( R->to_unpack && !opts->allow_unpack )
+        {
+            org_error("%s [%s]: resolved to _unpack: the dump is the cache's raw dump, which git does not "
+                      "keep; give it a home (tools/organize_apply.py resolve), or pass --allow-unpack for "
+                      "a mapping in progress",
+                      T.type->name, rec->debugname);
+            continue;
+        }
         /* `--missed=standard`: a record the fallback homed only because its
          * fields were absent takes the table's values like every other, and
          * so stays in the dump when nothing else sets it apart. */
-        if( !R->to_unpack &&
+        if( !R->to_unpack && opts->allow_unpack &&
             (opts->missed == CP_ORGANIZE_MISSED_STANDARD || opts->missed == CP_ORGANIZE_MISSED_EFFECTIVE) &&
             strcmp(R->source, "fallback:absent") == 0 && R->cache_file >= 0 )
             R->to_unpack = 2;

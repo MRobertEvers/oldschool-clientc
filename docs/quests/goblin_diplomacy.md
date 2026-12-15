@@ -154,7 +154,7 @@ and several quests that use the same actors and mail variants.
 | native locs / ladder categories | Three Search crates and upstairs travel | Ladder has working shared category bindings; all three crate Search ops are unhandled |
 | native NPC support | Grubfoot colours, Aggie Dyes form, current generals | Present but Goblin Diplomacy never writes/delegates them |
 | `skill_crafting/scripts/dye_cape.rs2` plus quest dye proc | Dye mixing and two-way mail dye use | Basic orange/blue path exists; selected-mail identity is lost, red/green mail omitted, and Land of the Goblins shares the unsafe proc |
-| `areas/draynor/scripts/aggie.rs2` | Dye ingredient trades and other quest topics | Single-dye path works; met bit, op 3, and current Make-All service are absent |
+| `areas/area_draynor/scripts/aggie.rs2` | Dye ingredient trades and other quest topics | Single-dye path works; met bit, op 3, and current Make-All service are absent |
 | `areas/falador/scripts/wyson_the_gardener.rs2` | Woad-leaf purchase | Correct 20-coin/two-leaf option; full inventory with a surviving coin stack can charge without delivering |
 | goblin drop tables | Alternative mail acquisition | Generic goblins drop brown; red/green Goblin Village NPCs incorrectly share a brown-mail drop instead of matching coloured mail |
 | journal dispatcher / generic quest cheat | Journal and state-only completion | Both route to the correct row/varbit; admin completion intentionally grants no rewards |

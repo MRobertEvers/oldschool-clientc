@@ -19,7 +19,7 @@ White Tree; `garden_lyra.rs2`; `garden_kragen.rs2`; `garden_althric.rs2`;
 `garden_bernald.rs2` Bernald, Alain, the vines, the strong cure;
 `garden_finalgarden.rs2` the palace patches; `garden_statues.rs2` the trolley;
 `garden_cutscenes.rs2`; `garden_journal.rs2`). Hooks outside it:
-`areas/varrock/scripts/king_roald.rs2` (the menu's middle option),
+`areas/area_varrock/scripts/king_roald.rs2` (the menu's middle option),
 `skill_farming/scripts/farming_growth.rs2` (`~garden_allot_grew` after an
 allotment step), `skill_farming/scripts/farming_gardener.rs2` (Lyra/Kragen refuse
 to protect their own crop), `quests/quest_fairytale1/scripts/ft1_martin.rs2`

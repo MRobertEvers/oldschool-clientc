@@ -321,7 +321,7 @@ NPC_SPAWN_EXCLUSIONS = {
     # the Grand Exchange in Varrock on normal worlds, while staying in Lumbridge
     # on Deadman worlds." Rev 242's deadman_nigel shows -1 unless deadman_mode
     # is set, and the normal-world Nigel is a new type, deadman_nigel_varrock
-    # (areas/varrock/configs/varrock.spawn). RSProx index 4478 (rev 242.1) stood
+    # (areas/area_varrock/configs/varrock.spawn). RSProx index 4478 (rev 242.1) stood
     # within 13 tiles of 3243,3201 and was never sent one; rev 241 sent him
     # there (index 4464 and others, x 3242-3243, z 3201-3203).
     ("deadman_nigel", 3243, 3201, 0),

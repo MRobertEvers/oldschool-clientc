@@ -987,8 +987,10 @@ organized_free(struct Organized* set)
     memset(set, 0, sizeof(*set));
 }
 
-/* The cache's spelling of a value as a file holds it: an unescaped `//` is
- * written `/\/` (cp_line_write). */
+/* The cache's spelling of a value as a file holds it (cp_line_write's
+ * line_escape): an unescaped `//` is written `/\/`, and each trailing space
+ * `\ ` (a value that ends in spaces would otherwise lose them when the file
+ * is read back; `val=5, - Mastered - ` is written `val=5, - Mastered -\ `). */
 static void
 value_as_written(
     const char* value,
@@ -996,10 +998,19 @@ value_as_written(
     size_t out_size)
 {
     size_t w = 0;
+    size_t length = strlen(value);
+    size_t trailing = 0;
 
+    /* (a space the decoder already wrote escaped, `\ `, as a dbrow column's
+     * text is, is not escaped twice) */
+    while( trailing < length && value[length - 1 - trailing] == ' ' &&
+           !(length - 1 - trailing > 0 && value[length - 2 - trailing] == '\\') )
+        trailing++;
     for( size_t i = 0; value[i] && w + 3 < out_size; i++ )
     {
         if( value[i] == '/' && i > 0 && value[i - 1] == '/' )
+            out[w++] = '\\';
+        else if( value[i] == ' ' && i >= length - trailing )
             out[w++] = '\\';
         out[w++] = value[i];
     }
@@ -1059,7 +1070,7 @@ value_check(
             for( int j = i; j < cache->count; j++ )
             {
                 const char* cv = cache->lines[j] + strlen(key) + 1;
-                char spelled[2048];
+                char spelled[32768]; /* a dbrow or enum text can run to several KB */
 
                 if( !(strncmp(cache->lines[j], key, strlen(key)) == 0 && cache->lines[j][strlen(key)] == '=') )
                     continue;
@@ -1106,7 +1117,7 @@ value_check(
     for( int i = 0; i < cache->count; i++ )
     {
         const char* line = cache->lines[i];
-        char spelled[2048];
+        char spelled[32768]; /* a dbrow or enum text can run to several KB */
         size_t n;
         int found = 0;
 
@@ -2000,6 +2011,27 @@ cp_unpack_dump_run(
 
         snprintf(marker, sizeof(marker), "%s/.unpacked", dump_dir);
         ok = origin_write(marker, &origin);
+    }
+    if( ok )
+    {
+        /* The same statement where git keeps it: the dump folder is the
+         * cache's raw dump, which the content repository does not track
+         * (docs/UNPACK.md), so what the revision was unpacked from is also
+         * written to pack/<rev>/unpack.origin. */
+        char pack_rev[1100];
+        char tracked[1300];
+
+        /* (the unpacked revision's folder, not the tree's own: a new
+         * revision is unpacked into a tree whose meta.ini names the previous) */
+        snprintf(pack_rev, sizeof(pack_rev), "%s/pack/%s", ctx->srcdir, ctx->rev_name);
+        ok = ensure_dir_p(pack_rev) == 0;
+        if( !ok )
+            fprintf(stderr, "cachepack: unpack: cannot create %s\n", pack_rev);
+        else
+        {
+            snprintf(tracked, sizeof(tracked), "%s/unpack.origin", pack_rev);
+            ok = origin_write(tracked, &origin);
+        }
     }
     printf("%s. %d short decodes, %d unresolved names.\n", ok ? "Done" : "FAILED",
            ctx->warn_short_decode, ctx->warn_unresolved_name);

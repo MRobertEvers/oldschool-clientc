@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+struct	3048	struct_3048	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	825	struct_825	interface_combat_achievements	configs/ca.struct	high	combat achievement tier/boss; users there
+struct	3049	struct_3049	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	3050	struct_3050	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	3051	struct_3051	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	3052	struct_3052	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	3053	struct_3053	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	3054	struct_3054	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	3055	struct_3055	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	3056	struct_3056	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	3057	struct_3057	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	3058	struct_3058	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	3061	struct_3061	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	3063	struct_3063	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	3064	struct_3064	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	3065	struct_3065	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	3066	struct_3066	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	3067	struct_3067	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	3068	struct_3068	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	3069	struct_3069	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	3070	struct_3070	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	3071	struct_3071	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	3072	struct_3072	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	3073	struct_3073	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	3074	struct_3074	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	3075	struct_3075	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	3076	struct_3076	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	3077	struct_3077	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3078	struct_3078	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3079	struct_3079	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3080	struct_3080	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3081	struct_3081	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3084	struct_3084	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3085	struct_3085	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3090	struct_3090	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3092	struct_3092	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3203	struct_3203	interface_combat_achievements	configs/ca.struct	high	combat achievement tier/boss; users there
+struct	3104	struct_3104	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3106	struct_3106	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	3107	struct_3107	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3108	struct_3108	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3109	struct_3109	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	3110	struct_3110	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3112	struct_3112	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3113	struct_3113	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3114	struct_3114	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3115	struct_3115	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3116	struct_3116	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3117	struct_3117	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3118	struct_3118	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3119	struct_3119	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3120	struct_3120	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3121	struct_3121	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3122	struct_3122	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	432	struct_432	minigames/minigame_toa	configs/toa.struct	high	toa invocation; users toa
+struct	3123	struct_3123	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3124	struct_3124	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3125	struct_3125	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3126	struct_3126	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3127	struct_3127	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3128	struct_3128	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3590	struct_3590	interface_combat_achievements	configs/ca.struct	high	combat achievement tier/boss; users there
+struct	3591	struct_3591	interface_combat_achievements	configs/ca.struct	high	combat achievement tier/boss; users there
+struct	3592	struct_3592	interface_combat_achievements	configs/ca.struct	high	combat achievement tier/boss; users there
+struct	3593	struct_3593	interface_combat_achievements	configs/ca.struct	high	combat achievement tier/boss; users there
+struct	3599	struct_3599	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3620	struct_3620	interface_settings_side	configs/settings_side.struct	medium	settings tab heading list
+struct	3621	struct_3621	interface_settings_side	configs/settings_side.struct	medium	settings tab heading list
+struct	3622	struct_3622	interface_settings_side	configs/settings_side.struct	medium	settings tab heading list
+struct	3623	struct_3623	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3624	struct_3624	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3625	struct_3625	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3626	struct_3626	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3627	struct_3627	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3631	struct_3631	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3632	struct_3632	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3633	struct_3633	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3634	struct_3634	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3636	struct_3636	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3637	struct_3637	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3638	struct_3638	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3639	struct_3639	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3641	struct_3641	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3642	struct_3642	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3643	struct_3643	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3644	struct_3644	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3645	struct_3645	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3646	struct_3646	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3647	struct_3647	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3648	struct_3648	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3649	struct_3649	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3650	struct_3650	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3651	struct_3651	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3652	struct_3652	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3653	struct_3653	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3654	struct_3654	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3655	struct_3655	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3657	struct_3657	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3658	struct_3658	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3709	struct_3709	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3710	struct_3710	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3711	struct_3711	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3721	struct_3721	interface_combat	configs/combat_tab.struct	medium	combat style names
+struct	3722	struct_3722	interface_combat	configs/combat_tab.struct	medium	combat style names
+struct	3723	struct_3723	interface_combat	configs/combat_tab.struct	medium	combat style names
+struct	3724	struct_3724	interface_combat	configs/combat_tab.struct	medium	combat style names
+struct	3725	struct_3725	interface_combat	configs/combat_tab.struct	medium	combat style names
+struct	3726	struct_3726	interface_combat	configs/combat_tab.struct	medium	combat style names
+struct	3727	struct_3727	interface_combat	configs/combat_tab.struct	medium	combat style names
+struct	3728	struct_3728	interface_combat	configs/combat_tab.struct	medium	combat style names
+struct	3730	struct_3730	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3732	struct_3732	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3733	struct_3733	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3734	struct_3734	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3735	struct_3735	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3736	struct_3736	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3737	struct_3737	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3738	struct_3738	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3739	struct_3739	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3740	struct_3740	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3741	struct_3741	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3743	struct_3743	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3752	struct_3752	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3753	struct_3753	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3754	struct_3754	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3755	struct_3755	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3757	struct_3757	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3758	struct_3758	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3759	struct_3759	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3761	struct_3761	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3765	struct_3765	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3766	struct_3766	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3767	struct_3767	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3770	struct_3770	interface_account	configs/account.struct	low	account menu titles enum
+struct	3773	struct_3773	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3774	struct_3774	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3775	struct_3775	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3776	struct_3776	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3777	struct_3777	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3778	struct_3778	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3779	struct_3779	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	3815	struct_3815	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	3930	struct_3930	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3931	struct_3931	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3932	struct_3932	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3933	struct_3933	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3934	struct_3934	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	905	struct_905	interface_settings_side	configs/settings_side.struct	medium	settings tab heading list
+struct	3935	struct_3935	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	2898	struct_2898	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	1196	struct_1196	interface_combat_achievements	configs/ca.struct	high	combat achievement tier/boss; users there
+struct	3936	struct_3936	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3937	struct_3937	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3938	struct_3938	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3939	struct_3939	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3940	struct_3940	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3941	struct_3941	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3942	struct_3942	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3943	struct_3943	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3944	struct_3944	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3945	struct_3945	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3946	struct_3946	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3947	struct_3947	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3948	struct_3948	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3949	struct_3949	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3950	struct_3950	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3951	struct_3951	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3952	struct_3952	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3953	struct_3953	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3954	struct_3954	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3955	struct_3955	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3956	struct_3956	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3957	struct_3957	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3958	struct_3958	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3959	struct_3959	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3960	struct_3960	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3961	struct_3961	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3962	struct_3962	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3963	struct_3963	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3964	struct_3964	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3965	struct_3965	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3966	struct_3966	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3967	struct_3967	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3968	struct_3968	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3969	struct_3969	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3970	struct_3970	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3971	struct_3971	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3972	struct_3972	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3973	struct_3973	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3974	struct_3974	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3975	struct_3975	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3976	struct_3976	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3977	struct_3977	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3978	struct_3978	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3979	struct_3979	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3980	struct_3980	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3982	struct_3982	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3986	struct_3986	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3987	struct_3987	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3988	struct_3988	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3989	struct_3989	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3992	struct_3992	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3994	struct_3994	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3996	struct_3996	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3997	struct_3997	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	3998	struct_3998	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	4000	struct_4000	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	4004	struct_4004	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	4005	struct_4005	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	4007	struct_4007	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	4013	struct_4013	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	4015	struct_4015	seasonal	configs/seasonal.struct	medium	league unlock/info page family
+struct	4017	struct_4017	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	4018	struct_4018	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	4019	struct_4019	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	4020	struct_4020	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	4021	struct_4021	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	4022	struct_4022	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	4023	struct_4023	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	4024	struct_4024	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	4025	struct_4025	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	4026	struct_4026	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	4027	struct_4027	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	4028	struct_4028	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	4029	struct_4029	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	4030	struct_4030	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	4031	struct_4031	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	4032	struct_4032	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	4033	struct_4033	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	4034	struct_4034	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	4035	struct_4035	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	4036	struct_4036	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	4099	struct_4099	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4100	struct_4100	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4101	struct_4101	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4102	struct_4102	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4103	struct_4103	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4104	struct_4104	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4105	struct_4105	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4106	struct_4106	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4107	struct_4107	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4108	struct_4108	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4109	struct_4109	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4110	struct_4110	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4111	struct_4111	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4112	struct_4112	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4113	struct_4113	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4114	struct_4114	seasonal	configs/seasonal.struct	medium	league perk names; icons used by relic structs
+struct	4115	struct_4115	seasonal	configs/seasonal.struct	medium	league perk names; icons used by relic structs
+struct	4116	struct_4116	seasonal	configs/seasonal.struct	medium	league perk names; icons used by relic structs
+struct	4117	struct_4117	seasonal	configs/seasonal.struct	medium	league perk names; icons used by relic structs
+struct	4118	struct_4118	seasonal	configs/seasonal.struct	medium	league perk names; icons used by relic structs
+struct	4119	struct_4119	seasonal	configs/seasonal.struct	medium	league perk names; icons used by relic structs
+struct	4120	struct_4120	seasonal	configs/seasonal.struct	medium	league perk names; icons used by relic structs
+struct	4121	struct_4121	seasonal	configs/seasonal.struct	medium	league perk names; icons used by relic structs
+struct	4122	struct_4122	seasonal	configs/seasonal.struct	medium	league perk names; icons used by relic structs

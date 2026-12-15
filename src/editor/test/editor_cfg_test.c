@@ -461,8 +461,10 @@ test_tree(const char* content_dir)
     clock_t began = clock();
 
     /* The revision's dump of its cache, server/scripts/<rev>/_unpack/all.<type>
-     * (its meta.ini rev_name; docs/UNPACK.md): the records organize left
-     * there, whole. The export configs/<rev>/all.<type> is gone. */
+     * (its meta.ini rev_name; docs/UNPACK.md), when a local unpack left one:
+     * the dump is not in git, and an organized tree has every record in a
+     * home under configs/ (docs/ORGANIZE.md), so it may be empty or absent.
+     * The export configs/<rev>/all.<type> is gone. */
     check(RSCache_TreeConfigsDir(content_dir, path, sizeof(path)), "the content names its records folder");
     {
         const char* rev = strrchr(path, '/');
@@ -528,8 +530,7 @@ test_tree(const char* content_dir)
         server.files,
         cache.failed_files + server.failed_files);
 
-    check(cache.files >= 15, "every file of the revision's dump was read");
-    check(server.files >= 1000, "every server overlay was read");
+    check(server.files >= 1000, "every records file under configs/ was read");
     check(cache.failed_files == 0, "the dump round-trips byte-exact");
     check(server.failed_files == 0, "server overlays round-trip byte-exact");
     check(elsewhere.failed_files == 0, "typed files outside configs/ round-trip byte-exact");
@@ -537,7 +538,7 @@ test_tree(const char* content_dir)
     check(
         cache.failed_edits + server.failed_edits + elsewhere.failed_edits + worlds.failed_edits == 0,
         "an edit and its undo leave every probed record byte-exact");
-    check(cache.edits > 1000, "the edit probe ran on real records");
+    check(cache.edits + server.edits > 1000, "the edit probe ran on real records");
 }
 
 /* ---- the operations ------------------------------------------------------ */

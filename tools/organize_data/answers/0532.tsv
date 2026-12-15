@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+enum	4351	enum_4351	general	configs/fairy_mushroom_rings.enum	medium	mushroom ring locs; names general
+enum	4352	enum_4352	general	configs/fairy_mushroom_rings.enum	medium	mushroom ring locs; names general
+enum	4353	enum_4353	general	configs/fairy_mushroom_rings.enum	medium	mushroom ring locs; names general
+enum	4354	enum_4354	general	configs/fairy_mushroom_rings.enum	medium	mushroom ring locs; names general
+enum	4355	enum_4355	general	configs/fairy_mushroom_rings.enum	medium	mushroom ring locs; names general
+enum	4356	enum_4356	areas/area_mor_ul_rek	configs/mor_ul_rek.enum	medium	tzhaar ring locs; names mor_ul_rek
+enum	4357	enum_4357	general	configs/fairy_mushroom_rings.enum	medium	mushroom ring locs; names general
+enum	4358	enum_4358	quests/quest_landofthegoblins	configs/landofthegoblins.enum	medium	lotg_ wired mushroom ring locs
+enum	4359	enum_4359	general	configs/fairy_mushroom_rings.enum	medium	mushroom ring locs; names general
+enum	4360	enum_4360	general	configs/fairy_mushroom_rings.enum	medium	mushroom ring locs; names general
+enum	4361	enum_4361	general	configs/fairy_mushroom_rings.enum	medium	mushroom ring locs; names general
+enum	4362	enum_4362	areas/area_arceuus	configs/arceuus.enum	medium	darkaltar ring locs; names arceuus
+enum	4363	enum_4363	general	configs/fairy_mushroom_rings.enum	medium	mushroom ring locs; names general
+enum	4364	enum_4364	general	configs/fairy_mushroom_rings.enum	medium	mushroom ring locs; names general
+enum	4365	enum_4365	general	configs/gim.enum	low	gim raffle clientscript; no folder
+enum	4372	enum_4372	quests/quest_sleepinggiants	configs/sleepinggiants.enum	high	giants_foundry scripts; near ids
+enum	4379	enum_4379	quests/quest_sleepinggiants	configs/sleepinggiants.enum	medium	foundry reward shop clientscripts
+enum	4386	enum_4386	minigames/game_pvparena	configs/pvparena.enum	medium	pvp_arena components/loadout clientscripts
+enum	4387	enum_4387	minigames/game_pvparena	configs/pvparena.enum	medium	pvp_arena components/loadout clientscripts
+enum	4389	enum_4389	minigames/game_pvparena	configs/pvparena.enum	low	spellbook dropdown shared by loadouts
+enum	4390	enum_4390	minigames/game_pvparena	configs/pvparena.enum	medium	pvp_arena components/loadout clientscripts
+enum	4391	enum_4391	minigames/game_pvparena	configs/pvparena.enum	medium	pvp_arena components/loadout clientscripts
+enum	4392	enum_4392	minigames/game_pvparena	configs/pvparena.enum	medium	pvp_arena components/loadout clientscripts
+enum	4394	enum_4394	minigames/game_pvparena	configs/pvparena.enum	medium	pvp_arena components/loadout clientscripts
+enum	4395	enum_4395	minigames/game_pvparena	configs/pvparena.enum	medium	pvp_arena components/loadout clientscripts
+enum	4396	enum_4396	minigames/game_pvparena	configs/pvparena.enum	medium	pvp_arena components/loadout clientscripts
+enum	4398	enum_4398	minigames/game_pvparena	configs/pvparena.enum	medium	pvp_arena components/loadout clientscripts
+enum	4399	enum_4399	minigames/game_pvparena	configs/pvparena.enum	medium	pvp_arena components/loadout clientscripts
+enum	4400	enum_4400	minigames/game_pvparena	configs/pvparena.enum	medium	pvp_arena components/loadout clientscripts
+enum	4403	enum_4403	minigames/game_pvparena	configs/pvparena.enum	medium	pvp_arena components/loadout clientscripts
+enum	4404	enum_4404	minigames/game_pvparena	configs/pvparena.enum	medium	pvp_arena components/loadout clientscripts
+enum	4405	enum_4405	minigames/game_pvparena	configs/pvparena.enum	medium	pvp_arena components/loadout clientscripts
+enum	4407	enum_4407	minigames/game_pvparena	configs/pvparena.enum	medium	pvp_arena components/loadout clientscripts
+enum	4408	enum_4408	minigames/game_pvparena	configs/pvparena.enum	medium	pvp_arena components/loadout clientscripts
+enum	4411	enum_4411	minigames/game_pvparena	configs/pvparena.enum	medium	pvp_arena components/loadout clientscripts
+enum	4414	enum_4414	areas/area_last_man_standing	configs/last_man_standing.enum	medium	torirs_lms clientscripts
+enum	4417	enum_4417	skill_combat	configs/combat.enum	low	bronze weapon objs; names combat
+enum	4418	enum_4418	minigames/minigame_deadman	configs/deadman.enum	medium	deadman_spectator clientscripts
+enum	4419	enum_4419	minigames/minigame_deadman	configs/deadman.enum	medium	deadman_spectator clientscripts
+enum	4593	enum_4593	general	configs/cr_module.enum	low	cr_ui clientscripts; no ids
+enum	4594	enum_4594	minigames/game_pvparena	configs/pvparena.enum	medium	pvp_arena components/loadout clientscripts
+enum	4595	enum_4595	skill_hunter	configs/hunter.enum	medium	herbiboar tunnel highlights; Fossil Island
+enum	4596	enum_4596	interface_settings_side	configs/settings_side.enum	low	struct option lists; settings-like
+enum	4597	enum_4597	interface_settings_side	configs/settings_side.enum	low	struct option lists; settings-like
+enum	4598	enum_4598	interface_settings_side	configs/settings_side.enum	low	struct option lists; settings-like
+enum	4599	enum_4599	interface_settings_side	configs/settings_side.enum	low	struct option lists; settings-like
+enum	4600	enum_4600	interface_settings_side	configs/settings_side.enum	low	struct option lists; settings-like
+enum	4601	enum_4601	interface_settings_side	configs/settings_side.enum	low	struct option lists; settings-like
+enum	2753	enum_2753	minigames/minigame_mta	configs/mta.enum	high	mta scripts and names
+enum	4602	enum_4602	interface_settings_side	configs/settings_side.enum	low	struct option lists; settings-like
+enum	4603	enum_4603	interface_settings_side	configs/settings_side.enum	medium	Off/Outline option strings
+enum	4604	enum_4604	interface_settings_side	configs/settings_side.enum	medium	Off/Outline option strings
+enum	4605	enum_4605	minigames/game_trail	configs/trail.enum	high	cluehelper/trail names and scripts
+enum	4606	enum_4606	minigames/game_trail	configs/trail.enum	high	cluehelper/trail names and scripts
+enum	4615	enum_4615	skill_agility	configs/agility.enum	medium	agility helper gear clientscripts
+enum	4616	enum_4616	minigames/game_trail	configs/trail.enum	high	cluehelper/trail names and scripts
+enum	4618	enum_4618	general_use	configs/general_use.enum	medium	water_skin charges; names general_use
+enum	4619	enum_4619	general_use	configs/general_use.enum	medium	water_skin charges; names general_use
+enum	4624	enum_4624	interface_settings_side	configs/settings_side.enum	low	single-entry shape like 4596-4601
+enum	4625	enum_4625	interface_settings_side	configs/settings_side.enum	low	single-entry shape like 4596-4601
+enum	4626	enum_4626	interface_settings_side	configs/settings_side.enum	low	single-entry shape like 4596-4601
+enum	4627	enum_4627	interface_settings_side	configs/settings_side.enum	low	single-entry shape like 4596-4601
+enum	4629	enum_4629	areas/area_last_man_standing	configs/last_man_standing.enum	medium	br_ items; names LMS
+enum	4630	enum_4630	areas/area_last_man_standing	configs/last_man_standing.enum	medium	br_ items; names LMS
+enum	4631	enum_4631	areas/area_last_man_standing	configs/last_man_standing.enum	medium	br_ items; names LMS
+enum	4659	enum_4659	skill_herblore	configs/herblore.enum	medium	potion store enums; names herblore
+enum	4676	enum_4676	minigames/minigame_toa	configs/toa.enum	high	toa clientscripts and names
+enum	4677	enum_4677	minigames/minigame_toa	configs/toa.enum	high	toa clientscripts and names
+enum	4678	enum_4678	minigames/minigame_toa	configs/toa.enum	high	toa clientscripts and names
+enum	4680	enum_4680	minigames/minigame_toa	configs/toa.enum	high	toa clientscripts and names
+enum	4683	enum_4683	minigames/minigame_toa	configs/toa.enum	high	toa clientscripts and names
+enum	4792	enum_4792	minigames/minigame_toa	configs/toa.enum	high	toa clientscripts and names
+enum	4793	enum_4793	minigames/minigame_toa	configs/toa.enum	high	toa clientscripts and names
+enum	4804	enum_4804	minigames/minigame_toa	configs/toa.enum	high	toa clientscripts and names
+enum	4810	enum_4810	general	configs/adventure_paths.enum	low	adventurepaths outfits; folder undeclared
+enum	4811	enum_4811	general	configs/adventure_paths.enum	low	adventurepaths outfits; folder undeclared
+enum	4812	enum_4812	general	configs/adventure_paths.enum	low	adventurepaths outfits; folder undeclared
+enum	4813	enum_4813	general	configs/adventure_paths.enum	low	adventurepaths outfits; folder undeclared
+enum	4816	enum_4816	minigames/game_trail	configs/trail.enum	high	cluehelper/trail names and scripts
+enum	4817	enum_4817	minigames/minigame_gotr	configs/gotr.enum	medium	gotr_agility_shortcut locs
+enum	4819	enum_4819	seasonal	configs/seasonal.enum	medium	struct_3771 league leaderboard
+enum	4820	enum_4820	seasonal	configs/seasonal.enum	medium	struct_3771 league leaderboard
+enum	4822	enum_4822	skill_herblore	configs/herblore.enum	medium	potion store enums; names herblore
+enum	4824	enum_4824	general	configs/inv_filters.enum	low	torirs_inv_in_enum; many shops
+enum	2122	enum_2122	interface_collection	configs/collection.enum	high	user struct in interface_collection
+enum	4826	enum_4826	skill_herblore	configs/herblore.enum	medium	potion store enums; names herblore
+enum	4827	enum_4827	skill_herblore	configs/herblore.enum	medium	potion store enums; names herblore
+enum	4829	enum_4829	skill_herblore	configs/herblore.enum	medium	potion store enums; names herblore
+enum	4830	enum_4830	skill_herblore	configs/herblore.enum	medium	potion store enums; names herblore
+enum	4834	enum_4834	skill_herblore	configs/herblore.enum	medium	potion store enums; names herblore
+enum	4835	enum_4835	skill_herblore	configs/herblore.enum	medium	potion store enums; names herblore
+enum	4837	enum_4837	skill_herblore	configs/herblore.enum	medium	potion store enums; names herblore
+enum	4838	enum_4838	skill_herblore	configs/herblore.enum	medium	potion store enums; names herblore
+enum	4840	enum_4840	skill_herblore	configs/herblore.enum	medium	potion store enums; names herblore
+enum	4841	enum_4841	skill_herblore	configs/herblore.enum	medium	potion store enums; names herblore
+enum	4916	enum_4916	skill_herblore	configs/herblore.enum	medium	potion store enums; names herblore
+enum	4917	enum_4917	interface_loottools	configs/loottools.enum	low	Exact Value/Percentage; loot struct
+enum	4956	enum_4956	seasonal	configs/seasonal.enum	medium	xmas16 items; names seasonal
+enum	4959	enum_4959	minigames/minigame_toa	configs/toa.enum	medium	toa items; names toa
+enum	4960	enum_4960	minigames/minigame_toa	configs/toa.enum	medium	toa items; names toa
+enum	4961	enum_4961	minigames/minigame_toa	configs/toa.enum	medium	toa items; names toa
+enum	4962	enum_4962	minigames/minigame_toa	configs/toa.enum	medium	toa items; names toa
+enum	4963	enum_4963	minigames/minigame_toa	configs/toa.enum	medium	toa items; names toa
+enum	4965	enum_4965	player	configs/player.enum	medium	hairstyles dbrow; names player
+enum	4974	enum_4974	interface_settings_side	configs/settings_side.enum	medium	settings dropdown clientscripts
+enum	4975	enum_4975	interface_settings_side	configs/settings_side.enum	medium	settings dropdown clientscripts
+enum	4976	enum_4976	interface_loottools	configs/loottools.enum	medium	torirs_loot sources list
+enum	4989	enum_4989	shop	configs/shop.enum	medium	omnishop test shop dbrow
+enum	4992	enum_4992	interface_logout	configs/logout.enum	low	torirs_ws world switch clientscripts
+enum	4993	enum_4993	interface_logout	configs/logout.enum	low	torirs_ws world switch clientscripts
+enum	4994	enum_4994	interface_logout	configs/logout.enum	low	torirs_ws world switch clientscripts
+enum	4995	enum_4995	interface_logout	configs/logout.enum	low	torirs_ws world switch clientscripts
+enum	4996	enum_4996	interface_logout	configs/logout.enum	low	torirs_ws world switch clientscripts
+enum	4997	enum_4997	interface_logout	configs/logout.enum	low	torirs_ws world switch clientscripts
+enum	5120	enum_5120	interface_collection	configs/collection.enum	low	if838 board; near ids only
+enum	5121	enum_5121	interface_collection	configs/collection.enum	low	if838 board; near ids only
+enum	5122	enum_5122	interface_collection	configs/collection.enum	low	if838 board; near ids only
+enum	5123	enum_5123	interface_collection	configs/collection.enum	low	if838 board; near ids only
+enum	5124	enum_5124	interface_collection	configs/collection.enum	low	if838 board; near ids only
+enum	5125	enum_5125	interface_collection	configs/collection.enum	low	if838 board; near ids only
+enum	5126	enum_5126	interface_collection	configs/collection.enum	low	if838 board; near ids only
+enum	5127	enum_5127	interface_collection	configs/collection.enum	low	if838 board; near ids only
+enum	5128	enum_5128	interface_collection	configs/collection.enum	low	if838 board; near ids only
+enum	5129	enum_5129	interface_collection	configs/collection.enum	low	if838 board; near ids only
+enum	5157	enum_5157	minigames/minigame_deadman	configs/deadman.enum	high	sigil items; names deadman
+enum	5158	enum_5158	minigames/minigame_deadman	configs/deadman.enum	high	sigil items; names deadman
+enum	5168	enum_5168	interface_combat_achievements	configs/ca.enum	medium	struct ca lists; names ca
+enum	5169	enum_5169	interface_combat_achievements	configs/ca.enum	medium	struct ca lists; names ca
+enum	5170	enum_5170	interface_combat_achievements	configs/ca.enum	medium	struct ca lists; names ca
+enum	5171	enum_5171	interface_combat_achievements	configs/ca.enum	medium	struct ca lists; names ca
+enum	5180	enum_5180	quests/quest_deserttreasureii	configs/deserttreasureii.enum	medium	scar extracts; names dt2 quest
+enum	5182	enum_5182	quests/quest_deserttreasureii	configs/deserttreasureii.enum	medium	scar extracts; names dt2 quest
+enum	3229	enum_3229	skill_construction	configs/construction.enum	high	costume enum_3077 child
+enum	5192	enum_5192	interface_settings_side	configs/settings_side.enum	low	axe highlight option strings
+enum	5196	enum_5196	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5199	enum_5199	seasonal	configs/seasonal.enum	high	torirs_league clientscripts; names seasonal
+enum	5200	enum_5200	seasonal	configs/seasonal.enum	high	torirs_league clientscripts; names seasonal
+enum	5203	enum_5203	seasonal	configs/seasonal.enum	high	torirs_league clientscripts; names seasonal
+enum	5210	enum_5210	interface_collection	configs/collection.enum	low	display item list; mixed names
+enum	5211	enum_5211	interface_collection	configs/collection.enum	low	display item list; mixed names
+enum	5215	enum_5215	skill_construction	configs/construction.enum	high	poh trophy/tablet names
+enum	5217	enum_5217	skill_combat	configs/combat.enum	medium	uncharged weapons; names combat
+enum	5221	enum_5221	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5222	enum_5222	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5227	enum_5227	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5228	enum_5228	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5230	enum_5230	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5237	enum_5237	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5238	enum_5238	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5239	enum_5239	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5242	enum_5242	skill_herblore	configs/herblore.enum	low	potion names; no users
+enum	5243	enum_5243	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5251	enum_5251	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5252	enum_5252	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5253	enum_5253	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5254	enum_5254	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5255	enum_5255	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5257	enum_5257	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5258	enum_5258	skill_farming	configs/farming.enum	medium	farming tools; names farming
+enum	5260	enum_5260	minigames/minigame_toa	configs/toa.enum	low	structs names toa; near ids
+enum	5264	enum_5264	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5265	enum_5265	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5266	enum_5266	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5267	enum_5267	skill_construction	configs/construction.enum	high	poh trophy/tablet names
+enum	5268	enum_5268	skill_construction	configs/construction.enum	high	poh trophy/tablet names
+enum	5269	enum_5269	skill_construction	configs/construction.enum	high	poh trophy/tablet names
+enum	5270	enum_5270	skill_construction	configs/construction.enum	high	poh trophy/tablet names
+enum	5271	enum_5271	skill_construction	configs/construction.enum	high	poh trophy/tablet names
+enum	5272	enum_5272	skill_construction	configs/construction.enum	low	teletab list; names magic/construction
+enum	5274	enum_5274	interface_music	configs/music.enum	medium	track filter strings
+enum	5279	enum_5279	interface_friends	configs/friendchat.enum	low	clans events selection clientscript
+enum	5280	enum_5280	skill_magic	configs/magic.enum	medium	magic_spellbook clientscripts
+enum	5281	enum_5281	skill_magic	configs/magic.enum	medium	magic_spellbook clientscripts
+enum	5282	enum_5282	skill_magic	configs/magic.enum	medium	magic_spellbook clientscripts
+enum	5283	enum_5283	skill_magic	configs/magic.enum	medium	magic_spellbook clientscripts
+enum	5284	enum_5284	skill_magic	configs/magic.enum	medium	magic_spellbook clientscripts
+enum	5285	enum_5285	skill_magic	configs/magic.enum	medium	magic_spellbook clientscripts
+enum	5318	enum_5318	minigames/minigame_colosseum	configs/colosseum.enum	high	colosseum scripts and names
+enum	5360	enum_5360	minigames/minigame_colosseum	configs/colosseum.enum	high	colosseum scripts and names
+enum	5361	enum_5361	minigames/minigame_colosseum	configs/colosseum.enum	high	colosseum scripts and names
+enum	5362	enum_5362	minigames/minigame_colosseum	configs/colosseum.enum	high	colosseum scripts and names
+enum	5363	enum_5363	minigames/minigame_colosseum	configs/colosseum.enum	high	colosseum scripts and names
+enum	5364	enum_5364	minigames/minigame_colosseum	configs/colosseum.enum	high	colosseum scripts and names
+enum	5411	enum_5411	minigames/minigame_colosseum	configs/colosseum.enum	high	colosseum scripts and names
+enum	5412	enum_5412	general	configs/inv_filters.enum	low	torirs_inv_in_enum; many shops
+enum	5434	enum_5434	skill_construction	configs/construction.enum	medium	poh costume search clientscript
+enum	5448	enum_5448	shop	configs/shop.enum	low	brew_shop_data dbrow strings
+enum	3274	enum_3274	skill_construction	configs/construction.enum	high	costume enum_3077 child
+enum	5472	enum_5472	interface_combat_achievements	configs/ca.enum	medium	struct ca lists; names ca
+enum	5474	enum_5474	minigames/minigame_deadman	configs/deadman.enum	high	sigil items; names deadman
+enum	5501	enum_5501	skill_herblore	configs/herblore.enum	medium	potion/vial enums; names herblore
+enum	5502	enum_5502	skill_herblore	configs/herblore.enum	medium	potion/vial enums; names herblore
+enum	5503	enum_5503	skill_herblore	configs/herblore.enum	medium	potion/vial enums; names herblore
+enum	5504	enum_5504	skill_herblore	configs/herblore.enum	medium	potion/vial enums; names herblore
+enum	5505	enum_5505	skill_herblore	configs/herblore.enum	medium	potion/vial enums; names herblore
+enum	5506	enum_5506	skill_herblore	configs/herblore.enum	medium	potion/vial enums; names herblore
+enum	5507	enum_5507	skill_herblore	configs/herblore.enum	medium	potion/vial enums; names herblore
+enum	5508	enum_5508	skill_herblore	configs/herblore.enum	medium	potion/vial enums; names herblore
+enum	3284	enum_3284	skill_construction	configs/construction.enum	high	costume enum_3077 child
+enum	5509	enum_5509	skill_herblore	configs/herblore.enum	medium	potion/vial enums; names herblore
+enum	5510	enum_5510	skill_herblore	configs/herblore.enum	medium	potion/vial enums; names herblore
+enum	5511	enum_5511	skill_herblore	configs/herblore.enum	medium	potion/vial enums; names herblore
+enum	5538	enum_5538	minigames/minigame_mastering_mixology	configs/mastering_mixology.enum	high	mm_ items; names mixology
+enum	5539	enum_5539	minigames/minigame_mastering_mixology	configs/mastering_mixology.enum	medium	herb values; names herblore
+enum	5540	enum_5540	minigames/minigame_colosseum	configs/colosseum.enum	high	colosseum scripts and names
+enum	5541	enum_5541	minigames/minigame_mastering_mixology	configs/mastering_mixology.enum	high	mm_ items; names mixology
+enum	5542	enum_5542	minigames/minigame_mastering_mixology	configs/mastering_mixology.enum	high	mm_ items; names mixology
+enum	5543	enum_5543	minigames/minigame_mastering_mixology	configs/mastering_mixology.enum	high	mm_ items; names mixology
+enum	5544	enum_5544	minigames/minigame_mastering_mixology	configs/mastering_mixology.enum	high	mm_ items; names mixology
+enum	5545	enum_5545	minigames/minigame_mastering_mixology	configs/mastering_mixology.enum	high	mm_ items; names mixology
+enum	5546	enum_5546	minigames/minigame_mastering_mixology	configs/mastering_mixology.enum	high	mm_ items; names mixology
+enum	5547	enum_5547	minigames/minigame_mastering_mixology	configs/mastering_mixology.enum	high	mm_ items; names mixology
+enum	5548	enum_5548	minigames/minigame_mastering_mixology	configs/mastering_mixology.enum	high	mm_ items; names mixology
+enum	5571	enum_5571	skill_herblore	configs/herblore.enum	medium	potion/vial enums; names herblore
+enum	5572	enum_5572	skill_herblore	configs/herblore.enum	medium	potion/vial enums; names herblore
+enum	5573	enum_5573	skill_herblore	configs/herblore.enum	medium	potion/vial enums; names herblore
+enum	5580	enum_5580	skill_agility	configs/agility.enum	medium	agility course start locs
+enum	4369	enum_4369	skill_construction	configs/construction.enum	high	costume enum_3077 child
+enum	5583	enum_5583	skill_herblore	configs/herblore.enum	medium	potion/vial enums; names herblore
+enum	5587	enum_5587	seasonal	configs/seasonal.enum	low	enum_3908 variants; struct ids near leagues
+enum	5589	enum_5589	skill_herblore	configs/herblore.enum	medium	potion/vial enums; names herblore
+enum	5591	enum_5591	player	configs/player.enum	medium	ironman setup; names player
+enum	5592	enum_5592	player	configs/player.enum	medium	ironman setup; names player
+enum	5593	enum_5593	seasonal	configs/seasonal.enum	low	enum_3908 variants; struct ids near leagues
+enum	5598	enum_5598	interface_settings_side	configs/settings_side.enum	medium	torirs_settings_slot_pos
+enum	5605	enum_5605	interface_combat	configs/combat_tab.enum	high	combat style clientscripts
+enum	5606	enum_5606	player	configs/player.enum	medium	ironman setup; names player
+enum	5611	enum_5611	player	configs/osm_hotkeys.enum	medium	osm_hotkeys clientscripts
+enum	5612	enum_5612	player	configs/osm_hotkeys.enum	medium	osm_hotkeys clientscripts
+enum	5614	enum_5614	player	configs/osm_hotkeys.enum	low	Entry strings; near ids
+enum	5615	enum_5615	player	configs/osm_hotkeys.enum	low	Entry strings; near ids
+enum	5616	enum_5616	player	configs/osm_hotkeys.enum	low	Entry strings; near ids
+enum	5617	enum_5617	player	configs/osm_hotkeys.enum	low	Entry strings; near ids
+enum	5619	enum_5619	interface_chrome	configs/chrome.enum	medium	toplevel sidebuttons clientscript
+enum	5621	enum_5621	interface_hiscores	configs/hiscores.enum	high	hiscores clientscripts and dbrows
+enum	5622	enum_5622	interface_hiscores	configs/hiscores.enum	high	hiscores clientscripts and dbrows
+enum	5623	enum_5623	interface_hiscores	configs/hiscores.enum	high	hiscores clientscripts and dbrows
+enum	5624	enum_5624	interface_hiscores	configs/hiscores.enum	high	hiscores clientscripts and dbrows
+enum	5625	enum_5625	interface_hiscores	configs/hiscores.enum	high	hiscores clientscripts and dbrows
+enum	5626	enum_5626	interface_hiscores	configs/hiscores.enum	high	hiscores clientscripts and dbrows
+enum	5675	enum_5675	seasonal	configs/seasonal.enum	high	torirs_league clientscripts; names seasonal
+enum	5676	enum_5676	seasonal	configs/seasonal.enum	high	torirs_league clientscripts; names seasonal
+enum	5677	enum_5677	seasonal	configs/seasonal.enum	high	torirs_league clientscripts; names seasonal
+enum	5678	enum_5678	seasonal	configs/seasonal.enum	high	torirs_league clientscripts; names seasonal
+enum	5679	enum_5679	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5680	enum_5680	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5681	enum_5681	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5682	enum_5682	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5683	enum_5683	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5684	enum_5684	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5685	enum_5685	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5686	enum_5686	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5687	enum_5687	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5688	enum_5688	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5689	enum_5689	seasonal	configs/seasonal.enum	medium	league tasks/relics/regions
+enum	5690	enum_5690	seasonal	configs/seasonal.enum	high	torirs_league clientscripts; names seasonal

@@ -501,7 +501,7 @@ same way while the player is delayed, and it still presses only once. If that ca
 `the cast never ran` right after a `p_delay` step, it is the same seam.
 
 The dungeon's other way out is no substitute. `[oploc1,zanarismagicdoor]`
-(`areas/entrana/scripts/entrana_dungeon.rs2:15`) `p_telejump`s to `0_50_58_50_60` (3250,3772), in
+(`areas/area_entrana/scripts/entrana_dungeon.rs2:15`) `p_telejump`s to `0_50_58_50_60` (3250,3772), in
 the deep Wilderness, so the guide does not use it.
 
 
@@ -934,7 +934,7 @@ the same `~openbank`).
 (2884,9796) to the Cerberus cave mouth (2874,9846) jumped the dusty-key gate.*
 
 The ladder area does not reach the cave mouth on foot: a walk stops at 2882,9843. The content
-already has the real ways in (`areas/taverly/dungeon/scripts/jail_doors.rs2`,
+already has the real ways in (`areas/area_dungeon/scripts/jail_doors.rs2`,
 `velrak_the_explorer.rs2`, at LostCity parity), so no content changed:
 
 - **The dusty key** on `deepdungeondoor` (2924,9803) from its EAST side (`check_axis loc_west`:

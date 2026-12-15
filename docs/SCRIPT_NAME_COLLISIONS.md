@@ -38,7 +38,7 @@ base quest for a quest's own npc. Every other file keeps its body in a
 quest's varp:
 
 ```
-// areas/lumbridge/scripts/fred_the_farmer.rs2 — the ONE trigger
+// areas/area_lumbridge/scripts/fred_the_farmer.rs2 — the ONE trigger
 [opnpc1,fred_the_farmer]
 if (%peng_quest = ^coldwar_fred) {
     @coldwar_fred_talk;          // body lives in quest_coldwar

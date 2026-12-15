@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+inv	778	adventurershop_gim	shop/misc	configs/misc.inv	low	name only; shop unknown
+inv	777	adventurershop_uim	shop/misc	configs/misc.inv	low	name only; shop unknown
+inv	235	ahoy_generalshop	shop/port_phasmatys	configs/port_phasmatys.inv	medium	Ahoy general store Phasmatys
+inv	905	aldarin_donation_nest	shop/aldarin	configs/aldarin.inv	high	stem aldarin; neighbours shop/aldarin
+inv	914	aldarin_gem_store_gim	shop/aldarin	configs/aldarin.inv	high	stem aldarin; neighbours shop/aldarin
+inv	912	aldarin_gem_store_im	shop/aldarin	configs/aldarin.inv	high	stem aldarin; neighbours shop/aldarin
+inv	913	aldarin_gem_store_uim	shop/aldarin	configs/aldarin.inv	high	stem aldarin; neighbours shop/aldarin
+inv	904	aldarin_wine_store	shop/aldarin	configs/aldarin.inv	high	stem aldarin; neighbours shop/aldarin
+inv	706	anma_shop_gim	quests/quest_animalmagnetism	configs/animalmagnetism.inv	medium	stem anma quest
+inv	705	anma_shop_uim	quests/quest_animalmagnetism	configs/animalmagnetism.inv	medium	stem anma quest
+inv	613	aprilfoolshorseshop_deadman	minigames/minigame_deadman	configs/deadman.inv	low	deadman suffix
+inv	766	archeryshop2_gim	shop/catherby	configs/catherby.inv	low	Hickton archery; skillcape
+inv	768	archeryshop2_skillcape_gim	shop/catherby	configs/catherby.inv	low	Hickton archery; skillcape
+inv	770	archeryshop2_skillcape_trimmed_gim	shop/catherby	configs/catherby.inv	low	Hickton archery; skillcape
+inv	769	archeryshop2_skillcape_trimmed_uim	shop/catherby	configs/catherby.inv	low	Hickton archery; skillcape
+inv	767	archeryshop2_skillcape_uim	shop/catherby	configs/catherby.inv	low	Hickton archery; skillcape
+inv	765	archeryshop2_uim	shop/catherby	configs/catherby.inv	low	Hickton archery; skillcape
+inv	762	archeryshop_gim	shop/varrock	configs/varrock.inv	medium	Lowe archery Varrock
+inv	761	archeryshop_uim	shop/varrock	configs/varrock.inv	medium	Lowe archery Varrock
+inv	742	ardougnegemstall_gim	areas/area_ardougne_east	configs/ardougne_east.inv	medium	Ardougne market stall
+inv	741	ardougnegemstall_uim	areas/area_ardougne_east	configs/ardougne_east.inv	medium	Ardougne market stall
+inv	507	frisd_oreshop	shop/jatizso	configs/jatizso.inv	high	script shop/jatizso
+inv	346	bakery2	areas/area_ardougne_east	configs/ardougne_east.inv	low	family bakery east ardougne
+inv	580	bakery3	areas/area_ardougne_east	configs/ardougne_east.inv	low	family bakery east ardougne
+inv	572	bank_holdinginv	interface_bank	configs/bank.inv	medium	bank holding inventory
+inv	638	bankpin_inv	interface_bankpin	configs/bankpin.inv	high	name bankpin
+inv	960	bas_puzzle_inv	quests/quest_mm	configs/mm.inv	medium	used by mm slide puzzle cs2
+inv	812	bh_risk_cache	minigames/game_bountyhunter	configs/bountyhunter.inv	medium	bh bounty hunter risk
+inv	215	boardgames_boardinv	minigames/game_gamesroom/general	configs/general.inv	high	lostcity boardgames; users
+inv	216	boardgames_sideinv	minigames/game_gamesroom/general	configs/general.inv	high	lostcity boardgames; users
+inv	534	bonds_escrow	interface_grandexchange	configs/grandexchange.inv	medium	bonds; ge neighbours
+inv	536	bonds_pouch	interface_grandexchange	configs/grandexchange.inv	medium	bonds; ge neighbours
+inv	535	bonds_redeem_dummy	interface_grandexchange	configs/grandexchange.inv	medium	bonds; ge neighbours
+inv	1036	bonesack_inv	skill_prayer	configs/prayer.inv	low	bone sack stores bones
+inv	618	bot_busting_loot	minigames/minigame_deadman	configs/deadman.inv	low	near deadman ids
+inv	577	br_rewardinv	general	configs/general.inv	low	unknown br; near ids only
+inv	414	brew_reward_shop	shop/misc	configs/misc.inv	low	name only
+inv	1010	butlers_bell_collection	skill_construction	configs/construction.inv	medium	construction butler bell
+inv	350	charleyshop	shop/nardah	configs/nardah.inv	low	near ids only
+inv	97	crafting_make_necklaces	skill_crafting	configs/crafting.inv	high	lostcity skill_crafting jewellery
+inv	96	crafting_make_rings	skill_crafting	configs/crafting.inv	high	lostcity skill_crafting jewellery
+inv	147	craftingshop2_free	areas/area_alkharid	configs/alkharid.inv	medium	lostcity alkharid
+inv	146	craftingshop_free	areas/rimmington	configs/rimmington.inv	medium	lostcity rimmington
+inv	652	cutscene_empty	general	configs/general.inv	low	cutscene holder; no user
+inv	276	darkruneshop_crap	shop/misc	configs/misc.inv	low	name only
+inv	714	darkruneshop_crap_gim	shop/misc	configs/misc.inv	low	name only
+inv	713	darkruneshop_crap_uim	shop/misc	configs/misc.inv	low	name only
+inv	277	darkruneshop_uber	shop/misc	configs/misc.inv	low	name only
+inv	716	darkruneshop_uber_gim	shop/misc	configs/misc.inv	low	name only
+inv	715	darkruneshop_uber_uim	shop/misc	configs/misc.inv	low	name only
+inv	556	deadmancert	minigames/minigame_deadman	configs/deadman.inv	high	deadman stem
+inv	557	deadmankey	minigames/minigame_deadman	configs/deadman.inv	high	deadman stem
+inv	553	deadmanlose	minigames/minigame_deadman	configs/deadman.inv	high	deadman stem
+inv	554	deadmanlose_dummy	minigames/minigame_deadman	configs/deadman.inv	high	deadman stem
+inv	537	ge_offer_6	interface_grandexchange	configs/grandexchange.inv	high	family ge_offer
+inv	846	disarm_slot	minigames/minigame_colosseum	configs/colosseum.inv	medium	near colosseum
+inv	879	dizanas_quiver_ammo	interface_equipment	configs/equipment.inv	medium	quiver; combat interface users
+inv	1021	dmm_all_star_friends_shop	minigames/minigame_deadman	configs/deadman.inv	high	deadman stem
+inv	1018	dmm_all_star_nuggets_shop	minigames/minigame_deadman	configs/deadman.inv	high	deadman stem
+inv	1019	dmm_all_star_rebels_shop	minigames/minigame_deadman	configs/deadman.inv	high	deadman stem
+inv	1017	dmm_all_star_rhinos_shop	minigames/minigame_deadman	configs/deadman.inv	high	deadman stem
+inv	1016	dmm_all_star_warriors_shop	minigames/minigame_deadman	configs/deadman.inv	high	deadman stem
+inv	1020	dmm_all_star_weasels_shop	minigames/minigame_deadman	configs/deadman.inv	high	deadman stem
+inv	413	dorgeshuun_weapon_shop	shop/dorgesh_kaan	configs/dorgesh_kaan.inv	medium	Dorgesh-Kaan weapon shop
+inv	142	duelarrows	minigames/game_duelarena	configs/duelarena.inv	high	lostcity duelarena
+inv	541	dueldisplay_dummy	minigames/game_duelarena	configs/duelarena.inv	medium	duel stem
+inv	615	duelholding_dummy	minigames/game_duelarena	configs/duelarena.inv	medium	duel stem
+inv	134	dueloffer	minigames/game_duelarena	configs/duelarena.inv	high	lostcity duelarena
+inv	614	dueltax	minigames/game_duelarena	configs/duelarena.inv	medium	duel stem
+inv	136	duelwinnings	minigames/game_duelarena	configs/duelarena.inv	high	lostcity duelarena
+inv	1023	efaritay_weapon_shop	seasonal	configs/seasonal.inv	low	id cluster league shops
+inv	219	etc_fishmonger	areas/area_miscellania	configs/miscellania.inv	high	lostcity miscellania
+inv	220	etc_greengrocer	areas/area_miscellania	configs/miscellania.inv	high	lostcity miscellania
+inv	44	fishrestaurant	areas/area_brimhaven	configs/brimhaven.inv	medium	lostcity brimhaven
+inv	20	foodshop	areas/port_sarim	configs/port_sarim.inv	medium	lostcity port_sarim
+inv	815	forestry_shop_log_storage	forestry	configs/forestry.inv	medium	forestry stem
+inv	1014	fortis_shop_blacksmith_league_6	seasonal	configs/seasonal.inv	medium	league_6 suffix
+inv	1013	fortis_shop_general_league_6	seasonal	configs/seasonal.inv	medium	league_6 suffix
+inv	868	fortis_shop_maces	shop/civitas_illa_fortis	configs/civitas_illa_fortis.inv	medium	stem fortis
+inv	870	fortis_shop_seamstress	shop/civitas_illa_fortis	configs/civitas_illa_fortis.inv	medium	stem fortis
+inv	826	fur_shop_guild	shop/hunter_guild	configs/hunter_guild.inv	medium	hunter guild fur shop
+inv	75	furstall	areas/area_ardougne_east	configs/ardougne_east.inv	high	lostcity ardougne_east
+inv	1022	garlic_cocktail_shop	seasonal	configs/seasonal.inv	low	id cluster league shops
+inv	56	gemshop3	areas/area_ardougne_east	configs/ardougne_east.inv	high	lostcity ardougne_east
+inv	738	gemshop2_gim	shop/falador	configs/falador.inv	low	family gemshop
+inv	737	gemshop2_uim	shop/falador	configs/falador.inv	low	family gemshop
+inv	736	gemshop_gim	shop/al_kharid	configs/al_kharid.inv	low	family gemshop
+inv	735	gemshop_uim	shop/al_kharid	configs/al_kharid.inv	low	family gemshop
+inv	782	generallegends_gim	areas/area_ardougne_east	configs/ardougne_east.inv	medium	lostcity legends guild
+inv	781	generallegends_uim	areas/area_ardougne_east	configs/ardougne_east.inv	medium	lostcity legends guild
+inv	634	generalshop9_easter	seasonal	configs/seasonal.inv	medium	easter event
+inv	780	gnomeshop_gim	shop/grand_tree	configs/grand_tree.inv	low	gnome shop
+inv	746	gnomeshop_gulluck_gim	shop/tree_gnome_village	configs/tree_gnome_village.inv	low	Gulluck gnome shop
+inv	745	gnomeshop_gulluck_uim	shop/tree_gnome_village	configs/tree_gnome_village.inv	low	Gulluck gnome shop
+inv	779	gnomeshop_uim	shop/grand_tree	configs/grand_tree.inv	low	gnome shop
+inv	938	great_conch_crafting_shop	areas/area_great_conch	configs/great_conch.inv	medium	stem great_conch
+inv	942	great_conch_farming_shop	areas/area_great_conch	configs/great_conch.inv	medium	stem great_conch
+inv	941	great_conch_fishing_shop	areas/area_great_conch	configs/great_conch.inv	medium	stem great_conch
+inv	939	great_conch_herblore_shop	areas/area_great_conch	configs/great_conch.inv	medium	stem great_conch
+inv	940	great_conch_hunter_shop	areas/area_great_conch	configs/great_conch.inv	medium	stem great_conch
+inv	937	great_conch_weapon_shop	areas/area_great_conch	configs/great_conch.inv	medium	stem great_conch
+inv	576	hh_inv	general	configs/general.inv	low	unknown hh; near ids only
+inv	482	hunting_customfurshop	shop/hunter_guild	configs/hunter_guild.inv	medium	hunter guild fur shop
+inv	825	hunting_shop_guild	shop/hunter_guild	configs/hunter_guild.inv	medium	hunter guild fur shop
+inv	647	ii_shop	seasonal	configs/seasonal.inv	low	near ids only
+inv	659	inv_group_temp	interface_bank	configs/bank.inv	medium	shared bank cs2 users
+inv	783	inv_player_fallback	interface_bank	configs/bank.inv	low	shared bank temp family
+inv	661	inv_player_snapshot	interface_bank	configs/bank.inv	low	shared bank temp family
+inv	660	inv_player_temp	interface_bank	configs/bank.inv	medium	shared bank cs2 users
+inv	1006	itemgrant_notracking	general	configs/general.inv	low	item grant; no user
+inv	915	itemgrant_tracking	general	configs/general.inv	low	item grant; no user
+inv	349	joeshop	shop/nardah	configs/nardah.inv	low	near ids only
+inv	680	karamja_fishrestaurant_gim	areas/area_brimhaven	configs/brimhaven.inv	low	variant fishrestaurant
+inv	679	karamja_fishrestaurant_uim	areas/area_brimhaven	configs/brimhaven.inv	low	variant fishrestaurant
+inv	925	kastorifarmingstore	shop/kastori	configs/kastori.inv	high	stem kastori
+inv	625	kebos_farming_seed_iron_shop	shop/farming_guild	configs/farming_guild.inv	medium	seed shop; farming guild
+inv	750	kebos_farming_seed_shop_gim	shop/farming_guild	configs/farming_guild.inv	medium	seed shop; farming guild
+inv	749	kebos_farming_seed_shop_uim	shop/farming_guild	configs/farming_guild.inv	medium	seed shop; farming guild
+inv	720	keldagrim_gem_stall_gim	shop/keldagrim	configs/keldagrim.inv	medium	stem keldagrim
+inv	719	keldagrim_gem_stall_uim	shop/keldagrim	configs/keldagrim.inv	medium	stem keldagrim
+inv	718	keldagrim_quality_weapons_shop_gim	shop/keldagrim	configs/keldagrim.inv	medium	stem keldagrim
+inv	717	keldagrim_quality_weapons_shop_uim	shop/keldagrim	configs/keldagrim.inv	medium	stem keldagrim
+inv	578	kourendgemstall	shop/hosidius	configs/hosidius.inv	low	Kourend gem stall
+inv	744	kourendgemstall_gim	shop/hosidius	configs/hosidius.inv	low	Kourend gem stall
+inv	743	kourendgemstall_uim	shop/hosidius	configs/hosidius.inv	low	Kourend gem stall
+inv	579	kourendgemstore	shop/hosidius	configs/hosidius.inv	low	Kourend gem stall
+inv	1028	lanscape_gary_gilbert_finale_shop	seasonal	configs/seasonal.inv	low	id cluster league shops
+inv	66	lathastrainingstore	areas/area_combat_training	configs/combat_training.inv	medium	lostcity combat_training
+inv	633	leagues_holding	seasonal	configs/seasonal.inv	medium	leagues stem
+inv	1008	leagues_namedobj_bypass	seasonal	configs/seasonal.inv	medium	leagues stem
+inv	919	leagues_save_transfer_items	seasonal	configs/seasonal.inv	medium	leagues stem
+inv	1009	leagues_transmute_namedobj_bypass	seasonal	configs/seasonal.inv	medium	leagues stem
+inv	303	lletyaarcheryshop1	shop/lletya	configs/lletya.inv	high	stem lletya
+inv	83	generallegends	areas/area_ardougne_east	configs/ardougne_east.inv	medium	lostcity legends guild
+inv	678	lletyaarcheryshop_gim	shop/lletya	configs/lletya.inv	high	stem lletya
+inv	677	lletyaarcheryshop_uim	shop/lletya	configs/lletya.inv	high	stem lletya
+inv	302	lletyaseamstressshop1	shop/lletya	configs/lletya.inv	high	stem lletya
+inv	797	loot_inv_access	interface_loottools	configs/loottools.inv	low	loot access; name only
+inv	516	looting_bag	general	configs/general.inv	medium	many users: wilderness,quests
+inv	575	lovakengj_dynamite_shop	shop/lovakengj	configs/lovakengj.inv	high	stem lovakengj
+inv	896	mag_emelio_shop	minigames/minigame_mastering_mixology	configs/mastering_mixology.inv	low	near mm ids
+inv	712	magearena_runeshop_gim	areas/area_mage_arena	configs/mage_arena.inv	high	lostcity mage_arena
+inv	711	magearena_runeshop_uim	areas/area_mage_arena	configs/mage_arena.inv	high	lostcity mage_arena
+inv	132	magearena_staffshop	areas/area_mage_arena	configs/mage_arena.inv	high	lostcity mage_arena
+inv	232	magicguildshop2	shop/wizards_guild	configs/wizards_guild.inv	medium	family magicguildshop
+inv	461	magicguildshop2_skillcape	shop/wizards_guild	configs/wizards_guild.inv	medium	family magicguildshop
+inv	462	magicguildshop2_skillcape_trimmed	shop/wizards_guild	configs/wizards_guild.inv	medium	family magicguildshop
+inv	760	magicguildshop_gim	shop/wizards_guild	configs/wizards_guild.inv	medium	family magicguildshop
+inv	759	magicguildshop_uim	shop/wizards_guild	configs/wizards_guild.inv	medium	family magicguildshop
+inv	758	magicshop_gim	areas/port_sarim	configs/port_sarim.inv	high	lostcity; shop/port_sarim script
+inv	757	magicshop_uim	areas/port_sarim	configs/port_sarim.inv	high	lostcity; shop/port_sarim script
+inv	347	magictraining_inventory	minigames/minigame_mta	configs/mta.inv	medium	magic training arena
+inv	51	memberstaffshop	areas/varrock	configs/varrock.inv	medium	lostcity varrock
+inv	774	memberstaffshop_gim	areas/varrock	configs/varrock.inv	medium	lostcity varrock
+inv	773	memberstaffshop_uim	areas/varrock	configs/varrock.inv	medium	lostcity varrock
+inv	533	microt_delbox	interface_grandexchange	configs/grandexchange.inv	low	near ge ids
+inv	532	microt_dropbox	interface_grandexchange	configs/grandexchange.inv	low	near ge ids
+inv	351	mikeshop	shop/nardah	configs/nardah.inv	low	near ids only
+inv	897	mm_carry	minigames/minigame_mastering_mixology	configs/mastering_mixology.inv	high	mm_lab stem
+inv	899	mm_lab_agitator	minigames/minigame_mastering_mixology	configs/mastering_mixology.inv	high	mm_lab stem
+inv	898	mm_lab_alembic	minigames/minigame_mastering_mixology	configs/mastering_mixology.inv	high	mm_lab stem
+inv	900	mm_lab_retort	minigames/minigame_mastering_mixology	configs/mastering_mixology.inv	high	mm_lab stem
+inv	251	mm_scimitar_shop2	shop/ape_atoll	configs/ape_atoll.inv	medium	family mm shops ape atoll
+inv	603	myths_guild_capes	areas/area_myths_guild	configs/myths_guild.inv	medium	stem myths_guild
+inv	813	omnishop_inv_temp	minigames/minigame_toa	configs/toa.inv	low	near toa ids
+inv	92	partyroom_tempinv	minigames/game_partyroom	configs/partyroom.inv	high	lostcity partyroom
+inv	320	pickcatinv	shop/blast_furnace_in_keldagrim	configs/blast_furnace_in_keldagrim.inv	low	near ids only
+inv	895	potion_store_temp_inv	interface_bank	configs/bank.inv	low	potion storage bank
+inv	911	prepot_device_inv	interface_bank	configs/bank.inv	high	bank cs2 users
+inv	632	prif_leigh_store	shop/prifddinas	configs/prifddinas.inv	high	stem prif
+inv	873	pub_default_1	shop/civitas_illa_fortis	configs/civitas_illa_fortis.inv	low	near ids only
+inv	874	pub_default_2	shop/civitas_illa_fortis	configs/civitas_illa_fortis.inv	low	near ids only
+inv	875	pub_default_3	shop/civitas_illa_fortis	configs/civitas_illa_fortis.inv	low	near ids only
+inv	934	pub_nemus	shop/auburnvale	configs/auburnvale.inv	medium	Nemus pub; neighbours
+inv	891	pub_quetzacalli	quests/quest_heartofdarkness	configs/heartofdarkness.inv	medium	quetzacalli neighbours
+inv	776	ranging_guild_bowshop_gim	shop/ranging_guild	configs/ranging_guild.inv	medium	ranging guild shop
+inv	463	ranging_guild_bowshop_skillcape	shop/ranging_guild	configs/ranging_guild.inv	medium	ranging guild shop
+inv	464	ranging_guild_bowshop_skillcape_trimmed	shop/ranging_guild	configs/ranging_guild.inv	medium	ranging guild shop
+inv	775	ranging_guild_bowshop_uim	shop/ranging_guild	configs/ranging_guild.inv	medium	ranging guild shop
+inv	228	rangingguild_trade_tickets	shop/ranging_guild	configs/ranging_guild.inv	medium	ranging guild shop
+inv	1005	razmirebuildingstore_gim	areas/area_port_roberts	configs/port_roberts.inv	low	near sailing ids
+inv	1003	razmirebuildingstore_iron	areas/area_port_roberts	configs/port_roberts.inv	low	near sailing ids
+inv	1004	razmirebuildingstore_uim	areas/area_port_roberts	configs/port_roberts.inv	low	near sailing ids
+inv	1033	render_worn	player	configs/player.inv	low	worn render; near ids only
+inv	936	reward_transfer_temp_inv	general	configs/general.inv	low	temp inv; near ids only
+inv	278	roguesden_puzzle_rotation	minigames/minigame_roguesden	configs/roguesden.inv	medium	stem roguesden
+inv	648	roguesden_shop_iron	minigames/minigame_roguesden	configs/roguesden.inv	medium	stem roguesden
+inv	372	hundred_rewardchest7	quests/quest_recipefordisaster	configs/recipefordisaster.inv	high	family hundred_ RfD
+inv	649	roguesden_shop_skillcape_iron	minigames/minigame_roguesden	configs/roguesden.inv	medium	stem roguesden
+inv	650	roguesden_shop_skillcape_trimmed_iron	minigames/minigame_roguesden	configs/roguesden.inv	medium	stem roguesden
+inv	310	roguetrader_alim_assaultbj_inv	shop/misc	configs/misc.inv	low	name only
+inv	312	roguetrader_alim_carpetclothes_inv	shop/misc	configs/misc.inv	low	name only
+inv	309	roguetrader_alim_defendbj_inv	shop/misc	configs/misc.inv	low	name only
+inv	311	roguetrader_alim_meanpclothes_inv	shop/misc	configs/misc.inv	low	name only
+inv	682	roguetrader_alim_runeretail_gim	shop/misc	configs/misc.inv	low	name only
+inv	313	roguetrader_alim_runeretail_inv	shop/misc	configs/misc.inv	low	name only
+inv	681	roguetrader_alim_runeretail_uim	shop/misc	configs/misc.inv	low	name only
+inv	684	roguetrader_alim_runewholesale_gim	shop/misc	configs/misc.inv	low	name only
+inv	314	roguetrader_alim_runewholesale_inv	shop/misc	configs/misc.inv	low	name only
+inv	361	hundred_foodchest6	quests/quest_recipefordisaster	configs/recipefordisaster.inv	high	family hundred_ RfD
+inv	890	roguetrader_alim_runewholesale_inv_deadman_tournament	shop/misc	configs/misc.inv	low	name only
+inv	683	roguetrader_alim_runewholesale_uim	shop/misc	configs/misc.inv	low	name only
+inv	308	roguetrader_toughsudukuinv	shop/misc	configs/misc.inv	low	name only
+inv	752	runeshop_gim	shop/varrock	configs/varrock.inv	medium	Aubury rune shop
+inv	754	runeshop_skillcape_gim	shop/varrock	configs/varrock.inv	medium	Aubury rune shop
+inv	756	runeshop_skillcape_trimmed_gim	shop/varrock	configs/varrock.inv	medium	Aubury rune shop
+inv	755	runeshop_skillcape_trimmed_uim	shop/varrock	configs/varrock.inv	medium	Aubury rune shop
+inv	753	runeshop_skillcape_uim	shop/varrock	configs/varrock.inv	medium	Aubury rune shop
+inv	751	runeshop_uim	shop/varrock	configs/varrock.inv	medium	Aubury rune shop
+inv	963	sailing_boat_1_cargohold	sailing	configs/sailing.inv	high	sailing boat cargo
+inv	964	sailing_boat_2_cargohold	sailing	configs/sailing.inv	high	sailing boat cargo
+inv	965	sailing_boat_3_cargohold	sailing	configs/sailing.inv	high	sailing boat cargo
+inv	966	sailing_boat_4_cargohold	sailing	configs/sailing.inv	high	sailing boat cargo
+inv	967	sailing_boat_5_cargohold	sailing	configs/sailing.inv	high	sailing boat cargo
+inv	764	salesman_ranging_gim	shop/ranging_guild	configs/ranging_guild.inv	medium	ranging guild shop
+inv	25	magicshop	areas/port_sarim	configs/port_sarim.inv	high	lostcity; shop/port_sarim script
+inv	763	salesman_ranging_uim	shop/ranging_guild	configs/ranging_guild.inv	medium	ranging guild shop
+inv	909	salvager_overlook_platebody_store	shop/salvager_overlook	configs/salvager_overlook.inv	high	stem salvager_overlook
+inv	748	seed_stall_gim	shop/draynor_village	configs/draynor_village.inv	low	seed stall
+inv	747	seed_stall_uim	shop/draynor_village	configs/draynor_village.inv	low	seed stall
+inv	626	seed_vault	skill_farming	configs/farming.inv	medium	seed vault; many users
+inv	969	shipyard_shop	sailing	configs/sailing.inv	medium	shipyard; sailing
+inv	972	shipyard_shop_gim	sailing	configs/sailing.inv	medium	shipyard; sailing
+inv	970	shipyard_shop_iron	sailing	configs/sailing.inv	medium	shipyard; sailing
+inv	971	shipyard_shop_uim	sailing	configs/sailing.inv	medium	shipyard; sailing
+inv	352	shop_pies	shop/nardah	configs/nardah.inv	low	near ids only
+inv	342	silvercast_agrith	skill_crafting	configs/crafting.inv	medium	silver casting crafting
+inv	382	silvercast_commandrod	skill_crafting	configs/crafting.inv	medium	silver casting crafting
+inv	337	silvercast_holysymbol	skill_crafting	configs/crafting.inv	medium	silver casting crafting
+inv	340	silvercast_lightning	skill_crafting	configs/crafting.inv	medium	silver casting crafting
+inv	339	silvercast_sickle	skill_crafting	configs/crafting.inv	medium	silver casting crafting
+inv	341	silvercast_tiara	skill_crafting	configs/crafting.inv	medium	silver casting crafting
+inv	338	silvercast_unholysymbol	skill_crafting	configs/crafting.inv	medium	silver casting crafting
+inv	429	silvercast_xbows	skill_crafting	configs/crafting.inv	medium	silver casting crafting
+inv	55	silvershop	areas/area_ardougne_east	configs/ardougne_east.inv	high	lostcity ardougne_east
+inv	740	silvershop_gim	areas/area_ardougne_east	configs/ardougne_east.inv	high	lostcity ardougne_east
+inv	739	silvershop_uim	areas/area_ardougne_east	configs/ardougne_east.inv	high	lostcity ardougne_east
+inv	72	silverstall	areas/area_ardougne_east	configs/ardougne_east.inv	high	lostcity ardougne_east
+inv	322	skill_guide_agility_areas	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
+inv	321	skill_guide_agility_courses	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
+inv	323	skill_guide_agility_shortcuts	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
+inv	961	skill_guide_carpentry_boat	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
+inv	962	skill_guide_carpentry_boat2	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
+inv	407	skill_guide_carpentry_chapel	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
+inv	454	skill_guide_carpentry_costume_room	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
+inv	403	skill_guide_carpentry_decorative	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
+inv	408	skill_guide_carpentry_dungeon	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
+inv	404	skill_guide_carpentry_games	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
+inv	405	skill_guide_carpentry_garden	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
+inv	406	skill_guide_carpentry_misc	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
+inv	399	skill_guide_carpentry_rooms	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
+inv	400	skill_guide_carpentry_seating	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
+inv	402	skill_guide_carpentry_skills	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
+inv	401	skill_guide_carpentry_storage	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
+inv	409	skill_guide_carpentry_trophies	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
+inv	164	skill_guide_combat_armours	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family

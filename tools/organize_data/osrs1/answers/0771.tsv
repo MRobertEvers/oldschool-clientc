@@ -1,0 +1,199 @@
+type	id	name	home_folder	home_file	confidence	reason
+varbit	230	varbit_230	quests/quest_ghostsahoy	configs/ghostsahoy.varbit	low	near ids only
+varbit	231	varbit_231	quests/quest_ghostsahoy	configs/ghostsahoy.varbit	low	near ids only
+varbit	454	varbit_454	quests/quest_tearsofguthix	configs/tearsofguthix.varbit	medium	base varp tog; interface
+varbit	465	varbit_465	minigames/minigame_barrows	configs/barrows.varbit	medium	base varp home
+varbit	466	varbit_466	minigames/minigame_barrows	configs/barrows.varbit	medium	base varp home
+varbit	467	varbit_467	minigames/minigame_barrows	configs/barrows.varbit	medium	base varp home
+varbit	468	varbit_468	minigames/minigame_barrows	configs/barrows.varbit	medium	base varp home
+varbit	618	varbit_618	quests/quest_entertheabyss	configs/entertheabyss.varbit	medium	base varp home
+varbit	619	varbit_619	quests/quest_entertheabyss	configs/entertheabyss.varbit	medium	base varp home
+varbit	700	varbit_700	quests/quest_recruitmentdrive	configs/recruitmentdrive.varbit	low	near rd varbits
+varbit	701	varbit_701	quests/quest_recruitmentdrive	configs/recruitmentdrive.varbit	low	near rd varbits
+varbit	702	varbit_702	quests/quest_recruitmentdrive	configs/recruitmentdrive.varbit	low	near rd varbits
+varbit	703	varbit_703	quests/quest_recruitmentdrive	configs/recruitmentdrive.varbit	low	near rd varbits
+varbit	704	varbit_704	quests/quest_recruitmentdrive	configs/recruitmentdrive.varbit	low	near rd varbits
+varbit	705	varbit_705	quests/quest_recruitmentdrive	configs/recruitmentdrive.varbit	low	near rd varbits
+varbit	706	varbit_706	quests/quest_recruitmentdrive	configs/recruitmentdrive.varbit	low	near rd varbits
+varbit	707	varbit_707	quests/quest_recruitmentdrive	configs/recruitmentdrive.varbit	low	near rd varbits
+varbit	708	varbit_708	quests/quest_recruitmentdrive	configs/recruitmentdrive.varbit	low	near rd varbits
+varbit	709	varbit_709	quests/quest_recruitmentdrive	configs/recruitmentdrive.varbit	low	near rd varbits
+varbit	710	varbit_710	quests/quest_recruitmentdrive	configs/recruitmentdrive.varbit	low	near rd varbits
+varbit	711	varbit_711	quests/quest_recruitmentdrive	configs/recruitmentdrive.varbit	low	near rd varbits
+varbit	712	varbit_712	quests/quest_recruitmentdrive	configs/recruitmentdrive.varbit	low	near rd varbits
+varbit	713	varbit_713	quests/quest_recruitmentdrive	configs/recruitmentdrive.varbit	low	near rd varbits
+varbit	714	varbit_714	quests/quest_recruitmentdrive	configs/recruitmentdrive.varbit	low	near rd varbits
+varbit	715	varbit_715	quests/quest_forgettabletale	configs/forgettabletale.varbit	low	near brewing vat varbits
+varbit	716	varbit_716	quests/quest_forgettabletale	configs/forgettabletale.varbit	low	near brewing vat varbits
+varbit	717	varbit_717	quests/quest_forgettabletale	configs/forgettabletale.varbit	low	near brewing vat varbits
+varbit	718	varbit_718	quests/quest_forgettabletale	configs/forgettabletale.varbit	low	near brewing vat varbits
+varbit	719	varbit_719	quests/quest_forgettabletale	configs/forgettabletale.varbit	low	near brewing vat varbits
+varbit	720	varbit_720	quests/quest_forgettabletale	configs/forgettabletale.varbit	low	near brewing vat varbits
+varbit	722	varbit_722	quests/quest_forgettabletale	configs/forgettabletale.varbit	low	near brewing vat varbits
+varbit	724	varbit_724	quests/quest_forgettabletale	configs/forgettabletale.varbit	low	near brewing vat varbits
+varbit	726	varbit_726	quests/quest_forgettabletale	configs/forgettabletale.varbit	low	near brewing vat varbits
+varbit	728	varbit_728	quests/quest_forgettabletale	configs/forgettabletale.varbit	low	near brewing vat varbits
+varbit	729	varbit_729	quests/quest_forgettabletale	configs/forgettabletale.varbit	low	near brewing vat varbits
+varbit	730	varbit_730	quests/quest_forgettabletale	configs/forgettabletale.varbit	low	near brewing vat varbits
+varbit	731	varbit_731	quests/quest_forgettabletale	configs/forgettabletale.varbit	low	near brewing vat varbits
+varbit	732	varbit_732	quests/quest_forgettabletale	configs/forgettabletale.varbit	low	near brewing vat varbits
+varbit	733	varbit_733	quests/quest_forgettabletale	configs/forgettabletale.varbit	low	near brewing vat varbits
+varbit	734	varbit_734	quests/quest_forgettabletale	configs/forgettabletale.varbit	low	near brewing vat varbits
+varbit	735	varbit_735	quests/quest_forgettabletale	configs/forgettabletale.varbit	low	near brewing vat varbits
+varbit	740	varbit_740	quests/quest_forgettabletale	configs/forgettabletale.varbit	low	near brewing barrel varbits
+varbit	741	varbit_741	quests/quest_forgettabletale	configs/forgettabletale.varbit	low	near brewing barrel varbits
+varbit	742	varbit_742	quests/quest_forgettabletale	configs/forgettabletale.varbit	low	near brewing barrel varbits
+varbit	743	varbit_743	quests/quest_forgettabletale	configs/forgettabletale.varbit	low	near brewing barrel varbits
+varbit	744	varbit_744	quests/quest_forgettabletale	configs/forgettabletale.varbit	low	near brewing barrel varbits
+varbit	746	varbit_746	quests/quest_forgettabletale	configs/forgettabletale.varbit	low	near brewing barrel varbits
+varbit	748	varbit_748	quests/quest_forgettabletale	configs/forgettabletale.varbit	low	near brewing barrel varbits
+varbit	780	varbit_780	quests/quest_mourningsendpartii	configs/mourningsendpartii.varbit	low	near mourning varbits
+varbit	781	varbit_781	quests/quest_mourningsendpartii	configs/mourningsendpartii.varbit	low	near mourning varbits
+varbit	782	varbit_782	quests/quest_mourningsendpartii	configs/mourningsendpartii.varbit	low	near mourning varbits
+varbit	783	varbit_783	quests/quest_mourningsendpartii	configs/mourningsendpartii.varbit	low	near mourning varbits
+varbit	874	varbit_874	macro_prison_pete	configs/macro_prison_pete.varbit	medium	base varp macro prison pete
+varbit	875	varbit_875	macro_prison_pete	configs/macro_prison_pete.varbit	medium	base varp macro prison pete
+varbit	876	varbit_876	macro_prison_pete	configs/macro_prison_pete.varbit	medium	base varp macro prison pete
+varbit	877	varbit_877	macro_prison_pete	configs/macro_prison_pete.varbit	medium	base varp macro prison pete
+varbit	1335	varbit_1335	macro_prison_pete	configs/macro_prison_pete.varbit	medium	base varp macro prison pete
+varbit	1336	varbit_1336	macro_prison_pete	configs/macro_prison_pete.varbit	medium	base varp macro prison pete
+varbit	1337	varbit_1337	macro_prison_pete	configs/macro_prison_pete.varbit	medium	base varp macro prison pete
+varbit	1338	varbit_1338	macro_prison_pete	configs/macro_prison_pete.varbit	medium	base varp macro prison pete
+varbit	1537	varbit_1537	quests/quest_handinthesand	configs/handinthesand.varbit	medium	near handsand varbits
+varbit	1771	varbit_1771	quests/quest_recipefordisaster	configs/recipefordisaster.varbit	low	near ids only
+varbit	1772	varbit_1772	quests/quest_recipefordisaster	configs/recipefordisaster.varbit	low	near ids only
+varbit	1773	varbit_1773	quests/quest_recipefordisaster	configs/recipefordisaster.varbit	low	near ids only
+varbit	1774	varbit_1774	quests/quest_recipefordisaster	configs/recipefordisaster.varbit	low	near ids only
+varbit	1775	varbit_1775	quests/quest_recipefordisaster	configs/recipefordisaster.varbit	low	near ids only
+varbit	1776	varbit_1776	quests/quest_recipefordisaster	configs/recipefordisaster.varbit	low	near ids only
+varbit	1777	varbit_1777	quests/quest_recipefordisaster	configs/recipefordisaster.varbit	low	near ids only
+varbit	1778	varbit_1778	quests/quest_recipefordisaster	configs/recipefordisaster.varbit	low	near ids only
+varbit	1779	varbit_1779	quests/quest_recipefordisaster	configs/recipefordisaster.varbit	low	near ids only
+varbit	1780	varbit_1780	quests/quest_recipefordisaster	configs/recipefordisaster.varbit	low	near ids only
+varbit	1781	varbit_1781	quests/quest_recipefordisaster	configs/recipefordisaster.varbit	low	near ids only
+varbit	2226	varbit_2226	quests/quest_recruitmentdrive	configs/recruitmentdrive.varbit	low	near ids only
+varbit	2227	varbit_2227	quests/quest_recruitmentdrive	configs/recruitmentdrive.varbit	low	near ids only
+varbit	2228	varbit_2228	quests/quest_recruitmentdrive	configs/recruitmentdrive.varbit	low	near ids only
+varbit	2229	varbit_2229	quests/quest_recruitmentdrive	configs/recruitmentdrive.varbit	low	near ids only
+varbit	2430	varbit_2430	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	medium	base varp home
+varbit	2469	varbit_2469	skill_combat	configs/combat.varbit	medium	base varp xbows pouch
+varbit	2470	varbit_2470	skill_combat	configs/combat.varbit	medium	base varp xbows pouch
+varbit	2471	varbit_2471	skill_combat	configs/combat.varbit	medium	base varp xbows pouch
+varbit	2472	varbit_2472	skill_combat	configs/combat.varbit	medium	base varp xbows pouch
+varbit	2517	varbit_2517	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.varbit	medium	base varp home
+varbit	2518	varbit_2518	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.varbit	medium	base varp home
+varbit	2519	varbit_2519	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.varbit	medium	base varp home
+varbit	2520	varbit_2520	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.varbit	medium	base varp home
+varbit	2521	varbit_2521	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.varbit	medium	base varp home
+varbit	2522	varbit_2522	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.varbit	medium	base varp home
+varbit	2523	varbit_2523	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.varbit	medium	base varp home
+varbit	2524	varbit_2524	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.varbit	medium	base varp home
+varbit	2788	varbit_2788	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.varbit	low	near ids only
+varbit	2953	varbit_2953	quests/quest_mourningsendpartii	configs/mourningsendpartii.varbit	low	near ids only
+varbit	3186	varbit_3186	areas/area_karamja	configs/karamja.varbit	low	npc ids beside gublinch npcs
+varbit	3187	varbit_3187	areas/area_karamja	configs/karamja.varbit	low	npc ids beside gublinch npcs
+varbit	3188	varbit_3188	areas/area_karamja	configs/karamja.varbit	low	npc ids beside gublinch npcs
+varbit	3189	varbit_3189	areas/area_karamja	configs/karamja.varbit	low	npc ids beside gublinch npcs
+varbit	3190	varbit_3190	areas/area_karamja	configs/karamja.varbit	low	npc ids beside gublinch npcs
+varbit	3191	varbit_3191	areas/area_karamja	configs/karamja.varbit	low	npc ids beside gublinch npcs
+varbit	3192	varbit_3192	areas/area_karamja	configs/karamja.varbit	low	npc ids beside gublinch npcs
+varbit	3193	varbit_3193	areas/area_karamja	configs/karamja.varbit	low	npc ids beside gublinch npcs
+varbit	3194	varbit_3194	areas/area_karamja	configs/karamja.varbit	low	npc ids beside gublinch npcs
+varbit	3195	varbit_3195	areas/area_karamja	configs/karamja.varbit	low	npc ids beside gublinch npcs
+varbit	3196	varbit_3196	areas/area_karamja	configs/karamja.varbit	low	npc ids beside gublinch npcs
+varbit	3197	varbit_3197	areas/area_karamja	configs/karamja.varbit	low	npc ids beside gublinch npcs
+varbit	3198	varbit_3198	areas/area_karamja	configs/karamja.varbit	low	npc ids beside gublinch npcs
+varbit	3199	varbit_3199	areas/area_karamja	configs/karamja.varbit	low	npc ids beside gublinch npcs
+varbit	3200	varbit_3200	areas/area_karamja	configs/karamja.varbit	low	npc ids beside gublinch npcs
+varbit	3203	varbit_3203	areas/area_karamja	configs/karamja.varbit	medium	base varp gublinch event
+varbit	3207	varbit_3207	areas/area_karamja	configs/karamja.varbit	medium	base varp gublinch event
+varbit	3208	varbit_3208	areas/area_karamja	configs/karamja.varbit	medium	base varp gublinch event
+varbit	3209	varbit_3209	areas/area_karamja	configs/karamja.varbit	medium	base varp gublinch event
+varbit	3210	varbit_3210	areas/area_karamja	configs/karamja.varbit	medium	base varp gublinch event
+varbit	3211	varbit_3211	areas/area_karamja	configs/karamja.varbit	medium	base varp gublinch event
+varbit	3212	varbit_3212	areas/area_karamja	configs/karamja.varbit	medium	base varp gublinch event
+varbit	3213	varbit_3213	areas/area_karamja	configs/karamja.varbit	medium	base varp gublinch event
+varbit	3214	varbit_3214	areas/area_karamja	configs/karamja.varbit	medium	base varp gublinch event
+varbit	3215	varbit_3215	areas/area_karamja	configs/karamja.varbit	medium	base varp gublinch event
+varbit	3216	varbit_3216	areas/area_karamja	configs/karamja.varbit	medium	base varp gublinch event
+varbit	3217	varbit_3217	areas/area_karamja	configs/karamja.varbit	medium	base varp gublinch event
+varbit	3459	varbit_3459	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3460	varbit_3460	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3461	varbit_3461	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3462	varbit_3462	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3463	varbit_3463	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3464	varbit_3464	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3465	varbit_3465	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3466	varbit_3466	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3467	varbit_3467	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3468	varbit_3468	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3469	varbit_3469	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3470	varbit_3470	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3471	varbit_3471	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3472	varbit_3472	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3473	varbit_3473	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3474	varbit_3474	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3475	varbit_3475	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3476	varbit_3476	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3477	varbit_3477	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3478	varbit_3478	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3479	varbit_3479	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3480	varbit_3480	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3481	varbit_3481	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3482	varbit_3482	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3483	varbit_3483	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3484	varbit_3484	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3485	varbit_3485	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3486	varbit_3486	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3487	varbit_3487	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3488	varbit_3488	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3489	varbit_3489	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3490	varbit_3490	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	near dorgesh varbits
+varbit	3491	varbit_3491	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3492	varbit_3492	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3493	varbit_3493	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3494	varbit_3494	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3495	varbit_3495	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3496	varbit_3496	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3497	varbit_3497	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3498	varbit_3498	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3499	varbit_3499	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3500	varbit_3500	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3501	varbit_3501	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3502	varbit_3502	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3503	varbit_3503	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3504	varbit_3504	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3505	varbit_3505	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3506	varbit_3506	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3507	varbit_3507	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3508	varbit_3508	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3509	varbit_3509	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3510	varbit_3510	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3511	varbit_3511	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3512	varbit_3512	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3513	varbit_3513	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3514	varbit_3514	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3515	varbit_3515	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3516	varbit_3516	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3517	varbit_3517	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3518	varbit_3518	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3519	varbit_3519	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3520	varbit_3520	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3521	varbit_3521	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3522	varbit_3522	areas/dorgeshkaan	configs/dorgeshkaan.varbit	low	loc id run with dorgesh
+varbit	3801	varbit_3801	quests/quest_fenkenstrain	configs/fenkenstrain.varbit	medium	base varp home
+varbit	3802	varbit_3802	quests/quest_fenkenstrain	configs/fenkenstrain.varbit	medium	base varp home
+varbit	3803	varbit_3803	quests/quest_fenkenstrain	configs/fenkenstrain.varbit	medium	base varp home
+varbit	3804	varbit_3804	quests/quest_fenkenstrain	configs/fenkenstrain.varbit	medium	base varp home
+varbit	3805	varbit_3805	quests/quest_fenkenstrain	configs/fenkenstrain.varbit	medium	base varp home
+varbit	3806	varbit_3806	quests/quest_fenkenstrain	configs/fenkenstrain.varbit	medium	base varp home
+varbit	3807	varbit_3807	quests/quest_fenkenstrain	configs/fenkenstrain.varbit	medium	base varp home
+varbit	3808	varbit_3808	quests/quest_fenkenstrain	configs/fenkenstrain.varbit	medium	base varp home
+varbit	3809	varbit_3809	quests/quest_fenkenstrain	configs/fenkenstrain.varbit	medium	base varp home
+varbit	3810	varbit_3810	quests/quest_fenkenstrain	configs/fenkenstrain.varbit	medium	base varp home
+varbit	3811	varbit_3811	quests/quest_fenkenstrain	configs/fenkenstrain.varbit	medium	base varp home
+varbit	3812	varbit_3812	quests/quest_fenkenstrain	configs/fenkenstrain.varbit	medium	base varp home
+varbit	3813	varbit_3813	quests/quest_fenkenstrain	configs/fenkenstrain.varbit	medium	base varp home
+varbit	3814	varbit_3814	quests/quest_fenkenstrain	configs/fenkenstrain.varbit	medium	base varp home
+varbit	3815	varbit_3815	quests/quest_fenkenstrain	configs/fenkenstrain.varbit	medium	base varp home
+varbit	3844	varbit_3844	quests/quest_itgronigen	configs/itgronigen.varbit	low	near ids only

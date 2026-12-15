@@ -4,7 +4,7 @@ Source: RSProx index 4341 (rev 241, w337, 2026-10-23, "Restless Ghost"), the onl
 recording of the quest (searched by npc 922 ghostx, 923 father_urhney, 2812
 father_aereck; no local `.bin` newer). Transcripts: default, `--bas`, `--raw`.
 The session opens with the end of Rune Mysteries ([3..132]); the quest runs
-[147..547]. Our side: `quests/quest_priest/` and `areas/lumbridge/scripts/
+[147..547]. Our side: `quests/quest_priest/` and `areas/area_lumbridge/scripts/
 father_{aereck,urhney}.rs2` in OSRS-Content, test `test/quests/priest.lua`.
 
 The quest was a LostCity (2004) port (§16): every page, branch and shape below

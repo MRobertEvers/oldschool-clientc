@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+varbit	12361	varbit_buff_vengeance_active_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	12360	varbit_buff_vengeance_cooldown_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	12409	varbit_buff_ward_of_arceuus_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	14166	varbit_buff_water_charges_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	14191	varbit_buff_water_circlet_charges	interface_chrome	configs/chrome.varbit	medium	buff bar varp base chrome
+varbit	14691	varbit_buff_wbr_exit_cave	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	15350	varbit_buff_woodcutting_leprechaun_rainbows_setting	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	14291	varbit_buff_zebak_bleed_duration_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	4931	varbit_bugreport_cap	general	configs/general.varbit	low	bug report cap; general varp
+varbit	12393	varbit_busy	general	configs/general.varbit	medium	base date_vars general; many users
+varbit	6357	varbit_camera_zoom_mouse_disabled	interface_settings_side	configs/settings_side.varbit	medium	camera setting; cs2 users
+varbit	14174	varbit_cannon_hud_disabled	cannon	configs/cannon.varbit	medium	cannon hud setting
+varbit	6285	varbit_carrallagar_teleport_warning	skill_magic	configs/magic.varbit	medium	teleport warning spell
+varbit	140	varbit_castlewars_saradomin_catapult	minigames/minigame_castlewars	configs/castlewars.varbit	high	stem; base castlewars varps
+varbit	143	varbit_castlewars_saradomin_flag	minigames/minigame_castlewars	configs/castlewars.varbit	high	stem; base castlewars varps
+varbit	136	varbit_castlewars_saradomin_maindoor	minigames/minigame_castlewars	configs/castlewars.varbit	high	stem; base castlewars varps
+varbit	137	varbit_castlewars_saradomin_sidedoor	minigames/minigame_castlewars	configs/castlewars.varbit	high	stem; base castlewars varps
+varbit	144	varbit_castlewars_saradomin_team	minigames/minigame_castlewars	configs/castlewars.varbit	high	stem; base castlewars varps
+varbit	138	varbit_castlewars_saradomin_tunnel1	minigames/minigame_castlewars	configs/castlewars.varbit	high	stem; base castlewars varps
+varbit	139	varbit_castlewars_saradomin_tunnel2	minigames/minigame_castlewars	configs/castlewars.varbit	high	stem; base castlewars varps
+varbit	16207	varbit_castlewars_world_client	minigames/minigame_castlewars	configs/castlewars.varbit	high	stem; base castlewars varps
+varbit	150	varbit_castlewars_zamorak_catapult	minigames/minigame_castlewars	configs/castlewars.varbit	high	stem; base castlewars varps
+varbit	153	varbit_castlewars_zamorak_flag	minigames/minigame_castlewars	configs/castlewars.varbit	high	stem; base castlewars varps
+varbit	146	varbit_castlewars_zamorak_maindoor	minigames/minigame_castlewars	configs/castlewars.varbit	high	stem; base castlewars varps
+varbit	147	varbit_castlewars_zamorak_sidedoor	minigames/minigame_castlewars	configs/castlewars.varbit	high	stem; base castlewars varps
+varbit	154	varbit_castlewars_zamorak_team	minigames/minigame_castlewars	configs/castlewars.varbit	high	stem; base castlewars varps
+varbit	148	varbit_castlewars_zamorak_tunnel1	minigames/minigame_castlewars	configs/castlewars.varbit	high	stem; base castlewars varps
+varbit	149	varbit_castlewars_zamorak_tunnel2	minigames/minigame_castlewars	configs/castlewars.varbit	high	stem; base castlewars varps
+varbit	6374	varbit_chatbox_scrollbarside	interface_chat	configs/chat.varbit	medium	chatbox stem; chat clientscripts
+varbit	4608	varbit_chatbox_transparency	interface_chat	configs/chat.varbit	medium	chatbox stem; chat clientscripts
+varbit	10690	varbit_chatoverlay_allowmesoverlap	interface_chat	configs/chat.varbit	medium	chatbox stem; chat clientscripts
+varbit	8934	varbit_sote_light_1_c_1_west	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; quest scripts
+varbit	10689	varbit_chatoverlay_unclamp	interface_chat	configs/chat.varbit	medium	chatbox stem; chat clientscripts
+varbit	1910	varbit_chickenquest	quests/quest_recipefordisaster	configs/recipefordisaster.varbit	low	base 100_ogre varp; unsure quest
+varbit	16118	varbit_clan_disable_lastseen	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12203	varbit_clan_editing_hall_homeworld	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12204	varbit_clan_editing_hall_locked	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12205	varbit_clan_editing_hall_playercount	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12206	varbit_clan_editing_hall_theme	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12199	varbit_clan_editing_lookupinprogress	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12200	varbit_clan_editing_permitted	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	10972	varbit_clan_editing_ranktitle_095	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	10973	varbit_clan_editing_ranktitle_096	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	10974	varbit_clan_editing_ranktitle_097	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	10975	varbit_clan_editing_ranktitle_098	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	10976	varbit_clan_editing_ranktitle_099	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	10977	varbit_clan_editing_ranktitle_101	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	10978	varbit_clan_editing_ranktitle_102	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	10979	varbit_clan_editing_ranktitle_103	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	10980	varbit_clan_editing_ranktitle_104	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	10981	varbit_clan_editing_ranktitle_124	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12187	varbit_clan_editing_ranktitle_000	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	3488	varbit_dorgesh_light_bulb_29	areas/dorgeshkaan	configs/dorgeshkaan.varbit	medium	dorgesh lamp locs
+varbit	12188	varbit_clan_editing_ranktitle_010	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12189	varbit_clan_editing_ranktitle_020	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12190	varbit_clan_editing_ranktitle_030	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12191	varbit_clan_editing_ranktitle_040	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12192	varbit_clan_editing_ranktitle_050	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12193	varbit_clan_editing_ranktitle_060	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12194	varbit_clan_editing_ranktitle_070	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12195	varbit_clan_editing_ranktitle_080	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12196	varbit_clan_editing_ranktitle_090	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12197	varbit_clan_editing_ranktitle_105	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12198	varbit_clan_editing_ranktitle_110	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12201	varbit_clan_editing_ranktitle_115	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12202	varbit_clan_editing_ranktitle_120	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12171	varbit_clan_i_am_founder	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12170	varbit_clan_i_am_recruiter	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12177	varbit_clan_members_column_1	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12178	varbit_clan_members_column_2	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12180	varbit_clan_members_maxrankplus1	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12179	varbit_clan_members_minrank	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12227	varbit_clan_piano_last_key	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12166	varbit_clan_transmit_guestisapplying	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12165	varbit_clan_transmit_loadasguest	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	4820	varbit_clancup_score_me	minigames/minigame_clancup	configs/clancup.varbit	medium	stem; clancup hud cs2
+varbit	4821	varbit_clancup_score_them	minigames/minigame_clancup	configs/clancup.varbit	medium	stem; clancup hud cs2
+varbit	4822	varbit_clancup_time_remaining	minigames/minigame_clancup	configs/clancup.varbit	medium	stem; clancup hud cs2
+varbit	10345	varbit_clans_event_bossing_index	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12224	varbit_clans_event_edit_menu_slot	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12404	varbit_clans_event_pvp_index	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12402	varbit_clans_event_skilling_index	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12403	varbit_clans_event_social_index	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12218	varbit_clans_events_selection_activity	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12221	varbit_clans_events_selection_date	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12222	varbit_clans_events_selection_duration	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	10986	varbit_clans_events_selection_rankplus1	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12220	varbit_clans_events_selection_subtype	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12223	varbit_clans_events_selection_time	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12219	varbit_clans_events_selection_type	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	12216	varbit_clans_events_selection_world	interface_friends	configs/friends.varbit	high	clan stem; base interface_friends
+varbit	4285	varbit_clanwars_accept	minigames/game_clanwars	configs/clanwars.varbit	high	stem; base clanwars varps
+varbit	4283	varbit_clanwars_arena	minigames/game_clanwars	configs/clanwars.varbit	high	stem; base clanwars varps
+varbit	4286	varbit_clanwars_countdown	minigames/game_clanwars	configs/clanwars.varbit	high	stem; base clanwars varps
+varbit	4276	varbit_clanwars_drinks	minigames/game_clanwars	configs/clanwars.varbit	high	stem; base clanwars varps
+varbit	4275	varbit_clanwars_food	minigames/game_clanwars	configs/clanwars.varbit	high	stem; base clanwars varps
+varbit	4279	varbit_clanwars_freezing	minigames/game_clanwars	configs/clanwars.varbit	high	stem; base clanwars varps
+varbit	4290	varbit_clanwars_kills_1	minigames/game_clanwars	configs/clanwars.varbit	high	stem; base clanwars varps
+varbit	4291	varbit_clanwars_kills_2	minigames/game_clanwars	configs/clanwars.varbit	high	stem; base clanwars varps
+varbit	8377	varbit_clanwars_leavingcc	minigames/game_clanwars	configs/clanwars.varbit	high	stem; base clanwars varps
+varbit	4273	varbit_clanwars_magic	minigames/game_clanwars	configs/clanwars.varbit	high	stem; base clanwars varps
+varbit	4271	varbit_clanwars_melee	minigames/game_clanwars	configs/clanwars.varbit	high	stem; base clanwars varps
+varbit	8379	varbit_clanwars_playercap	minigames/game_clanwars	configs/clanwars.varbit	high	stem; base clanwars varps
+varbit	4287	varbit_clanwars_players_1	minigames/game_clanwars	configs/clanwars.varbit	high	stem; base clanwars varps
+varbit	4288	varbit_clanwars_players_2	minigames/game_clanwars	configs/clanwars.varbit	high	stem; base clanwars varps
+varbit	4575	varbit_clanwars_points_1	minigames/game_clanwars	configs/clanwars.varbit	high	stem; base clanwars varps
+varbit	4576	varbit_clanwars_points_2	minigames/game_clanwars	configs/clanwars.varbit	high	stem; base clanwars varps
+varbit	4274	varbit_clanwars_prayer	minigames/game_clanwars	configs/clanwars.varbit	high	stem; base clanwars varps
+varbit	4272	varbit_clanwars_ranged	minigames/game_clanwars	configs/clanwars.varbit	high	stem; base clanwars varps
+varbit	8378	varbit_clanwars_rejoiningdelay	minigames/game_clanwars	configs/clanwars.varbit	high	stem; base clanwars varps
+varbit	4277	varbit_clanwars_specialattacks	minigames/game_clanwars	configs/clanwars.varbit	high	stem; base clanwars varps
+varbit	4278	varbit_clanwars_stragglers	minigames/game_clanwars	configs/clanwars.varbit	high	stem; base clanwars varps
+varbit	4577	varbit_clanwars_timeremaining	minigames/game_clanwars	configs/clanwars.varbit	high	stem; base clanwars varps
+varbit	4281	varbit_clanwars_tots	minigames/game_clanwars	configs/clanwars.varbit	high	stem; base clanwars varps
+varbit	12230	varbit_clanwars_useclansystem	minigames/game_clanwars	configs/clanwars.varbit	high	stem; base clanwars varps
+varbit	12229	varbit_clanwars_vls	minigames/game_clanwars	configs/clanwars.varbit	high	stem; base clanwars varps
+varbit	4270	varbit_clanwars_wincondition	minigames/game_clanwars	configs/clanwars.varbit	high	stem; base clanwars varps
+varbit	888	varbit_cleanup_progress	areas/area_karamja	configs/karamja.varbit	medium	base tai_bwo_cleanup karamja
+varbit	16647	varbit_client_version_allowed_major	general	configs/general.varbit	low	client version check; no home
+varbit	16648	varbit_client_version_allowed_minor	general	configs/general.varbit	low	client version check; no home
+varbit	8354	varbit_clock	general	configs/general.varbit	low	clock cs2 users mixed
+varbit	14164	varbit_cluehelper_hideyhole_filled	minigames/game_trail	configs/trail.varbit	medium	clue helper feature
+varbit	14190	varbit_cluehelper_hotcold_list_stored	minigames/game_trail	configs/trail.varbit	medium	clue helper feature
+varbit	12149	varbit_cluequest_req	quests/quest_xmarksthespot	configs/xmarksthespot.varbit	low	base cluequest_main varp
+varbit	11288	varbit_collection_bosses_amoxliatl_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11009	varbit_collection_bosses_araxxor_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11972	varbit_collection_bosses_arch_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11980	varbit_collection_bosses_armadyl_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11974	varbit_collection_bosses_bandos_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11964	varbit_collection_bosses_barrows_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11965	varbit_collection_bosses_bryophyta_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11966	varbit_collection_bosses_callisto_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11967	varbit_collection_bosses_cerberus_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	9990	varbit_collection_bosses_colosseum_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11971	varbit_collection_bosses_corp_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	20100	varbit_collection_bosses_cowboss_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11973	varbit_collection_bosses_dagannoth_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	16559	varbit_collection_bosses_deranged_archaeologist_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	4040	varbit_mistmyst_candle2	quests/quest_misthalinmystery	configs/misthalinmystery.varbit	high	stem; base mistmyst varp
+varbit	17794	varbit_collection_bosses_dom_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11978	varbit_collection_bosses_dragon_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	15251	varbit_collection_bosses_duke_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11968	varbit_collection_bosses_elemental_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	2996	varbit_hunting_trail_state3_1	skill_hunter	configs/hunter.varbit	high	stem; hunter trail locs
+varbit	11969	varbit_collection_bosses_fanatic_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11987	varbit_collection_bosses_fight_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11976	varbit_collection_bosses_gargoyle_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12038	varbit_collection_bosses_gauntlet_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	18183	varbit_collection_bosses_gryphon_boss_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12033	varbit_collection_bosses_hespori_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11289	varbit_collection_bosses_hueycoatl_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12030	varbit_collection_bosses_hydra_boss_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11986	varbit_collection_bosses_inferno_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11977	varbit_collection_bosses_kalphite_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11979	varbit_collection_bosses_kraken_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	15253	varbit_collection_bosses_leviathan_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	15752	varbit_collection_bosses_mad_angel_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	15457	varbit_collection_bosses_maggotking_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11975	varbit_collection_bosses_mole_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	6642	varbit_collection_bosses_muspah_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	13191	varbit_collection_bosses_nex_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12039	varbit_collection_bosses_nightmare_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11982	varbit_collection_bosses_obor_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	9989	varbit_collection_bosses_perilous_moons_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	9595	varbit_collection_bosses_rat_boss_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	16085	varbit_collection_bosses_royal_titans_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12031	varbit_collection_bosses_sarachnis_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11970	varbit_collection_bosses_saradomin_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11983	varbit_collection_bosses_scorpia_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11963	varbit_collection_bosses_sire_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11984	varbit_collection_bosses_skotizo_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11985	varbit_collection_bosses_smoke_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12049	varbit_collection_bosses_tempoross_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	15254	varbit_collection_bosses_vardorvis_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11988	varbit_collection_bosses_venenatis_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11989	varbit_collection_bosses_vetion_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11990	varbit_collection_bosses_vorkath_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	15252	varbit_collection_bosses_whisperer_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11991	varbit_collection_bosses_wintertodt_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	16254	varbit_collection_bosses_yama_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11992	varbit_collection_bosses_zalcano_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11981	varbit_collection_bosses_zamorak_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11993	varbit_collection_bosses_zulrah_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11996	varbit_collection_clues_beginner_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11997	varbit_collection_clues_easy_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12000	varbit_collection_clues_elite_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12045	varbit_collection_clues_elite_megarare_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11999	varbit_collection_clues_hard_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12044	varbit_collection_clues_hard_megarare_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12001	varbit_collection_clues_master_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12046	varbit_collection_clues_master_megarare_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11998	varbit_collection_clues_medium_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	16609	varbit_collection_clues_scroll_cases_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12002	varbit_collection_clues_shared_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	16326	varbit_collection_item_tfa_cape_t1	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	16327	varbit_collection_item_tfa_cape_t2	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	16328	varbit_collection_item_tfa_cape_t3	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	16329	varbit_collection_item_tfa_cape_t4	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	16330	varbit_collection_item_tfa_cape_t5	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12005	varbit_collection_minigames_ba_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	18187	varbit_collection_minigames_barracuda_trials_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12013	varbit_collection_minigames_brewing_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12003	varbit_collection_minigames_castle_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12015	varbit_collection_minigames_constructioncontracts_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	13957	varbit_collection_minigames_giantsfoundry_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12010	varbit_collection_minigames_gnome_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	13785	varbit_collection_minigames_gotr_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12011	varbit_collection_minigames_hallowed_sepulchre_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12041	varbit_collection_minigames_lms_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11287	varbit_collection_minigames_mastering_mixology_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12004	varbit_collection_minigames_mta_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12007	varbit_collection_minigames_pest_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12012	varbit_collection_minigames_rogues_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12006	varbit_collection_minigames_shades_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12047	varbit_collection_minigames_soul_wars_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12008	varbit_collection_minigames_temple_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12014	varbit_collection_minigames_tithe_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12009	varbit_collection_minigames_trawler_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12083	varbit_camdozaal_vault_chest_small_6	areas/area_camdozaal	configs/camdozaal.varbit	high	stem; base camdozaal varp
+varbit	12032	varbit_collection_other_aerial_fishing_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12037	varbit_collection_other_barbarian_notes_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12043	varbit_collection_other_brimhaven_agility_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12129	varbit_collection_other_camdozaal_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12019	varbit_collection_other_champions_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12024	varbit_collection_other_chaos_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12028	varbit_collection_other_chompy_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11414	varbit_collection_other_colossal_wyrm_agility_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12034	varbit_collection_other_creature_creation_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12023	varbit_collection_other_cyclopes_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	14953	varbit_collection_other_forestry_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	391	varbit_fd_got_zaros_staff	quests/quest_deserttreasure	configs/deserttreasure.varbit	high	base deserttreasure varp; quest scripts
+varbit	12036	varbit_collection_other_fossil_notes_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12017	varbit_collection_other_gorillas_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	9991	varbit_collection_other_hunter_guild_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	18184	varbit_collection_other_lost_schematics_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12025	varbit_collection_other_misc_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12040	varbit_collection_other_monkey_backpack_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12021	varbit_collection_other_motherlode_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	18185	varbit_collection_other_ocean_encounters_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12026	varbit_collection_other_pets_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	16947	varbit_collection_other_por_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12029	varbit_collection_other_random_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12016	varbit_collection_other_revenants_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12035	varbit_collection_other_rooftop_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	18189	varbit_collection_other_sailing_misc_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	18188	varbit_collection_other_sailing_paint_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	18186	varbit_collection_other_sea_treasures_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12022	varbit_collection_other_shayzien_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12020	varbit_collection_other_skilling_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12018	varbit_collection_other_slayer_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12048	varbit_collection_other_star_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	10941	varbit_collection_other_tormented_demons_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12027	varbit_collection_other_tzhaar_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	17795	varbit_collection_other_vale_totems_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	12042	varbit_collection_other_volcanic_mine_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps
+varbit	11995	varbit_collection_raids_cox_completed	interface_collection	configs/collection.varbit	high	collection log; base collection varps

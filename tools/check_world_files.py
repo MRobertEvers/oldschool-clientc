@@ -19,6 +19,11 @@ per line, sorted, each once, each a file that exists, no folder line and no
 or server/scripts/<world>/ that no list names is reported "in no revconfig"
 (unless the list says `// unlisted: <path> <why>`).
 
+And no list names a revision's raw dump (server/scripts/<rev>/_unpack/) once
+the content repository does not keep it (its .gitignore ignores `_unpack/`):
+every record has a home, and a list naming a file a clone does not have would
+break every build (docs/UNPACK.md, docs/ORGANIZE.md).
+
 Unlike `check-pack-revconfigs` this needs no base cache and writes nothing.
 
     python3 tools/check_world_files.py --content OSRS-Content/osrs-content [world ...]
@@ -91,6 +96,39 @@ def check_world(content, world):
     return problems
 
 
+def dump_untracked(content):
+    """Whether the content repository ignores the revisions' raw dumps."""
+    for d in (content, os.path.dirname(os.path.abspath(content))):
+        p = os.path.join(d, ".gitignore")
+        if os.path.isfile(p):
+            with open(p, encoding="utf-8") as f:
+                for line in f:
+                    s = line.strip()
+                    if s and not s.startswith("#") and "_unpack" in s and not s.startswith("!"):
+                        return True
+    return False
+
+
+def dump_lines(content):
+    """[problem] for every list line naming a revision's raw dump."""
+    out = []
+    pack = os.path.join(content, "pack")
+    for w in sorted(os.listdir(pack)):
+        d = os.path.join(pack, w)
+        if not os.path.isdir(d):
+            continue
+        for f in sorted(os.listdir(d)):
+            if not f.endswith(".packsources"):
+                continue
+            with open(os.path.join(d, f), encoding="utf-8") as fh:
+                for n, line in enumerate(fh, 1):
+                    if "/_unpack/" in line and not line.lstrip().startswith("//"):
+                        out.append("pack/%s/%s:%d: names %s, a revision's raw dump, which the content "
+                                   "repository does not keep: give its records homes (docs/ORGANIZE.md)"
+                                   % (w, f, n, line.strip()))
+    return out
+
+
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--content", required=True)
@@ -106,6 +144,8 @@ def main(argv):
         w for w in os.listdir(os.path.join(args.content, "pack"))
         if os.path.isfile(os.path.join(args.content, "pack", w, "pack_revconfig_%s.ini" % w)))
     list_problems = revconfig_lists.check(args.content, listed, LISTS)
+    if dump_untracked(args.content):
+        list_problems += dump_lines(args.content)
     for p in problems + list_problems:
         print("check_world_files: " + p)
     print("check_world_files: %d world(s), %d stale line(s); %d world(s)' lists, %d problem(s)"

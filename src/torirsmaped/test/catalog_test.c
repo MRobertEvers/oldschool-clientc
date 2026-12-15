@@ -122,6 +122,56 @@ copy_file(
     return 1;
 }
 
+/** Every records file `list` (a .packsources under `content`) names, in list
+ *  order, one after another into `to`: a revision's records of one type, as
+ *  one file. 0 when the list or a file it names does not read. */
+static int
+copy_listed(
+    const char* content,
+    const char* list,
+    const char* to)
+{
+    char path[1024];
+    size_t size;
+    char* text;
+    char* line;
+    FILE* f;
+    int ok = 1;
+
+    snprintf(path, sizeof(path), "%s/%s", content, list);
+    text = slurp(path, &size);
+    if( !text )
+        return 0;
+    f = fopen(to, "wb");
+    if( !f )
+    {
+        free(text);
+        return 0;
+    }
+    for( line = strtok(text, "\r\n"); line; line = strtok(NULL, "\r\n") )
+    {
+        size_t length;
+        char* records;
+
+        if( line[0] == '\0' || strncmp(line, "//", 2) == 0 )
+            continue;
+        snprintf(path, sizeof(path), "%s/%s", content, line);
+        records = slurp(path, &length);
+        if( !records )
+        {
+            ok = 0;
+            continue;
+        }
+        fwrite(records, 1, length, f);
+        if( length > 0 && records[length - 1] != '\n' )
+            fputc('\n', f);
+        free(records);
+    }
+    fclose(f);
+    free(text);
+    return ok;
+}
+
 static void
 make_dirs(const char* path)
 {
@@ -737,11 +787,11 @@ build_scratch(
 {
     char path[1024];
     char from[1024];
-    /* The floors' records are the revision's dump (pack/osrs243/underlay and
-     * overlay.packsources name only server/scripts/osrs243/_unpack/all.*). */
+    /* The floors' records are every file pack/osrs243/underlay and
+     * overlay.packsources name, copied below as one configs/t/all.<type>. */
+    static const char* const floors[] = { "underlay", "overlay" };
     static const char* const copies[] = {
-        "server/scripts/osrs243/_unpack/all.underlay", "configs/osrs243/all.underlay.compack",
-        "server/scripts/osrs243/_unpack/all.overlay", "configs/osrs243/all.overlay.compack", "maps/m50_50.jm2",
+        "configs/osrs243/all.underlay.compack", "configs/osrs243/all.overlay.compack", "maps/m50_50.jm2",
         "maps/m50_50.jl2",
         "worldmap/areas/details.wma", "worldmap/areas/compositemap.wmc",
         "server/scripts/osrs243/areas/world/configs/m50_50.spawn",
@@ -764,11 +814,15 @@ build_scratch(
          * configs/t/. */
         if( strncmp(copies[i], "configs/osrs243/", 16) == 0 )
             snprintf(path, sizeof(path), "%s/configs/t/%s", root, copies[i] + 16);
-        else if( strncmp(copies[i], "server/scripts/osrs243/_unpack/", 31) == 0 )
-            snprintf(path, sizeof(path), "%s/configs/t/%s", root, copies[i] + 31);
         else
             snprintf(path, sizeof(path), "%s/%s", root, copies[i]);
         ok &= copy_file(from, path);
+    }
+    for( size_t i = 0; i < sizeof(floors) / sizeof(floors[0]); i++ )
+    {
+        snprintf(from, sizeof(from), "pack/osrs243/%s.packsources", floors[i]);
+        snprintf(path, sizeof(path), "%s/configs/t/all.%s", root, floors[i]);
+        ok &= copy_listed(content, from, path);
     }
     /* The scratch names its revision, t: its tables are in pack/t/. The stat
      * table is the real tree's (its pack/<rev>/stat.pack). */

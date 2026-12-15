@@ -14,7 +14,7 @@ Files: `server/scripts/osrs243/quests/quest_deathtothedorgeshuun/`
 - `dttd_start.rs2` — Mistag after The Lost Tribe (offer, ore, way out / water mill), Dorgesh-Kaan's door, Zanik in the cellar.
 - `dttd_tour.rs2` — her talk menu and remark pool, the goblins, the sun scene, the leash, the trapdoor refusal, the mark flashback.
 - `dttd_tour_npcs.rs2` — Zanik with Lumbridge's people (citizens, Duke, Cook, Hans, Donie/Gee, Guide, Bob, Father Aereck, store, Fred, Millie, border guard, Urhney, candle seller).
-- `dttd_tour_tutors.rs2` — Zanik with Cadmus, Wilfred, Feoras, Captain Harlan, Monlum, Finlay (the tutors' own talk: `areas/lumbridge/scripts/<npc>.rs2`).
+- `dttd_tour_tutors.rs2` — Zanik with Cadmus, Wilfred, Feoras, Captain Harlan, Monlum, Finlay (the tutors' own talk: `areas/area_lumbridge/scripts/<npc>.rs2`).
 - `dttd_ham.rs2` — the hideout with Zanik: guards, members, Sigmund, Johanhus, the preaching and rubble triggers, the hidden trapdoor.
 - `dttd_storerooms.rs2` — the store rooms' copy (guards 1–5, Zanik's shots, capture/jail, listening, the cell door, Jimmy).
 - `dttd_savezanik.rs2` — the body, Juna, the twenty tears, the revival and the meeting flashback.

@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+enum		potion_raids_vial_xericaid	skill_herblore	configs/potion_store.enum	medium	herblore potion objs; one cox
+enum	3890	enum_3890	skill_fishing	configs/fishing_spots.enum	medium	fishing spot product lists
+enum	3891	enum_3891	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	3892	enum_3892	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	3893	enum_3893	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	3894	enum_3894	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	3895	enum_3895	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	3897	enum_3897	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	3898	enum_3898	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	3899	enum_3899	interface_chrome	configs/buff_bar.enum	medium	buff_bar clientscripts
+enum	3901	enum_3901	skill_herblore	configs/potion_store.enum	high	herblore potion lists
+enum	3902	enum_3902	skill_herblore	configs/potion_store.enum	high	herblore potion lists
+enum	3903	enum_3903	interface_chrome	configs/tooltip.enum	medium	mouseover tooltip clientscripts
+enum	3904	enum_3904	interface_chrome	configs/tooltip.enum	medium	mouseover tooltip clientscripts
+enum	3906	enum_3906	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	3907	enum_3907	minigames/game_pvparena	configs/pvpa_rewards.enum	medium	pvpa_reward_shop_itemdraw
+enum	3908	enum_3908	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	3909	enum_3909	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	3910	enum_3910	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	3911	enum_3911	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	3912	enum_3912	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	3913	enum_3913	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	3914	enum_3914	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	3915	enum_3915	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	3916	enum_3916	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	3917	enum_3917	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum		potion_divinemagic	skill_herblore	configs/potion_store.enum	high	herblore potion objs
+enum	3918	enum_3918	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	3919	enum_3919	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	5779	enum_5779	sailing	configs/sailing.enum	medium	motd_ frags; names sailing
+enum	3920	enum_3920	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	3921	enum_3921	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	3922	enum_3922	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	3923	enum_3923	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	3924	enum_3924	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	3925	enum_3925	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	3926	enum_3926	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	3927	enum_3927	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	3928	enum_3928	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	3929	enum_3929	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	3930	enum_3930	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	3931	enum_3931	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	3932	enum_3932	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	3933	enum_3933	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	3934	enum_3934	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	3935	enum_3935	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	3936	enum_3936	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	3967	enum_3967	interface_friends	configs/clan.enum	low	clan/gim option clientscripts
+enum	3976	enum_3976	interface_friends	configs/clan.enum	low	clan/gim option clientscripts
+enum	3977	enum_3977	interface_friends	configs/clan.enum	low	clan/gim option clientscripts
+enum	3978	enum_3978	interface_friends	configs/clan.enum	low	clan/gim option clientscripts
+enum	3979	enum_3979	interface_friends	configs/clan.enum	low	clan/gim option clientscripts
+enum	3987	enum_3987	interface_combat_achievements	configs/ca.enum	high	ca_boss clientscripts
+enum	3997	enum_3997	skill_agility	configs/agility_helper.enum	high	helper_agility_highlight; agility locs
+enum	3998	enum_3998	skill_agility	configs/agility_helper.enum	high	helper_agility_highlight; agility locs
+enum	3999	enum_3999	skill_agility	configs/agility_helper.enum	high	helper_agility_highlight; agility locs
+enum	4000	enum_4000	skill_agility	configs/agility_helper.enum	high	helper_agility_highlight; agility locs
+enum	4001	enum_4001	skill_agility	configs/agility_helper.enum	high	helper_agility_highlight; agility locs
+enum	4002	enum_4002	skill_agility	configs/agility_helper.enum	high	helper_agility_highlight; agility locs
+enum	4003	enum_4003	skill_agility	configs/agility_helper.enum	high	helper_agility_highlight; agility locs
+enum	4004	enum_4004	skill_agility	configs/agility_helper.enum	high	helper_agility_highlight; agility locs
+enum	4005	enum_4005	skill_agility	configs/agility_helper.enum	high	helper_agility_highlight; agility locs
+enum	4006	enum_4006	skill_agility	configs/agility_helper.enum	high	helper_agility_highlight; agility locs
+enum	4007	enum_4007	skill_agility	configs/agility_helper.enum	high	helper_agility_highlight; agility locs
+enum	4008	enum_4008	skill_agility	configs/agility_helper.enum	high	helper_agility_highlight; agility locs
+enum	4009	enum_4009	skill_agility	configs/agility_helper.enum	high	helper_agility_highlight; agility locs
+enum	4010	enum_4010	skill_agility	configs/agility_helper.enum	high	helper_agility_highlight; agility locs
+enum	4011	enum_4011	skill_agility	configs/agility_helper.enum	high	helper_agility_highlight; agility locs
+enum	4012	enum_4012	skill_agility	configs/agility_helper.enum	high	helper_agility_highlight; agility locs
+enum	4013	enum_4013	skill_agility	configs/agility_helper.enum	high	helper_agility_highlight; agility locs
+enum	4014	enum_4014	skill_agility	configs/agility_helper.enum	high	helper_agility_highlight; agility locs
+enum	4015	enum_4015	skill_agility	configs/agility_helper.enum	high	helper_agility_highlight; agility locs
+enum	4016	enum_4016	skill_agility	configs/agility_helper.enum	high	helper_agility_highlight; agility locs
+enum	4017	enum_4017	skill_agility	configs/agility_helper.enum	high	helper_agility_highlight; agility locs
+enum	4018	enum_4018	skill_agility	configs/agility_helper.enum	high	helper_agility_highlight; agility locs
+enum	4019	enum_4019	skill_agility	configs/agility_helper.enum	high	helper_agility_highlight; agility locs
+enum	4020	enum_4020	skill_agility	configs/agility_helper.enum	high	helper_agility_highlight; agility locs
+enum	4021	enum_4021	skill_agility	configs/agility_helper.enum	high	helper_agility_highlight; agility locs
+enum	4022	enum_4022	skill_agility	configs/agility_helper.enum	high	helper_agility_highlight; agility locs
+enum	4024	enum_4024	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	4025	enum_4025	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	4026	enum_4026	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	4027	enum_4027	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	4028	enum_4028	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	4029	enum_4029	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	4030	enum_4030	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	4031	enum_4031	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	4032	enum_4032	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	4033	enum_4033	interface_settings_side	configs/settings_side.enum	low	settings option strings
+enum	4034	enum_4034	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	4037	enum_4037	skill_mining	configs/mining.enum	low	ore list; no user
+enum	4038	enum_4038	minigames/minigame_deadman	configs/deadman_sigils.enum	high	deadman sigil clientscripts
+enum	4039	enum_4039	minigames/minigame_deadman	configs/deadman_sigils.enum	high	deadman sigil clientscripts
+enum	4040	enum_4040	minigames/minigame_deadman	configs/deadman_sigils.enum	high	deadman sigil clientscripts
+enum	4041	enum_4041	minigames/minigame_deadman	configs/deadman_sigils.enum	high	deadman sigil clientscripts
+enum	4042	enum_4042	interface_chrome	configs/pvp_icons.enum	low	pvp_icons layout clientscripts
+enum	4047	enum_4047	general	configs/misc.enum	low	item list no user; mixed names
+enum	4050	enum_4050	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4053	enum_4053	interface_friends	configs/clan.enum	low	clan/gim creation, permission structs
+enum	4065	enum_4065	interface_settings_side	configs/settings_side.enum	low	settings option strings
+enum	4066	enum_4066	interface_settings_side	configs/settings_side.enum	low	settings option strings
+enum	4069	enum_4069	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	4071	enum_4071	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	4072	enum_4072	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	4073	enum_4073	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	4075	enum_4075	skill_agility	configs/shortcuts.enum	medium	agility shortcut highlight clientscripts
+enum	4076	enum_4076	skill_agility	configs/shortcuts.enum	medium	agility shortcut highlight clientscripts
+enum	4077	enum_4077	skill_agility	configs/shortcuts.enum	medium	agility shortcut highlight clientscripts
+enum	4078	enum_4078	skill_agility	configs/shortcuts.enum	medium	agility shortcut highlight clientscripts
+enum	4079	enum_4079	skill_agility	configs/shortcuts.enum	medium	agility shortcut highlight clientscripts
+enum	4080	enum_4080	skill_agility	configs/shortcuts.enum	medium	agility shortcut highlight clientscripts
+enum	4081	enum_4081	skill_agility	configs/shortcuts.enum	medium	agility shortcut highlight clientscripts
+enum	4082	enum_4082	skill_agility	configs/shortcuts.enum	medium	agility shortcut highlight clientscripts
+enum	4084	enum_4084	skill_herblore	configs/potion_store.enum	high	herblore potion lists
+enum	4085	enum_4085	skill_herblore	configs/potion_store.enum	high	herblore potion lists
+enum		agility_marks_shayzien_advanced	skill_agility	configs/agility_marks.enum	high	agility_marks.rs2
+enum	4086	enum_4086	interface_combat_achievements	configs/ca.enum	medium	gim_groupsize names ca structs
+enum	4087	enum_4087	interface_combat_achievements	configs/ca.enum	medium	gim_groupsize names ca structs
+enum	4088	enum_4088	interface_combat_achievements	configs/ca.enum	medium	gim_groupsize names ca structs
+enum	4089	enum_4089	interface_combat_achievements	configs/ca.enum	medium	gim_groupsize names ca structs
+enum	4090	enum_4090	interface_combat_achievements	configs/ca.enum	medium	gim_groupsize names ca structs
+enum	4091	enum_4091	interface_combat_achievements	configs/ca.enum	medium	gim_groupsize names ca structs
+enum	4092	enum_4092	interface_combat_achievements	configs/ca.enum	medium	gim_groupsize names ca structs
+enum	4093	enum_4093	interface_combat_achievements	configs/ca.enum	medium	gim_groupsize names ca structs
+enum	4094	enum_4094	interface_combat_achievements	configs/ca.enum	medium	gim_groupsize names ca structs
+enum	4108	enum_4108	skill_construction	configs/poh_tablets.enum	medium	poh_tablet objs
+enum	4109	enum_4109	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	4110	enum_4110	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4111	enum_4111	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4112	enum_4112	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4113	enum_4113	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4114	enum_4114	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4115	enum_4115	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4116	enum_4116	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4117	enum_4117	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4119	enum_4119	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4120	enum_4120	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4121	enum_4121	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4122	enum_4122	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4123	enum_4123	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4124	enum_4124	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4125	enum_4125	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4126	enum_4126	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4127	enum_4127	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4129	enum_4129	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4130	enum_4130	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4131	enum_4131	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4133	enum_4133	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4134	enum_4134	areas/area_godwars	configs/godwars.enum	medium	godwars avatars
+enum	4136	enum_4136	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4137	enum_4137	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4138	enum_4138	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4139	enum_4139	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	1687	enum_1687	minigames/minigame_zulrah	configs/zulrah.enum	medium	snakepet objs
+enum	4140	enum_4140	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4141	enum_4141	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4142	enum_4142	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4143	enum_4143	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	4144	enum_4144	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	4145	enum_4145	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	4146	enum_4146	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4148	enum_4148	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4149	enum_4149	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4150	enum_4150	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4151	enum_4151	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4153	enum_4153	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4154	enum_4154	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4155	enum_4155	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4156	enum_4156	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4157	enum_4157	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4158	enum_4158	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4159	enum_4159	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4160	enum_4160	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4161	enum_4161	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4162	enum_4162	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4163	enum_4163	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4164	enum_4164	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4165	enum_4165	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4166	enum_4166	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4167	enum_4167	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	3604	enum_3604	minigames/minigame_colosseum	configs/colosseum.enum	medium	read by colosseum struct
+enum	4168	enum_4168	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4169	enum_4169	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4171	enum_4171	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4172	enum_4172	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4178	enum_4178	skill_construction	configs/poh_tablets.enum	medium	poh_tablet objs
+enum	4179	enum_4179	skill_construction	configs/poh_tablets.enum	medium	poh_tablet objs
+enum	4184	enum_4184	skill_crafting	configs/crafting.enum	medium	jewellery/dhide items
+enum	4185	enum_4185	skill_crafting	configs/crafting.enum	medium	jewellery/dhide items
+enum	4186	enum_4186	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4188	enum_4188	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4189	enum_4189	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4190	enum_4190	seasonal	configs/league.enum	medium	league clientscripts and structs
+enum	4203	enum_4203	interface_questjournal	configs/questjournal.enum	medium	journalscroll components
+enum	4208	enum_4208	general	configs/misc.enum	low	spellbook names for br/pvptut loadouts
+enum	4209	enum_4209	minigames/game_duelarena	configs/duel.enum	medium	duel option clientscripts
+enum	4210	enum_4210	minigames/game_duelarena	configs/duel.enum	medium	duel option clientscripts
+enum	4212	enum_4212	minigames/game_lootkeys	configs/wildy_loot.enum	high	wildy_loot_chest clientscripts
+enum	4213	enum_4213	interface_chrome	configs/buff_bar.enum	medium	buff_bar clientscripts
+enum	4214	enum_4214	interface_chrome	configs/buff_bar.enum	medium	buff_bar clientscripts
+enum	4216	enum_4216	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	4223	enum_4223	interface_chrome	configs/buff_bar.enum	medium	buff_bar clientscripts
+enum	4224	enum_4224	interface_chrome	configs/buff_bar.enum	medium	buff_bar clientscripts
+enum	4225	enum_4225	interface_chrome	configs/buff_bar.enum	medium	buff_bar clientscripts
+enum	4226	enum_4226	interface_chrome	configs/buff_bar.enum	medium	buff_bar clientscripts
+enum	4227	enum_4227	interface_chrome	configs/buff_bar.enum	medium	buff_bar clientscripts
+enum	4228	enum_4228	interface_friends	configs/clan.enum	low	clan/gim creation, permission structs
+enum	4229	enum_4229	interface_friends	configs/clan.enum	low	clan/gim creation, permission structs
+enum	4230	enum_4230	interface_friends	configs/clan.enum	low	clan/gim creation, permission structs
+enum	4231	enum_4231	interface_friends	configs/clan.enum	low	clan/gim creation, permission structs
+enum	4232	enum_4232	minigames/game_pvparena	configs/pvpa_rewards.enum	medium	pvpa_reward_shop_itemdraw
+enum	4233	enum_4233	minigames/game_pvparena	configs/pvpa_rewards.enum	medium	pvpa_reward_shop_itemdraw
+enum	4235	enum_4235	minigames/game_pvparena	configs/pvpa_rewards.enum	medium	pvpa_reward_shop_itemdraw
+enum	4244	enum_4244	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	4245	enum_4245	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	4246	enum_4246	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	4254	enum_4254	minigames/minigame_gotr	configs/gotr.enum	high	gotr_hud clientscripts
+enum	4256	enum_4256	skill_combat	configs/combat.enum	low	armour list no user
+enum	4270	enum_4270	minigames/minigame_gotr	configs/gotr.enum	high	gotr_hud clientscripts
+enum	4271	enum_4271	minigames/minigame_gotr	configs/gotr.enum	high	gotr_hud clientscripts
+enum	4285	enum_4285	minigames/game_duelarena	configs/duel.enum	medium	duel option clientscripts
+enum	4299	enum_4299	general	configs/inv_special.enum	low	torirs_inv_not_in_enum
+enum	4302	enum_4302	interface_settings_side	configs/settings_side.enum	low	settings option strings
+enum	4303	enum_4303	general	configs/misc.enum	low	struct/clientscript readers; no clear home
+enum	4319	enum_4319	skill_crafting	configs/silver_crafting.enum	high	silver_crafting clientscripts
+enum	4320	enum_4320	general	configs/loc_highlight.enum	low	torirs_loc_highlight_enum dispatch
+enum	4321	enum_4321	general	configs/loc_highlight.enum	low	torirs_loc_highlight_enum dispatch
+enum	4322	enum_4322	minigames/game_tearsofguthix	configs/tog.enum	medium	tog weeping wall locs
+enum	4323	enum_4323	skill_farming	configs/hardwood_trees.enum	medium	farming hardwood tree locs
+enum	4324	enum_4324	general	configs/fairy_rings.enum	medium	fairy mushroom ring locs
+enum	4325	enum_4325	general	configs/fairy_rings.enum	medium	fairy mushroom ring locs
+enum	4326	enum_4326	general	configs/fairy_rings.enum	medium	fairy mushroom ring locs
+enum	4327	enum_4327	general	configs/fairy_rings.enum	medium	fairy mushroom ring locs
+enum	4328	enum_4328	general	configs/fairy_rings.enum	medium	fairy mushroom ring locs
+enum	4329	enum_4329	general	configs/fairy_rings.enum	medium	fairy mushroom ring locs
+enum	4330	enum_4330	general	configs/fairy_rings.enum	medium	fairy mushroom ring locs
+enum	4331	enum_4331	general	configs/fairy_rings.enum	medium	fairy mushroom ring locs
+enum	4332	enum_4332	general	configs/fairy_rings.enum	medium	fairy mushroom ring locs
+enum	4333	enum_4333	general	configs/fairy_rings.enum	medium	fairy mushroom ring locs
+enum	4334	enum_4334	general	configs/fairy_rings.enum	medium	fairy mushroom ring locs
+enum	4335	enum_4335	general	configs/fairy_rings.enum	medium	fairy mushroom ring locs
+enum	4336	enum_4336	general	configs/fairy_rings.enum	medium	fairy mushroom ring locs
+enum	4337	enum_4337	general	configs/fairy_rings.enum	medium	fairy mushroom ring locs
+enum	4338	enum_4338	general	configs/fairy_rings.enum	medium	fairy mushroom ring locs
+enum	4339	enum_4339	general	configs/fairy_rings.enum	medium	fairy mushroom ring locs
+enum	4340	enum_4340	general	configs/fairy_rings.enum	medium	fairy mushroom ring locs
+enum	4341	enum_4341	general	configs/fairy_rings.enum	medium	fairy mushroom ring locs
+enum	4342	enum_4342	general	configs/fairy_rings.enum	medium	fairy mushroom ring locs
+enum	4343	enum_4343	general	configs/fairy_rings.enum	medium	fairy mushroom ring locs
+enum	4344	enum_4344	general	configs/fairy_rings.enum	medium	fairy mushroom ring locs
+enum	4345	enum_4345	general	configs/fairy_rings.enum	medium	fairy mushroom ring locs
+enum	4346	enum_4346	general	configs/fairy_rings.enum	medium	fairy mushroom ring locs
+enum	4347	enum_4347	general	configs/fairy_rings.enum	medium	fairy mushroom ring locs
+enum	4348	enum_4348	general	configs/fairy_rings.enum	medium	fairy mushroom ring locs
+enum	4349	enum_4349	general	configs/fairy_rings.enum	medium	fairy mushroom ring locs
+enum	4350	enum_4350	general	configs/fairy_rings.enum	medium	fairy mushroom ring locs

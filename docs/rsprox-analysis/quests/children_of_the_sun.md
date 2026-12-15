@@ -50,7 +50,7 @@ rebuilt from the recording.
 | [674] | 1 | fai_varrock_laddertop | generic |
 | [712]..[1163] | 10 | vmq1_guard_sergeant / _roof Talk-to | **this content** |
 | [719], [721] | 2 | vmq1_guard_8/10_noop op6 (Examine) | engine examine |
-| [722] | 1 | events_shop (Nevet) Talk-to | generic: **fixed**, had no binding and no spawn; the first meeting and the shop interface; she stands on 3209,3435 at every add, so `wanderrange=0` (`areas/varrock/configs/varrock.npc`; the generated block's `wanderrange=5` deleted) |
+| [722] | 1 | events_shop (Nevet) Talk-to | generic: **fixed**, had no binding and no spawn; the first meeting and the shop interface; she stands on 3209,3435 at every add, so `wanderrange=0` (`areas/area_varrock/configs/varrock.npc`; the generated block's `wanderrange=5` deleted) |
 | [766]..[886] | 14 | vmq1_guard_1..10 Mark / Unmark | **this content** |
 | [992] | 1 | questscroll close | the scroll |
 | [1048] | 1 | vmq2_quetzal_keeper_varrock Talk-to | **Travel to Varlamore**: the first flight |

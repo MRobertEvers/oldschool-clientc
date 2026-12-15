@@ -189,7 +189,7 @@ Mandatory shared/cross-directory surfaces include:
 | `areas/world/configs/m41_62.spawn` | Iceberg Larry, hidden outer KGP, and hidden Noodle |
 | `areas/world/configs/m41_162.spawn` | Interior KGP/booth, Ping/Pong, and four Icelords |
 | `areas/world/configs/m41_63.spawn` | Agility instructor |
-| `areas/lumbridge/scripts/fred_the_farmer.rs2` | Correct additive Cold War dispatch while preserving Sheep Shearer and One Small Favour |
+| `areas/area_lumbridge/scripts/fred_the_farmer.rs2` | Correct additive Cold War dispatch while preserving Sheep Shearer and One Small Favour |
 | `skill_crafting/scripts/leather/leather.rs2` | Shared reverse-direction leather→mahogany-plank dispatch for bongos |
 | `doors/scripts` and `doors/configs/doors.loc` | Modern open/close transforms for zoo and KGP doors; quest exact handlers currently shadow them |
 | `ladders_stairs` | Some native course steps already have traversal metadata; use rather than replacing with prose |
