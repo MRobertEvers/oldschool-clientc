@@ -1,6 +1,7 @@
 # Filing records into home folders: brief for a classifying agent
 
-You are filing game-content records (npcs are done; now objs, locs, then the rest) of an Old School RuneScape revision-243 content
+You are filing game-content records (npcs are done; now objs, locs, then the rest; batches 0500 on:
+every kind of record still left in the raw dump, see BATCHES 0500 ON below) of an Old School RuneScape revision-243 content
 repository into "home" folders, the way the LostCity project organizes its content: a record
 lives where a person would look for it: the AREA it stands in, the QUEST or MINIGAME it belongs
 to, the SKILL it serves. You produce a MAPPING only (one answer line per record). You never edit
@@ -43,7 +44,8 @@ right in under one case in five): weigh it last.
   (examine text), `lostcity`. A loc a quest's scripts operate goes to the quest; a skill resource
   (tree, rock, fishing spot, altar, range, anvil, patch) to the skill; a door/ladder/stair of an
   area to the area; scenery that stands in one area to that area; the same scenery standing in
-  two or more areas to `general/configs/<family>.loc`; unnamed, unplaced scenery `stay`s.
+  two or more areas to `general/configs/<family>.loc`; unnamed, unplaced scenery `stay`s (batches
+  0500 on: its name family and `near` neighbours decide, confidence `low`).
 
 How to decide, in this order of weight:
 0. FOLLOW LOSTCITY WHEN ABLE (the owner's rule). If the record has an unambiguous LostCity
@@ -75,6 +77,11 @@ How to decide, in this order of weight:
 6. `stay` (leave it in the raw dump) is a correct answer when the evidence does not point
    anywhere: unnamed or test records, things with no placement, refs or recognizable stem.
    For a `real: 1` record try harder, but still do not guess.
+   BATCHES 0500 ON: `stay` is NOT an answer (the owner, 2026-12-15: "All files should have a
+   home in the core folders"). A record you cannot place gets its best folder with confidence
+   `low` and the reason; where items 5 and 6 say `stay`, give the family file of the shared
+   folder (`general/configs/<family>.<type>`, `npc/configs/<family>.npc`) or the folder its
+   `near` neighbours share.
 
 File within the home: `configs/<folder's short name>.<type>` (e.g. `configs/varlamore.npc`), unless
 an existing file of the folder is plainly for the same family or topic as the record (taxonomy.md
@@ -82,16 +89,63 @@ lists the files); never a file named for an unrelated family just because it is 
 New folders: only by the taxonomy's rule (at least five records share it, named for the in-game
 area/quest/minigame), declared in `answers/NNNN.proposals.tsv` (folder<TAB>one sentence why).
 Confidence: high = two independent kinds of evidence agree; medium = one clear kind; low = best
-available reading (prefer `stay` over low unless `real` is 1). A `stay` you are sure of (test
-record, unnamed variant, nothing points anywhere) is confidence `high`.
+available reading (prefer `stay` over low unless `real` is 1; from batch 0500: never `stay`, low is
+the answer). A `stay` you are sure of (test record, unnamed variant, nothing points anywhere) is
+confidence `high`.
 Reason: at most eight words naming the evidence (`stem tfa_; placed area_guthixian_archive`).
 
 Method: for each batch, read it fully, group the records by name stem, decide per group, then
 write `answers/NNNN.tsv` with EVERY record of the batch exactly once (type, id and name copied
 exactly). Use a small Python script to check your file: same record count as the batch, no
-duplicates, every home_folder either in taxonomy.md, in your proposals file, or `stay`. Do one
+duplicates, every home_folder either in taxonomy.md, in your proposals file, or `stay` (not from
+0500 on). Do one
 batch completely before starting the next.
 
 When your batches are done, reply with: per batch, how many records went to an existing folder,
 to a proposed folder, and `stay`, at each confidence; the proposed folders; and the five decisions
 you were least sure of, with why.
+
+## BATCHES 0500 ON: every record still in the raw dump
+
+What the rules could file is filed (a cert/placeholder form with its item, a varbit with no user of
+its own with its varp, a record every user of which lives in one folder, a name family that lives
+>= 95% in one folder, a seq whose rig's other seqs live in one folder, a struct whose values all
+name one folder's records, ...). What reaches you points several ways, or has only a name. `n`
+like `enum_1143`, `varbit_6992`, `struct_714` is no name at all (type and id). The lines carry,
+where present:
+- `used_by`: who names the record (up to six): a record with its home (`npc hans@areas/area_lumbridge`),
+  a server script (`rs2 quests/quest_cook/scripts/cook.rs2`), a clientscript or an interface with
+  the folders ITS users reach (`cs2 bank_init>interface_bank`; `>many`: more than eight; no `>`:
+  none). `users`: how many; `user_folders`: the folders they all reach, with counts (`*many*` is a
+  user reaching more than eight); `users_unplaced`: users that reach no folder.
+- `names_records_of`: the folders of the homed records the record's OWN values name (a struct's
+  objs, an enum's npcs, a dbrow's columns). Weaker than `used_by`: what a thing lists is not
+  always where it belongs.
+- `near`: the nearest records of the same type BY ID that have a home (`-1 varbit_x@quests/...`):
+  Jagex allocates ids in content order, so neighbours often belong together; strongest for
+  unnamed records, never alone for a high confidence.
+- `family` (homes of records sharing the name stem), `lostcity`, `placed`/`placed_areas`/`squares`,
+  `spawn_files`; `base` (varbit: its varp), `stands_for` (obj: the item a cert/placeholder/bought
+  form is of), `of_table` (dbrow: its table and the table's home); what it is: `inputtype`/
+  `outputtype`/`vals`/`sample` (enum), `params` (struct), `type`/`default` (param), `data` (dbrow
+  columns), `frames`/`framegroup` (seq), `anim`/`model` (spotanim), `scope` (varp).
+How to file each kind (answer with a folder of taxonomy.md; the file as the rules above):
+- VARBIT, VARP, VARC: with the feature that reads it: `user_folders` of its scripts, interfaces and
+  clientscripts. A varp read only through its varbits goes where they point. A varc is a
+  clientscript variable: the interface folder of the clientscripts that use it (their names say
+  which: `chatbox_*`, `bank_*`, `collection_*`), `interface_chrome` for the client's frame.
+- ENUM, STRUCT, PARAM: with what reads them (`user_folders`); else with what they list
+  (`names_records_of`: a struct of one quest's items goes to the quest; an enum of skill products
+  to the skill); else `near`.
+- DBROW: with the topic of the row: its columns (`names_records_of`), its siblings in `family`,
+  then its table (`of_table`). A row of a table that spans many features (skill_features, music,
+  action) goes to the feature the row is about (the skill, the area of the track, the quest).
+- SEQ, SPOTANIM: with the npc, loc or obj that plays it (`used_by`), else its name family (an
+  npc's anims share its stem: `abyssal_spawn_*`), else `near`; an emote to `interface_emote`, a
+  player skilling anim to the skill.
+- LOC, OBJ, NPC with no user: as the rules above (placement, name, family), never `stay`.
+- MAPELEMENT: the area of `placed_areas` (the world map icon and the locs that show it).
+- HITSPLAT, HEALTHBAR: with what uses them; one shared by everything to `general`.
+- A record with nothing but its type and id and a weak `near`: its `near` folder, confidence
+  `low`, reason `near ids only`.
+

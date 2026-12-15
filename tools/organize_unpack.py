@@ -1219,7 +1219,7 @@ def write_batches(args, tree, g, plan, squares, res, descs):
     by_type = collections.defaultdict(list)
     for tn in pool:
         by_type[tn[0]].append(tn)
-    key_rows = []
+    key_rows, used = [], set()
     nb = args.first_batch
     os.makedirs(args.batches, exist_ok=True)
     for old in glob.glob(os.path.join(args.batches, "[0-9][0-9][0-9][0-9].jsonl")):
@@ -1229,11 +1229,14 @@ def write_batches(args, tree, g, plan, squares, res, descs):
     for part in batches:
         t = part[0]["t"]
         mixed = list(part)
-        src = by_type.get(t) or pool
         for j in range(HOLDOUT_PER_BATCH):
+            src = by_type.get(t) or pool
+            while src and src[-1] in used:
+                src.pop()
             if not src:
                 break
             ht, hn = src.pop()
+            used.add((ht, hn))
             own = tree.home_folder(ht, hn)
             d = evidence(tree, g, plan, squares, ht, hn, held_out=own)
             mixed.insert((zlib.crc32(hn.encode()) + j * 41) % (len(mixed) + 1), d)
