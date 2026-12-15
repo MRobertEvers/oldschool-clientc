@@ -11380,6 +11380,13 @@ test-organize-apply:
 test-organize-folders:
 	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_organize_folders.py
 
+# tools/organize_records.py / organize_unpack.py evidence: a `server_param=`
+# line is the record's param like `param=` (typed by the param, a declared
+# default no use); on a small tree the test writes.
+.PHONY: test-organize-evidence
+test-organize-evidence:
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_organize_evidence.py
+
 # tools/organize_worlds.py: a world's own two-file records made whole in its
 # configs/<world>/ file, or left split when its client would change; on a
 # small tree the test writes. No cache, no content tree.
