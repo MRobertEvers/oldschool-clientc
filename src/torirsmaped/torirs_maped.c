@@ -646,7 +646,14 @@ saved_doc_note(
     char rel[1024];
     size_t length;
 
-    if( !saved_status_wrote(status) || !Editor_HostDocPath(maped->content_dir, kind, key, part, rel, sizeof(rel)) )
+    if( !saved_status_wrote(status) )
+        return;
+    /* What the save actually wrote: a record's base block may land in another
+     * file than its key names today (editor_host_local.c cfg_base_save), and
+     * a list beside it. */
+    for( int i = 0; i < Editor_HostLocalSavedCount(); i++ )
+        saved_path_add(maped, Editor_HostLocalSaved(i));
+    if( !Editor_HostDocPath(maped->content_dir, kind, key, part, rel, sizeof(rel)) )
         return;
     saved_path_add(maped, rel);
     length = strlen(rel);
@@ -962,8 +969,9 @@ square_move_to_world(
  * cache of a labelled revision (Editor_AllocWorld FROZEN: a pack revconfig
  * named ^osrs[0-9]+$, osrs243 and osrs1 -- osrs1 although configs/osrs1 has a
  * `.revision`), whose client half is its cache: a map square, an interface,
- * or a record's client section -- configs/<rev>/all.<type> (a CFG key with no
- * "@overlay") or the revision folder's own file ("@world:", configs/osrs1/).
+ * or a record's client section -- its base block (a CFG key with no
+ * "@overlay": save_frozen_server_only lets one through whose client lines do
+ * not move) or the revision folder's own file ("@world:", configs/osrs1/).
  * Server-only documents -- an overlay, a script, a name table, a spawn file
  * -- are saved on any revision. `label` gets the revision's name when it is
  * refused.
@@ -984,6 +992,54 @@ save_changes_frozen_client(
             || (kind == EDITOR_DOC_CFG && (!strchr(key, '@') || strstr(key, "@world:")))) )
         return 0;
     return Editor_AllocWorld(maped->content_dir, world, sizeof(world), label, label_size) == EDITOR_ALLOC_WORLD_FROZEN;
+}
+
+/*
+ * A labelled revision's own record block (a CFG key with no "@overlay") whose
+ * save changes only fields the server reads: allowed. Once the revision is
+ * organized (docs/ORGANIZE.md) its server fields live in the record's home
+ * block with its client keys, so a server-field edit there is the revision's
+ * server half, like an overlay edit before. Any client key that differs, or a
+ * record the file does not hold yet, would change the client: refused.
+ */
+static int
+save_frozen_server_only(
+    struct ToriRSMapEd* maped,
+    enum Editor_DocKind kind,
+    const char* key,
+    const char* text,
+    size_t length,
+    char* client_key,
+    size_t client_key_size)
+{
+    const char* colon = strchr(key, ':');
+    struct EditorHost_Blob old = { NULL, 0 };
+    struct EditorHost_Blob reg = { NULL, 0 };
+    struct Editor_CfgRegisterField* fields;
+    char reg_key[64];
+    int field_count = 0;
+    int same = 0;
+
+    client_key[0] = '\0';
+    if( kind != EDITOR_DOC_CFG || strchr(key, '@') || !colon || !text || (size_t)(colon - key) >= 32 )
+        return 0;
+    if( maped->files.vtable->doc_load(maped->files.user_data, EDITOR_DOC_CFG, key, 0, &old) != EDITOR_HOST_OK )
+        return 0;
+    snprintf(reg_key, sizeof(reg_key), "fields:%.*s.ini", (int)(colon - key), key);
+    fields = ToriMem_Calloc(ToriMem_Editor(), EDITOR_CFG_REGISTER_MAX, sizeof(*fields));
+    assert(fields);
+    if( maped->files.vtable->doc_load(maped->files.user_data, EDITOR_DOC_TEXT, reg_key, 0, &reg) == EDITOR_HOST_OK )
+    {
+        char type[32];
+
+        snprintf(type, sizeof(type), "%.*s", (int)(colon - key), key);
+        field_count = Editor_CfgRegisterParse(type, reg.data, reg.size, fields, EDITOR_CFG_REGISTER_MAX);
+        same = !Editor_CfgClientDiff(fields, field_count, old.data, old.size, text, length, client_key, client_key_size);
+    }
+    ToriMem_Free(ToriMem_Editor(), fields);
+    Editor_HostBlobFree(&reg);
+    Editor_HostBlobFree(&old);
+    return same;
 }
 
 static void
@@ -1604,10 +1660,12 @@ handle_cmd(
     {
         /* A cache record's first edit on a world: its pin in the world's name
          * table is part of the edit (one undo step with it), not a write
-         * Save all makes behind the windows' unsaved lists. */
+         * Save all makes behind the windows' unsaved lists. Only for the
+         * world's own record file: its whole copy of a revision home file
+         * keeps the revision's names and ids (Editor_HostCfgWorldRecord). */
         int const pin = command.doc_kind == EDITOR_DOC_CFG && handle.text && !handle.text->dirty
                         && Editor_AllocActiveWorld() && !strchr(command.doc_key, '@') && strchr(command.doc_key, ':')
-                        && maped->writable;
+                        && maped->writable && Editor_HostCfgWorldRecord(maped->content_dir, command.doc_key);
         int const was_in_stroke = maped->undo.in_stroke;
         struct Editor_TextDoc* table = NULL;
 
@@ -1844,9 +1902,19 @@ save_doc(
             snprintf(key, sizeof(key), "%s", handle->text->key);
         else
             key[0] = '\0';
-        if( (handle->square || handle->text) && save_changes_frozen_client(maped, handle->kind, key, label, sizeof(label)) )
+        char client_key[EDITOR_CMD_NAME_MAX] = "";
+
+        if( (handle->square || handle->text) && save_changes_frozen_client(maped, handle->kind, key, label, sizeof(label))
+            && !(handle->text
+                && save_frozen_server_only(maped, handle->kind, key, handle->text->text, handle->text->length,
+                    client_key, sizeof(client_key))) )
         {
-            save_frozen_log(key, label);
+            if( client_key[0] )
+                TORIRS_LOG("torirsmaped: save of %s refused: its client key '%s' differs from %s's cache (only the "
+                           "fields the server reads may change on a labelled revision)\n",
+                    key, client_key, label[0] ? label : "this revision");
+            else
+                save_frozen_log(key, label);
             snprintf(out_ref->key, sizeof(out_ref->key), "%s", key);
             return EDITOR_HOST_FROZEN;
         }
@@ -1923,9 +1991,11 @@ save_doc(
     {
         assert(handle->text);
         snprintf(out_ref->key, sizeof(out_ref->key), "%s", handle->text->key);
-        /* A cache record's world copy: pinned in the world's table first. */
+        /* A cache record's world copy: pinned in the world's table first. A
+         * world's whole copy of a revision home file keeps the revision's
+         * names and ids: nothing to pin (Editor_HostCfgWorldRecord). */
         if( handle->kind == EDITOR_DOC_CFG && Editor_AllocActiveWorld() && !strchr(handle->text->key, '@')
-            && handle->text->length > 0 )
+            && handle->text->length > 0 && Editor_HostCfgWorldRecord(maped->content_dir, handle->text->key) )
         {
             status = world_record_pin(maped, handle->text->key);
             if( status != EDITOR_HOST_OK )

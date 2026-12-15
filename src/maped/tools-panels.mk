@@ -72,8 +72,16 @@ test-editor-panels:
 			$(OBJ_DIR)/tmp/editor_panels/maps/ ; done
 	cp $(EDITOR_TREE_MAPS)/m50_50.jm2 $(EDITOR_TREE_MAPS)/m50_50.jl2 \
 		$(OBJ_DIR)/tmp/editor_panels/maps/testworld/
-	cp $(EDITOR_CONTENT_DIR)/configs/osrs243/all.underlay $(EDITOR_CONTENT_DIR)/configs/osrs243/all.overlay \
-		$(EDITOR_CONTENT_DIR)/configs/osrs243/all.underlay.compack \
+	# The floors: every file the revision's lists name, under the fixture's
+	# own revision t (the test names them in its lists, editor_test_lists.h).
+	for type in underlay overlay; do \
+		for f in $$(sed -e 's#//.*##' $(EDITOR_CONTENT_DIR)/pack/$(OSRS_REV)/$$type.packsources); do \
+			to=$$(echo $$f | sed -e 's#/$(OSRS_REV)/#/t/#'); \
+			mkdir -p $(OBJ_DIR)/tmp/editor_panels/$$(dirname $$to); \
+			cp $(EDITOR_CONTENT_DIR)/$$f $(OBJ_DIR)/tmp/editor_panels/$$to; \
+		done; \
+	done
+	cp $(EDITOR_CONTENT_DIR)/configs/osrs243/all.underlay.compack \
 		$(EDITOR_CONTENT_DIR)/configs/osrs243/all.overlay.compack $(OBJ_DIR)/tmp/editor_panels/configs/t/
 	cp -R $(EDITOR_CONTENT_DIR)/worldmap/areas $(OBJ_DIR)/tmp/editor_panels/worldmap/
 	# The fixture's revision is t (meta.ini): its generated spawns are t's.
@@ -85,13 +93,14 @@ EDITOR_TREE_TESTS += test-editor-panels
 
 # The floor names on their own: the common set's shape, a colour's words, the
 # names' order of preference, the search -- and the set against the content
-# tree's own configs/osrs243/all.underlay and all.overlay (READ ONLY): every common
-# floor's record is there and is the colour or texture its name says.
+# tree's own underlay and overlay records, the files its lists name (READ
+# ONLY): every common floor's record is there and is the colour or texture its
+# name says.
 .PHONY: test-editor-floornames
 test-editor-floornames:
 	mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -UNDEBUG -o $(OBJ_DIR)/editor_floornames_test editor/editor_floornames.c 		editor/test/editor_floornames_test.c $(MAPED_TEST_LDFLAGS)
-	./$(OBJ_DIR)/editor_floornames_test $(EDITOR_CONTENT_DIR)/configs/$(OSRS_REV)
+	./$(OBJ_DIR)/editor_floornames_test $(EDITOR_CONTENT_DIR) $(OSRS_REV)
 
 # Reads the content tree's configs: in a checkout without it the aggregate
 # names it skipped; `make test-editor-floornames` there still fails, saying

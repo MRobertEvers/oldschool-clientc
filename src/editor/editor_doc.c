@@ -285,7 +285,8 @@ Editor_DocKeyValid(
         /* "<type>:<name>@<overlay>": the record's block in a SERVER OVERLAY,
          * a path under server/scripts whose extension is the type
          * ("npc:goblin@areas/lumbridge/configs/lumbridge.npc"). Without the
-         * suffix the key means the block of configs/osrs243/all.<type>, as before. */
+         * suffix the key means the record's base block, where the lists
+         * say (editor_records.h). */
         {
             const char* at = strchr(colon + 1, '@');
             char name[EDITOR_DOC_KEY_MAX];

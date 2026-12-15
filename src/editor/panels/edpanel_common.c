@@ -3,6 +3,8 @@
 #include "edpanel_ops.h"
 #include "editor/editor_alloc.h"
 #include "editor/editor_cfg.h"
+#include "editor/editor_host.h"
+#include "editor/editor_records.h"
 #include "mem/torirs_mem.h"
 #include "torirsmaped/torirs_maped.h"
 #include "torirsmaped/torirs_maped_catalog.h"
@@ -1076,4 +1078,57 @@ edp_floor_record_name(
     if( ui->editor && edp_names_lookup(ui, key, jm2_id - 1, out, out_size) )
         return;
     snprintf(out, out_size, "%s_%d", type, jm2_id - 1);
+}
+
+void
+edp_record_layers(
+    const struct EditorHost_CatalogRecord* record,
+    const char* type,
+    int max_overlays,
+    struct EdpRecordLayers* out)
+{
+    const char* world = Editor_AllocActiveWorld();
+    size_t const world_length = world ? strlen(world) : 0;
+    size_t const type_length = strlen(type);
+    int base_export = 0;
+    int authored = 0;
+
+    assert(record);
+    assert(type);
+    assert(out);
+    assert(max_overlays <= EDITOR_CFG_RECORD_LAYERS_MAX);
+    memset(out, 0, sizeof(*out));
+    for( int i = 0; i < record->source_count; i++ )
+    {
+        const char* path = record->sources[i].path;
+        size_t const length = strlen(path);
+        int const in_world_configs = world && strncmp(path, "configs/", 8) == 0
+                                     && strncmp(path + 8, world, world_length) == 0 && path[8 + world_length] == '/';
+
+        if( length <= type_length + 1 || path[length - type_length - 1] != '.' || strcmp(path + length - type_length, type) != 0 )
+            continue;
+        if( in_world_configs && strlen(path + 9 + world_length) < sizeof(out->world_file) )
+            snprintf(out->world_file, sizeof(out->world_file), "%s", path + 9 + world_length);
+        if( record->sources[i].provenance == TORIRSMAPED_PROV_CACHE )
+        {
+            /* The world's own: its configs/<world>/ file, or its copy of a
+             * revision file (a base of rank 3 is only that). */
+            int const own = in_world_configs || (world && Editor_RecordsIsBase(path, 3));
+            if( (!out->base[0] || own) && length < sizeof(out->base) )
+                snprintf(out->base, sizeof(out->base), "%s", path);
+            if( !own )
+                base_export = Editor_RecordsIsExport(path);
+            else if( in_world_configs )
+                base_export = 1;
+            continue;
+        }
+        if( strncmp(path, "server/scripts/", 15) != 0 || strlen(path + 15) >= sizeof(out->overlays[0])
+            || out->overlay_count >= max_overlays - 1 )
+            continue;
+        out->overlay_lines[out->overlay_count] = (int)record->sources[i].line;
+        snprintf(out->overlays[out->overlay_count++], sizeof(out->overlays[0]), "%s", path + 15);
+        authored += Editor_CfgLayerRank(path + 15) == 2;
+    }
+    out->base_whole = out->base[0] && !base_export;
+    out->own = !authored && !out->base_whole;
 }

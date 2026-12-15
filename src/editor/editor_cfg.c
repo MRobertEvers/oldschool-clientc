@@ -1636,14 +1636,36 @@ Editor_CfgRecordFree(struct Editor_CfgRecord* record)
     memset(record, 0, sizeof(*record));
 }
 
+void
+Editor_CfgRecordSetBase(
+    struct Editor_CfgRecord* record,
+    const char* label,
+    int writable)
+{
+    assert(record);
+    assert(label);
+    snprintf(record->base_label, sizeof(record->base_label), "%s", label);
+    record->base_writable = writable;
+}
+
+/* A layer an edit may be written to: an authored overlay, or a base block
+ * that states the record whole. */
+static int
+record_layer_writable(
+    const struct Editor_CfgRecord* record,
+    int l)
+{
+    return record->layers[l].rank == 2 || (record->layers[l].rank == 0 && record->base_writable);
+}
+
 int
 Editor_CfgLayerRank(const char* overlay)
 {
     const char* base;
 
     /* NULL is a sentinel with its own meaning, not a missing argument: the
-     * cache's own layer, configs/osrs243/all.<type> (the header says so, and
-     * Editor_CfgRecordAddLayer passes it for that layer). */
+     * record's base block, in whatever file the lists say (the header says
+     * so, and Editor_CfgRecordAddLayer passes it for that layer). */
     if( !overlay || !overlay[0] )
         return 0;
     /* A world's own record (configs/<world>/, editor_alloc.h): its client
@@ -1677,8 +1699,10 @@ Editor_CfgRecordAddLayer(
         return 0;
     if( overlay && overlay[0] )
         snprintf(layer.label, sizeof(layer.label), "%s", overlay);
+    else if( record->base_label[0] )
+        snprintf(layer.label, sizeof(layer.label), "%s", record->base_label);
     else
-        snprintf(layer.label, sizeof(layer.label), "configs/osrs243/all.%s", record->type);
+        snprintf(layer.label, sizeof(layer.label), "%s base record", record->type);
     layer.rank = Editor_CfgLayerRank(overlay);
     Editor_CfgBlockInit(&layer.block);
     Editor_CfgBlockSet(&layer.block, text ? text : "", length);
@@ -1913,13 +1937,13 @@ Editor_CfgRecordWriteLayerFor(
     assert(record);
     if( row >= 0 && row < record->row_count )
         for( int l = record->layer_count - 1; l >= 0; l-- )
-            if( record->layers[l].rank == 2 && Editor_CfgRecordLayerStates(record, l, row, NULL, 0) >= 0 )
+            if( record_layer_writable(record, l) && Editor_CfgRecordLayerStates(record, l, row, NULL, 0) >= 0 )
                 return l;
     for( int l = record->layer_count - 1; l >= 0; l-- )
-        if( record->layers[l].rank == 2 && record->layers[l].present )
+        if( record_layer_writable(record, l) && record->layers[l].present )
             return l;
     for( int l = record->layer_count - 1; l >= 0; l-- )
-        if( record->layers[l].rank == 2 )
+        if( record_layer_writable(record, l) )
             return l;
     return -1;
 }
@@ -2119,4 +2143,97 @@ Editor_CfgRecordFieldCommands(
     snprintf(out[count].u.cfg_field.after, sizeof(out[count].u.cfg_field.after), "%s", want);
     count++;
     return count;
+}
+
+/* The next client line of a block at *at (editor_cfg.h Editor_CfgClientDiff):
+ * its text in [*line, *line_end) and its key; 0 at the end. */
+static int
+cfg_client_next(
+    const struct Editor_CfgRegisterField* fields,
+    int field_count,
+    const char* text,
+    size_t length,
+    size_t* at,
+    size_t* line,
+    size_t* line_end,
+    char* key,
+    size_t key_size)
+{
+    while( *at < length )
+    {
+        size_t start = *at;
+        size_t end = start;
+        const char* eq;
+        int f;
+
+        while( end < length && text[end] != '\n' )
+            end++;
+        *at = end < length ? end + 1 : end;
+        while( end > start && (text[end - 1] == '\r' || text[end - 1] == ' ' || text[end - 1] == '\t') )
+            end--;
+        eq = end > start ? memchr(text + start, '=', end - start) : NULL;
+        if( !eq || text[start] == '[' || (text[start] == '/' && end > start + 1 && text[start + 1] == '/')
+            || (size_t)(eq - (text + start)) >= key_size )
+            continue;
+        snprintf(key, key_size, "%.*s", (int)(eq - (text + start)), text + start);
+        if( strcmp(key, "param") == 0 )
+        {
+            const char* comma = memchr(eq + 1, ',', (size_t)(text + end - (eq + 1)));
+            if( comma && (size_t)(comma - (eq + 1)) < key_size )
+                snprintf(key, key_size, "%.*s", (int)(comma - (eq + 1)), eq + 1);
+        }
+        f = Editor_CfgRegisterFind(fields, field_count, key);
+        if( f >= 0 && !Editor_CfgRegisterClientSide(&fields[f]) )
+            continue;
+        *line = start;
+        *line_end = end;
+        return 1;
+    }
+    return 0;
+}
+
+int
+Editor_CfgClientDiff(
+    const struct Editor_CfgRegisterField* fields,
+    int field_count,
+    const char* before,
+    size_t before_length,
+    const char* after,
+    size_t after_length,
+    char* out_key,
+    size_t out_key_size)
+{
+    size_t at_a = 0;
+    size_t at_b = 0;
+
+    assert(fields || field_count == 0);
+    assert(before || before_length == 0);
+    assert(after || after_length == 0);
+    assert(out_key);
+    assert(out_key_size > 0);
+    out_key[0] = '\0';
+    for( ;; )
+    {
+        char key_a[EDITOR_CMD_NAME_MAX];
+        char key_b[EDITOR_CMD_NAME_MAX];
+        size_t a0;
+        size_t a1;
+        size_t b0;
+        size_t b1;
+        int const has_a = cfg_client_next(fields, field_count, before, before_length, &at_a, &a0, &a1, key_a, sizeof(key_a));
+        int const has_b = cfg_client_next(fields, field_count, after, after_length, &at_b, &b0, &b1, key_b, sizeof(key_b));
+
+        if( !has_a && !has_b )
+            return 0;
+        if( has_a != has_b )
+        {
+            snprintf(out_key, out_key_size, "%s", has_a ? key_a : key_b);
+            return 1;
+        }
+        if( a1 - a0 != b1 - b0 || memcmp(before + a0, after + b0, a1 - a0) != 0 )
+        {
+            snprintf(out_key, out_key_size, "%s", strcmp(key_a, key_b) == 0 ? key_a : key_b);
+            return 1;
+        }
+    }
 }

@@ -57,6 +57,7 @@
 #include "editor/editor_cfg.h"
 #include "editor/editor_npc.h"
 #include "editor/editor_host.h"
+#include "editor/editor_records.h"
 #include "editor/editor_script.h"
 #include "editor/map_editor_ghost.h"
 #include "mem/torirs_mem.h"
@@ -81,7 +82,7 @@ record_host(struct EditorUi* ui)
 /* ---- the Record panel: one config record, every field -----------------------------
  *
  * A loc / npc / obj record is not one block. Its fields are spread over the
- * cache half (configs/osrs243/all.<type>) and every server overlay that states the
+ * base block (where the lists say: editor_records.h) and every server overlay that states the
  * record -- the generated layer (_explicit/configs/server_fields.generated.<type>)
  * and authored files (areas/<area>/configs/<file>.<type>) -- and the pack the
  * server reads merges them in a fixed order (editor_cfg.h, "a record across
@@ -107,7 +108,7 @@ record_host(struct EditorUi* ui)
  * Field names: `key`, `key#N` for the N-th statement of a key a layer
  * repeats, and `param:<name>` for a param (`param=<name>,<value>`), which the
  * merge treats per param name. The layers come from the server's catalog
- * (the record's sources); without one only configs/osrs243/all.<type> is edited.
+ * (the record's sources); without one only its base block is edited.
  */
 
 #define RECORD_LIST_ROWS 14
@@ -211,6 +212,15 @@ struct RecordPanel
      *  ("thistle.obj" of configs/<world>/), where its client half is saved;
      *  empty when the world has no copy yet (the save makes <name>.<type>). */
     char world_file[64];
+    /** The file the record's base block is in now, as the catalog answers
+     *  from the open revconfig's lists (the export, a home, the dump, the
+     *  world's own copy); "" when none states it yet. */
+    char base_label[EDITOR_DOC_KEY_MAX];
+    /** It needs the editor's own overlay to write a server field to
+     *  (EdpRecordLayers.own). */
+    int base_own;
+    /** EdpRecordLayers.base_whole. */
+    int base_whole;
     struct Editor_CfgRecord record;
     /** The record when it was opened or last clean: "changed only". */
     struct Editor_CfgRecord base;
@@ -355,6 +365,8 @@ record_build(
 {
     Editor_CfgRecordFree(into);
     Editor_CfgRecordInit(into, self->type, self->name);
+    if( self->base_label[0] )
+        Editor_CfgRecordSetBase(into, self->base_label, self->base_whole);
     for( int i = -1; i < self->overlay_count; i++ )
     {
         struct Editor_DocHandle handle;
@@ -548,9 +560,17 @@ record_resolve(
              * (Editor_HostDocPath): configs/<world>/<name>.<type>, or the
              * world file that already states it (editor_host_local.c,
              * world_cfg_resolve). */
+            const char* base = strrchr(self->base_label, '/');
+
             if( self->world_file[0] )
                 snprintf(self->layer_labels[o], sizeof(self->layer_labels[o]), "in %s/%.40s (world's own)",
                     Editor_AllocActiveWorld(), self->world_file);
+            else if( self->base_whole && base && !Editor_RecordsIsDump(self->base_label) )
+                /* A revision home file (or the world's copy of one): the
+                 * save writes the world's whole copy of that file
+                 * (server/scripts/<world>/replaces/...). */
+                snprintf(self->layer_labels[o], sizeof(self->layer_labels[o]), "in %s's copy of %.40s",
+                    Editor_AllocActiveWorld(), base + 1);
             else
                 snprintf(self->layer_labels[o], sizeof(self->layer_labels[o]), "in %s/%.40s.%s (world copy)",
                     Editor_AllocActiveWorld(), self->record.name, self->record.type);
@@ -1538,7 +1558,7 @@ record_find_in_world(
 
 /**
  * Show in Explorer / Finder: the file the tab in front is about. A layer's
- * tab shows that layer's file (configs/osrs243/all.<type>, or the overlay under
+ * tab shows that layer's file (the base block's file, or the overlay under
  * server/scripts); Triggers the picked trigger's script, else the folder the
  * record's own script goes in (<world>/edited/<name>/scripts); Where used the picked
  * use's file. Anything else: the file an edit of this record is written to.
@@ -2574,9 +2594,11 @@ Editor_Record_Open(
     {
         static const struct EditorHost_CatalogRecord none;
         const struct EditorHost_CatalogRecord* asked = NULL;
-        size_t const type_length = strlen(type);
         enum EditorHost_Status status = EDITOR_HOST_BUSY;
         self->world_file[0] = '\0';
+        self->base_label[0] = '\0';
+        self->base_own = 1;
+        self->base_whole = 0;
         /* Asked without waiting (Editor_HostMapEdAskRecord): while the answer
          * is on its way, or the server is still reading its catalog (BUSY),
          * the record opens on what can be read now and says its layers are
@@ -2598,28 +2620,24 @@ Editor_Record_Open(
                                     : 0u);
         }
         if( status == EDITOR_HOST_OK )
-            for( int i = 0; i < rec->source_count && self->overlay_count < EDITOR_CFG_RECORD_LAYERS_MAX - 1; i++ )
+        {
+            struct EdpRecordLayers layers;
+
+            edp_record_layers(rec, type, EDITOR_CFG_RECORD_LAYERS_MAX, &layers);
+            snprintf(self->world_file, sizeof(self->world_file), "%s", layers.world_file);
+            snprintf(self->base_label, sizeof(self->base_label), "%s", layers.base);
+            self->base_own = layers.own;
+            self->base_whole = layers.base_whole;
+            for( int i = 0; i < layers.overlay_count; i++ )
             {
-                const char* path = rec->sources[i].path;
-                size_t const length = strlen(path);
-                const char* world = Editor_AllocActiveWorld();
-                size_t const world_length = world ? strlen(world) : 0;
-                if( world && strncmp(path, "configs/", 8) == 0 && strncmp(path + 8, world, world_length) == 0
-                    && path[8 + world_length] == '/' && length > type_length + 1
-                    && path[length - type_length - 1] == '.' && strcmp(path + length - type_length, type) == 0
-                    && strlen(path + 9 + world_length) < sizeof(self->world_file) )
-                    snprintf(self->world_file, sizeof(self->world_file), "%s", path + 9 + world_length);
-                if( strncmp(path, "server/scripts/", 15) != 0 || length < 15 + type_length + 2
-                    || path[length - type_length - 1] != '.' || strcmp(path + length - type_length, type) != 0 )
-                    continue;
-                if( strlen(path + 15) >= sizeof(self->overlays[0]) )
-                    continue;
-                self->overlay_lines[self->overlay_count] = (int)rec->sources[i].line;
-                snprintf(self->overlays[self->overlay_count++], sizeof(self->overlays[0]), "%s", path + 15);
+                self->overlay_lines[self->overlay_count] = layers.overlay_lines[i];
+                snprintf(self->overlays[self->overlay_count++], sizeof(self->overlays[0]), "%s", layers.overlays[i]);
             }
+        }
     }
     else
-        Editor_UiLog(ui, "editor: no catalog: only configs/osrs243/all.%s is edited (server overlays are not found)", type);
+        Editor_UiLog(ui, "editor: no catalog: only the %s's base block is edited (the files the lists name are not "
+                         "known here)", type);
     /* A record no authored file states gets the editor's own overlay to
      * write to -- `server/scripts/<root>/edited/<name>/configs/<name>.<type>`
      * in the folder of the world being edited (Editor_HostServerRoot), the
@@ -2629,9 +2647,9 @@ Editor_Record_Open(
      * file. One saved before worlds under the bare server/scripts/edited is
      * authored already: the catalog listed it above. */
     {
-        int authored = 0;
-        for( int i = 0; i < self->overlay_count; i++ )
-            authored += Editor_CfgLayerRank(self->overlays[i]) == 2;
+        /* edp_record_layers says whether it needs one (a record stated
+         * whole in a home or the dump is edited in that one block). */
+        int const authored = !self->base_own;
         if( !authored && !self->layers_pending && self->overlay_count < EDITOR_CFG_RECORD_LAYERS_MAX - 1 && host )
         {
             char path[EDITOR_DOC_KEY_MAX];

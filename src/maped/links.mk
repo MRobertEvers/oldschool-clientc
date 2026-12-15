@@ -27,6 +27,7 @@ MAPED_CLIENT_SRCS += agent/agent_verbs_links.c torirsmaped/torirs_maped_links_co
 test-editor-links:
 	mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -UNDEBUG -o $(OBJ_DIR)/editor_links_test torirsmaped/torirs_maped_links.c \
+		$(TORIMEM_SRCS) editor/editor_records.c editor/editor_alloc.c $(RSCACHE_DIR)/src/rscache_nameids.c $(INI_SRC) \
 		torirsmaped/test/links_test.c $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/editor_links
 	mkdir -p $(OBJ_DIR)/tmp/editor_links
@@ -45,7 +46,7 @@ test-editor-launch-hold:
 	mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -UNDEBUG -o $(OBJ_DIR)/editor_launch_hold_test $(TORIMEM_SRCS) \
 		editor/editor_jm2.c editor/editor_doc.c editor/editor_cmd.c editor/editor_spawn.c \
-		editor/editor_host_local.c editor/editor_alloc.c editor/test/editor_launch_hold_test.c $(MAPED_TEST_LDFLAGS)
+		editor/editor_host_local.c editor/editor_records.c editor/editor_alloc.c editor/test/editor_launch_hold_test.c $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/editor_launch_hold
 	mkdir -p $(OBJ_DIR)/tmp
 	./$(OBJ_DIR)/editor_launch_hold_test $(abspath $(OBJ_DIR)/tmp/editor_launch_hold)

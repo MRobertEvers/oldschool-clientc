@@ -1675,7 +1675,7 @@ Editor_AllocWorldDescribe(
             snprintf(rev, sizeof(rev), "<rev>");
         snprintf(out, out_size,
             "serving NO world (no pack revconfig named, e.g. --pack-revconfig pack_revconfig_torirs.ini): saves "
-            "go to the tree's own files -- records to configs/%s/all.<type>, names to pack/%s/<ns>.names, "
+            "go to the tree's own files -- records where pack/%s/<type>.packsources says, names to pack/%s/<ns>.names, "
             "squares to the tree's maps folder, spawns to server/scripts/osrs243/areas/edited/ -- never to a "
             "world's folders",
             rev, rev);

@@ -2367,7 +2367,7 @@ acct_activate(
         const char* text = ToriRSChrome_Text(ui->chrome, self->input_inv);
         if( !text[0] )
         {
-            Editor_UiLog(ui, "accounts: type an inv name or id to open (configs/osrs243/all.inv)");
+            Editor_UiLog(ui, "accounts: type an inv name or id to open (any inv record the lists name)");
             return 1;
         }
         if( !self->invs_asked )
@@ -2695,7 +2695,7 @@ Editor_Accounts_RegisterWith(
     self->container_options[0] = self->container_names[0];
     self->dropdown_container = ToriRSChrome_Dropdown(chrome, self->panel, "Container", self->container_options, 0, -1);
     self->input_inv = ToriRSChrome_TextInput(chrome, self->panel, "Inv", "");
-    ToriRSChrome_SetTooltip(chrome, self->input_inv, "Any inv of configs/osrs243/all.inv by name or id (Enter opens it)");
+    ToriRSChrome_SetTooltip(chrome, self->input_inv, "Any inv record, by name or id (Enter opens it)");
     self->button_inv_open = ToriRSChrome_Button(chrome, self->panel, "Open inv");
     /* A well's height is chrome pixels: the layout inside it is logical. */
     self->graph_items = ToriRSChrome_Graph(chrome, self->panel, "", edp_px(ui, ACCT_WELL_H));

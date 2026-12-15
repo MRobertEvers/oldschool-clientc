@@ -343,9 +343,17 @@ test-cp-incremental:
 	mkdir -p $(OBJ_DIR)/tmp/cp_incremental/src/configs/osrs243
 	cp $(EDITOR_CONTENT_DIR)/meta.ini $(EDITOR_CONTENT_DIR)/content.ini $(OBJ_DIR)/tmp/cp_incremental/src/
 	cp -R $(EDITOR_CONTENT_DIR)/fields $(EDITOR_CONTENT_DIR)/pack $(OBJ_DIR)/tmp/cp_incremental/src/
-	cp $(EDITOR_CONTENT_DIR)/configs/osrs243/all.underlay $(EDITOR_CONTENT_DIR)/configs/osrs243/all.underlay.compack \
-		$(EDITOR_CONTENT_DIR)/configs/osrs243/all.overlay $(EDITOR_CONTENT_DIR)/configs/osrs243/all.overlay.compack \
-		$(EDITOR_CONTENT_DIR)/configs/osrs243/all.varp $(EDITOR_CONTENT_DIR)/configs/osrs243/all.varp.compack \
+	# The three types' records: the files the revision's lists name, where
+	# they are (the export today; the homes and the dump once organized).
+	for type in underlay overlay varp; do \
+		for f in $$(sed -e 's#//.*##' $(EDITOR_CONTENT_DIR)/pack/osrs243/$$type.packsources); do \
+			mkdir -p $(OBJ_DIR)/tmp/cp_incremental/src/$$(dirname $$f); \
+			cp $(EDITOR_CONTENT_DIR)/$$f $(OBJ_DIR)/tmp/cp_incremental/src/$$f; \
+		done; \
+	done
+	cp $(EDITOR_CONTENT_DIR)/configs/osrs243/all.underlay.compack \
+		$(EDITOR_CONTENT_DIR)/configs/osrs243/all.overlay.compack \
+		$(EDITOR_CONTENT_DIR)/configs/osrs243/all.varp.compack \
 		$(EDITOR_CONTENT_DIR)/configs/osrs243/config_* $(OBJ_DIR)/tmp/cp_incremental/src/configs/osrs243/
 	./$(OBJ_DIR)/cp_incremental_test $(abspath $(OBJ_DIR)/tmp/cp_incremental) $(CACHEPACK_BIN) \
 		$(MAKE) $(SRC_DIR)

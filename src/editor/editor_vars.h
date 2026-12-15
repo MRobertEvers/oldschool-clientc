@@ -10,11 +10,12 @@
  * the editor draws each varp's 32 bits with every varbit over it, flags the
  * bits two of them share, and refuses a new range that would share one.
  *
- * The facts come from the text, never the cache: `configs/osrs243/all.varbit` (the
- * cache half: basevar, startbit, endbit), each server overlay
- * `server/scripts/.../<file>.varbit` laid over it field by field in path
- * order (a later statement of a field wins), and the varp names that
- * `basevar=` values spell (`configs/osrs243/all.varp.compack`, `pack/<rev>/varp.names`).
+ * The facts come from the text, never the cache: the varbit records of every
+ * file the open revconfig's varbit.packsources names (editor_records.h: the
+ * revision's export and server sections today, its homes and dump once
+ * organized), laid over each other field by field in list order (a later
+ * statement of a field wins), and the varp names that `basevar=` values spell
+ * (the varp member index, `pack/<rev>/varp.names`).
  *
  * A var's name is its kind and its name, with no id (docs/PACK_REVCONFIG.md,
  * "Names, not ids, on disk"): `varp_<name>`, `varbit_<name>`, `varc_<name>`,
@@ -174,10 +175,9 @@ Editor_VarsAddVarbits(
 
 /**
  * Feed the tree: all.varp.compack and pack/<rev>/varp.names (varp names, with the
- * ids RSCache_NameIdsLoad gives them),
- * all.varbit.compack, all.varbit, then every `*.varbit` under server/scripts
- * in sorted path order. Read-only; finishes the index. Returns 0 when
- * `configs/osrs243/all.varbit` cannot be read.
+ * ids RSCache_NameIdsLoad gives them), all.varbit.compack, then every file
+ * varbit.packsources names, in its order. Read-only; finishes the index.
+ * Returns 0 when no listed varbit file can be read.
  */
 int
 Editor_VarsIndexLoad(

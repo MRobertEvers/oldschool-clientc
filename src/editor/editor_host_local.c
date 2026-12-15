@@ -13,6 +13,7 @@
 #include "editor_doc.h"
 #include "editor_if.h"
 #include "editor_open_cmd.h"
+#include "editor_records.h"
 #include "editor_spawn.h"
 #include "mem/torirs_mem.h"
 #include "rscache_nameids.h"
@@ -237,6 +238,49 @@ file_is_crlf(const char* path)
     return newline && newline > head && newline[-1] == '\r';
 }
 
+/* The files the last document save wrote or removed, from the content root
+ * (Editor_HostLocalSavedCount): a record save can write two (a record
+ * organized out of the dump: its home and the dump) and a list besides, and
+ * the editor server's change journal must hear of each. */
+#define HOST_SAVED_MAX 8
+static char g_host_saved[HOST_SAVED_MAX][1024];
+static int g_host_saved_count;
+
+/* `path` (absolute) was written or removed: the journal above, and the
+ * record lookup (editor_records.h) reads its headers again. */
+static void
+host_wrote(
+    const struct local_host* host,
+    const char* path)
+{
+    size_t const n = strlen(host->content_dir);
+    const char* rel;
+
+    if( strncmp(path, host->content_dir, n) != 0 || path[n] != '/' )
+        return;
+    rel = path + n + 1;
+    Editor_RecordsNote(rel);
+    for( int i = 0; i < g_host_saved_count; i++ )
+        if( strcmp(g_host_saved[i], rel) == 0 )
+            return;
+    if( g_host_saved_count < HOST_SAVED_MAX )
+        snprintf(g_host_saved[g_host_saved_count++], sizeof(g_host_saved[0]), "%s", rel);
+}
+
+int
+Editor_HostLocalSavedCount(void)
+{
+    return g_host_saved_count;
+}
+
+const char*
+Editor_HostLocalSaved(int i)
+{
+    assert(i >= 0);
+    assert(i < g_host_saved_count);
+    return g_host_saved[i];
+}
+
 /** Remove the file at `path`: absent is the state asked for, and a path that
  *  is not there is that already. */
 static enum EditorHost_Status
@@ -244,10 +288,10 @@ host_remove(
     const struct local_host* host,
     const char* path)
 {
-    (void)host;
     if( access(path, F_OK) != 0 && errno == ENOENT )
         return EDITOR_HOST_OK;
     remove(path);
+    host_wrote(host, path);
     return EDITOR_HOST_OK;
 }
 
@@ -340,6 +384,7 @@ write_file_atomic(
         remove(temp_path);
         return EDITOR_HOST_IO_ERROR;
     }
+    host_wrote(host, path);
     return EDITOR_HOST_OK;
 }
 
@@ -781,6 +826,7 @@ list_note_file(
 {
     const char* list = Editor_HostListFor(rel);
     const char* world = Editor_AllocPackRevconfig();
+    char tree_rev[128] = "";
     char list_rel[400];
     char list_path[1500];
     char official[700] = "";
@@ -792,14 +838,24 @@ list_note_file(
     char* edited;
     size_t edited_length;
 
-    if( !list || !world || !world[0] )
+    if( !list )
         return;
-    world = Editor_AllocPackRevconfigLabel();
+    /* The open revconfig's list; with none open, the tree revision's own,
+     * the lists the record lookup reads then (editor_records.h). */
+    if( world && world[0] )
+        world = Editor_AllocPackRevconfigLabel();
+    else if( RSCache_TreeRev(host->content_dir, tree_rev, sizeof(tree_rev)) )
+        world = tree_rev;
+    else
+        return;
     snprintf(list_rel, sizeof(list_rel), "pack/%s/%s", world, list);
     snprintf(list_path, sizeof(list_path), "%s/%s", host->content_dir, list_rel);
     if( read_whole_file(list_path, &blob) != EDITOR_HOST_OK )
     {
-        TORIRS_ERR("editor: %s is in no revconfig: %s does not read\n", rel, list_rel);
+        /* A tree with no revconfig open and no lists of its own (a test's
+         * fixture) has nothing to keep. */
+        if( !tree_rev[0] )
+            TORIRS_ERR("editor: %s is in no revconfig: %s does not read\n", rel, list_rel);
         return;
     }
     {
@@ -1734,6 +1790,145 @@ Editor_HostServerRoot(
 
 /* ---- documents by (kind, key) -------------------------------------------- */
 
+
+/*
+ * A plain record key "<type>:<name>" (no '@') is the record's BASE block, and
+ * where it is comes from the open revconfig's lists (editor_records.h), never
+ * a fixed path, on either layout of the revision:
+ *
+ *   `from`   where the block's text is now: the first file in merge order
+ *            that states it as a base (the revision's export today; its home,
+ *            or the dump server/scripts/<rev>/_unpack/all.<type>, once
+ *            organized), or the world's own copy of it. "" when no listed
+ *            file does (a new record).
+ *   `write`  where a save puts it:
+ *     on the revision itself: `from`; a record of the DUMP is organized by
+ *            the save (`organize`): its whole block goes to its home
+ *            (Editor_RecordsHomeFor) and leaves the dump, which is then what
+ *            `cachepack unpack --organized` regenerates; a new record goes to
+ *            its home (the export, while the list names one).
+ *     on a world: never a file of the revision. The world's own record
+ *            (configs/<world>/, or its copy of a revision file under
+ *            server/scripts/<world>/replaces/) when its lists name one;
+ *            else, for a base in a revision HOME file, the world's whole copy
+ *            of that file (`whole_copy`: the save copies it, and its list line
+ *            takes the revision file's); else (a base in the export or the
+ *            dump, files of every record) the world's own
+ *            configs/<world>/<name>.<type>, which the packer's rank merge lays
+ *            over the revision's block. CHANGES AT STEP 4 (rank merge deleted:
+ *            a name stated by two listed files is an error): organize then
+ *            name own -- the record first moved out of the dump into a small
+ *            revision home, then the world names its own copy of that file.
+ */
+struct cfg_base
+{
+    char from[EDITOR_RECORDS_PATH_MAX];
+    char write[EDITOR_RECORDS_PATH_MAX];
+    int whole_copy;
+    int organize;
+};
+
+/* Whether `rel` is the active world's own record file. */
+static int
+cfg_world_own(
+    const char* world,
+    const char* rel)
+{
+    char head[200];
+
+    snprintf(head, sizeof(head), "configs/%s/", world);
+    if( strncmp(rel, head, strlen(head)) == 0 )
+        return 1;
+    snprintf(head, sizeof(head), "server/scripts/%s/replaces/", world);
+    return strncmp(rel, head, strlen(head)) == 0;
+}
+
+static int
+cfg_base_files(
+    const char* content_dir,
+    const char* key,
+    struct cfg_base* out);
+
+int
+Editor_HostCfgWorldRecord(
+    const char* content_dir,
+    const char* key)
+{
+    struct cfg_base base;
+    const char* world = Editor_RecordsWorld();
+    char head[200];
+
+    assert(content_dir);
+    assert(key);
+    if( !world || Editor_CfgKeyOverlay(key) || !strchr(key, ':') || !cfg_base_files(content_dir, key, &base) )
+        return 0;
+    snprintf(head, sizeof(head), "configs/%s/", world);
+    return strncmp(base.write, head, strlen(head)) == 0;
+}
+
+static int
+cfg_base_files(
+    const char* content_dir,
+    const char* key,
+    struct cfg_base* out)
+{
+    const char* colon = strchr(key, ':');
+    const char* name = colon + 1;
+    const char* world = Editor_RecordsWorld();
+    struct Editor_RecordsPlace places[16];
+    int type;
+    int count;
+    int base = -1;
+    char rev[128];
+
+    assert(colon);
+    memset(out, 0, sizeof(*out));
+    type = Editor_RecordsType(key, (size_t)(colon - key));
+    if( type < 0 || !Editor_RecordsRevision(content_dir, rev, sizeof(rev)) )
+        return 0;
+    count = Editor_RecordsWhere(content_dir, type, name, places, 16);
+    for( int i = 0; i < count && base < 0; i++ )
+        if( places[i].rank == 0 )
+            base = i;
+    if( !world )
+    {
+        if( base >= 0 )
+        {
+            snprintf(out->from, sizeof(out->from), "%s", places[base].rel);
+            if( !Editor_RecordsIsDump(places[base].rel) )
+            {
+                snprintf(out->write, sizeof(out->write), "%s", places[base].rel);
+                return 1;
+            }
+            out->organize = 1;
+        }
+        return Editor_RecordsHomeFor(content_dir, type, name, out->write, sizeof(out->write));
+    }
+    for( int i = 0; i < count; i++ )
+        if( cfg_world_own(world, places[i].rel) )
+        {
+            snprintf(out->from, sizeof(out->from), "%s", places[i].rel);
+            snprintf(out->write, sizeof(out->write), "%s", places[i].rel);
+            return 1;
+        }
+    if( base >= 0 )
+    {
+        size_t const head = strlen("server/scripts/") + strlen(rev) + 1;
+
+        snprintf(out->from, sizeof(out->from), "%s", places[base].rel);
+        if( strncmp(places[base].rel, "server/scripts/", 15) == 0 && strncmp(places[base].rel + 15, rev, strlen(rev)) == 0
+            && places[base].rel[head - 1] == '/' && !Editor_RecordsIsDump(places[base].rel) )
+        {
+            out->whole_copy = 1;
+            return snprintf(out->write, sizeof(out->write), "server/scripts/%s/replaces/%s", world, places[base].rel + head)
+                   < (int)sizeof(out->write);
+        }
+    }
+    /* Changes at step 4: organize then name own (above). */
+    return snprintf(out->write, sizeof(out->write), "configs/%s/%s.%.*s", world, name, (int)(colon - key), key)
+           < (int)sizeof(out->write);
+}
+
 int
 Editor_HostDocPath(
     const char* content_dir,
@@ -1798,21 +1993,15 @@ Editor_HostDocPath(
             written = snprintf(out, out_size, "configs/%s", overlay + 6);
         else if( overlay )
             written = snprintf(out, out_size, "server/scripts/%s", overlay);
-        else if( Editor_AllocActiveWorld() )
-            /* A cache record edited on a world is the world's own copy: its
-             * client half lives in configs/<world>, and the revision's
-             * configs/osrs243/all.<type> is its cache (local_doc_load reads that
-             * until the copy exists). */
-            written = snprintf(out, out_size, "configs/%s/%s.%.*s", Editor_AllocActiveWorld(), colon + 1,
-                (int)(colon - key), key);
         else
         {
-            /* The tree's own records, configs/<rev>/ (RSCache_TreeConfigsDir). */
-            char rev[128];
+            /* The record's base block, where the open revconfig's lists say
+             * (cfg_base_files): the file a save writes. */
+            struct cfg_base base;
 
-            if( !RSCache_TreeRev(content_dir, rev, sizeof(rev)) )
+            if( !cfg_base_files(content_dir, key, &base) )
                 return 0;
-            written = snprintf(out, out_size, "configs/%s/all.%.*s", rev, (int)(colon - key), key);
+            written = snprintf(out, out_size, "%s", base.write);
         }
         break;
     }
@@ -2281,74 +2470,6 @@ scripted_spawns_load(
     return EDITOR_HOST_OK;
 }
 
-/*
- * A plain record key on the active world ("<type>:<name>", no overlay):
- * which file holds it. Editor_HostDocPath names the world's own
- * configs/<world>/<name>.<type>; when that file is absent the record may be
- * one authored with others in a world file (configs/torirs/thistle.obj holds
- * thistle_pelt), and an edit or a copy must reach THAT block -- a second
- * definition in <name>.<type> would be a duplicate the pack refuses. Neither:
- * `relative` is left as named (a save makes the world copy there) and
- * *out_in_world is 0 (a load reads the revision's configs/osrs243/all.<type>).
- */
-static void
-world_cfg_resolve(
-    const struct local_host* host,
-    const char* key,
-    char* relative,
-    size_t relative_size,
-    int* out_in_world)
-{
-    const char* colon = strchr(key, ':');
-    const char* world = Editor_AllocActiveWorld();
-    char path[2200];
-    char suffix[48];
-    size_t suffix_length;
-    struct stat st;
-    DIR* dir;
-    struct dirent* entry;
-
-    assert(host);
-    assert(colon);
-    assert(world);
-    *out_in_world = 0;
-    snprintf(path, sizeof(path), "%s/%s", host->content_dir, relative);
-    if( stat(path, &st) == 0 )
-    {
-        *out_in_world = 1;
-        return;
-    }
-    snprintf(suffix, sizeof(suffix), ".%.*s", (int)(colon - key), key);
-    suffix_length = strlen(suffix);
-    snprintf(path, sizeof(path), "%s/configs/%s", host->content_dir, world);
-    dir = opendir(path);
-    if( !dir )
-        return;
-    while( (entry = readdir(dir)) != NULL )
-    {
-        size_t const name_length = strlen(entry->d_name);
-        struct EditorHost_Blob file = { NULL, 0 };
-        size_t start;
-        size_t end;
-        int found;
-
-        if( name_length <= suffix_length || strcmp(entry->d_name + name_length - suffix_length, suffix) != 0 )
-            continue;
-        snprintf(path, sizeof(path), "%s/configs/%s/%s", host->content_dir, world, entry->d_name);
-        if( read_whole_file(path, &file) != EDITOR_HOST_OK )
-            continue;
-        found = cfg_block_extent(file.data, file.size, key, &start, &end);
-        Editor_HostBlobFree(&file);
-        if( found )
-        {
-            snprintf(relative, relative_size, "configs/%s/%s", world, entry->d_name);
-            *out_in_world = 1;
-            break;
-        }
-    }
-    closedir(dir);
-}
-
 static enum EditorHost_Status
 local_doc_load(
     void* user_data,
@@ -2374,23 +2495,17 @@ local_doc_load(
         return EDITOR_HOST_REFUSED;
     snprintf(path, sizeof(path), "%s/%s", host->content_dir, relative);
 
-    /* A world's own record (its <name>.<type>, or a world file holding it),
-     * else the world's copy of a cache record not made yet: the cache's own
-     * block. */
-    if( kind == EDITOR_DOC_CFG && Editor_AllocActiveWorld() && !Editor_CfgKeyOverlay(key) )
+    /* A record's base block is read where it is now (cfg_base_files): the
+     * file a save writes may not exist yet (a world's copy, a home). */
+    if( kind == EDITOR_DOC_CFG && !Editor_CfgKeyOverlay(key) )
     {
-        int in_world;
+        struct cfg_base base;
 
-        world_cfg_resolve(host, key, relative, sizeof(relative), &in_world);
-        if( !in_world )
-        {
-            const char* colon = strchr(key, ':');
-            char rev[128];
-
-            if( !RSCache_TreeRev(host->content_dir, rev, sizeof(rev)) )
-                return EDITOR_HOST_REFUSED;
-            snprintf(relative, sizeof(relative), "configs/%s/all.%.*s", rev, (int)(colon - key), key);
-        }
+        if( !cfg_base_files(host->content_dir, key, &base) )
+            return EDITOR_HOST_REFUSED;
+        if( !base.from[0] )
+            return EDITOR_HOST_ABSENT;
+        snprintf(relative, sizeof(relative), "%s", base.from);
         snprintf(path, sizeof(path), "%s/%s", host->content_dir, relative);
     }
 
@@ -2502,6 +2617,225 @@ local_iface_save(
     return status;
 }
 
+/*
+ * A record save rewrites one block of its file and no other byte: `text` NULL
+ * takes the block out. A record file it makes (Copy to new, a cache record's
+ * world copy, an import, a server overlay, a home a record is organized into)
+ * joins the open revconfig's <type>.packsources in the same save; one its
+ * removal leaves with nothing in it goes, and its line with it: until
+ * 2026-12-14 only scripts and spawn files did, and every build after a Copy to
+ * new stopped at "npc.names names record(s) no file of the world states".
+ */
+static enum EditorHost_Status
+cfg_splice(
+    const struct local_host* host,
+    const char* relative,
+    const char* key,
+    const char* text,
+    size_t length)
+{
+    char path[2200];
+    struct EditorHost_Blob file = { NULL, 0 };
+    size_t start = 0;
+    size_t end = 0;
+    size_t total;
+    size_t at = 0;
+    char* merged;
+    int found;
+    int existed;
+    int blank = 1;
+    enum EditorHost_Status status;
+
+    snprintf(path, sizeof(path), "%s/%s", host->content_dir, relative);
+    existed = access(path, F_OK) == 0;
+    if( text )
+    {
+        status = make_parents(host, relative);
+        if( status != EDITOR_HOST_OK )
+            return status;
+    }
+    status = read_whole_file(path, &file);
+    if( status == EDITOR_HOST_IO_ERROR )
+        return status;
+    found = file.data && cfg_block_extent(file.data, file.size, key, &start, &end);
+    if( !found )
+    {
+        start = file.size;
+        end = file.size;
+    }
+
+    total = file.size - (end - start) + (text ? length : 0) + 2;
+    merged = ToriMem_Alloc(ToriMem_Editor(), total);
+    if( start > 0 )
+        memcpy(merged, file.data, start);
+    at = start;
+    if( !found && text && length > 0 && file.size > 0 )
+    {
+        /* A new record goes at the end, after a blank separator line. */
+        if( file.data[file.size - 1] != '\n' )
+            merged[at++] = '\n';
+        if( file.size < 2 || file.data[file.size - 2] != '\n'
+            || file.data[file.size - 1] != '\n' )
+            merged[at++] = '\n';
+    }
+    if( text && length > 0 )
+    {
+        memcpy(merged + at, text, length);
+        at += length;
+    }
+    if( file.size > end )
+    {
+        memcpy(merged + at, file.data + end, file.size - end);
+        at += file.size - end;
+    }
+    for( size_t i = 0; i < at && blank; i++ )
+        blank = merged[i] == ' ' || merged[i] == '\t' || merged[i] == '\r' || merged[i] == '\n';
+    if( blank && !text )
+    {
+        status = existed ? host_remove(host, path) : EDITOR_HOST_OK;
+        if( status == EDITOR_HOST_OK && existed )
+            list_note_file(host, relative, 0);
+    }
+    else if( !found && !text )
+        status = EDITOR_HOST_OK;
+    else
+    {
+        status = write_file_atomic(host, path, merged, at);
+        if( status == EDITOR_HOST_OK && !existed )
+            list_note_file(host, relative, 1);
+    }
+    ToriMem_Free(ToriMem_Editor(), merged);
+    Editor_HostBlobFree(&file);
+    return status;
+}
+
+/*
+ * The home a record organized out of the revision's dump moved to joins every
+ * OTHER revconfig's list that names that dump, in its sorted place: those
+ * worlds build the revision's records through the dump, and without the line
+ * they would lose this one (the same rule `cachepack organize` follows: every
+ * world naming the revision's files gets its new files). A move of a record,
+ * not an edit of theirs: what they build is unchanged.
+ */
+static void
+list_follow_organize(
+    const struct local_host* host,
+    const char* dump,
+    const char* home)
+{
+    const char* list = Editor_HostListFor(home);
+    const char* open = Editor_AllocPackRevconfig();
+    char tree_rev[128] = "";
+    char path[1500];
+    DIR* dir;
+    struct dirent* entry;
+
+    if( !list )
+        return;
+    if( open && open[0] )
+        snprintf(tree_rev, sizeof(tree_rev), "%s", Editor_AllocPackRevconfigLabel());
+    else
+        (void)RSCache_TreeRev(host->content_dir, tree_rev, sizeof(tree_rev));
+    snprintf(path, sizeof(path), "%s/pack", host->content_dir);
+    dir = opendir(path);
+    if( !dir )
+        return;
+    while( (entry = readdir(dir)) != NULL )
+    {
+        char list_path[1800];
+        struct EditorHost_Blob blob = { NULL, 0 };
+        char* edited = NULL;
+        size_t edited_length = 0;
+        int names_dump = 0;
+
+        if( entry->d_name[0] == '.' || strcmp(entry->d_name, tree_rev) == 0 )
+            continue;
+        snprintf(list_path, sizeof(list_path), "%s/pack/%s/%s", host->content_dir, entry->d_name, list);
+        if( read_whole_file(list_path, &blob) != EDITOR_HOST_OK )
+            continue;
+        for( size_t at = 0; at < blob.size && !names_dump; )
+        {
+            size_t end;
+            size_t next;
+
+            if( list_line(blob.data, blob.size, at, &end, &next) && list_cmp(blob.data, at, end, dump) == 0 )
+                names_dump = 1;
+            at = next;
+        }
+        if( names_dump && Editor_HostListTextEdit(blob.data, blob.size, home, NULL, NULL, &edited, &edited_length) )
+        {
+            if( write_file_atomic(host, list_path, edited, edited_length) == EDITOR_HOST_OK )
+                TORIRS_LOG("editor: pack/%s/%s names %s too (it names the dump the record left)\n", entry->d_name, list,
+                    home);
+            ToriMem_Free(ToriMem_Editor(), edited);
+        }
+        Editor_HostBlobFree(&blob);
+    }
+    closedir(dir);
+}
+
+/*
+ * A record's base block (cfg_base_files): saved where the lists put it. A
+ * record of the revision's dump is ORGANIZED by its save: its whole block
+ * (the dump's, every field stated, with the edit) goes to its home and leaves
+ * the dump, so the record is stated once. A world's first edit of a record
+ * of a revision home file copies that file whole (the world names its own
+ * copy; the revision's file is never written).
+ */
+static enum EditorHost_Status
+cfg_base_save(
+    const struct local_host* host,
+    const char* key,
+    const char* text,
+    size_t length)
+{
+    struct cfg_base base;
+    enum EditorHost_Status status;
+
+    if( !cfg_base_files(host->content_dir, key, &base) )
+        return EDITOR_HOST_REFUSED;
+    if( !text && base.organize )
+        return cfg_splice(host, base.from, key, NULL, 0);
+    if( base.whole_copy )
+    {
+        char path[2200];
+
+        snprintf(path, sizeof(path), "%s/%s", host->content_dir, base.write);
+        if( access(path, F_OK) != 0 )
+        {
+            struct EditorHost_Blob whole = { NULL, 0 };
+            char from[2200];
+
+            if( !text )
+                return EDITOR_HOST_OK;
+            snprintf(from, sizeof(from), "%s/%s", host->content_dir, base.from);
+            status = read_whole_file(from, &whole);
+            if( status != EDITOR_HOST_OK )
+                return status == EDITOR_HOST_ABSENT ? EDITOR_HOST_IO_ERROR : status;
+            status = make_parents(host, base.write);
+            if( status == EDITOR_HOST_OK )
+                status = write_file_atomic(host, path, whole.data, whole.size);
+            Editor_HostBlobFree(&whole);
+            if( status != EDITOR_HOST_OK )
+                return status;
+            list_note_file(host, base.write, 1);
+            TORIRS_LOG("editor: %s is the world's own copy of %s (its list line takes the revision file's)\n", base.write,
+                base.from);
+        }
+    }
+    status = cfg_splice(host, base.write, key, text, length);
+    if( status == EDITOR_HOST_OK && base.organize )
+    {
+        status = cfg_splice(host, base.from, key, NULL, 0);
+        if( status == EDITOR_HOST_OK )
+        {
+            list_follow_organize(host, base.from, base.write);
+            TORIRS_LOG("editor: %s organized: its block moved from %s to %s\n", key, base.from, base.write);
+        }
+    }
+    return status;
+}
+
 static enum EditorHost_Status
 local_doc_save(
     void* user_data,
@@ -2520,6 +2854,7 @@ local_doc_save(
     assert(key);
     assert(text || length == 0);
 
+    g_host_saved_count = 0;
     if( host->lock_path[0] == '\0' )
     {
         TORIRS_ERR("editor: refusing to save without the session lock\n");
@@ -2527,19 +2862,15 @@ local_doc_save(
     }
     if( !Editor_HostDocPath(host->content_dir, kind, key, part, relative, sizeof(relative)) )
         return EDITOR_HOST_REFUSED;
-    /* A world record authored in a world file is saved back into it. */
-    if( kind == EDITOR_DOC_CFG && Editor_AllocActiveWorld() && !Editor_CfgKeyOverlay(key) )
-    {
-        int in_world;
-
-        world_cfg_resolve(host, key, relative, sizeof(relative), &in_world);
-    }
+    if( kind == EDITOR_DOC_CFG && !Editor_CfgKeyOverlay(key) )
+        return cfg_base_save(host, key, text, length);
+    if( kind == EDITOR_DOC_CFG )
+        return cfg_splice(host, relative, key, text, length);
     snprintf(path, sizeof(path), "%s/%s", host->content_dir, relative);
 
-    /* A delete makes no directories (a CFG save without text rewrites its
-     * file without the block). A script or spawn file made or removed here
-     * joins or leaves the open revconfig's list in the same save. */
-    if( kind != EDITOR_DOC_CFG && !text )
+    /* A delete makes no directories. A script or spawn file made or removed
+     * here joins or leaves the open revconfig's list in the same save. */
+    if( !text )
     {
         int const existed = access(path, F_OK) == 0;
 
@@ -2556,85 +2887,12 @@ local_doc_save(
         return local_iface_save(host, path, text, length);
     if( kind == EDITOR_DOC_SQUARE && part == 1 )
         return jl2_save_named(host, relative, path, text, length);
-    if( kind != EDITOR_DOC_CFG )
     {
         int const existed = access(path, F_OK) == 0;
 
         status = write_file_atomic(host, path, text, length);
         if( status == EDITOR_HOST_OK && !existed )
             list_note_file(host, relative, 1);
-        return status;
-    }
-
-    /* A record save rewrites one block of its file (all.<type>, or the
-     * world's own <name>.<type>) and no other byte. A record file it makes
-     * (Copy to new, a cache record's world copy, an import, a server
-     * overlay) joins the open revconfig's <type>.packsources in the same
-     * save; one its removal leaves with nothing in it goes, and its line
-     * with it: until 2026-12-14 only scripts and spawn files did, and every
-     * build after a Copy to new stopped at "npc.names names record(s) no
-     * file of the world states". */
-    {
-        struct EditorHost_Blob file = { NULL, 0 };
-        size_t start = 0;
-        size_t end = 0;
-        size_t total;
-        size_t at = 0;
-        char* merged;
-        int found;
-        int const existed = access(path, F_OK) == 0;
-        int blank = 1;
-
-        status = read_whole_file(path, &file);
-        if( status == EDITOR_HOST_IO_ERROR )
-            return status;
-        found = file.data && cfg_block_extent(file.data, file.size, key, &start, &end);
-        if( !found )
-        {
-            start = file.size;
-            end = file.size;
-        }
-
-        total = file.size - (end - start) + (text ? length : 0) + 2;
-        merged = ToriMem_Alloc(ToriMem_Editor(), total);
-        if( start > 0 )
-            memcpy(merged, file.data, start);
-        at = start;
-        if( !found && text && length > 0 && file.size > 0 )
-        {
-            /* A new record goes at the end, after a blank separator line. */
-            if( file.data[file.size - 1] != '\n' )
-                merged[at++] = '\n';
-            if( file.size < 2 || file.data[file.size - 2] != '\n'
-                || file.data[file.size - 1] != '\n' )
-                merged[at++] = '\n';
-        }
-        if( text && length > 0 )
-        {
-            memcpy(merged + at, text, length);
-            at += length;
-        }
-        if( file.size > end )
-        {
-            memcpy(merged + at, file.data + end, file.size - end);
-            at += file.size - end;
-        }
-        for( size_t i = 0; i < at && blank; i++ )
-            blank = merged[i] == ' ' || merged[i] == '\t' || merged[i] == '\r' || merged[i] == '\n';
-        if( blank && !text )
-        {
-            status = existed ? host_remove(host, path) : EDITOR_HOST_OK;
-            if( status == EDITOR_HOST_OK && existed )
-                list_note_file(host, relative, 0);
-        }
-        else
-        {
-            status = write_file_atomic(host, path, merged, at);
-            if( status == EDITOR_HOST_OK && !existed )
-                list_note_file(host, relative, 1);
-        }
-        ToriMem_Free(ToriMem_Editor(), merged);
-        Editor_HostBlobFree(&file);
         return status;
     }
 }
