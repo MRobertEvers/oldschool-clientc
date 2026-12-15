@@ -56,6 +56,8 @@ class WorldMapRegen(unittest.TestCase):
         write(os.path.join(t, "configs", REV, "all.loc.compack"), "100=bank_icon\n101=flowers\n102=fence\n")
         write(os.path.join(t, "configs", REV, "all.loc"),
               "[bank_icon]\nmapfunction=33\nmapscene=default\n\n[flowers]\nmapfunction=default\n\n[fence]\n")
+        # The world's loc list: the loc records it builds from (worldmap_regen reads no other).
+        write(os.path.join(t, "pack", WORLD, "loc.packsources"), "configs/%s/all.loc\n" % REV)
         for sq, u in (("50_50", 48), ("50_51", 50)):
             write(os.path.join(t, "maps", REV, "m%s.jm2" % sq), square(u))
             write(os.path.join(t, "maps", REV, "m%s.jl2" % sq), "==== LOC ====\n0 5 5: 102 0 1\n")
