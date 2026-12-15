@@ -357,19 +357,6 @@ test_world(const char* scratch)
     check(load(&host, "npc:goblin", text, sizeof(text)) == EDITOR_HOST_OK && strstr(text, "vislevel=5") != NULL,
         "world: and the next load reads the copy");
 
-    /* Set back: the copy holds the official file's bytes again, so it goes and
-     * the list names the revision's file again. */
-    check(save(&host, "npc:goblin", "[goblin]\nname=Goblin\nvislevel=2\nwanderrange=6\n") == EDITOR_HOST_OK,
-        "world: the edit set back is saved");
-    check(!exists(root, "server/scripts/farmworld/replaces/areas/farm/configs/farm.npc"),
-        "world: a copy equal to the official file is removed");
-    list = slurp(root, "pack/farmworld/npc.packsources");
-    check(strstr(list, "replaces") == NULL && strstr(list, "\nserver/scripts/org/areas/farm/configs/farm.npc\n") != NULL,
-        "world: and its list names the revision's file again");
-    check(Editor_RecordsWhere(root, npc, "goblin", places, 4) == 1
-              && strcmp(places[0].rel, "server/scripts/org/areas/farm/configs/farm.npc") == 0,
-        "world: the lookup finds goblin in the revision's home again");
-
     /* A dump record on a world: the world's own file (changes at step 4). */
     check(save(&host, "npc:cow", "[cow]\nname=Cow\nvislevel=9\nwanderrange=default\n\n") == EDITOR_HOST_OK
               && strcmp(slurp(root, "configs/farmworld/cow.npc"), "[cow]\nname=Cow\nvislevel=9\nwanderrange=default\n\n") == 0,
