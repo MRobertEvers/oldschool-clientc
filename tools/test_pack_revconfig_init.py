@@ -351,11 +351,11 @@ class Tree(unittest.TestCase):
 
     def test_world(self):
         """--world-client configs/torirs: the world's records are named by its
-        own .names tables after the revision's, a record it states in place of
-        the cache's is except()ed, and its own files are file("torirs/...")."""
+        own .names tables after the revision's, and its own files are
+        file("torirs/...")."""
         put(self.root, "configs/torirs/.revision", "torirs\n")
-        put(self.root, "configs/torirs/npc.names", "// ours\n1=man\n5=ours\n")
-        put(self.root, "configs/torirs/ours.npc", "[man]\nname=Ours\n\n[ours]\nname=O\n")
+        put(self.root, "configs/torirs/npc.names", "// ours\n5=ours\n")
+        put(self.root, "configs/torirs/ours.npc", "[ours]\nname=O\n")
         put(self.root, "scripts/torirs/plain.cs2", "[proc,plain]\n")
         write_lists(self.root, "torirs", ["configs/torirs/ours.npc"])
         inventory = {2: {9: {0, 1}, 16: {0}, 18: {0}}, 7: {0: {0}},
@@ -368,7 +368,7 @@ class Tree(unittest.TestCase):
         self.assertIn("statements = ../osrs243", rc)
         self.assertNotIn("client =", rc)
         configs = body(read(out, "2_configs.client.pack"))
-        self.assertIn('9 = npc @ ../../configs/osrs243/all.npc.compack except("man") '
+        self.assertIn('9 = npc @ ../../configs/osrs243/all.npc.compack '
                       '../../configs/torirs/npc.names', configs)
         # A world restates the revision's pack files (pack/osrs243/), the
         # model the cache lacks left out, its own files file()d.
@@ -383,11 +383,28 @@ class Tree(unittest.TestCase):
         self.assertIn("scripts/torirs/nothing", str(e.exception))
         # A record the world states that its tables do not name, likewise.
         os.remove(os.path.join(self.root, "scripts/torirs/nothing.cs2"))
-        put(self.root, "configs/torirs/ours.npc", "[man]\nname=Ours\n\n[ours]\nname=O\n\n[stray]\nname=S\n")
+        put(self.root, "configs/torirs/ours.npc", "[ours]\nname=O\n\n[stray]\nname=S\n")
         with self.assertRaises(init.Gap) as e:
             init.generate(self.root, "torirs", None, pure=True, inventory=inventory,
                           world_roots=["configs/torirs"], force=True)
         self.assertIn("stray", str(e.exception))
+
+    def test_world_names_a_revision_record(self):
+        """A world's table naming a record the revision's table holds is
+        refused (there is no except()): a world changing a revision's record
+        names its copy of the revision's file and keeps the name."""
+        put(self.root, "configs/torirs/.revision", "torirs\n")
+        put(self.root, "configs/torirs/npc.names", "1=man\n5=ours\n")
+        put(self.root, "configs/torirs/ours.npc", "[man]\nname=Ours\n\n[ours]\nname=O\n")
+        write_lists(self.root, "torirs", ["configs/torirs/ours.npc"])
+        inventory = {2: {9: {0, 1}, 16: {0}, 18: {0}}, 7: {0: {0}},
+                     12: {0: {0}, 1: {0}, 2: {0}, 3: {0}}, 24: {}}
+        with self.assertRaises(init.Gap) as e:
+            init.generate(self.root, "torirs", None, pure=True, inventory=inventory,
+                          world_roots=["configs/torirs"])
+        self.assertIn("configs/torirs/npc.names", str(e.exception))
+        self.assertIn("the revision's table holds", str(e.exception))
+        self.assertIn("man", str(e.exception))
 
     def test_two_worlds(self):
         """A world on another (torirs_extras on torirs): the last root's tables

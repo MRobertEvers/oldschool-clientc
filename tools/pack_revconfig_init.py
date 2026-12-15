@@ -101,8 +101,9 @@ What it states, and where each fact comes from:
                       .revision): a world over the revision's cache. Its own
                       records are named by `<root>/<type>.names` beside the
                       files that state them, after the revision's table on the
-                      line; a record it states in place of the cache's is
-                      except()ed from the revision's table. Its own files are
+                      line; a name the revision's table holds is refused (a
+                      world changing a revision record names its copy of the
+                      revision's file and keeps the name). Its own files are
                       `<kind>/<world>/<name>`, and the group of that name gets
                       `file("<world>/<name>")`. `--server-configs <root>`: a
                       world root whose records this layout's SERVER needs.
@@ -342,14 +343,26 @@ def name_tables(content, roots):
     return out
 
 
+def revision_names(type_name, names, tables, content):
+    """Refuse a world table naming records the revision's table holds: a name
+    is in one table of its type (there is no except() any more). A world
+    that changes a revision's record names its whole copy of the revision's
+    file (server/scripts/<world>/replaces/<path>) and keeps the name."""
+    if not names:
+        return
+    where = ", ".join(rel(p, content) for p, _ in tables)
+    raise Gap("%s: names %d %s record(s) the revision's table holds (%s): a name is in one "
+              "table; a world changing a revision's record names its copy of the revision's "
+              "file (server/scripts/<world>/replaces/<path>) and keeps the revision's name"
+              % (where, len(names), type_name, " ".join(sorted(names)[:8])))
+
+
 def table_names(rows, pinned=None):
     """The names of a name_tables() entry's rows: all, or only the pinned
     (`pinned` True) or only the server-only (`pinned` False)."""
     return {nm for _i, nm, p in rows if pinned is None or p == pinned}
 
 
-# The revision's list of client keys its server sections still state.
-CLIENT_KEYS = "server_client_keys.txt"
 
 # The kind folder each asset index's files sit in, under the content root.
 # The map index, and a map square's group name (m<x>_<z>).
@@ -642,9 +655,10 @@ def generate(content, out_name, base, force=False, scripts=None,
                     raise Gap("%s: the world names %s records, and the revision has no %s "
                               "group to place them in" % (world_tables[name][0][0], name, name))
                 if name in world_tables and client_tables:
-                    # The world's own tables follow the revision's, and the
-                    # revision's line gives up (except) each record the world
-                    # states whole in place of the cache's.
+                    # The world's own tables follow the revision's. A name is
+                    # in one table: a world changing a revision record names
+                    # its copy of the revision's file and keeps the
+                    # revision's name (and its table line).
                     first = client_tables[0]
                     text = files.get(first)
                     rows = read_id_table(os.path.normpath(os.path.join(out_dir, first)),
@@ -679,13 +693,10 @@ def generate(content, out_name, base, force=False, scripts=None,
                                     % rel(path, content)
                                     + "".join("%d=%s\n" % (i, nm) for i, nm in theirs))
                         server_tables = server_tables + [t]
-                    client_tables = ([first + "".join(' except("%s")' % n
-                                                      for n in sorted(mine & base_names))]
-                                     + client_tables[1:] + world_client)
+                    revision_names(name, mine & base_names, world_tables[name], content)
+                    client_tables = client_tables + world_client
                 for path, rows_ in server_world_tables.get(name, []):
                     names_ = table_names(rows_)
-                    # The revision keeps its own record of a name the world
-                    # replaces: the world's table gives it up here.
                     first = (client_tables or server_tables)[0].split()[0]
                     text = files.get(first)
                     rows = read_id_table(os.path.normpath(os.path.join(out_dir, first)),
@@ -694,8 +705,8 @@ def generate(content, out_name, base, force=False, scripts=None,
                             (l.partition("=") for l in text.split("\n")
                              if l.strip() and not l.lstrip().startswith(";")), 1)]
                     theirs = {nm.split("//")[0].strip() for _, nm, _ in rows} & names_
-                    server_tables = server_tables + [rel(path, out_dir) + "".join(
-                        ' except("%s")' % n for n in sorted(theirs))]
+                    revision_names(name, theirs, [(path, rows_)], content)
+                    server_tables = server_tables + [rel(path, out_dir)]
                     if not client_tables:
                         # The base has no such group: the type is the server's.
                         server_lines.append("%d = %s @ %s" % (
@@ -931,26 +942,21 @@ def generate(content, out_name, base, force=False, scripts=None,
     out.append(IDS_SECTION.replace("wide = none\n", "wide = %s\n" % wide))
     out.append("[sources]\n"
                "; The content tree and the record-block directories (first = the cache's\n"
-               "; export; a later root states the SERVER section of a record, or, for a\n"
-               "; world, its own records beside its own name tables). `rev` is the profile\n"
+               "; export folder; for a world, its own records beside its own name tables;\n"
+               "; a build reads the files its <type>.packsources name, each record stated\n"
+               "; once, whole). `rev` is the profile\n"
                "; the cache is read and written under. The base cache is the build's argument\n"
                "; (torirspack build --base DIR), not a path in this file. The client\n"
                "; half is what the group lines' tables name, nothing else.\n"
                "content = %s\n%s"
                "configs = %s\n%s"
-               "%s%s"
+               "%s"
                % (rel(content, out_dir),
                   ("rev = %s\n" % rev_name) if rev_name else "",
                   " ".join(roots),
                   ("; A world over the %s cache: that revision's statements (its sprite\n"
                    "; encodings, long script vars) are read from its own folder.\n"
                    "statements = ../%s\n" % (rev_dir, rev_dir)) if world_roots else "",
-                  ("; The client keys server sections still state, the owner's open\n"
-                   "; decision: the build refuses any other and any entry that is stale\n"
-                   "; (docs/PACK_REVCONFIG.md, \"Server records: one record, two sections\").\n"
-                   "client_keys = ../%s/%s\n" % (rev_dir, CLIENT_KEYS))
-                  if pure and os.path.isfile(os.path.join(content, "pack", rev_dir, CLIENT_KEYS))
-                  else "",
                   ("; sscompile's output: the scripts index's blobs and pack file.\n"
                    "scripts = %s\n" % stats["scripts"]) if have_scripts else ""))
     out.append("[dat2_pack:client]\nmaster_index = 255\n" +
@@ -1342,8 +1348,9 @@ def generate_revision(tree, out_name, force=False, wire=None, client_revconfig=N
     text = ("[sources]\n"
             "; The content root (the shared asset folders: each pack file line says\n"
             "; which file is that id, `file(\"...\")`), the record-block directories\n"
-            "; (first = the revision's own records; the rest, the server section of\n"
-            "; those records), and the profile. The base cache is `torirspack build\n"
+            "; (first = the revision's own records; a build reads the files its\n"
+            "; <type>.packsources name, each record stated once, whole), and the\n"
+            "; profile. The base cache is `torirspack build\n"
             "; --base` (the cache this unpacks).\n"
             "content = %s\n"
             "rev = %s\n"

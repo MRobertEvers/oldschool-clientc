@@ -639,8 +639,6 @@ def headroom(content, world):
                 continue
             high, loose = -1, 0
             for tok in m.group(2).split():
-                if tok.startswith("except("):
-                    continue
                 p = os.path.normpath(os.path.join(content, "pack", world, tok))
                 if os.path.isfile(p):
                     h, l_ = _table_ids(p)
