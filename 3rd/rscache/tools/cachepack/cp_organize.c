@@ -2373,6 +2373,11 @@ cp_client_crcs_write(struct CP_Ctx* ctx)
     }
     crcs_path(ctx, path, sizeof(path));
     snprintf(tmp, sizeof(tmp), "%s.tmp", path);
+    if( !ensure_dirs(tmp) )
+    {
+        fprintf(stderr, "cachepack: cannot make the folder of %s\n", path);
+        return 0;
+    }
     out = fopen(tmp, "wb");
     if( !out )
     {
