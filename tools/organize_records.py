@@ -61,7 +61,10 @@ SCRIPT_TOKEN = re.compile(r"[a-z_][a-z0-9_]*")
 
 
 def parse_blocks(path, keep_lines=False):
-    """[(name, {key: [values]}, line)] of a record file."""
+    """[(name, {key: [values]}, line)] of a record file. A `server_param=`
+    line (a param only the server states, docs/ORGANIZE.md) is the record's
+    param like any `param=` line, read under `param`: evidence does not ask
+    which layer stated it."""
     out = []
     cur = None
     with open(path, encoding="utf-8", errors="replace") as f:
@@ -79,7 +82,8 @@ def parse_blocks(path, keep_lines=False):
             v = v.split(" //")[0].strip()
             if v == "default":
                 continue
-            cur[1][k.strip()].append(v)
+            k = k.strip()
+            cur[1]["param" if k == "server_param" else k].append(v)
     return out
 
 

@@ -20,7 +20,8 @@ tree has:
   users (who names the record)
     rec   a config record of any type whose value names it (typed where the
           format types it: enum/struct/param/dbrow values by their declared
-          type, `param=` by the param's type, seq keys, obj links, basevar...)
+          type, `param=` and `server_param=` by the param's type, seq keys,
+          obj links, basevar...)
     rs2   a server script or constant file (its folder)
     cs2   a clientscript (scripts/<rev>/*.cs2: names, `~proc` calls, hooks)
     if    an interface (interfaces/<rev>/*.if: hook script ids, varp/inv/stat
