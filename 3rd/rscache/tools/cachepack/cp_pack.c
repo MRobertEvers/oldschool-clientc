@@ -618,7 +618,7 @@ param_line_value(
     {
         const char* value = rec->lines[i].value;
 
-        if( strcmp(rec->lines[i].key, "param") != 0 )
+        if( strcmp(rec->lines[i].key, "param") != 0 && strcmp(rec->lines[i].key, CP_KEY_SERVER_PARAM) != 0 )
             continue;
         if( strncmp(value, name, n) != 0 || value[n] != ',' )
             continue;
@@ -2403,7 +2403,7 @@ states_param(
     {
         const char* value = rec->lines[i].value;
 
-        if( strcmp(rec->lines[i].key, "param") != 0 )
+        if( strcmp(rec->lines[i].key, "param") != 0 && strcmp(rec->lines[i].key, CP_KEY_SERVER_PARAM) != 0 )
             continue;
         if( strncmp(value, name, length) == 0 && value[length] == ',' )
             return 1;
@@ -2476,11 +2476,53 @@ client_view_build(
     memset(view, 0, sizeof(*view));
     view->config.debugname = rec->debugname;
 
+    /* `server_param=<name>,<value>` (docs/ORGANIZE.md, "The server's own
+     * params"): the same param as a `param` line, for the SERVER only. A
+     * client body never carries it; the server's record holds it exactly as a
+     * `param` line. One name stated both ways is the client and the server
+     * disagreeing: refused, naming the record. */
+    for( int i = 0; i < rec->count; i++ )
+    {
+        char subkey[128];
+
+        if( strcmp(rec->lines[i].key, CP_KEY_SERVER_PARAM) != 0 || cp_value_is_default(rec->lines[i].value) )
+            continue;
+        map_subkey(rec->lines[i].value, subkey, sizeof(subkey));
+        for( int k = 0; k < rec->count; k++ )
+        {
+            char other[128];
+
+            if( strcmp(rec->lines[k].key, "param") != 0 || cp_value_is_default(rec->lines[k].value) )
+                continue;
+            map_subkey(rec->lines[k].value, other, sizeof(other));
+            if( strcmp(other, subkey) == 0 )
+            {
+                fprintf(stderr,
+                        "cachepack: %s [%s]: param `%s` is stated as `param` and as `server_param`: the "
+                        "client and the server would disagree (state it once)\n",
+                        fields->type, rec->debugname, subkey);
+                (*out_errors)++;
+                break;
+            }
+        }
+    }
     for( int i = 0; i < rec->count; i++ )
     {
         /* `patrol3=...` is a line of the indexed field `patrol`. */
-        const struct RSCache_RegisterField* field =
-            cp_register_find_line(fields, rec->lines[i].key);
+        const struct RSCache_RegisterField* field;
+        struct CP_MergedLine line = rec->lines[i];
+
+        if( strcmp(line.key, CP_KEY_SERVER_PARAM) == 0 )
+        {
+            if( for_client || cp_value_is_default(line.value) )
+            {
+                (*out_withheld) += !cp_value_is_default(line.value);
+                continue;
+            }
+            /* The server's copy: a param line like any other. */
+            line.key = (char*)"param";
+        }
+        field = cp_register_find_line(fields, line.key);
 
         /*
          * A `param=<name>,...` line is looked up by the *param name*, not by the
@@ -2497,7 +2539,7 @@ client_view_build(
          * stays, whatever the register says the tree's value of it is for
          * (`[npc.attackrate] client = drop` is param 14, which Jagex's npcs
          * state). */
-        if( !field && strcmp(rec->lines[i].key, "param") == 0 &&
+        if( !field && strcmp(line.key, "param") == 0 &&
             (project == CP_VIEW_AS_WRITTEN ||
              (project == CP_VIEW_REVISION && register_full_rows(fields))) )
         {
@@ -2510,22 +2552,22 @@ client_view_build(
             {
                 char subkey[128];
 
-                map_subkey(rec->lines[i].value, subkey, sizeof(subkey));
+                map_subkey(line.value, subkey, sizeof(subkey));
                 if( param_is_server_only(ctx, subkey) )
                 {
                     (*out_withheld)++;
                     continue;
                 }
             }
-            if( !view_push(view, rec->lines[i].key, rec->lines[i].value, 0) )
+            if( !view_push(view, line.key, line.value, 0) )
                 return 0;
             continue;
         }
-        if( !field && strcmp(rec->lines[i].key, "param") == 0 )
+        if( !field && strcmp(line.key, "param") == 0 )
         {
             char subkey[128];
 
-            map_subkey(rec->lines[i].value, subkey, sizeof(subkey));
+            map_subkey(line.value, subkey, sizeof(subkey));
             if( for_client && param_is_server_only(ctx, subkey) )
             {
                 (*out_withheld)++;
@@ -2558,7 +2600,7 @@ client_view_build(
             if( field->client != RSCACHE_REGISTER_CLIENT_NATIVE )
                 continue; /* param:N is injected below; drop never reaches the encoder */
         }
-        if( !view_push(view, rec->lines[i].key, rec->lines[i].value, 0) )
+        if( !view_push(view, line.key, line.value, 0) )
             return 0;
     }
 

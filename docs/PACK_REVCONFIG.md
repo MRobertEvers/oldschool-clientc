@@ -969,6 +969,10 @@ aa4cd368a^) downloads 25 groups, 2,681,462 bytes, when the world moves:
   where it was (`server/scripts/seasonal/configs/halloween2026_cast.npc`,
   `server/scripts/edited/thistle_*/configs/`), stating server keys only. A
   world record with no `param` line has no client params.
+  `server_param=<name>,<value>` is a param for the server's record only:
+  never in a client body, the same param table on the server, and a name
+  stated both as `param` and `server_param` is refused (docs/ORGANIZE.md,
+  "The server's own params").
 - **Assets are the pack lines.** A line of pack/torirs is pack/osrs243's,
   or carries `file("torirs/<name>")` because `<kind>/torirs/<name>` exists
   (the login screen, scripts 907, 3645, 3646, 6716). The generator writes

@@ -439,7 +439,7 @@ slot_of(
     char* out,
     size_t out_size)
 {
-    if( strcmp(key, "param") == 0 || strcmp(key, "data") == 0 )
+    if( strcmp(key, "param") == 0 || strcmp(key, "server_param") == 0 || strcmp(key, "data") == 0 )
     {
         size_t n = strcspn(value, ",");
 
