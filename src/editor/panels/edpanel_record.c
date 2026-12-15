@@ -591,7 +591,38 @@ record_resolve(
         char line[TORIRS_CHROME_INPUT_MAX];
         int stated = 0;
         for( int r = 0; r < self->record.row_count; r++ )
-            stated += self->record.rows[r].layer >= 0;
+        {
+            char name[EDITOR_CMD_NAME_MAX * 2];
+            size_t stem;
+
+            if( self->record.rows[r].layer >= 0 )
+            {
+                stated++;
+                continue;
+            }
+            /* A slot (`multinpc3`, `model2`) is stated when the block states
+             * its list key whole (`multinpc=...`, `patrol=empty`). */
+            Editor_CfgRecordRowName(&self->record.rows[r], name, sizeof(name));
+            stem = strlen(name);
+            while( stem > 0 && name[stem - 1] >= '0' && name[stem - 1] <= '9' )
+                stem--;
+            if( stem == 0 || stem == strlen(name) )
+                continue;
+            name[stem] = '\0';
+            for( int k = 0; k < self->record.row_count; k++ )
+            {
+                char other[EDITOR_CMD_NAME_MAX * 2];
+
+                if( self->record.rows[k].layer < 0 )
+                    continue;
+                Editor_CfgRecordRowName(&self->record.rows[k], other, sizeof(other));
+                if( strcmp(other, name) == 0 )
+                {
+                    stated++;
+                    break;
+                }
+            }
+        }
         snprintf(line, sizeof(line), "Record %s:%s: %d fields stated, %d more in fields/%s.ini; %d layer%s", self->type,
             self->name, stated, self->record.row_count - stated, self->type, self->record.layer_count,
             self->record.layer_count == 1 ? "" : "s");
