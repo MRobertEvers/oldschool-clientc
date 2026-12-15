@@ -484,6 +484,14 @@ static void jobs_run_finish(
     const struct ToriRSMapEdBuf* restart_rows,
     uint32_t restart_count);
 static void jobs_run_reload(struct ToriRSMapEd* maped);
+static void jobs_run_play_step(
+    struct ToriRSMapEd* maped,
+    const char* message,
+    const uint32_t* counts,
+    const struct ToriRSMapEdBuf* restart,
+    uint32_t restart_count,
+    int relaunched);
+static int jobs_setup_launchable(const struct ToriRSMapEdJobs* jobs);
 /* The Submit queue (torirs_maped_submit.c, compiled after this file). */
 static void jobs_submit_request(
     struct ToriRSMapEd* maped,
@@ -3350,7 +3358,19 @@ jobs_build_finished(
         if( for_run )
         {
             static const uint32_t none[4] = { 0, 0, 0, 0 };
-            jobs_run_finish(maped, EDITOR_HOST_OK, TORIRSMAPED_RUN_STEP_DONE, line, none, NULL, 0);
+            /* Nothing to reload, but RUN's other steps still stand: a
+             * session that is down is launched on the generation it has, and
+             * an attached one goes to the play step (a play client that
+             * exited is started again). */
+            if( jobs->have_link && jobs->live_state == TORIRSMAPED_LIVE_ATTACHED )
+                jobs_run_play_step(maped, line, none, NULL, 0, 0);
+            else if( jobs->have_link && jobs->pair_built > 0 && jobs_setup_launchable(jobs) )
+            {
+                jobs_run_step_enter(maped, TORIRSMAPED_RUN_STEP_RELOAD);
+                jobs_run_reload(maped);
+            }
+            else
+                jobs_run_finish(maped, EDITOR_HOST_OK, TORIRSMAPED_RUN_STEP_DONE, line, none, NULL, 0);
         }
         return;
     }
