@@ -1536,7 +1536,19 @@ routing_client_member(
         routing->client_by_substrate++;
         return 1;
     }
-    if( rec->origin_rank == 0 )
+    /* An organized type (its list names no export): the revision's homes
+     * hold the server's own records beside the cache's, every one at rank 0,
+     * so rank 0 says nothing; the cache's are the ones pack/<rev>/client.crcs
+     * says it holds (as the pure client asks, cp_pack.c). */
+    if( cp_merge_organized(type_id) )
+    {
+        if( id >= 0 && cp_client_crcs_has(ctx, type_id, id) == 1 )
+        {
+            routing->client_by_substrate++;
+            return 1;
+        }
+    }
+    else if( rec->origin_rank == 0 )
     {
         /*
          * A rank-0 block is a cache record by construction.
