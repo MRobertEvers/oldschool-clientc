@@ -2,6 +2,7 @@
  * pack(unpack(cache)) == cache. See cp_exact.h.
  */
 #include "cp_exact.h"
+#include "cp_organize.h"
 
 #include "cp_assets.h"
 #include "cp_prevbuild.h"
@@ -211,6 +212,42 @@ raw_open(
         fclose(f);
     }
     return 1;
+}
+
+static uint8_t* raw_read(struct cp_raw* r, int table, int group, uint32_t* out_size);
+
+int
+cp_exact_stored_crcs(
+    const char* dir,
+    int table,
+    uint32_t* crcs,
+    uint8_t* present,
+    int capacity)
+{
+    struct cp_raw r;
+    int count;
+
+    assert(dir);
+    assert(crcs);
+    assert(present);
+    assert(table >= 0);
+    assert(table < 256);
+    if( !raw_open(&r, dir) )
+        return -1;
+    count = r.disk ? capacity : (int)(r.idx_size[table] / 6u);
+    if( count > capacity )
+        count = capacity;
+    for( int g = 0; g < count; g++ )
+    {
+        uint32_t size = 0;
+        uint8_t* bytes = raw_read(&r, table, g, &size);
+
+        present[g] = bytes != NULL;
+        crcs[g] = bytes ? (uint32_t)RSCache_Crc32Buffer(bytes, (int)size) : 0;
+        free(bytes);
+    }
+    raw_close(&r);
+    return count;
 }
 
 /** The group's stored bytes, or NULL when the index has no entry for it. A
@@ -2556,6 +2593,10 @@ cp_exact_finish(
         printf("  %ld of the re-stated group(s) taken from %s (same payload, compression, "
                "trailer and key; %ld of them never decoded)\n",
                memo_hits, ctx->exact_previous, passed_through);
+    /* A labelled revision's own build: its client config groups are the
+     * cache's, checked against the crcs its unpack wrote (cp_organize.h). */
+    if( ok && missing == 0 && !cp_client_crcs_check(ctx, out_dir) )
+        ok = 0;
     return ok && missing == 0;
 }
 

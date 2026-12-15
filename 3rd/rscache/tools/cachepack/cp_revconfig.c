@@ -3,6 +3,7 @@
  */
 #include "cp_revconfig.h"
 #include "cp_merge.h"
+#include "cp_organize.h"
 #include "cp_exact.h"
 #include "cp_assets.h"
 #include "cp_incremental.h"
@@ -541,6 +542,14 @@ cp_rev_open(
                  slash ? config->path : ".");
         if( !cp_walk_listed(&ctx->walk, ctx->srcdir, listdir, g_rv.roots[0], why, sizeof(why)) )
             return rv_fail(err, config->path, 0, "%s", why);
+        {
+            char revision_root[1200];
+
+            snprintf(revision_root, sizeof(revision_root), "%s/server/scripts/%s", ctx->srcdir,
+                     rev_name);
+            cp_merge_organized_set(ctx->walk.organized_mask, revision_root);
+        }
+        snprintf(ctx->world_dir, sizeof(ctx->world_dir), "%s", listdir);
     }
 
     cp_constants_load(ctx);
@@ -559,6 +568,9 @@ cp_rev_close(struct CP_Ctx* ctx)
         tool_dat2_close(&ctx->cache);
     ctx->cache_open = false;
     cp_walk_free(&ctx->walk);
+    cp_merge_organized_set(0, "");
+    cp_client_crcs_drop();
+    ctx->world_dir[0] = '\0';
     cp_names_free(&ctx->names);
     /* What the open loaded beside the names: the `^constants`, the param
      * types, the entry kinds of the walk, and the registers read on first use. */

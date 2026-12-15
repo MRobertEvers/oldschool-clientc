@@ -295,8 +295,10 @@ def main():
         # ---- --organized: records a packsources' files state are left out
         org_root = os.path.join(work, "org")
         shutil.copytree(root, org_root)
+        # A home states its record whole (docs/ORGANIZE.md): its client keys
+        # are held to the cache's.
         write(os.path.join(org_root, "server", "scripts", "osrs242", "area", "pu.npc"),
-              "[pu_b]\nname=Beta\n\n")
+              block(keys, "pu_b", B))
         sources = os.path.join(org_root, "pack", "osrs242", "npc.packsources")
         write(sources, "// npc records\nserver/scripts/osrs242/_unpack/all.npc\n"
                        "server/scripts/osrs242/area/pu.npc\n")
@@ -309,7 +311,16 @@ def main():
               read(org_dump) == dump_block(keys, "pu_a", A),
               "--organized: a record a listed file states is left out")
         write(os.path.join(org_root, "server", "scripts", "osrs242", "area", "pu2.npc"),
-              "[pu_a]\nname=Alpha\n\n")
+              block(keys, "pu_a", dict(A, op1="Trade")))
+        write(sources, "server/scripts/osrs242/_unpack/all.npc\nserver/scripts/osrs242/area/pu.npc\n"
+                       "server/scripts/osrs242/area/pu2.npc\n")
+        proc = subprocess.run([cp, "unpack", "osrs242", prev_cache, "--src", org_root, "--organized", sources],
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        out = proc.stdout.decode("latin-1")
+        check(proc.returncode != 0 and "pu2.npc:" in out and "npc [pu_a] op1=Trade: the cache states Talk-to" in out,
+              "--organized: a home's client key that is not the cache's fails, naming its file:line")
+        write(os.path.join(org_root, "server", "scripts", "osrs242", "area", "pu2.npc"),
+              block(keys, "pu_a", A))
         write(sources, "server/scripts/osrs242/_unpack/all.npc\nserver/scripts/osrs242/area/pu.npc\n"
                        "server/scripts/osrs242/area/pu2.npc\n")
         run(cp, ["unpack", "osrs242", prev_cache, "--src", org_root, "--organized", sources],

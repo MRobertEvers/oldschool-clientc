@@ -3,6 +3,8 @@
 #include "cp_order.h"
 #include "cp_text.h"
 #include "cp_unpack.h"
+#include "cp_organize.h"
+#include "cp_merge.h"
 #include "cp_assets.h"
 #include "tool_posix_compat.h"
 
@@ -855,12 +857,43 @@ dump_lines(
     return 1;
 }
 
+const struct CP_Lines*
+cp_unpack_server_table(
+    struct CP_Ctx* ctx,
+    enum CP_TypeId type_id)
+{
+    assert(ctx);
+    return server_table(ctx, type_id);
+}
+
+int
+cp_unpack_dump_block(
+    struct CP_Ctx* ctx,
+    enum CP_TypeId type_id,
+    const char* name,
+    struct CP_Lines* lines)
+{
+    const struct CP_Type* type = cp_type(type_id);
+
+    assert(ctx);
+    assert(name);
+    assert(lines);
+    add_server_fields(ctx, type_id, lines);
+    if( !cp_keys_check_lines_full(ctx, type, cp_ctx_fields(ctx, type_id), name, lines) )
+        return 0;
+    reorder(lines);
+    return 1;
+}
+
 /* The names `--organized` says live in a home of their own: (type, name),
  * sorted, looked up by bsearch. */
 struct OrganizedName
 {
     int type;
     char* name;
+    /* The home block (for the value check), or -1 (a parked file's). */
+    int file;
+    int block;
 };
 
 struct Organized
@@ -868,6 +901,11 @@ struct Organized
     struct OrganizedName* names;
     int count;
     int capacity;
+    /* Every listed home, parsed: a home block's client keys are checked
+     * against the cache's record (dump_type). */
+    struct CP_ConfigFile* files;
+    int file_count;
+    long value_errors;
 };
 
 static int
@@ -901,7 +939,24 @@ organized_add(
     assert(set->names[set->count].name);
     memcpy(set->names[set->count].name, name, len);
     set->names[set->count].name[len] = '\0';
+    set->names[set->count].file = -1;
+    set->names[set->count].block = -1;
     set->count++;
+}
+
+static const struct OrganizedName*
+organized_find(
+    const struct Organized* set,
+    int type,
+    const char* name)
+{
+    struct OrganizedName key;
+
+    if( !set->count )
+        return NULL;
+    key.type = type;
+    key.name = (char*)name;
+    return bsearch(&key, set->names, (size_t)set->count, sizeof(key), organized_cmp);
 }
 
 static int
@@ -910,13 +965,7 @@ organized_has(
     int type,
     const char* name)
 {
-    struct OrganizedName key;
-
-    if( !set->count )
-        return 0;
-    key.type = type;
-    key.name = (char*)name;
-    return bsearch(&key, set->names, (size_t)set->count, sizeof(key), organized_cmp) != NULL;
+    return organized_find(set, type, name) != NULL;
 }
 
 static void
@@ -925,7 +974,182 @@ organized_free(struct Organized* set)
     for( int i = 0; i < set->count; i++ )
         free(set->names[i].name);
     free(set->names);
+    for( int i = 0; i < set->file_count; i++ )
+        cp_config_file_free(&set->files[i]);
+    free(set->files);
     memset(set, 0, sizeof(*set));
+}
+
+/* The cache's spelling of a value as a file holds it: an unescaped `//` is
+ * written `/\/` (cp_line_write). */
+static void
+value_as_written(
+    const char* value,
+    char* out,
+    size_t out_size)
+{
+    size_t w = 0;
+
+    for( size_t i = 0; value[i] && w + 3 < out_size; i++ )
+    {
+        if( value[i] == '/' && i > 0 && value[i - 1] == '/' )
+            out[w++] = '\\';
+        out[w++] = value[i];
+    }
+    out[w] = '\0';
+}
+
+/*
+ * A home block of the revision against the cache's record: every client key
+ * the cache states must be stated with the cache's value (a list, value for
+ * value in order; a param, per param), and a client key the cache leaves
+ * `default` must say `default`, unless the type's stored order rows make it
+ * an ADDITIONAL field the client never encodes (cp_order_full_rows: a key or a
+ * param the cache did not state is the server's alone). A field this
+ * revision's client never reads (`server_section = own`) is the server's.
+ * Each difference is one line naming the home's file:line. Returns how many.
+ */
+static int
+value_check(
+    struct CP_Ctx* ctx,
+    enum CP_TypeId type_id,
+    const struct CP_Lines* cache,
+    const struct CP_Config* home,
+    const char* path)
+{
+    const struct CP_Type* type = cp_type(type_id);
+    struct CP_MergeSet keys;
+    int full = cp_order_full_rows(type_id);
+    int errors = 0;
+
+    memset(&keys, 0, sizeof(keys));
+    keys.keys = type->keys;
+    keys.fields = cp_ctx_fields(ctx, type_id);
+    /* The cache's client keys, key by key, then the home's for each. */
+    for( int i = 0; i < cache->count; i++ )
+    {
+        const char* line = cache->lines[i];
+        const char* eq = strchr(line, '=');
+        char key[128];
+        int first = 1;
+
+        if( !eq || (size_t)(eq - line) >= sizeof(key) )
+            continue;
+        snprintf(key, sizeof(key), "%.*s", (int)(eq - line), line);
+        for( int j = 0; j < i && first; j++ )
+            first = !(strncmp(cache->lines[j], key, strlen(key)) == 0 && cache->lines[j][strlen(key)] == '=');
+        if( !first || strcmp(key, "param") == 0 || !cp_merge_client_key(&keys, key) )
+            continue;
+        {
+            int c = 0, h = 0;
+            int bad = 0;
+            int at_line = 0;
+            const char* home_value = "absent";
+            char want[4096];
+
+            want[0] = '\0';
+            /* the cache's values for `key`, in order, against the home's */
+            for( int j = i; j < cache->count; j++ )
+            {
+                const char* cv = cache->lines[j] + strlen(key) + 1;
+                char spelled[2048];
+
+                if( !(strncmp(cache->lines[j], key, strlen(key)) == 0 && cache->lines[j][strlen(key)] == '=') )
+                    continue;
+                value_as_written(cv, spelled, sizeof(spelled));
+                snprintf(want + strlen(want), sizeof(want) - strlen(want), "%s%s", c ? " | " : "", spelled);
+                while( h < home->count && strcmp(home->lines[h].key, key) != 0 )
+                    h++;
+                if( h >= home->count )
+                {
+                    bad = 1;
+                    break;
+                }
+                if( !at_line )
+                    at_line = home->lines[h].line_no;
+                if( strcmp(home->lines[h].value, spelled) != 0 &&
+                    !(full && cp_value_is_default(spelled)) )
+                {
+                    bad = 1;
+                    home_value = home->lines[h].value;
+                    at_line = home->lines[h].line_no;
+                }
+                h++;
+                c++;
+            }
+            for( ; !bad && h < home->count; h++ )
+            {
+                if( strcmp(home->lines[h].key, key) == 0 )
+                {
+                    bad = 1;
+                    home_value = home->lines[h].value;
+                    at_line = home->lines[h].line_no;
+                }
+            }
+            if( bad )
+            {
+                fprintf(stderr, "%s:%d: %s [%s] %s=%s: the cache states %s\n", path, at_line, type->name,
+                        home->debugname, key, home_value, want);
+                errors++;
+            }
+        }
+    }
+    /* Params: each the cache stores, with its value; another only as an
+     * additional field. */
+    for( int i = 0; i < cache->count; i++ )
+    {
+        const char* line = cache->lines[i];
+        char spelled[2048];
+        size_t n;
+        int found = 0;
+
+        if( strncmp(line, "param=", 6) != 0 || cp_value_is_default(line + 6) )
+            continue;
+        value_as_written(line + 6, spelled, sizeof(spelled));
+        n = strcspn(spelled, ",");
+        for( int h = 0; h < home->count && !found; h++ )
+        {
+            if( strcmp(home->lines[h].key, "param") != 0 || strncmp(home->lines[h].value, spelled, n) != 0 ||
+                home->lines[h].value[n] != ',' )
+                continue;
+            found = 1;
+            if( strcmp(home->lines[h].value, spelled) != 0 )
+            {
+                fprintf(stderr, "%s:%d: %s [%s] param=%s: the cache states param=%s\n", path,
+                        home->lines[h].line_no, type->name, home->debugname, home->lines[h].value, spelled);
+                errors++;
+            }
+        }
+        if( !found )
+        {
+            fprintf(stderr, "%s:%d: %s [%s]: no param=%.*s: the cache states param=%s\n", path,
+                    home->count ? home->lines[0].line_no : 0, type->name, home->debugname, (int)n, spelled,
+                    spelled);
+            errors++;
+        }
+    }
+    if( !full )
+    {
+        for( int h = 0; h < home->count; h++ )
+        {
+            const char* hv = home->lines[h].value;
+            size_t n = strcspn(hv, ",");
+            int stored = 0;
+
+            if( strcmp(home->lines[h].key, "param") != 0 || cp_value_is_default(hv) )
+                continue;
+            for( int i = 0; i < cache->count && !stored; i++ )
+                stored = strncmp(cache->lines[i], "param=", 6) == 0 &&
+                         strncmp(cache->lines[i] + 6, hv, n) == 0 && cache->lines[i][6 + n] == ',';
+            if( !stored )
+            {
+                fprintf(stderr, "%s:%d: %s [%s] param=%s: the cache stores no such param\n", path,
+                        home->lines[h].line_no, type->name, home->debugname, hv);
+                errors++;
+            }
+        }
+    }
+    return errors;
 }
 
 static void
@@ -945,6 +1169,32 @@ organized_read_records(
     int type,
     const char* path)
 {
+    /* A home: parsed whole, so its blocks can be held to the cache. A
+     * `*.parked.<type>` file states the server's side of a declared
+     * contradiction (server_client_keys.txt) and is not a home. */
+    if( !strstr(path, ".parked.") )
+    {
+        struct CP_ConfigFile* f;
+
+        set->files = realloc(set->files, (size_t)(set->file_count + 1) * sizeof(*set->files));
+        assert(set->files);
+        f = &set->files[set->file_count];
+        memset(f, 0, sizeof(*f));
+        if( !cp_config_file_load(f, path) )
+        {
+            fprintf(stderr, "cachepack: --organized lists %s, which does not load (above)\n", path);
+            return 0;
+        }
+        set->file_count++;
+        for( int b = 0; b < f->count; b++ )
+        {
+            organized_add(set, type, f->configs[b].debugname, strlen(f->configs[b].debugname));
+            set->names[set->count - 1].file = set->file_count - 1;
+            set->names[set->count - 1].block = b;
+        }
+        return 1;
+    }
+
     FILE* in = fopen(path, "rb");
     char line[4096];
 
@@ -1393,10 +1643,28 @@ dump_type(
         if( old_index < 0 )
         {
             /* New in this cache (in a full dump every record is). */
-            if( organized_has(organized, type_id, name) )
             {
-                organized_out++;
-                continue;
+                const struct OrganizedName* home = organized_find(organized, type_id, name);
+
+                if( home )
+                {
+                    /* Held to the cache: a home block's client key that says
+                     * something else is an error naming its file:line. */
+                    if( home->file >= 0 )
+                    {
+                        struct CP_Lines client;
+                        struct Organized* set = (struct Organized*)organized;
+                        const struct CP_ConfigFile* f = &set->files[home->file];
+
+                        cp_lines_init(&client);
+                        if( type->unpack(ctx, id, record, size, &client) )
+                            set->value_errors += value_check(ctx, type_id, &client,
+                                                             &f->configs[home->block], f->path);
+                        cp_lines_free(&client);
+                    }
+                    organized_out++;
+                    continue;
+                }
             }
             cp_lines_write(&lines, name, dump_file_out(&all));
             continue;
@@ -1650,7 +1918,17 @@ cp_unpack_dump_run(
             continue;
         ok = dump_type(ctx, t, dump_dir, &organized, opts->previous_rev ? &prev_tables[t] : NULL);
     }
+    if( organized.value_errors )
+    {
+        fprintf(stderr, "cachepack: unpack: %ld client key(s) of the organized homes differ from the "
+                        "cache (above): a labelled revision's records are the cache's\n",
+                organized.value_errors);
+        ok = 0;
+    }
     organized_free(&organized);
+    /* What the revision's own build checks its client against (cp_organize.h). */
+    if( ok && !opts->previous_rev )
+        ok = cp_client_crcs_write(ctx);
 
     /*
      * The id tables gain the names the dump used for ids they lacked. A name for

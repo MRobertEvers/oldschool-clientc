@@ -229,3 +229,4 @@ test-unpack-dump fast
 
 # ---- the organize command: tools/organize_apply.py, cachepack organize (package pk3, append-only) ----
 test-organize-apply fast
+test-organize fast
