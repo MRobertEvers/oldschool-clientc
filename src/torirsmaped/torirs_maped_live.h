@@ -261,9 +261,9 @@ struct ToriRSMapEdLiveTarget
     int launch;
     char host[256];
     int port;
-    /** A world's launch: the generation's server and client caches the game
-     *  server boots (TORIRSSERVER_SERVER_CACHE, TORIRSSERVER_CACHE). Empty
-     *  for a tree session (its live dir's servpack, scripts and cache). */
+    /** A launch: the generation's server and client caches the game server
+     *  boots (TORIRSSERVER_SERVER_CACHE, TORIRSSERVER_CACHE); a launch that
+     *  names none is refused. */
     char server_cache[TORIRSMAPED_SETUP_PATH_MAX + 64];
     char client_cache[TORIRSMAPED_SETUP_PATH_MAX + 64];
 };
@@ -313,15 +313,13 @@ ToriRSMapEd_SetLiveLink(
  * posix_spawn of the session's binaries:
  *
  *   <server_bin> <game_port> --rev <rev>   env TORIRSSERVER_CONTENT=<content>,
- *       TORIRSSERVER_CACHE=<live>/cache, TORIRSSERVER_SCRIPTS=<live>/scripts,
- *       TORIRSSERVER_PACK_DIR=<live>/servpack -- or, on a world,
- *       TORIRSSERVER_SERVER_CACHE=<live>/pair/server and
- *       TORIRSSERVER_SERVER_REVCONFIG=<content>/pack/<world>/
- *       server_revconfig_<world>.ini instead of the last two
- *   <js5_bin> --cache <live>/cache --revision <revision> --port <js5_port>
- *       --max-pending 65535
- *   (<rev> and <revision>: ToriRSMapEd_SetupLaunchRev; a launch it refuses
- *   starts nothing)
+ *       TORIRSSERVER_CACHE=<live>/pair/<n>/client,
+ *       TORIRSSERVER_SERVER_CACHE=<live>/pair/<n>/server,
+ *       TORIRSSERVER_SERVER_REVCONFIG=<content>/pack/<pair>/server_revconfig_<pair>.ini,
+ *       TORIRSSERVER_SCRIPTS_DIR=<live>/scripts
+ *   (<rev>: ToriRSMapEd_SetupLaunchRev, the pair's pack revconfig; a launch
+ *   it refuses starts nothing). No js5_server: the game server's own JS5
+ *   store serves the generation's client cache.
  *   <io_bin> --root <io_root> --port <io_port> --boot-root <live>/play/web
  *       (only when io_manifest is set: it switches io_server on; the page's
  *       manifest is the session's web play tree's, ToriRSMapEd_SetupWebPlayUrl)

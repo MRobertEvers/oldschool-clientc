@@ -7,9 +7,10 @@
  * owner live-editor).
  *
  * The editor server never assembles a tool's command line in C beyond naming
- * a make target and its variables: the makefile is the authority on how a
- * build is done (`make -C src torirsserver-packs`, `make -C src
- * maped-client-cache`, src/maped/live-editor.mk). A BuildRunner is the seam
+ * a make target and its variables, or the Submit driver `torirspack submit`
+ * that target runs after its tools step: the makefile is the authority on how
+ * a build is done (`make -C src maped-run-build`, the session's pair,
+ * src/maped/live-editor.mk). A BuildRunner is the seam
  * between "build this" and a process that does it: the native binding spawns
  * make and streams what it prints; the test binding records the command it
  * would have run and answers from a script, so no test in a checkout whose
@@ -107,11 +108,12 @@ enum
  *  check). */
 enum ToriRSMapEdBuildWhat
 {
-    /** `make -C src torirsserver-packs`: allocation, both script packs and
-     *  the server pack, incremental. */
+    /** `make -C src maped-live-packs`: the session's pair (maped-world-pair:
+     *  `torirspack submit`, its scripts, its pack folder, the pair build
+     *  following the last generation). */
     TORIRSMAPED_BUILD_PACKS = 1,
-    /** `make -C src maped-client-cache`: the incremental client config pack
-     *  (cachepack pack --incremental) plus the changed map squares. */
+    /** `make -C src maped-client-cache`: the same pair (a pair is built
+     *  whole: its client and server halves are one build). */
     TORIRSMAPED_BUILD_CLIENT_CACHE = 2,
     /** Workbench 6.6 (design section 9: Check runs on the server pump as a
      *  BUILD job): `make -C src maped-script-check
@@ -126,9 +128,9 @@ enum ToriRSMapEdBuildWhat
      *  number no runner ever offered. */
     TORIRSMAPED_BUILD_CHECK = 3,
     /* 4: RESERVED, never reuse (the interface editor's CS2 compile until 2026-11-09; older windows still send it). */
-    /** `make -C src maped-run-build`: PACKS and CLIENT_CACHE together under
-     *  -j2 (src/maped/live-editor.mk), RUN's own build. One job, one
-     *  FACT_BUILD_* stream, both builds' units and archives. */
+    /** `make -C src maped-run-build`: the same pair, RUN's own build
+     *  (src/maped/live-editor.mk). One job, one FACT_BUILD_* stream, its
+     *  units and the client archives it wrote. */
     TORIRSMAPED_BUILD_RUN = 5,
     /* 16..: the quest board's jobs (workbench 6.7; src/maped/shop-quest.mk).
      * Each names one quest; neither touches the session's packs or cache, and
