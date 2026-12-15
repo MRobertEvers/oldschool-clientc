@@ -117,9 +117,9 @@ EXPECTED_NAMING_FILES = {
     "summoning_cohort_dreadfowl.obj",
     "summoning_cohort_dreadfowl.seq",
     "summoning_guide.dbrow",
-    "npc.names",
-    "obj.names",
-    "seq.names",
+    "npc.pack",
+    "obj.pack",
+    "seq.pack",
     "0_animations.pack",
     "1_skeletons.pack",
     "7_models.pack",
@@ -279,7 +279,7 @@ def main() -> int:
         if kind in TABLE_OF:
             pins = world.pinned(tree, TABLE_OF[kind])
             expect(pins.get(name) == ident,
-                   f"{kind} {name} is not pinned at {ident} in {TABLE_OF[kind]}.names: {pins.get(name)}")
+                   f"{kind} {name} is not pinned at {ident} in {TABLE_OF[kind]}.pack: {pins.get(name)}")
         else:
             rows = world.pack_files(tree, PACK_OF[kind])
             expect(rows.get(ident) == f"{world.WORLD}/{name}",
@@ -289,7 +289,7 @@ def main() -> int:
     for kind, table in TABLE_OF.items():
         cohort = {name for name in world.pinned(tree, table) if name.startswith(f"{COHORT}_")}
         expected = {name for k, _s, _i, name in EXPECTED_CLOSURE if k == kind}
-        expect(cohort == expected, f"world {table}.names Dreadfowl rows changed: {sorted(cohort)}")
+        expect(cohort == expected, f"world {table}.pack Dreadfowl rows changed: {sorted(cohort)}")
     for kind, pack in PACK_OF.items():
         cohort = {ident for ident, name in world.pack_rows(tree, pack).items()
                   if name.startswith(f"{COHORT}_")}

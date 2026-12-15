@@ -56,7 +56,7 @@ def assets(root: Path, kind: str) -> Path:
 
 
 def pack_dir(root: Path = DEFAULT_CONTENT) -> Path:
-    """pack/torirs_extras/: the generated pack revconfig and script.packsources."""
+    """pack/torirs_extras/: its pack revconfig, id tables, pack files and lists."""
     return root / "pack" / WORLD
 
 

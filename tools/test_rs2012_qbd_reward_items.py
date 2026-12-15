@@ -253,7 +253,7 @@ def main() -> None:
     # note forms from the isolated import previously made cachepack resolve
     # their numeric source IDs against unrelated OSRS239 objects (including
     # placeholder knives and the white unicorn mask). Their ids are the
-    # world's pins (configs/torirs_extras/obj.names), append-only.
+    # world's pins (pack/torirs_extras/obj.pack), append-only.
     note_pairs = {
         14472: (14473, 45007, 45063),
         14474: (14475, 45008, 45064),
