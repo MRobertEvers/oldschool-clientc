@@ -322,6 +322,28 @@ own() {
 	cp -p --remove-destination "$S/saved_pack" "$TREE/pack/$WORLD/$pack"
 }
 
+# unlisted <name> -- a file and a folder no list names, under the world's
+# configs and server/scripts roots (what the editor makes before a list names
+# it): the configs index (2) is reused, because the world's name tables are the
+# ones its layout names and never a folder's listing; built both ways,
+# compared, removed.
+unlisted() {
+	local name=$1
+	mkdir -p "$TREE/configs/$WORLD/incremental_unlisted" "$TREE/server/scripts/$WORLD/incremental_unlisted"
+	printf 'not a source\n' > "$TREE/configs/$WORLD/incremental_unlisted.txt"
+	printf 'not a source\n' > "$TREE/configs/$WORLD/incremental_unlisted/notes.txt"
+	printf 'not a source\n' > "$TREE/server/scripts/$WORLD/incremental_unlisted/notes.txt"
+	pair "$name"
+	if grep -q "index 2 not reused" "$S/inc$step.log"; then
+		echo "FAIL $name: the configs index was packed anew:"; grep "index 2 not reused" "$S/inc$step.log" | head -3
+		fail=1
+	else
+		echo "ok   $name: the configs index (2) reused"
+	fi
+	rm -rf "$TREE/configs/$WORLD/incremental_unlisted" "$TREE/configs/$WORLD/incremental_unlisted.txt" \
+		"$TREE/server/scripts/$WORLD/incremental_unlisted"
+}
+
 # case <name> <file under the tree> <sed expression> -- edit, build both ways, compare, put back.
 case_() {
 	local name=$1 file=$2 expr=$3
@@ -355,6 +377,7 @@ added "a spawn in a folder made for it" "server/scripts/$WORLD/incremental_check
 own "a world's first copy of a square" maps m50_50 5_maps.pack m50_50 jl2 '$a 0 8 35: 65476 10 0'
 own "world-map geography of an edited square" worldmap/geography worldmapgeo_12850 \
 	18_worldmapgeography.pack worldmapgeo_12850 wmg 's/^0: s u48$/0: s u49/'
+unlisted "a file and a folder no list names"
 records
 case_ "a record's field" "configs/$WORLD/thistle.obj" 's/^desc=An old iron key from the hay cart\.$/desc=An old iron key from the hay wagon./'
 fi
@@ -367,6 +390,7 @@ case_ "a revision square's .jl2" "maps/$REV/m50_50.jl2" 's/^0 5 57: 301 10$/0 5 
 case_ "a record's field" "configs/$WORLD/thistle.obj" 's/^desc=An old iron key from the hay cart\.$/desc=An old iron key from the hay wagon./'
 records
 case_ "everything put back" "" ""
+unlisted "a file and a folder no list names"
 added "a new script" "server/scripts/$WORLD/halloween2026/scripts/hw26_incremental_check.rs2" \
 	'[proc,hw26_incremental_check]() mes("torirspack incremental check");'
 added "a spawn in a folder made for it" "server/scripts/$WORLD/incremental_check/edited/configs/m50_50.spawn" \
