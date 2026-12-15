@@ -44,3 +44,4 @@ areas/area_draynor	areas/area_draynor	33	canonical (agents used it although taxo
 areas/area_lumbridge	areas/area_lumbridge	40	canonical (agents used it although taxonomy.md does not list it)
 areas/area_monastery	areas/area_monastery	2	canonical (agents used it although taxonomy.md does not list it)
 areas/area_port_sarim	areas/area_port_sarim	23	canonical (agents used it although taxonomy.md does not list it)
+quests/quest_touristtrap	quests/quest_desertrescue	0	Tourist Trap under LostCity's name (the owner, 2026-12-15)
