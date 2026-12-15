@@ -119,10 +119,14 @@ if [ -n "$g1" ]; then
         "$(wc -l < "$dir/diff1.txt") group(s) differ: $(head -4 "$dir/diff1.txt" | tr '\n' ' ')"
 fi
 if [ -n "$loc_file" ] && [ -n "$g1" ]; then
-    link=$(readlink "$dir/content/$loc_file")
+    # The file as it stands (a link into OSRS-Content, or the session's own
+    # copy once a save wrote it), put back below as it was.
+    cp -p "$dir/content/$loc_file" "$dir/loc.keep"
+    link=""
+    [ -L "$dir/content/$loc_file" ] && link=$(readlink "$dir/content/$loc_file")
     rm "$dir/content/$loc_file"
     awk 'BEGIN{p=0} /^\[blueflower\]$/{p=1} /^\[/{if($0!="[blueflower]")p=0} p&&/^name=/{print "name=E2e flower";p=0;next} {print}' \
-        "$content_src/$loc_file" > "$dir/content/$loc_file"
+        "$dir/loc.keep" > "$dir/content/$loc_file"
     $ctl build packs 3600 > "$dir/build2.log" 2>&1
     build_rc=$?
     grep -q 'refused: '"$rev"' is a labelled revision and its client is Jagex.s cache: loc blueflower (id [0-9]*) states `name` = `E2e flower` where Jagex.s cache says `[^`]*`.*make this change in a world' \
@@ -133,7 +137,7 @@ if [ -n "$loc_file" ] && [ -n "$g1" ]; then
         "$(grep 'refused: ' "$dir/live/logs/build.log" | tail -1 | cut -c1-220)"
     check "and the session keeps generation $g1" $(ok $([ "$(newest)" = "$g1" ]; echo $?)) "newest $(newest)"
     rm "$dir/content/$loc_file"
-    ln -s "$link" "$dir/content/$loc_file"
+    if [ -n "$link" ]; then ln -s "$link" "$dir/content/$loc_file"; else cp -p "$dir/loc.keep" "$dir/content/$loc_file"; fi
     # The link put back reads as it did for generation 1: the build says
     # "no change" and the session stays on it, or builds the next.
     $ctl build packs 3600 > "$dir/build3.log" 2>&1
