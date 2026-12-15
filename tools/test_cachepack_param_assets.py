@@ -40,6 +40,20 @@ def full_key(kind, text):
     return "\n".join(out) + "\n"
 
 
+# Every config type's list: a tree is packed from exactly the files its
+# revision's lists name (cachepack's cp_walk_content), nothing walked.
+LIST_TYPES = ("underlay", "overlay", "idk", "inv", "loc", "enum", "npc", "obj", "param", "seq", "spotanim",
+              "varbit", "varp", "varc", "hitsplat", "healthbar", "struct", "mapelement", "dbrow", "dbtable",
+              "script")
+
+
+def lists(rev, named):
+    """pack/<rev>/<type>.packsources for every type: `named` maps a type to
+    the files its list names; the others name nothing."""
+    return {"pack/%s/%s.packsources" % (rev, t): "".join(f + "\n" for f in named.get(t, ())) or "// nothing\n"
+            for t in LIST_TYPES}
+
+
 class ParamAssetTest(unittest.TestCase):
     def test_categories_resolve_for_items_and_npcs(self):
         with tempfile.TemporaryDirectory(prefix="cachepack-categories-") as temporary:
@@ -53,6 +67,7 @@ class ParamAssetTest(unittest.TestCase):
                 "configs/osrs239/all.obj": full_key("obj", "[instrument]\nname=Instrument\ncategory=tone\n[tone]\ncategory=19\n"),
                 "configs/osrs239/all.npc.compack": "0=performer\n1=tone\n",
                 "configs/osrs239/all.npc": full_key("npc", "[performer]\nname=Performer\ncategory=tone\n[tone]\ncategory=19\n"),
+                **lists("osrs239", {"obj": ["configs/osrs239/all.obj"], "npc": ["configs/osrs239/all.npc"]}),
             }.items():
                 destination = source / path
                 destination.parent.mkdir(parents=True, exist_ok=True)
@@ -81,6 +96,8 @@ class ParamAssetTest(unittest.TestCase):
                 "configs/osrs239/all.obj": full_key("obj", "[instrument]\nname=Instrument\nparam=sound,tone\nparam=number,42\nparam=silent,null\nparam=literal,19\n[tone]\nname=Item also named tone\n"),
                 "configs/osrs239/all.param": full_key("param", "[sound]\ntype=int\n[number]\ntype=int\n[silent]\ntype=synth\n[literal]\ntype=synth\n"),
                 "server/scripts/sound.param": "[sound]\ntype=synth\n",
+                **lists("osrs239", {"obj": ["configs/osrs239/all.obj"],
+                                    "param": ["configs/osrs239/all.param", "server/scripts/sound.param"]}),
             }.items():
                 destination = source / path
                 destination.parent.mkdir(parents=True, exist_ok=True)

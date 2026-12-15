@@ -421,49 +421,31 @@ Builder_SscInit(
     if( snprintf(ssc->stage, sizeof(ssc->stage), "%s/scripts", work_real) >= (int)sizeof(ssc->stage)
         || snprintf(ssc->out, sizeof(ssc->out), "%s/out", work_real) >= (int)sizeof(ssc->out) )
         return 0;
+    /* The tree's own revision is checked as a world is: exactly what its
+     * lists name (pack/<rev>/script.packsources and the record lists beside
+     * it), against its name tables, pack/<rev>/ and configs/<rev>/ (meta.ini's
+     * rev_name). A world's check replaces it (Builder_SscSetWorld). Nothing
+     * is walked: until the records were organized the revision's check was
+     * sscompile's walk of server/scripts, which read the varbit bases from
+     * the export configs/<rev>/all.varbit. */
+    {
+        char pack[PATH_MAX];
+        char configs[PATH_MAX];
+        const char* packs[2] = { pack, configs };
+        const char* rev;
+
+        if( !RSCache_TreePackDir(ssc->content_root, pack, sizeof(pack))
+            || !RSCache_TreeConfigsDir(ssc->content_root, configs, sizeof(configs)) )
+            return 0;
+        rev = strrchr(pack, '/');
+        rev = rev ? rev + 1 : pack;
+        if( !Builder_SscSetWorld(ssc, rev, packs, 2) )
+            return 0;
+    }
     return 1;
 }
 
 /* ---- staging ------------------------------------------------------------- */
-
-struct stage_walk
-{
-    struct Builder_Ssc* ssc;
-    char source_root[PATH_MAX];
-};
-
-static int
-staged_extension(const char* name)
-{
-    static const char* const k_extensions[] = { ".rs2",    ".constant", ".dbtable", ".varp",
-                                                ".varbit", ".pack",     ".compack", ".names" };
-    size_t length = strlen(name);
-
-    /* A world's own folder (server/scripts/<world>/) is marked by a
-     * `.revision` file, and sscompile's --src walk never enters a marked
-     * folder: the stage keeps the mark, or it compiles every world at once. */
-    if( strcmp(name, ".revision") == 0 )
-        return 1;
-
-    for( size_t i = 0; i < sizeof(k_extensions) / sizeof(k_extensions[0]); i++ )
-    {
-        size_t extension = strlen(k_extensions[i]);
-        if( length > extension && strcmp(name + length - extension, k_extensions[i]) == 0 )
-            return 1;
-    }
-    return 0;
-}
-
-static int
-skipped_dir(
-    const char* name,
-    int top)
-{
-    if( name[0] == '.' )
-        return 1;
-    /* server/scripts/build*: compiler outputs, gigabytes, never inputs. */
-    return top && strncmp(name, "build", 5) == 0;
-}
 
 static int
 is_put(
@@ -521,98 +503,6 @@ copy_file(
     stamp.modtime = info->st_mtime;
     utime(to, &stamp);
     return ok;
-}
-
-static void
-stage_tree(
-    struct stage_walk* walk,
-    const char* rel)
-{
-    char source_dir[PATH_MAX];
-    DIR* dir;
-    struct dirent* entry;
-    struct Builder_Ssc* ssc = walk->ssc;
-
-    snprintf(source_dir, sizeof(source_dir), "%s%s%s", walk->source_root, rel[0] ? "/" : "", rel);
-    dir = opendir(source_dir);
-    if( !dir )
-        return;
-    while( (entry = readdir(dir)) != NULL )
-    {
-        char child_rel[PATH_MAX];
-        char source[PATH_MAX];
-        char target[PATH_MAX];
-        struct stat info;
-        struct stat staged;
-
-        if( strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0 )
-            continue;
-        snprintf(child_rel, sizeof(child_rel), "%s%s%s", rel, rel[0] ? "/" : "", entry->d_name);
-        snprintf(source, sizeof(source), "%s/%s", walk->source_root, child_rel);
-        if( stat(source, &info) != 0 )
-            continue;
-        if( S_ISDIR(info.st_mode) )
-        {
-            if( !skipped_dir(entry->d_name, rel[0] == '\0') )
-                stage_tree(walk, child_rel);
-            continue;
-        }
-        if( !S_ISREG(info.st_mode) || !staged_extension(entry->d_name) || is_put(ssc, child_rel) )
-            continue;
-        snprintf(target, sizeof(target), "%s/%s", ssc->stage, child_rel);
-        if( stat(target, &staged) == 0 && staged.st_size == info.st_size
-            && staged.st_mtime == info.st_mtime )
-        {
-            ssc->last_kept++;
-            continue;
-        }
-        if( copy_file(source, target, &info) )
-            ssc->last_copied++;
-    }
-    closedir(dir);
-}
-
-static void
-drop_stale(
-    struct stage_walk* walk,
-    const char* rel)
-{
-    char stage_dir[PATH_MAX];
-    DIR* dir;
-    struct dirent* entry;
-    struct Builder_Ssc* ssc = walk->ssc;
-
-    snprintf(stage_dir, sizeof(stage_dir), "%s%s%s", ssc->stage, rel[0] ? "/" : "", rel);
-    dir = opendir(stage_dir);
-    if( !dir )
-        return;
-    while( (entry = readdir(dir)) != NULL )
-    {
-        char child_rel[PATH_MAX];
-        char staged_path[PATH_MAX];
-        char source[PATH_MAX];
-        struct stat info;
-
-        if( strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0 )
-            continue;
-        snprintf(child_rel, sizeof(child_rel), "%s%s%s", rel, rel[0] ? "/" : "", entry->d_name);
-        snprintf(staged_path, sizeof(staged_path), "%s/%s", ssc->stage, child_rel);
-        if( stat(staged_path, &info) != 0 )
-            continue;
-        if( S_ISDIR(info.st_mode) )
-        {
-            drop_stale(walk, child_rel);
-            continue;
-        }
-        snprintf(source, sizeof(source), "%s/%s", walk->source_root, child_rel);
-        if( is_put(ssc, child_rel) )
-            continue;
-        if( stat(source, &info) == 0 )
-            continue;
-        if( unlink(staged_path) == 0 )
-            ssc->last_dropped++;
-    }
-    closedir(dir);
 }
 
 int
@@ -716,45 +606,116 @@ stage_list(
 int
 Builder_SscStage(struct Builder_Ssc* ssc)
 {
-    struct stage_walk walk;
+    /* Exactly the files the world's lists name (the script list and the
+     * three record lists the compiler reads beside it: the dbtable columns,
+     * the varps' whole-write declarations, the varbits' bases), nothing
+     * walked. Until 2026-12-14 a world's stage was the walk of
+     * server/scripts, and the dbtable files dbtable.packsources names from
+     * configs/ were not under the world root: no column resolved and every
+     * Check failed. */
+    static const char* const script_tails[] = { ".rs2", ".constant" };
+    static const char* const dbtable_tails[] = { ".dbtable" };
+    static const char* const varp_tails[] = { ".varp" };
+    static const char* const varbit_tails[] = { ".varbit" };
+    char list[PATH_MAX];
+    const char* slash;
+    int dir_length;
 
     assert(ssc);
     assert(ssc->stage[0]);
+    assert(ssc->world[0]);
 
-    memset(&walk, 0, sizeof(walk));
-    walk.ssc = ssc;
-    snprintf(walk.source_root, sizeof(walk.source_root), "%s/server/scripts", ssc->content_root);
     ssc->last_copied = 0;
     ssc->last_dropped = 0;
     ssc->last_kept = 0;
     if( !make_dirs(ssc->stage) || !make_dirs(ssc->out) )
         return 0;
-    if( ssc->world[0] )
-    {
-        /* A world: exactly the files its lists name (the script list and the
-         * two record lists the compiler reads beside it, the dbtable columns
-         * and the varps' whole-write declarations), nothing walked. Until
-         * 2026-12-14 the world's stage was the walk of server/scripts, and the
-         * dbtable files dbtable.packsources names from configs/ were not
-         * under the world root: no column resolved and every Check failed. */
-        static const char* const script_tails[] = { ".rs2", ".constant" };
-        static const char* const dbtable_tails[] = { ".dbtable" };
-        static const char* const varp_tails[] = { ".varp" };
-        char list[PATH_MAX];
-        const char* slash = strrchr(ssc->sources, '/');
-        int const dir_length = slash ? (int)(slash - ssc->sources) : 0;
-
-        stage_list(ssc, ssc->sources, script_tails, 2);
-        snprintf(list, sizeof(list), "%.*s/dbtable.packsources", dir_length, ssc->sources);
-        stage_list(ssc, list, dbtable_tails, 1);
-        snprintf(list, sizeof(list), "%.*s/varp.packsources", dir_length, ssc->sources);
-        stage_list(ssc, list, varp_tails, 1);
-        ssc->staged = 1;
-        return 1;
-    }
-    stage_tree(&walk, "");
-    drop_stale(&walk, "");
+    slash = strrchr(ssc->sources, '/');
+    dir_length = slash ? (int)(slash - ssc->sources) : 0;
+    stage_list(ssc, ssc->sources, script_tails, 2);
+    snprintf(list, sizeof(list), "%.*s/dbtable.packsources", dir_length, ssc->sources);
+    stage_list(ssc, list, dbtable_tails, 1);
+    snprintf(list, sizeof(list), "%.*s/varp.packsources", dir_length, ssc->sources);
+    stage_list(ssc, list, varp_tails, 1);
+    snprintf(list, sizeof(list), "%.*s/varbit.packsources", dir_length, ssc->sources);
+    stage_list(ssc, list, varbit_tails, 1);
     ssc->staged = 1;
+    return 1;
+}
+
+/* The lists the compiler reads, under <world root>/pack/<world>/: the four
+ * the stage was made from, the script list with a line for each unsaved
+ * script put over the stage that it does not name yet (a builder's new file
+ * is listed when it is saved; until then the check compiles it all the
+ * same). Into `out`: the script list's path. */
+static int
+stage_lists(
+    struct Builder_Ssc* ssc,
+    char* out,
+    size_t out_size)
+{
+    static const char* const names[] = { "script", "dbtable", "varp", "varbit" };
+    static const char* const script_tails[] = { ".rs2", ".constant" };
+    const char* slash = strrchr(ssc->sources, '/');
+    int const dir_length = slash ? (int)(slash - ssc->sources) : 0;
+    char dir[PATH_MAX];
+
+    if( snprintf(dir, sizeof(dir), "%s/pack/%s", ssc->world_root, ssc->world) >= (int)sizeof(dir)
+        || snprintf(out, out_size, "%s/script.packsources", dir) >= (int)out_size || !make_dirs(dir) )
+        return 0;
+    for( size_t n = 0; n < sizeof(names) / sizeof(names[0]); n++ )
+    {
+        char from[PATH_MAX];
+        char to[PATH_MAX];
+        struct stat info;
+        FILE* file;
+
+        snprintf(from, sizeof(from), "%.*s/%s.packsources", dir_length, ssc->sources, names[n]);
+        snprintf(to, sizeof(to), "%s/%s.packsources", dir, names[n]);
+        if( stat(from, &info) != 0 )
+        {
+            /* No such list: none staged either (the compiler says so). */
+            unlink(to);
+            continue;
+        }
+        if( !copy_file(from, to, &info) )
+            return 0;
+        if( n != 0 || ssc->put_count == 0 )
+            continue;
+        {
+            struct RSCache_PackSources listed;
+            char why[512];
+
+            if( !RSCache_PackSourcesRead(from, script_tails, 2, &listed, why, sizeof(why)) )
+                continue;
+            file = fopen(to, "ab");
+            if( !file )
+            {
+                RSCache_PackSourcesFree(&listed);
+                return 0;
+            }
+            fputs("\n// unsaved scripts the check compiles (builder_ssc.c stage_lists)\n", file);
+            for( int p = 0; p < ssc->put_count; p++ )
+            {
+                const char* put = ssc->puts[p];
+                size_t length = strlen(put);
+                int named = 0;
+                char line[300];
+
+                if( !(length > 4 && strcmp(put + length - 4, ".rs2") == 0)
+                    && !(length > 9 && strcmp(put + length - 9, ".constant") == 0) )
+                    continue;
+                snprintf(line, sizeof(line), "server/scripts/%s", put);
+                for( int i = 0; i < listed.count && !named; i++ )
+                    named = strcmp(listed.paths[i], line) == 0;
+                if( !named )
+                    fprintf(file, "%s\n", line);
+            }
+            RSCache_PackSourcesFree(&listed);
+            if( fclose(file) != 0 )
+                return 0;
+        }
+    }
     return 1;
 }
 
@@ -812,8 +773,7 @@ Builder_SscRun(
     enum Builder_SscMode mode,
     struct Builder_SscResult* result)
 {
-    char pack[PATH_MAX];
-    char configs[PATH_MAX];
+    char sources[PATH_MAX];
     char* argv[16 + 2 * BUILDER_SSC_PACKS_MAX];
     int argc = 0;
     int pid = 0;
@@ -840,65 +800,29 @@ Builder_SscRun(
     if( !ssc->staged && !Builder_SscStage(ssc) )
         return result->status;
     snprintf(result->log_path, sizeof(result->log_path), "%s/sscompile.log", ssc->work_dir);
-    if( ssc->world[0] )
+    /* A world (the tree's revision is one, Builder_SscInit): exactly its
+     * lists, read under the world root (whose server/scripts is the stage),
+     * its name tables as the caller gave them, and the interfaces of the real
+     * tree (the world root has none). */
+    if( !stage_lists(ssc, sources, sizeof(sources)) )
+        return result->status;
+    argv[argc++] = ssc->sscompile;
+    argv[argc++] = "--sources";
+    argv[argc++] = sources;
+    argv[argc++] = "--out";
+    argv[argc++] = ssc->out;
+    argv[argc++] = "--content-root";
+    argv[argc++] = ssc->world_root;
+    argv[argc++] = "--component-root";
+    argv[argc++] = ssc->content_root;
+    for( int i = 0; i < ssc->pack_count; i++ )
     {
-        /* A world: exactly its list, read under the world root (whose
-         * server/scripts is the stage), its name tables as the caller gave
-         * them, and the interfaces of the real tree (the world root has
-         * none). */
-        argv[argc++] = ssc->sscompile;
-        argv[argc++] = "--sources";
-        argv[argc++] = ssc->sources;
-        argv[argc++] = "--out";
-        argv[argc++] = ssc->out;
-        argv[argc++] = "--content-root";
-        argv[argc++] = ssc->world_root;
-        argv[argc++] = "--component-root";
-        argv[argc++] = ssc->content_root;
-        for( int i = 0; i < ssc->pack_count; i++ )
-        {
-            argv[argc++] = "--pack";
-            argv[argc++] = ssc->packs[i];
-        }
-        if( mode == BUILDER_SSC_DRY_RUN )
-            argv[argc++] = "--dry-run";
-        argv[argc] = NULL;
-    }
-    else
-    {
-        /* The tree's own name tables are in its revision's folder, pack/<rev>/
-         * (meta.ini's rev_name); there is no pack/ root. */
-        if( !RSCache_TreePackDir(ssc->content_root, pack, sizeof(pack)) )
-        {
-            snprintf(result->summary, sizeof(result->summary),
-                     "%s/meta.ini names no [cache] rev_name: no pack/<rev>/ to compile against", ssc->content_root);
-            return result->status;
-        }
-        /* Its records are its revision's too, configs/<rev>/. */
-        if( !RSCache_TreeConfigsDir(ssc->content_root, configs, sizeof(configs)) )
-        {
-            snprintf(result->summary, sizeof(result->summary),
-                     "%s/meta.ini names no [cache] rev_name: no configs/<rev>/ to compile against", ssc->content_root);
-            return result->status;
-        }
-
-        /* --pack twice is exactly the two defaults sscompile derives from
-         * --src, which here would point inside the work directory. */
-        argv[argc++] = ssc->sscompile;
-        argv[argc++] = "--src";
-        argv[argc++] = ssc->stage;
-        argv[argc++] = "--out";
-        argv[argc++] = ssc->out;
-        argv[argc++] = "--content-root";
-        argv[argc++] = ssc->content_root;
         argv[argc++] = "--pack";
-        argv[argc++] = pack;
-        argv[argc++] = "--pack";
-        argv[argc++] = configs;
-        if( mode == BUILDER_SSC_DRY_RUN )
-            argv[argc++] = "--dry-run";
-        argv[argc] = NULL;
+        argv[argc++] = ssc->packs[i];
     }
+    if( mode == BUILDER_SSC_DRY_RUN )
+        argv[argc++] = "--dry-run";
+    argv[argc] = NULL;
     start = now_seconds();
     if( g_ssc_spawner->spawn(g_ssc_spawner->context, argv, environ, result->log_path, 0, &pid, &group) != 0 )
         return result->status;

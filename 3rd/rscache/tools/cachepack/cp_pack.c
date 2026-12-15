@@ -69,19 +69,34 @@ cp_entry_kinds(struct CP_Ctx* ctx)
     return ctx->entry_kinds;
 }
 
-void
+int
 cp_walk_content(struct CP_Ctx* ctx)
 {
-    const char* roots[2];
-    int ranks[2];
-    int count = 0;
+    char listdir[1200];
+    char configs[1200];
+    char revision_root[1300];
+    char why[1400];
+    size_t root_length;
+    const char* rev;
 
     assert(ctx);
-    roots[count] = "configs";
-    ranks[count++] = 0;
-    roots[count] = "server/scripts";
-    ranks[count++] = 1;
-    cp_walk_tree(&ctx->walk, cp_entry_kinds(ctx), ctx->srcdir, roots, ranks, count);
+    /* The tree's revision's lists (pack/<rev>/<type>.packsources and the
+     * constants script.packsources names): exactly the files a build of the
+     * revision reads (cp_rev_open's cp_walk_listed). Nothing is walked: a
+     * folder or extension scan never decides what is packed. */
+    cp_tree_dir(listdir, sizeof(listdir), ctx->srcdir, "pack");
+    cp_tree_dir(configs, sizeof(configs), ctx->srcdir, "configs");
+    root_length = strlen(ctx->srcdir);
+    assert(strncmp(configs, ctx->srcdir, root_length) == 0 && configs[root_length] == '/');
+    rev = strrchr(configs, '/') + 1;
+    if( !cp_walk_listed(&ctx->walk, ctx->srcdir, listdir, configs + root_length + 1, why, sizeof(why)) )
+    {
+        fprintf(stderr, "cachepack: the tree's lists (%s): %s\n", listdir, why);
+        return 0;
+    }
+    snprintf(revision_root, sizeof(revision_root), "%s/server/scripts/%s", ctx->srcdir, rev);
+    cp_merge_organized_set(ctx->walk.organized_mask, revision_root);
+    return 1;
 }
 
 int
@@ -2411,7 +2426,8 @@ register_full_rows(const struct RSCache_Register* fields)
 /* Which record a client view is built from (client_view_build `project`). */
 enum
 {
-    /* A world's own record on a pure client: as written. */
+    /* A world's own record on a pure client: as written, less the register's
+     * server fields and the server-only params (a whole block states both). */
     CP_VIEW_AS_WRITTEN = 0,
     /* A server record: register fields projected into the param map. */
     CP_VIEW_PROJECTED = 1,
@@ -2473,6 +2489,22 @@ client_view_build(
             (project == CP_VIEW_AS_WRITTEN ||
              (project == CP_VIEW_REVISION && register_full_rows(fields))) )
         {
+            /* A world's own record is written WHOLE (its client keys and its
+             * server fields in one block, as the editor writes it): a client
+             * body keeps the params a client can hold and leaves out the
+             * server-only ones, as the server's projection does. The
+             * register's server fields are left out below (not `native`). */
+            if( project == CP_VIEW_AS_WRITTEN && for_client )
+            {
+                char subkey[128];
+
+                map_subkey(rec->lines[i].value, subkey, sizeof(subkey));
+                if( param_is_server_only(ctx, subkey) )
+                {
+                    (*out_withheld)++;
+                    continue;
+                }
+            }
             if( !view_push(view, rec->lines[i].key, rec->lines[i].value, 0) )
                 return 0;
             continue;
@@ -3799,21 +3831,16 @@ cp_pack_run(
         return 0;
 
     /*
-     * One walk for the whole run, over two roots at two ranks. `configs/` is the
-     * machine export; `server/scripts` is what a person authored on top of it, and
-     * a later rank overlays an earlier one.
-     *
-     * The two layers state the same types in *different grammars* —
-     * `configs/<rev>/all.npc` uses the key names `cp_npc.c` encodes, while `lumbridge.npc`
-     * uses LostCity's (`hitpoints=`, `respawnrate=`, `huntmode=`), which no cache
-     * record has a field for. That is now the split rather than the obstacle: the
-     * client encoder still reads only rank 0, and the keys it cannot express are
-     * routed through the field register into the server pack.
+     * One list of files for the whole run: what the tree revision's lists name
+     * (cp_walk_content), ranked as its build ranks them. Before organize the
+     * export `configs/<rev>/all.<type>` is rank 0 and the server sections in
+     * feature files sit over it, in another grammar (`hitpoints=`,
+     * `respawnrate=`) that the field register routes to the server pack; once
+     * a type is organized every record is whole in its home and the dump.
      */
-    {
-        cp_walk_content(ctx);
-        cp_constants_load(ctx);
-    }
+    if( !cp_walk_content(ctx) )
+        return 0;
+    cp_constants_load(ctx);
 
     /*
      * The server pack is rebuilt from nothing on every run, so it is cleared
@@ -3953,7 +3980,8 @@ cp_missing_run(
 
     assert(ctx);
     assert(sel);
-    cp_walk_content(ctx);
+    if( !cp_walk_content(ctx) )
+        return 0;
     for( int t = 0; t < CP_TYPE_COUNT && ok; t++ )
     {
         const struct CP_Type* type = cp_type((enum CP_TypeId)t);
@@ -4143,10 +4171,9 @@ cp_pack_server_run(
     char server_dir[1200];
     int server_total = 0;
 
-    {
-        cp_walk_content(ctx);
-        cp_constants_load(ctx);
-    }
+    if( !cp_walk_content(ctx) )
+        return 0;
+    cp_constants_load(ctx);
 
     /* As `cp_pack_run`: a `param=` value is read through its param's declared
      * type (`param=param_2509,yes` is a boolean only because param_2509 says
@@ -4491,10 +4518,9 @@ cp_membership_emit(
     int skipped_types = 0;
     int unmergeable = 0;
 
-    {
-        cp_walk_content(ctx);
-        cp_constants_load(ctx);
-    }
+    if( !cp_walk_content(ctx) )
+        return 0;
+    cp_constants_load(ctx);
 
     /* Before the type loop for the same reason `cp_pack_run` does it: a record
      * stating `param=death_drop,bones` needs the param's declared type before
@@ -4925,10 +4951,9 @@ cp_membership_check(
     int total_unclaimed_overlay = 0;
     int total_unrouted = 0;
 
-    {
-        cp_walk_content(ctx);
-        cp_constants_load(ctx);
-    }
+    if( !cp_walk_content(ctx) )
+        return 0;
+    cp_constants_load(ctx);
 
     printf("Typed %d param(s) from the tree\n", cp_param_types_load(ctx));
     printf("Checking membership against provenance in %s\n", ctx->srcdir);

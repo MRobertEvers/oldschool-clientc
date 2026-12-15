@@ -8,10 +8,11 @@
  *
  * The content tree is read-only to the editor, and the generated text is not
  * on disk until a save, so the compile runs against a STAGE: a private copy
- * of what sscompile reads from server/scripts (the .rs2 sources, .constant,
- * .dbtable, .varp, .varbit and pack files, and the `.revision` marks that keep
- * a world's own folder out of the walk -- never the build outputs), with the
- * generated files written over it. --out is a sibling directory of the stage.
+ * of exactly the files the checked world's lists name (pack/<world>/
+ * script.packsources, dbtable/varp/varbit.packsources beside it; the tree's
+ * own revision is checked as a world, Builder_SscInit), with the generated
+ * files written over it and listed. Nothing is walked. --out is a sibling
+ * directory of the stage.
  * Both live under a work directory the caller names, which this module
  * refuses to put inside the content root: the work directory is the only
  * place it writes.
@@ -114,10 +115,10 @@ struct Builder_Ssc
     int last_copied;
     int last_dropped;
     int last_kept;
-    /** A world's check (Builder_SscSetWorld), "" for the tree's walk: its
-     *  name, its script list, the folder the list's lines are read under
-     *  (the stage is its server/scripts), and the name tables it compiles
-     *  against. */
+    /** The world checked (the tree's revision unless Builder_SscSetWorld
+     *  named another): its name, its script list, the folder the list's
+     *  lines are read under (the stage is its server/scripts), and the name
+     *  tables it compiles against. */
     char world[64];
     char sources[BUILDER_SSC_PATH_MAX];
     char world_root[BUILDER_SSC_PATH_MAX];
@@ -126,9 +127,12 @@ struct Builder_Ssc
 };
 
 /**
- * Set the runner up. Returns 0 -- and the runner stays unusable -- when
- * `work_dir` is inside `content_root` (the content tree is never written) or
- * a path does not fit. Creates nothing yet.
+ * Set the runner up, checking the tree's own revision (meta.ini's rev_name:
+ * pack/<rev>/script.packsources against pack/<rev>/ and configs/<rev>/).
+ * Returns 0 -- and the runner stays unusable -- when `work_dir` is inside
+ * `content_root` (the content tree is never written), the tree names no
+ * revision or has no script list for it, or a path does not fit. Creates
+ * nothing yet.
  */
 struct LaunchSessions_Spawner;
 
@@ -148,9 +152,8 @@ Builder_SscInit(
     const char* work_dir);
 
 /**
- * Check what the world `world` compiles instead of the tree's walk of
- * server/scripts, which never enters a `.revision` folder and so compiled
- * none of a world's own scripts: exactly <content_root>/pack/<world>/
+ * Check what the world `world` compiles instead of the tree's revision
+ * (Builder_SscInit's default): exactly <content_root>/pack/<world>/
  * script.packsources (sscompile --sources), against `packs` (the --pack set
  * torirsserver-scripts-<world> compiles with). The list's lines name
  * server/scripts/... under a content root, so the stage moves to
@@ -166,7 +169,8 @@ Builder_SscSetWorld(
     const char* const* packs,
     int pack_count);
 
-/** Mirror server/scripts into the stage (see the file comment). Returns 1. */
+/** Copy the files the world's lists name into the stage (see the file
+ *  comment). Returns 1. */
 int
 Builder_SscStage(struct Builder_Ssc* ssc);
 

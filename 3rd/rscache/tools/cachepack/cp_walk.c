@@ -1,16 +1,12 @@
 #include "cp_walk.h"
 
 #include "cachepack.h"
-#include "rscache_dirkind.h"
 #include "rscache_packsources.h"
-#include "rscache_serverpack.h"
 
 #include <assert.h>
-#include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
 
 static int
 push(struct CP_Walk* walk, const char* path, int rank)
@@ -46,80 +42,6 @@ push(struct CP_Walk* walk, const char* path, int rank)
     if( dot && dot[1] )
         snprintf(slot->ext, sizeof(slot->ext), "%s", dot + 1);
     return 1;
-}
-
-static void
-walk_dir(
-    struct CP_Walk* walk,
-    struct RSCache_EntryKinds* kinds,
-    const char* dir,
-    int rank)
-{
-    DIR* handle = opendir(dir);
-    struct dirent* entry;
-
-    if( !handle )
-        return;
-    while( (entry = readdir(handle)) != NULL )
-    {
-        char path[CP_WALK_PATH];
-        int is_dir = -1;
-
-        if( entry->d_name[0] == '.' )
-            continue;
-        snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
-        /* The listing's own type (d_type, or MinGW's find data): a stat()
-         * per entry is what made the walk pay for every selftest screenshot
-         * under server/scripts. */
-        is_dir = RSCache_DirEntryKind(handle, entry);
-        /* A symlink (an editor lane's mirror is one per file) is typed
-         * through `kinds`, which the server pack's input walk shares. */
-        if( is_dir < 0 )
-        {
-            is_dir = RSCache_EntryKindsIsDir(kinds, path);
-            if( is_dir < 0 )
-                continue;
-        }
-        if( is_dir )
-        {
-            /* A revision's own folder (`configs/osrs1/`, holding `.revision`)
-             * is that revision's records, not this tree's: a walk does not
-             * enter it. Its pack revconfig names it as a root instead. */
-            char marker[CP_WALK_PATH + 16];
-            struct stat st;
-
-            snprintf(marker, sizeof(marker), "%s/.revision", path);
-            if( stat(marker, &st) == 0 )
-                continue;
-            walk_dir(walk, kinds, path, rank);
-        }
-        else
-            push(walk, path, rank);
-    }
-    closedir(handle);
-}
-
-int
-cp_walk_tree(
-    struct CP_Walk* walk,
-    struct RSCache_EntryKinds* kinds,
-    const char* srcdir,
-    const char* const* roots,
-    const int* ranks,
-    int root_count)
-{
-    assert(kinds);
-    memset(walk, 0, sizeof(*walk));
-    for( int i = 0; i < root_count && i < CP_WALK_MAX_ROOTS; i++ )
-    {
-        char dir[CP_WALK_PATH];
-
-        snprintf(dir, sizeof(dir), "%s/%s", srcdir, roots[i]);
-        /* A missing root is not an error: a tree with no `server/` is a normal
-         * tree, and so is one exported without configs. */
-        walk_dir(walk, kinds, dir, ranks[i]);
-    }
-    return walk->count;
 }
 
 static int

@@ -126,8 +126,24 @@ def pack_cache(cp, work, rev, number, records, table, out, inv=False):
         write(os.path.join(tree, "configs", rev, "all.inv"), "[pu_inv]\nsize=5\nparam=default\n\n")
         write(os.path.join(tree, "configs", rev, "all.inv.compack"), "0=pu_inv\n")
         types = "npc,inv"
+    write_lists(tree, rev, types.split(","))
     run(cp, ["pack", "--src", tree, "--out", out, "--types", types],
         "pack the %s test cache%s" % (rev, " (with an inv)" if inv else ""))
+
+
+# Every config type's list (cachepack list): a tree is packed from exactly
+# the files its revision's lists name (cp_walk_content), so a fixture names
+# its export in its own type's list and leaves the others empty.
+LIST_TYPES = ("underlay", "overlay", "idk", "inv", "loc", "enum", "npc", "obj", "param", "seq", "spotanim",
+              "varbit", "varp", "varc", "hitsplat", "healthbar", "struct", "mapelement", "dbrow", "dbtable")
+
+
+def write_lists(tree, rev, types):
+    """pack/<rev>/<type>.packsources for every type and script.packsources:
+    `types` name configs/<rev>/all.<type>, the rest nothing."""
+    for t in LIST_TYPES + ("script",):
+        write(os.path.join(tree, "pack", rev, "%s.packsources" % t),
+              "configs/%s/all.%s\n" % (rev, t) if t in types else "// nothing\n")
 
 
 def snapshot(root):

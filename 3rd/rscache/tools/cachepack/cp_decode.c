@@ -2542,21 +2542,25 @@ cs2_seed_var_names(
 static void
 cs2_seed_varc_names(struct cp_cs2_state* state, const struct LC_Pack* pack)
 {
-    char path[1300];
-    char cfg_dir[1200];
-    cp_tree_dir(cfg_dir, sizeof(cfg_dir), state->ctx->srcdir, "configs");
-    snprintf(path, sizeof(path), "%s/all.varc", cfg_dir);
+    /* The varc records are the files the world's varc.packsources names
+     * (the walk), whole or layered: a block stating `type=string` or
+     * `type=long` in any of them says the varc's type. */
+    const char* found[CP_PACK_MAX_SOURCES];
+    int found_count = cp_walk_find(&state->ctx->walk, "varc", found, CP_PACK_MAX_SOURCES);
     struct RSCache_CS2_IntMap strings;
     RSCache_CS2_IntMapInit(&strings);
     /* `type=long`: a varc the tree states as long, for one only the tree's own
      * scripts read (the cache's uses are found by cs2_seed_long_vars). */
     struct RSCache_CS2_IntMap longs;
     RSCache_CS2_IntMapInit(&longs);
-    FILE* file = fopen(path, "rb");
-    if( file )
+    for( int f = 0; f < found_count; f++ )
     {
+        FILE* file = fopen(found[f], "rb");
         char line[512];
         char current[256] = { 0 };
+
+        if( !file )
+            continue;
         while( fgets(line, (int)sizeof(line), file) )
         {
             line[strcspn(line, "\r\n")] = '\0';

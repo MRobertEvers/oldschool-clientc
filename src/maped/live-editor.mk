@@ -351,6 +351,12 @@ test-cp-incremental:
 			cp $(EDITOR_CONTENT_DIR)/$$f $(OBJ_DIR)/tmp/cp_incremental/src/$$f; \
 		done; \
 	done
+	# The tree is packed from its lists alone (cachepack cp_walk_content), so
+	# every other list of the miniature names nothing.
+	for l in $(OBJ_DIR)/tmp/cp_incremental/src/pack/osrs243/*.packsources; do \
+		case $$l in */underlay.packsources|*/overlay.packsources|*/varp.packsources) ;; \
+		*) printf '// nothing: the miniature packs three types\n' > $$l;; esac; \
+	done
 	cp $(EDITOR_CONTENT_DIR)/configs/osrs243/all.underlay.compack \
 		$(EDITOR_CONTENT_DIR)/configs/osrs243/all.overlay.compack \
 		$(EDITOR_CONTENT_DIR)/configs/osrs243/all.varp.compack \

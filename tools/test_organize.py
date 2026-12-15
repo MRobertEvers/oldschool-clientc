@@ -230,6 +230,21 @@ def pack(cp, root, world, cache, out, want_rc=0, what=None):
     return {h: groups(os.path.join(out, h)) for h in ("client", "server")}
 
 
+# Every config type's list (cachepack list): a tree is packed from exactly
+# the files its revision's lists name (cp_walk_content), so a fixture names
+# its export in its own type's list and leaves the others empty.
+LIST_TYPES = ("underlay", "overlay", "idk", "inv", "loc", "enum", "npc", "obj", "param", "seq", "spotanim",
+              "varbit", "varp", "varc", "hitsplat", "healthbar", "struct", "mapelement", "dbrow", "dbtable")
+
+
+def write_lists(tree, rev, types):
+    """pack/<rev>/<type>.packsources for every type and script.packsources:
+    `types` name configs/<rev>/all.<type>, the rest nothing."""
+    for t in LIST_TYPES + ("script",):
+        write(os.path.join(tree, "pack", rev, "%s.packsources" % t),
+              "configs/%s/all.%s\n" % (rev, t) if t in types else "// nothing\n")
+
+
 def organize(cp, root, world, resolved, report, missed="keep", want_rc=0, what=None):
     args = [cp, "organize", os.path.join(root, "pack", world, "pack_revconfig_%s.ini" % world).replace(os.sep, "/"),
             "--resolved", resolved, "--report", report]
@@ -254,6 +269,7 @@ def main():
         write(os.path.join(src, "configs", REV, "all.inv"), read(os.path.join(root, "configs", REV, "all.inv")))
         write(os.path.join(src, "configs", REV, "all.inv.compack"),
               read(os.path.join(root, "configs", REV, "all.inv.compack")))
+        write_lists(src, REV, ("inv",))
         cache = os.path.join(work, "cache")
         run([cp, "pack", "--src", src, "--out", cache, "--types", "inv"], "pack the base cache")
         # The revision's statements of how its cache stores its groups (an
