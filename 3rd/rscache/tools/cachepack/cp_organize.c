@@ -1009,6 +1009,7 @@ dump_block(
     const struct CP_Config* c;
     char** a;
     char** m;
+    int a_count, m_count;
     int same = 1;
 
     cp_lines_init(out);
@@ -1030,30 +1031,50 @@ dump_block(
         snprintf(why, why_size, "its dump block does not state every field");
         return 0;
     }
-    if( out->count != rec->count )
-        same = 0;
-    a = malloc((size_t)(out->count + 1) * sizeof(char*));
-    m = malloc((size_t)(rec->count + 1) * sizeof(char*));
-    assert(a);
-    assert(m);
-    for( int i = 0; i < out->count; i++ )
-        a[i] = out->lines[i];
-    for( int i = 0; i < rec->count; i++ )
+    /* A server field stated `default` says what its absence says (a revision
+     * whose records state no server key, `server_keys = optional`): neither
+     * side's counts. */
     {
-        size_t n = strlen(rec->lines[i].key) + strlen(rec->lines[i].value) + 2;
+        int na = 0, nm = 0;
 
-        m[i] = malloc(n);
-        assert(m[i]);
-        snprintf(m[i], n, "%s=%s", rec->lines[i].key, rec->lines[i].value);
+        a = malloc((size_t)(out->count + 1) * sizeof(char*));
+        m = malloc((size_t)(rec->count + 1) * sizeof(char*));
+        assert(a);
+        assert(m);
+        for( int i = 0; i < out->count; i++ )
+        {
+            const char* eq = strchr(out->lines[i], '=');
+            char key[128];
+
+            snprintf(key, sizeof(key), "%.*s", eq ? (int)(eq - out->lines[i]) : 0, out->lines[i]);
+            if( eq && cp_value_is_default(eq + 1) && is_server_key_line(T, key) )
+                continue;
+            a[na++] = out->lines[i];
+        }
+        for( int i = 0; i < rec->count; i++ )
+        {
+            size_t n = strlen(rec->lines[i].key) + strlen(rec->lines[i].value) + 2;
+
+            if( cp_value_is_default(rec->lines[i].value) && is_server_key_line(T, rec->lines[i].key) )
+                continue;
+            m[nm] = malloc(n);
+            assert(m[nm]);
+            snprintf(m[nm], n, "%s=%s", rec->lines[i].key, rec->lines[i].value);
+            nm++;
+        }
+        a_count = na;
+        m_count = nm;
     }
-    qsort(a, (size_t)out->count, sizeof(char*), cmp_str);
-    qsort(m, (size_t)rec->count, sizeof(char*), cmp_str);
+    if( a_count != m_count )
+        same = 0;
+    qsort(a, (size_t)a_count, sizeof(char*), cmp_str);
+    qsort(m, (size_t)m_count, sizeof(char*), cmp_str);
     {
         int i = 0, j = 0;
 
-        while( i < out->count || j < rec->count )
+        while( i < a_count || j < m_count )
         {
-            int c2 = i >= out->count ? 1 : j >= rec->count ? -1 : strcmp(a[i], m[j]);
+            int c2 = i >= a_count ? 1 : j >= m_count ? -1 : strcmp(a[i], m[j]);
 
             if( c2 == 0 )
             {
@@ -1071,7 +1092,7 @@ dump_block(
                 j++;
         }
     }
-    for( int i = 0; i < rec->count; i++ )
+    for( int i = 0; i < m_count; i++ )
         free(m[i]);
     free(m);
     free(a);
@@ -1582,22 +1603,35 @@ organize_type(
 
                     assert(x);
                     assert(y);
+                    int nx = 0, ny = 0;
+
                     for( int i = 0; i < b.count; i++ )
                     {
                         size_t n = strlen(b.lines[i].key) + strlen(b.lines[i].value) + 2;
 
-                        x[i] = malloc(n);
-                        assert(x[i]);
-                        snprintf(x[i], n, "%s=%s", b.lines[i].key, b.lines[i].value);
+                        if( cp_value_is_default(b.lines[i].value) && is_server_key_line(&T, b.lines[i].key) )
+                            continue;
+                        x[nx] = malloc(n);
+                        assert(x[nx]);
+                        snprintf(x[nx], n, "%s=%s", b.lines[i].key, b.lines[i].value);
+                        nx++;
                     }
                     for( int i = 0; i < D.count; i++ )
-                        y[i] = D.lines[i];
-                    qsort(x, (size_t)b.count, sizeof(char*), cmp_str);
-                    qsort(y, (size_t)D.count, sizeof(char*), cmp_str);
-                    explained = b.count == D.count;
-                    for( int i = 0; explained && i < b.count; i++ )
+                    {
+                        const char* eq = strchr(D.lines[i], '=');
+                        char key[128];
+
+                        snprintf(key, sizeof(key), "%.*s", eq ? (int)(eq - D.lines[i]) : 0, D.lines[i]);
+                        if( eq && cp_value_is_default(eq + 1) && is_server_key_line(&T, key) )
+                            continue;
+                        y[ny++] = D.lines[i];
+                    }
+                    qsort(x, (size_t)nx, sizeof(char*), cmp_str);
+                    qsort(y, (size_t)ny, sizeof(char*), cmp_str);
+                    explained = nx == ny;
+                    for( int i = 0; explained && i < nx; i++ )
                         explained = strcmp(x[i], y[i]) == 0;
-                    for( int i = 0; i < b.count; i++ )
+                    for( int i = 0; i < nx; i++ )
                         free(x[i]);
                     free(x);
                     free(y);

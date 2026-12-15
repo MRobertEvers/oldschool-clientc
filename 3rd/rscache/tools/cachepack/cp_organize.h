@@ -9,6 +9,8 @@
  *
  *   cachepack organize <pack revconfig> --resolved <resolved.tsv>
  *                      --missed=standard|keep [--dry-run <dir>] [--report <dir>]
+ *                      [--scripts-dir <dir>]   (where sscompile wrote the world's
+ *                                               scripts.pack, as torirspack's)
  *
  * The world is opened as its build opens it (cp_rev_open: its lists, its
  * registers, its parked contradictions), and each config type's records are

@@ -519,6 +519,7 @@ organize_command(
     struct RSCache_PackRevError err;
     struct CP_Ctx ctx;
     const char* path = argc >= 3 ? argv[2] : NULL;
+    const char* scripts_dir = NULL;
     int ok;
 
     memset(&opts, 0, sizeof(opts));
@@ -534,6 +535,8 @@ organize_command(
             opts.dry_run = argv[++i];
         else if( strcmp(argv[i], "--report") == 0 && i + 1 < argc )
             opts.report = argv[++i];
+        else if( strcmp(argv[i], "--scripts-dir") == 0 && i + 1 < argc )
+            scripts_dir = argv[++i];
         else
         {
             fprintf(stderr, "cachepack: organize: unknown or incomplete option %s\n", argv[i]);
@@ -543,7 +546,7 @@ organize_command(
     if( !path || path[0] == '-' || !opts.resolved )
     {
         fprintf(stderr, "usage: cachepack organize <pack revconfig> --resolved <resolved.tsv> "
-                        "--missed=standard|keep [--dry-run DIR] [--report DIR]\n");
+                        "--missed=standard|keep [--dry-run DIR] [--report DIR] [--scripts-dir DIR]\n");
         return 1;
     }
     if( opts.missed == CP_ORGANIZE_MISSED_UNSET )
@@ -568,6 +571,7 @@ organize_command(
     }
     memset(&load, 0, sizeof(load));
     memset(&config, 0, sizeof(config));
+    load.scripts_dir = scripts_dir;
     if( RSCache_PackRevLoad(path, &load, &config, &err) != RSCACHE_PACKREV_OK )
     {
         fprintf(stderr, "%s:%d: %s\n", err.file, err.line, err.message);
