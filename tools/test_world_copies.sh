@@ -9,7 +9,7 @@
 #      client param the cache does not state on it -> both in the world's client; the official file untouched.
 # usage: test_world_copies.sh <repo> <objdir> <content tree> <cache.osrs243> <scratch>
 set -u
-REPO=$1; B=$2; SRC=$3; BASE=$4; S=$5
+REPO=$(realpath "$1"); B=$(realpath "$2"); SRC=$(realpath "$3"); BASE=$4; mkdir -p "$5"; S=$(realpath "$5")
 # hash <cache> <out.tsv> / diff <a.tsv> <b.tsv>: every group's stored container, and the groups that differ
 H() { python3 - "$@" <<'PY'
 import hashlib, os, sys
