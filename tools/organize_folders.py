@@ -8,7 +8,9 @@ names their files.
     python3 tools/organize_folders.py apply --content <tree> --plan <plan dir>
 
 `plan` touches nothing. For each (old folder -> new folder) of the revision
-(server/scripts/<rev>/<old> -> server/scripts/<rev>/<new>) it writes:
+(server/scripts/<rev>/<old> -> server/scripts/<rev>/<new>; and every world's
+copies of its official files, server/scripts/<world>/replaces/<old> ->
+replaces/<new>, each where its official file goes) it writes:
   moves.tsv      every file: old path, new path, kind (records, script, other),
                  and `merge` when the new path exists already (a records
                  file's blocks are appended to it; a script that exists at both
@@ -20,7 +22,8 @@ names their files.
                  and docs: file:line and the text, for a person to change
   report.txt     the counts
 `apply` performs a plan on a tree (moves, merges, list rewrites; lists stay
-sorted) and refuses when the tree no longer matches the plan.
+sorted, spawn.packsources keeps its load order, a comment below a list's header
+stays above its path) and refuses when the tree no longer matches the plan.
 """
 
 import argparse
@@ -80,17 +83,35 @@ def plan(args):
     os.makedirs(args.out, exist_ok=True)
     moves, problems = [], []
     moved = {}
-    for old, new, why in pairs:
-        for dp, dn, fn in os.walk(os.path.join(base, old)):
+    per = collections.Counter()
+    # A world's copy of an official script, server/scripts/<world>/replaces/<p>,
+    # stands for server/scripts/<rev>/<p> (the editor's links, Make copy): it
+    # moves with its official folder, or it would stand for nothing.
+    worlds = sorted(d for d in os.listdir(os.path.join(args.content, "server/scripts"))
+                    if os.path.isdir(os.path.join(args.content, "server/scripts", d, "replaces")))
+    tops = [root] + ["server/scripts/%s/replaces/" % w for w in worlds]
+    for (old, new, why), top in [(p, t) for p in pairs for t in tops]:
+        for dp, dn, fn in os.walk(os.path.join(args.content, top, old)):
             dn.sort()
             for f in sorted(fn):
                 src = os.path.relpath(os.path.join(dp, f), args.content).replace(os.sep, "/")
-                rest = src[len(root) + len(old) + 1:]
-                dst = root + new + "/" + rest
+                rest = src[len(top) + len(old) + 1:]
+                dst = top + new + "/" + rest
+                per[(old, new)] += 1
                 ext = f.rsplit(".", 1)[-1]
                 kind = "records" if ext in RECORD_EXT else "script" if ext in ("rs2", "constant") else "other"
                 exists = os.path.exists(os.path.join(args.content, dst))
                 how = why
+                if top != root:
+                    # a copy goes where its official file goes (renamed with it)
+                    official = moved.get(root + old + "/" + rest)
+                    if official:
+                        dst = top + official[len(root):]
+                    if os.path.exists(os.path.join(args.content, dst)):
+                        problems.append("%s -> %s: the world has a copy at both paths" % (src, dst))
+                    moves.append((src, dst, kind, "move", why + ",copy"))
+                    moved[src] = dst
+                    continue
                 if exists and f.endswith(".constant"):
                     clash = constant_clash(os.path.join(args.content, src), os.path.join(args.content, dst))
                     if clash:
@@ -120,7 +141,10 @@ def plan(args):
                     if s in moved:
                         lists.append((p, n, s, moved[s]))
     olds = [p[0] for p in pairs]
-    pat = re.compile(r"(?<![A-Za-z0-9_/])(?:server/scripts/%s/)?(%s)/" % (
+    # A mention: the folder from the revision (`<rev>/areas/x/`), from a world's
+    # replaces/, from a staged server/scripts (`.../scripts/areas/x/`), or bare;
+    # a path that stops at the folder (`".../areas/x"`) too.
+    pat = re.compile(r"(?:(?<=%s/)|(?<=/replaces/)|(?<=/scripts/)|(?<![A-Za-z0-9_/.\-]))(%s)(?=/|\")" % (
         re.escape(args.rev), "|".join(re.escape(o) for o in sorted(olds, key=len, reverse=True)))) if olds else None
     refs = []
 
@@ -160,11 +184,6 @@ def plan(args):
         for r in refs:
             f.write("%s\t%s\t%d\t%s\n" % r)
     c = collections.Counter((m[4], m[2], m[3]) for m in moves)
-    per = collections.Counter()
-    for m in moves:
-        for old, new, why in pairs:
-            if m[0].startswith(root + old + "/"):
-                per[(old, new)] += 1
     rep = ["organize_folders plan: %d folder pair(s), %d file(s) (%s), %d list line(s) in %d list(s), "
            "%d other mention(s) (%s), %d problem(s)" % (
                len(pairs), len(moves), ", ".join("%s %s %s %d" % (k + (v,)) for k, v in sorted(c.items())),
@@ -197,13 +216,21 @@ def apply(args):
         s = os.path.join(args.content, src)
         d = os.path.join(args.content, dst)
         if action == "merge":
-            with open(s, encoding="utf-8") as fs, open(d, "a", encoding="utf-8", newline="\n") as fd:
-                body = [l for l in fs.read().split("\n")]
-                # a records file's own header comment is dropped (its blocks are
-                # kept); a constants file's comments say what its values are: kept
-                while kind == "records" and body and (body[0].startswith("//") or not body[0].strip()):
-                    body.pop(0)
-                fd.write("\n" + "\n".join(body).rstrip("\n") + "\n")
+            with open(s, encoding="utf-8") as fs:
+                text = fs.read()
+            with open(d, encoding="utf-8") as fd:
+                into = fd.read()
+            body = text.split("\n")
+            # a records file's own header comment is dropped (its blocks are
+            # kept); a constants file's comments say what its values are: kept
+            while kind == "records" and body and (body[0].startswith("//") or not body[0].strip()):
+                body.pop(0)
+            # one blank line between the two, and the file ends as the moved one
+            # did (the organizer's own form: a block, then a blank line), so a
+            # later organize run finds nothing to rewrite
+            ending = "\n" * max(1, len(text) - len(text.rstrip("\n")))
+            with open(d, "w", encoding="utf-8", newline="\n") as fd:
+                fd.write(into.rstrip("\n") + "\n\n" + "\n".join(body).rstrip("\n") + ending)
             os.remove(s)
         else:
             os.makedirs(os.path.dirname(d), exist_ok=True)
@@ -218,17 +245,30 @@ def apply(args):
         head = []
         while lines and (lines[0].startswith("//") or not lines[0].strip()):
             head.append(lines.pop(0))
-        if os.path.basename(lst) in ORDERED:
-            # The load order: each renamed path in its line's place; a merged
-            # file's line goes (the file it joined keeps its own place).
-            paths = list(dict.fromkeys(sub.get(l.strip(), l.strip()) for l in lines if l.strip()))
-        else:
-            paths = sorted({sub.get(l.strip(), l.strip()) for l in lines if l.strip()})
+        # A comment below the header belongs to the path under it (Make copy's
+        # `// official-hash` note above a replaces/ copy): it travels with it.
+        entries, notes = {}, []
+        for l in lines:
+            s = l.strip()
+            if not s:
+                continue
+            if s.startswith("//"):
+                notes.append(s)
+                continue
+            path = sub.get(s, s)
+            entries.setdefault(path, [])
+            entries[path] += notes
+            notes = []
+        # The load order: each renamed path in its line's place; a merged
+        # file's line goes (the file it joined keeps its own place).
+        paths = list(entries) if os.path.basename(lst) in ORDERED else sorted(entries)
+        body = [n for path in paths for n in entries[path] + [path]] + notes
         with open(p, "w", encoding="utf-8", newline="\n") as f:
-            f.write("\n".join(head + paths) + "\n")
-    # the old folders, emptied, go (deepest first; never above server/scripts/<rev>)
+            f.write("\n".join(head + body) + "\n")
+    # the old folders, emptied, go (deepest first; never server/scripts/<rev> or a
+    # world's replaces/ itself)
     for d in sorted({os.path.dirname(m[0]) for m in moves}, key=lambda x: -x.count("/")):
-        while d.count("/") > 2 and os.path.isdir(os.path.join(args.content, d)) and \
+        while d.count("/") > 2 and not d.endswith("/replaces") and os.path.isdir(os.path.join(args.content, d)) and \
                 not os.listdir(os.path.join(args.content, d)):
             os.rmdir(os.path.join(args.content, d))
             d = os.path.dirname(d)

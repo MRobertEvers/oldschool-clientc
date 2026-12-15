@@ -818,6 +818,59 @@ find_block(
     return 0;
 }
 
+/** The first records file the osrs243 revision's `<ns>.packsources` names
+ *  (in list order) with a block find_block accepts: its text into `*out_text`
+ *  (caller frees), its path from the content root into `rel`, the block's name
+ *  into `name`. 0 when no listed file has one. */
+static int
+first_listed_block(
+    const char* content_dir,
+    const char* ns,
+    size_t min_line,
+    char* rel,
+    size_t rel_size,
+    char** out_text,
+    size_t* out_length,
+    char* name,
+    size_t name_size)
+{
+    char path[4096];
+    size_t list_length;
+    char* list;
+    char* line;
+    int found = 0;
+
+    snprintf(path, sizeof(path), "%s/pack/osrs243/%s.packsources", content_dir, ns);
+    list = slurp(path, &list_length);
+    *out_text = NULL;
+    *out_length = 0;
+    if( !list )
+        return 0;
+    for( line = strtok(list, "\r\n"); line && !found; line = strtok(NULL, "\r\n") )
+    {
+        char* text;
+        size_t length;
+
+        if( line[0] == '\0' || strncmp(line, "//", 2) == 0 )
+            continue;
+        snprintf(path, sizeof(path), "%s/%s", content_dir, line);
+        text = slurp(path, &length);
+        if( !text )
+            continue;
+        if( find_block(text, length, min_line, name, name_size) )
+        {
+            snprintf(rel, rel_size, "%s", line);
+            *out_text = text;
+            *out_length = length;
+            found = 1;
+        }
+        else
+            free(text);
+    }
+    free(list);
+    return found;
+}
+
 /** Copy `source_name` of `ns` from the real tree, through the plan and the
  *  documents, and hold every byte. */
 static void
@@ -853,15 +906,19 @@ test_copy_one(
     int splices = 0;
     int fields = 0;
 
-    /* A record of the revision's dump of its cache (docs/UNPACK.md). */
-    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/_unpack/all.%s", content_dir, ns);
-    config = slurp(path, &config_length);
-    snprintf(what, sizeof(what), "copy: server/scripts/osrs243/_unpack/all.%s reads", ns);
-    check(config != NULL, what);
-    if( !config )
-        return;
-    snprintf(what, sizeof(what), "copy: all.%s has a block with a %d-byte line", ns, (int)min_line);
-    check(find_block(config, config_length, min_line, name, sizeof(name)), what);
+    /* A record of the revision, in the first file its list names that has
+     * one (every record has a home under configs/: docs/ORGANIZE.md). */
+    {
+        char rel[4096];
+
+        snprintf(what, sizeof(what), "copy: a file osrs243's %s.packsources names has a block with a %d-byte line",
+                 ns, (int)min_line);
+        check(first_listed_block(content_dir, ns, min_line, rel, sizeof(rel), &config, &config_length, name,
+                                 sizeof(name)), what);
+        if( !config )
+            return;
+        printf("copy: %s [%s]\n", rel, name);
+    }
     check(Editor_CfgBlockExtent(config, config_length, name, &start, &end), "copy: the block's extent");
     {
         char tree_pack[3000];
