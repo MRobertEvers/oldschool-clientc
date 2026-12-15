@@ -2003,6 +2003,18 @@ done:
 
 /* ---- the world's lists ------------------------------------------------------------------ */
 
+/* The world's name: the last component of its folder, either separator. */
+static const char*
+world_name(const char* world_dir)
+{
+    const char* slash = strrchr(world_dir, '/');
+    const char* back = strrchr(world_dir, '\\');
+
+    if( back && (!slash || back > slash) )
+        slash = back;
+    return slash ? slash + 1 : world_dir;
+}
+
 static int
 in_list(
     char* const* list,
@@ -2142,7 +2154,7 @@ rewrite_lists(
     enum CP_TypeId type_id,
     struct Written* written)
 {
-    const char* self = strrchr(ctx->world_dir, '/');
+    const char* self = world_name(ctx->world_dir);
     char dir[1300];
     DIR* handle;
     struct dirent* entry;
@@ -2150,7 +2162,6 @@ rewrite_lists(
     int mine_count;
     int ok = 1;
 
-    self = self ? self + 1 : ctx->world_dir;
     if( !rewrite_list(ctx, opts, type_id, written, self) )
         return 0;
     mine = malloc(((size_t)written->listed_count[type_id] + 1) * sizeof(char*));
@@ -2522,8 +2533,7 @@ cp_client_crcs_check(
 
     assert(ctx);
     assert(out_dir);
-    world = strrchr(ctx->world_dir, '/');
-    world = world ? world + 1 : ctx->world_dir;
+    world = world_name(ctx->world_dir);
     if( strcmp(world, ctx->rev_name) != 0 || !crcs_load(ctx) )
         return 1;
     count = cp_exact_stored_crcs(out_dir, 2, crcs, present, CRCS_GROUPS);

@@ -219,7 +219,10 @@ def pack(cp, root, world, cache, out, want_rc=0, what=None):
     for half in ("client", "server"):
         d = os.path.join(out, half)
         shutil.rmtree(d, ignore_errors=True)
-        text += run([cp, "pack", "--revconfig", os.path.join(root, "pack", world, "pack_revconfig_%s.ini" % world),
+        # Forward slashes: the revision's statements are found beside the
+        # revconfig by its last `/`.
+        text += run([cp, "pack", "--revconfig",
+                     os.path.join(root, "pack", world, "pack_revconfig_%s.ini" % world).replace(os.sep, "/"),
                      "--output", half, "--out", d] + (["--exact"] if half == "client" else ["--base", cache]),
                     what or "pack %s's %s" % (world, half), want_rc if half == "client" else 0)
         if want_rc:
@@ -228,7 +231,7 @@ def pack(cp, root, world, cache, out, want_rc=0, what=None):
 
 
 def organize(cp, root, world, resolved, report, missed="keep", want_rc=0, what=None):
-    args = [cp, "organize", os.path.join(root, "pack", world, "pack_revconfig_%s.ini" % world),
+    args = [cp, "organize", os.path.join(root, "pack", world, "pack_revconfig_%s.ini" % world).replace(os.sep, "/"),
             "--resolved", resolved, "--report", report]
     if missed:
         args.append("--missed=" + missed)
@@ -281,7 +284,8 @@ def main():
               "  ... naming it, and nothing in the tree moved")
         # 6c. --missed=standard (a dry run): the table's values for the missed record
         dry = os.path.join(work, "dry")
-        run([cp, "organize", os.path.join(root, "pack", REV, "pack_revconfig_%s.ini" % REV), "--resolved",
+        run([cp, "organize", os.path.join(root, "pack", REV, "pack_revconfig_%s.ini" % REV).replace(os.sep, "/"),
+             "--resolved",
              resolved, "--missed=standard", "--dry-run", dry], "a --missed=standard dry run")
         town = read(os.path.join(dry, "tree", "server/scripts/%s/areas/area_town/configs/town.inv" % REV))
         check("[fx_absent]\nsize=5\nparam=default\nscope=temp\nrestock=no\nallstock=no\nstackall=no\n"
@@ -297,8 +301,8 @@ def main():
         # The revision's cache as the exact build states it (the text-packed
         # base stores its containers otherwise; Jagex's cache is what an exact
         # build reproduces, and so is this).
-        cache = os.path.join(work, "before", REV, "client")
-        run([cp, "unpack", REV, cache, "--src", root] + sum((["--organized", l] for l in lists), []),
+        exact_cache = os.path.join(work, "before", REV, "client")
+        run([cp, "unpack", REV, exact_cache, "--src", root] + sum((["--organized", l] for l in lists), []),
             "unpack --organized after organize")
         check(read(os.path.join(s, "_unpack", "all.inv")) == dump_by_organize,
               "2. the regenerated dump is byte for byte organize's")
@@ -361,7 +365,7 @@ def main():
         out = pack(cp, root, REV, cache, os.path.join(work, "bad"), want_rc=1,
                    what="7. the revision's own build fails on a home block that is not the cache's")
         check("client config group 5 (inv) is not the cache's" in out, "   ... naming the config group")
-        out = run([cp, "unpack", REV, cache, "--src", root] + sum((["--organized", l] for l in lists), []),
+        out = run([cp, "unpack", REV, exact_cache, "--src", root] + sum((["--organized", l] for l in lists), []),
                   "unpack --organized holds a changed home block to the cache", want_rc=1)
         check("town.inv:" in out and "inv [fx_shop] size=11: the cache states 10" in out,
               "   ... naming its file:line and the cache's value")
