@@ -138,10 +138,28 @@ def identity_squares(content, rev):
     return out
 
 
+def loc_files(content, rev, world):
+    """The loc record files the world builds from: what pack/<world>/
+    loc.packsources names (the revision's homes and its dump, then the world's
+    own), in list order; each with whether it is the world's own (configs/
+    <world>/ or server/scripts/<world>/): a world's record states the type whole
+    and replaces the revision's. Nothing is globbed."""
+    out = []
+    with open(os.path.join(content, "pack", world or rev, "loc.packsources"), encoding="utf-8") as f:
+        for line in f:
+            rel = line.strip()
+            if not rel or rel.startswith(("//", ";", "#")):
+                continue
+            own = bool(world) and (rel.startswith("configs/%s/" % world) or
+                                   rel.startswith("server/scripts/%s/" % world))
+            out.append((os.path.join(content, rel), own))
+    return out
+
+
 def symbol_locs(content, rev, world):
     """The loc ids whose type has mapscene= or mapfunction=: the revision's
-    records, then the world's own (configs/<world>/*.loc, named by its pinned
-    loc.names lines), which replace a revision record of the same name."""
+    records, then the world's own (named by its pinned loc.names lines), which
+    replace a revision record of the same name: the files its list names."""
     ids = {}
     with open(os.path.join(content, "configs", rev, "all.loc.compack"), encoding="latin-1") as f:
         for line in f:
@@ -174,9 +192,12 @@ def symbol_locs(content, rev, world):
                         marked[ids[name]] = True
 
     LOC_IDS.update(ids)
-    scan(os.path.join(content, "configs", rev, "all.loc"), False)
-    if world:
-        for path in sorted(glob.glob(os.path.join(content, "configs", world, "*.loc"))):
+    files = loc_files(content, rev, world)
+    for path, own in files:
+        if not own:
+            scan(path, False)
+    for path, own in files:
+        if own:
             scan(path, True)
     return {i for i, on in marked.items() if on}
 
@@ -353,9 +374,9 @@ def regenerate(content, world, state_path=None, everything=False, quiet=False):
     new_state = {}
     squares = sorted(set(os.path.basename(p)[1:].split(".")[0]
                          for p in glob.glob(os.path.join(maps_world, "m*_*.jm2"))))
-    loc_inputs = [os.path.join(content, "configs", rev, "all.loc"),
+    loc_inputs = [os.path.join(content, "pack", world, "loc.packsources"),
                   os.path.join(content, "configs", world, "loc.names")] + \
-        sorted(glob.glob(os.path.join(content, "configs", world, "*.loc")))
+        [path for path, _own in loc_files(content, rev, world)]
     loc_key = [file_key(p, now) for p in loc_inputs]
     wanted = set()
     for sq in squares:
