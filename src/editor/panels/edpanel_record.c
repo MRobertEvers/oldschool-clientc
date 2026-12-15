@@ -1564,11 +1564,14 @@ record_set_from_editor(
     }
     if( remove )
         return record_remove(ui, self, key, sub, occurrence, self->layer_option_layer[choice]);
-    /* A param new to the record: its kind follows from the param. */
+    /* A param new to the record (no `param` line states it: the register's
+     * unstated rows do not count): its kind follows from the param. */
     const char* server_why = NULL;
-    if( strcmp(key, "param") == 0 && sub[0] && Editor_CfgRecordFindRow(&self->record, "param", sub, 0) < 0 )
+    int const param_row = Editor_CfgRecordFindRow(&self->record, "param", sub, 0);
+    int const server_row = Editor_CfgRecordFindRow(&self->record, "server_param", sub, 0);
+    if( strcmp(key, "param") == 0 && sub[0] && (param_row < 0 || self->record.rows[param_row].layer < 0) )
     {
-        int const server = Editor_CfgRecordFindRow(&self->record, "server_param", sub, 0) >= 0
+        int const server = server_row >= 0 && self->record.rows[server_row].layer >= 0
                                ? 1
                                : record_param_server_only(ui, self, sub, &server_why);
         if( server < 0 )
