@@ -220,7 +220,8 @@ def read_blocks(path: Path) -> dict[str, list[tuple[str, object, bool]]]:
             blocks[current].append((key, mark, False))
             continue
         value = config_text.unmark(value)
-        from_param = key == "param" and "," in value
+        # `server_param=<p>,<v>` is param <p> for the server (docs/ORGANIZE.md).
+        from_param = key in ("param", "server_param") and "," in value
         if from_param:
             key, value = value.split(",", 1)
         blocks[current].append((key, value, from_param))
