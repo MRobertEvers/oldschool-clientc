@@ -16,9 +16,10 @@
  * **The revision's files first, then by path.** A record is stated once, in
  * one file (cp_merge.h), so no file overrides another; the order is only the
  * order records are met in, and it is fixed: never `readdir` order, which is the
- * lesson `cp_assets.h` already records for archive members. A world's whole copy
- * of a revision file (server/scripts/<world>/replaces/<path>) is the revision's
- * file as the world states it, and sorts where the official file would.
+ * lesson `cp_assets.h` already records for archive members. A world's file
+ * under server/scripts/<world>/replaces/<path> is taken as the revision's file
+ * and sorts where the revision's file of that path would: a TEMPORARY path rule
+ * (cp_walk.c listed_push), which package PK12 removes.
  *
  * **Matching is last-dot equality, not a suffix test.** `all.npc` is a `.npc` file;
  * `all.npc.compack` is a `.compack` file and not a `.npc` one. A suffix test
@@ -44,11 +45,12 @@ struct CP_WalkFile
     char ext[32];
     /** 1 when it is a file of the revision's records: under the export's
      *  folder (`<rank0_root>/`), the revision's own folder of an organized type
-     *  (server/scripts/<rev>/), or a world's copy of one of the latter's files
-     *  (server/scripts/<world>/replaces/<path>). cp_walk_revision. */
+     *  (server/scripts/<rev>/), or a world's file under server/scripts/<world>/
+     *  replaces/ (the temporary path rule, cp_walk.c listed_push).
+     *  cp_walk_revision. */
     int revision;
-    /** A copy's offset of `<path>` after `replaces/` (0 for any other file):
-     *  it sorts as server/scripts/<rev>/<path>. */
+    /** A replaces/ file's offset of `<path>` after `replaces/` (0 for any
+     *  other file): it sorts as server/scripts/<rev>/<path>. */
     int copy_tail;
 };
 
@@ -76,8 +78,8 @@ struct CP_Walk
  * `.constant` lines of `<listdir>/script.packsources` (the `^constants`
  * records read). Nothing is walked. A file under `<srcdir>/<rank0_root>/` (the
  * revision's export folder, the first `[sources] configs` root), and, for an
- * organized type, one under server/scripts/<rev>/ or a world's copy of such a
- * file, is the revision's (CP_WalkFile.revision): cp_walk_find answers with the
+ * organized type, one under server/scripts/<rev>/ or a world's file under
+ * server/scripts/<world>/replaces/ (temporary), is the revision's (CP_WalkFile.revision): cp_walk_find answers with the
  * revision's files first, then by path. Read by rscache_packsources.h's one
  * reader; 1, or 0 with one sentence in `why` (a list missing, a retired line, a
  * file named twice).

@@ -9,8 +9,8 @@
  * every listed file, takes each block as the whole record, and refuses a name a
  * second block states, naming both places. There is no layering: no file's
  * block overrides another's, whatever folder either is in. A world that changes
- * a revision's record names its own whole copy of the revision's file
- * (server/scripts/<world>/replaces/<path>) in place of the official one.
+ * a revision's record names the world's file holding it in place of the
+ * revision's.
  *
  * Inside a block every line is kept, in order: a key stated twice is two lines
  * (a seq's frames, an obj's params, a dbrow's column tuples), never one line
@@ -41,7 +41,8 @@ struct CP_MergedRecord
     int line_no;
     /**
      * 1 when that file is one of the revision's records (cp_walk_revision: its
-     * own folder, its export, or a world's whole copy of one of its files): the
+     * own folder, its export, or a world's file under replaces/: the temporary
+     * path rule of cp_walk.c): the
      * record is the revision's, which only its cache can say is a client
      * record (client.crcs); 0 for a world's own record or a server-only one.
      *

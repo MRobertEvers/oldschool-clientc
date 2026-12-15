@@ -950,12 +950,15 @@ holds is what its pack files name.
 - **Records only we have** (the thistle quest's locs, npcs and objs, our
   varbits, ported npcs, 99 sprite groups) are authored files that only
   `pack/torirs` names.
-- **A Jagex record a world changes** is stated whole in the world's copy of
-  the revision file that holds it (`server/scripts/<world>/replaces/<path>`),
-  which the world's lists name in place of the official file, and keeps the
-  revision's name and id. Every record a pack packs comes from exactly one
-  named file; the same record in two named files is a build error naming
-  both.
+- **A Jagex record a world changes** is stated whole in the world's file,
+  which the world's lists name in place of the revision's file that held it;
+  the record keeps the revision's name and id. Every record a pack packs
+  comes from exactly one named file; the same record in two named files is a
+  build error naming both. *Temporary:* the packer still takes a world's file
+  under `server/scripts/<world>/replaces/` as the revision's (cp_walk.c
+  listed_push), the one path rule left. The owner has ruled it out ("The pack
+  file specifies the file. There's no overriding or replacing"); the
+  membership and encoding rewrite (package PK12) removes it.
 - **What the compiler needs and no client reads** (a varc's `type`) is
   the record's server section, stated once for every world.
 - **The cache lane** `torirslive`, which today is baked over the cache by
@@ -3094,10 +3097,9 @@ re-reads the new directory.
    custom content moved under `torirs/` folders, and the report names
    every group it adds or changes; server records, scripts and spawns 0
    differ.
-   *Replacing a Jagex record:* a world that changes a record its revision
-   states names its whole copy of the revision file that holds it
-   (`server/scripts/<world>/replaces/<path>`) in place of the official file;
-   a name in two of a type's tables is an error naming both files.
+   *Changing a Jagex record:* a world that changes a record its revision
+   states names the world's file that states it in place of the revision's
+   file; a name in two of a type's tables is an error naming both files.
    **5c. Shared asset folders and explicit pack files.** One folder per
    kind of asset for every revision; a revision's pack files give Jagex's
    ids to files in those folders; unpacking a revision adds only the

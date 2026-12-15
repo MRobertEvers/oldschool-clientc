@@ -3216,8 +3216,8 @@ pack_type(
      * of record:
      *
      *   - the labelled revision's own (`merged`'s records a file of the
-     *     revision states: its own folder, or a world's whole copy of one of
-     *     its files, which states the world's values): the block states what
+     *     revision states: its own folder, or a world's file under replaces/,
+     *     the temporary path rule of cp_walk.c): the block states what
      *     the SERVER uses, and the client is Jagex's, so each is encoded as the
      *     cache stated it (pure_revision_view): a client key the cache did not
      *     state is the server's alone (the full `.order` row,

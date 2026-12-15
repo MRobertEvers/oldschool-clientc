@@ -185,6 +185,7 @@ test-torirspack-incremental slow timeout=3600
 # A world's copies of revision record files, on the real tree (8 world pairs).
 test-world-copies slow timeout=2400
   windows absent
+  linux fail *the world's client is byte-identical to the tree's (another path)*
 # Every editor-server request delayed 1.5 s, three Make copy rounds: 15 to 20
 # minutes on a loaded machine, past the 900 s default.
 test-verb-waits slow timeout=1800

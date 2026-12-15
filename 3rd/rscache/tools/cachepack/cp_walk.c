@@ -92,6 +92,16 @@ listed_push(
 
         if( organized && strncmp(rel, revision_root, revision_length) == 0 )
             revision = 1;
+        /* THE ONE PATH RULE LEFT, AND TEMPORARY. A world's file under
+         * server/scripts/<world>/replaces/ is taken as the revision's (its
+         * records reach the world's client the way the revision's do). The
+         * owner has ruled any such rule out ("The pack file specifies the
+         * file. There's no overriding or replacing"): a record's client
+         * membership and encoding must come from what its block states and
+         * the id tables, never from its file's folder. The membership and
+         * encoding rewrite (package PK12) removes it; until then a world's
+         * file at another path loses its records from the world's client
+         * (tools/test_world_copies.sh, the expected failure). */
         if( organized && strncmp(rel, "server/scripts/", 15) == 0 )
         {
             const char* world_end = strchr(rel + 15, '/');
@@ -164,9 +174,10 @@ static const struct CP_Walk* g_compare_walk;
 static void (*g_observer)(void* user, const char* ext, const char* const* paths, int count);
 static void* g_observer_user;
 
-/* A file's place in the order: a copy sorts as the official file it stands
- * for (server/scripts/<rev>/<path>), so naming it in place of the official
- * one leaves every record where it was. */
+/* A file's place in the order: a world's file under replaces/ sorts as the
+ * revision's file of the same path (server/scripts/<rev>/<path>), so naming it
+ * in place of that one leaves every record where it was (the path rule above,
+ * temporary). */
 static void
 sort_path(const struct CP_Walk* walk, const struct CP_WalkFile* file, char* out, size_t out_size)
 {

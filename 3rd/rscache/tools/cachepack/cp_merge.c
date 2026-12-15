@@ -210,8 +210,8 @@ cp_merge_add(
         /* A record is stated once, whole, in one file a list names
          * (docs/PACK_REVCONFIG.md, "A pack's sources"): a second block is
          * never an overlay of the first, whatever folder either is in. A world
-         * that changes a revision's record names its own whole copy of the
-         * revision's file in place of the official one. */
+         * that changes a revision's record names the world's file that states
+         * it in place of the revision's file. */
         if( at >= 0 )
         {
             const struct CP_MergedRecord* first = &set->records[at];
@@ -219,7 +219,7 @@ cp_merge_add(
             fprintf(stderr,
                     "cachepack: %s:%d: [%s] is stated twice: %s:%d states it too. A record is "
                     "stated once, whole, in one file of the pack's list (a world changing a "
-                    "revision's record names its copy of the revision's file in place of it)\n",
+                    "revision's record names the world's file in place of the revision's)\n",
                     origin, block->line_no, block->debugname, first->origin, first->line_no);
             return 0;
         }

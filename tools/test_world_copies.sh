@@ -80,6 +80,22 @@ for l in "$S/tree"/pack/torirs/*.packsources; do
 done
 pair all; check $? "every config type with a copy ($moved types): the pair builds"
 d=$(differ base all); check $([ -z "$d" ]; echo $?) "  ... and the world's client is byte-identical to the tree's" "$d"
+# 1b. the same files at another path of the world's tree (server/scripts/torirs/elsewhere/...): the
+#     packer must not decide anything by a file's folder (the owner: "The pack file specifies the file").
+#     Today it does (cp_walk.c listed_push marks replaces/ only), so this FAILS until the membership and
+#     encoding rewrite (PK12): tools/check_maped.expect declares the FAIL line.
+fresh
+for l in "$S/tree"/pack/torirs/*.packsources; do
+	t=$(basename "$l" .packsources); case $t in script|spawn) continue;; esac
+	f=$(grep -v '^//' "$l" | grep '^server/scripts/osrs243/' | head -1)
+	[ -n "$f" ] || continue
+	w=server/scripts/torirs/elsewhere/${f#server/scripts/osrs243/}
+	mkdir -p "$S/tree/$(dirname "$w")"; cp "$S/tree/$f" "$S/tree/$w"
+	sed -i "s#^$f\$#$w#" "$l"
+done
+pair elsewhere; check $? "every config type's file at another path of the world's tree: the pair builds"
+d=$(differ base elsewhere)
+check $([ -z "$d" ]; echo $?) "  ... and the world's client is byte-identical to the tree's (another path)" "$d"
 # 2. a loc, an npc and an obj copy
 for spec in "loc general/configs/flower.loc blueflower" "npc $(grep -v '^//' "$SRC/pack/torirs/npc.packsources" | grep -m1 '^server/scripts/osrs243/areas/area_lumbridge/')" \
 	"obj $(grep -v '^//' "$SRC/pack/torirs/obj.packsources" | grep -m1 '^server/scripts/osrs243/')"; do
