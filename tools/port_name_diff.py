@@ -37,6 +37,7 @@ import re
 import sys
 
 import config_text
+import home_blocks
 import name_ids
 
 REPO =os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -246,8 +247,10 @@ def build_rows(tree, ref, refs_index):
     for ns, spec in sorted(NAMESPACES.items()):
         this_names, _this_ids = read_pack(
             os.path.join(tree, "configs", "osrs243", "all.%s.compack" % ns))
-        this_records = read_config(os.path.join(tree, "configs", "osrs243", "all.%s" % ns),
-                                   full_key=True)
+        # every `ns` record osrs243's list names (each whole in its home)
+        this_records = {}
+        for rel in home_blocks.listed(tree, "osrs243", ns):
+            read_config(os.path.join(tree, rel), this_records, full_key=True)
         lc_names, _lc_ids = read_pack(
             os.path.join(ref, "content", "pack", "%s.pack" % LC_PACK.get(ns, ns)))
         lc_records = walk_authored(os.path.join(ref, "content", "scripts"), "." + ns)

@@ -22,7 +22,7 @@ import name_ids
 
 # ---- reading what the tree already holds ---------------------------------
 SPRITES = 'OSRS-Content/osrs-content/sprites'
-CONFIG  = 'OSRS-Content/osrs-content/configs/osrs243/all.hitsplat'
+CONTENT = 'OSRS-Content/osrs-content'   # osrs243's hitsplat records: the files its list names
 COMPACK = 'OSRS-Content/osrs-content/configs/osrs243/all.hitsplat.compack'
 SPRPACK = os.path.join(name_ids.tree_pack('OSRS-Content/osrs-content'), '8_sprites.pack')
 
@@ -62,7 +62,7 @@ def sprite_ids():
 
 def records():
     recs, order, cur = {}, [], None
-    for line in config_text.filter_lines(io.open(CONFIG, encoding='utf-8')):
+    for line in config_text.revision_text(CONTENT, 'osrs243', 'hitsplat').splitlines(True):
         line = line.strip()
         if line.startswith('['):
             cur = line[1:-1]; recs[cur] = {}; order.append(cur)

@@ -78,6 +78,13 @@ def build_tree(root, *, script, varp_decl, loc_extra="", varbit_extra="",
     (pkg / "scripts" / "gates.rs2").write_text(script, encoding="utf8")
     if varp_decl:
         (pkg / "configs" / "gates.varp").write_text(varp_decl, encoding="utf8")
+    # What the revision's lists name (the tool reads the lists, docs/ORGANIZE.md).
+    lists = root / "pack" / "osrs243"
+    lists.mkdir(parents=True)
+    (lists / "loc.packsources").write_text("// locs\nconfigs/osrs243/all.loc\n", encoding="utf8")
+    (lists / "varbit.packsources").write_text("// varbits\nconfigs/osrs243/all.varbit\n", encoding="utf8")
+    (lists / "varp.packsources").write_text(
+        "// varps\n" + ("server/scripts/gates/configs/gates.varp\n" if varp_decl else ""), encoding="utf8")
 
 
 BOUND_AND_WRITTEN = "[oploc1,gate_shut]\n%gate_open = 1;\n"

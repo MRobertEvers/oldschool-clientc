@@ -1,5 +1,11 @@
 # Farming against the recordings
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Sessions (all normal worlds unless marked): index **4419**, **4422** (the owner's
 farm runs, rev 241), **4438** (fruit trees, spirit trees), **4529** (tree and
 fruit-tree run, rev 242), **4614** / **4630** / **4644** (papaya picks), **4427**

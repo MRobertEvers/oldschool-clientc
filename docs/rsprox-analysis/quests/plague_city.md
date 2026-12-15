@@ -1,5 +1,11 @@
 # Plague City (quest_elena) vs RSProx index 4360
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Recording: RSProx index 4360, "Plague City", rev 241.1, 2026-10-24. One recorder, the
 whole quest from Edmond's first talk ([514]) to the scroll read ([1181]) and a talk after it
 ([1185]). Bracketed ticks below are the recording's; "ours" ticks are scriptrun's

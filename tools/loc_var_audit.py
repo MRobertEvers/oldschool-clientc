@@ -51,6 +51,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import name_ids  # noqa: E402  (tools/name_ids.py)
 
 import config_text
+import home_blocks  # noqa: E402  (tools/home_blocks.py)
 
 # `plane x z: loc shape [angle]` -- the angle is OMITTED when it is 0, which is
 # a third of this tree's placements. Same regex as tools/door_audit.py, and for
@@ -98,8 +99,15 @@ def parse_compack(path):
     return out
 
 
+def revision_blocks(tree, kind):
+    """parse_blocks() over every `kind` record osrs243's list names (its homes,
+    docs/ORGANIZE.md), in list order."""
+    return [b for rel in home_blocks.listed(tree, "osrs243", kind)
+            for b in parse_blocks(os.path.join(tree, rel))]
+
+
 def parse_blocks(path):
-    """`[name]` + `key=value` config dump -> [(name, {key: [values]})], in file order.
+    """`[name]` + `key=value` config file -> [(name, {key: [values]})], in file order.
 
     Values are lists because a loc block repeats `multiloc1..N` and `op1..5` as
     separate keys but `models=` as one comma list; keeping every occurrence is
@@ -146,7 +154,7 @@ def load_squares(tree):
 
 
 def load_varp_decls(tree):
-    """varp name -> {transmit, scope, protect} from server/scripts/**/*.varp.
+    """varp name -> {transmit, scope, protect} from every varp record osrs243's list names.
 
     A carrier the content has not declared is invisible to the client: the
     server's varp send (`torirs_server_world.c`, `if( !def || !def->transmit )`) drops
@@ -156,9 +164,8 @@ def load_varp_decls(tree):
     """
     decls = {}
     cur = None
-    for p in glob.glob(os.path.join(tree, "server", "scripts", "**", "*.varp"),
-                       recursive=True):
-        rel = os.path.relpath(p, tree).replace("\\", "/")
+    for rel in home_blocks.listed(tree, "osrs243", "varp"):
+        p = os.path.join(tree, rel)
         with open(p, encoding="utf8", errors="replace") as f:
             for line in config_text.filter_lines(f):
                 s = line.split("//")[0].strip()
@@ -212,7 +219,7 @@ def build_rows(tree):
     varp_id_of = {n: i for i, n in parse_compack(os.path.join(cfg, "osrs243", "all.varp.compack")).items()}
 
     varbit_def = {}
-    for name, fields in parse_blocks(os.path.join(cfg, "osrs243", "all.varbit")):
+    for name, fields in revision_blocks(tree, "varbit"):
         varbit_def[name] = (
             fields["basevar"][0] if fields["basevar"] else None,
             int(fields["startbit"][0]) if fields["startbit"] else None,
@@ -225,7 +232,7 @@ def build_rows(tree):
     varp_decls = load_varp_decls(tree)
 
     refs = collections.defaultdict(list)
-    for lname, fields in parse_blocks(os.path.join(cfg, "osrs243", "all.loc")):
+    for lname, fields in revision_blocks(tree, "loc"):
         # One opcode carries both switches; the full-key text states the one
         # a loc does not use as `-1` (or `null`, or `=default`, which the
         # filter already dropped). Neither is a variable.

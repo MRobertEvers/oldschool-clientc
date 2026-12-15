@@ -1,5 +1,11 @@
 # Definition of done: `gate.py` and `helper_coverage.py` (section 7)
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 ## Section 7. Definition of done
 
 From `tools/quest_gate/gate.py`, current as of this writing -- re-read that file if this drifts. A
@@ -76,7 +82,7 @@ step** drives it. The name is the step's variable (`talkToUnferth`), with a suff
 the target with an op other than the step's.
 
 The step's op is its text's first verb (`Talk to` -> Talk-to, `Kill` -> Attack, `Lure` -> Lure), and
-it is checked only when that verb is one of the target's menu ops in `configs/osrs243/all.npc` / `all.loc`.
+it is checked only when that verb is one of the target's menu ops in its npc / loc record (osrs243's lists name them).
 Using the item the step lists on its target is never a conflict. **A line or row that only names the
 target** drives the step only when (i) that line is not another guide step's own row, and (ii) it
 presses the step's own op.

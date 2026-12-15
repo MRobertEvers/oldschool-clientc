@@ -1,5 +1,11 @@
 # Slayer content queue — monsters, masters, equipment
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Companion to `docs/slayer_rewards.md` / `docs/slayer_rewards_server_reqs.md`
 (the Rewards panel, 426/924, built 2026-08-02) and the plan this queue was
 generated for. Those docs cover the reward-points UI; this one covers the

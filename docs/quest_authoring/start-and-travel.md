@@ -1,5 +1,11 @@
 # Test shape, where you start, and getting there (sections 1-2)
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Sections 1 and 2 of the authoring manual, reflowed. The skeleton here is the same one the core
 `docs/QUEST_AUTHORING.md` shows. Section 2's bullets are the travel rules every step needs.
 

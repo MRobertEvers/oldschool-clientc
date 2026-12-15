@@ -1,5 +1,11 @@
 # torirs_extras gaps: handoff (2026-12-12)
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Branch `wip/torirs-extras-gaps` (main and OSRS-Content). v3 already holds the
 finished items (not pushed): main 2f18a1875, aa5cb7aa2, 1df531429; content
 b7695b11ce, 8d967be6dc. Items 4-6: content 90d683440f + b8e9a6e71a, main

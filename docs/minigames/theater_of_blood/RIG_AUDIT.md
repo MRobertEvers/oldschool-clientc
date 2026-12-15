@@ -1,5 +1,11 @@
 # Theatre of Blood: rig audit
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Pass: matthew-mbp-m4-raid-b1-rig-tob, closer, 2026-10-03. Documents only.
 
 The per-room joins are in `sources/rig/<room>.tsv`, and each has a `.md` with the worker's findings and the closer's strikes. The rig catalog is `out/osrs239_anims/framemap_seqs.csv` and `npc_rigs.csv`, read with the loaders in `tools/gen_npc_combat.py`.

@@ -150,8 +150,11 @@ def pack_ids(namespace):
 def carrier_set():
     """varp name -> [(varbit, startbit, endbit)], from the cache's own records."""
     carriers = collections.defaultdict(list)
-    for name, kv, _ in blocks(os.path.join(TREE, "configs", "osrs243", "all.varbit"),
-                              full_key=True):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import home_blocks  # noqa: E402  (tools/home_blocks.py)
+    every = [b for rel in home_blocks.listed(TREE, "osrs243", "varbit")
+             for b in blocks(os.path.join(TREE, rel), full_key=True)]
+    for name, kv, _ in every:
         base = kv.get("basevar")
         if base is None:
             continue

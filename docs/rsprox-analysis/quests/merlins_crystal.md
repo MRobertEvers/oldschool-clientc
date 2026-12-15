@@ -1,5 +1,11 @@
 # Merlin's Crystal — RSProx index 4433
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Recorded 2026-10-30, rev 241.1, world 369, one session end to end (4,820 ticks), recorder
 LoveTori (combat 39). It covers the start [498..513], every knight at stages 0, 1, 2/3 and
 4, Arhein [934..1003], four crate rides [1155], [1251], [1356], [4386], the Keep, Sir Mordred

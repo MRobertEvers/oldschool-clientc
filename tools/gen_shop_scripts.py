@@ -69,7 +69,6 @@ CATALOG = os.path.join(WIKI, "shop_catalog.csv")
 STOCK = os.path.join(WIKI, "shop_stock.csv")
 OWNERS = os.path.join(WIKI, "shop_owners.csv")
 INV_MAP = os.path.join(WIKI, "shop_inv_map.tsv")
-ALL_INV = os.path.join(CONTENT, "configs", "osrs243", "all.inv")
 SHOP_ROOT = os.path.join(CONTENT, "server", "scripts", "osrs243", "shop")
 SCAN_ROOT = os.path.join(CONTENT, "server", "scripts")
 
@@ -218,13 +217,13 @@ def load_inv_map() -> dict[str, dict]:
 def load_inv_sizes() -> dict[str, int]:
     sizes: dict[str, int] = {}
     name = None
-    with open(ALL_INV, encoding="utf-8") as f:
-        for line in config_text.filter_lines(f):
-            line = line.strip()
-            if line.startswith("[") and line.endswith("]"):
-                name = line[1:-1]
-            elif line.startswith("size=") and name:
-                sizes[name] = int(line[5:])
+    # every inv record osrs243's list names (its homes, docs/ORGANIZE.md)
+    for line in config_text.revision_text(CONTENT, "osrs243", "inv").splitlines():
+        line = line.split("//", 1)[0].strip()
+        if line.startswith("[") and line.endswith("]"):
+            name = line[1:-1]
+        elif line.startswith("size=") and name:
+            sizes[name] = int(line[5:])
     return sizes
 
 

@@ -61,8 +61,11 @@ def cmd_defaults(content):
                     spawned[m.group(1)] += 1
             elif f.endswith(".npc"):
                 own.update(npc_blocks(text))
-    gen = npc_blocks(open(os.path.join(SCRIPTS, "osrs243", "_explicit", "configs", "server_fields.generated.npc"),
-                          errors="replace").read())
+    # The generated layer is folded into the homes (docs/ORGANIZE.md): every npc
+    # record osrs243's list names, whole.
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+    import home_blocks  # noqa: E402  (tools/home_blocks.py)
+    gen = npc_blocks(home_blocks.revision_text(os.path.dirname(CONFIGS), "osrs243", "npc"))
     known = set(gen) | set(own)
     # A type spawned through a variable (npc_add($at, $type, ..)) is named somewhere else
     # in the content: a table, an enum, a constant, a comparison. Every npc name the

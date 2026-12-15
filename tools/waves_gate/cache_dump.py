@@ -10,7 +10,7 @@ Follows tools/toa_cache_dump.py (one file per kind, the cache's own symbol and
 the whole decoded record), with three changes the waves loop needs:
 
   * every record carries the file and line it was quoted from
-    (`configs/osrs243/all.npc:210806`), and each dump line is stable, so a spec row can
+    (`<home file>:<line>`), and each dump line is stable, so a spec row can
     cite `sources/cache_npc.txt:<line>`;
   * selection is by four rules, each stated in LEDGER_cache.md and recorded per
     record as `why=`: by name, by binding (a record of an already selected
@@ -100,22 +100,23 @@ def compack(content, kind):
 
 
 def records(content, kind):
-    """symbol -> (header line number, [(line number, text), ...])."""
-    p = content / "configs" / "osrs243" / f"all.{kind}"
+    """symbol -> (header line number, [(line number, text), ...], file): every
+    `kind` record osrs243's list names (each whole in its home,
+    docs/ORGANIZE.md), cited by its home file and line."""
+    import home_blocks  # noqa: E402  (tools/home_blocks.py, on the path above)
     out = {}
-    if not p.exists():
-        return out
-    cur, start, buf = None, 0, []
-    for n, line in config_lines(p):
-        m = re.match(r"^\[([^\]]+)\]\s*$", line)
-        if m:
-            if cur is not None:
-                out[cur] = (start, buf)
-            cur, start, buf = m.group(1), n, []
-        elif cur is not None and line.strip() and not line.startswith("//"):
-            buf.append((n, line))
-    if cur is not None:
-        out[cur] = (start, buf)
+    for rel in home_blocks.listed(str(content), "osrs243", kind):
+        cur, start, buf = None, 0, []
+        for n, line in config_lines(content / rel):
+            m = re.match(r"^\[([^\]]+)\]\s*$", line)
+            if m:
+                if cur is not None:
+                    out[cur] = (start, buf, rel)
+                cur, start, buf = m.group(1), n, []
+            elif cur is not None and line.strip() and not line.startswith("//"):
+                buf.append((n, line))
+        if cur is not None:
+            out[cur] = (start, buf, rel)
     return out
 
 
@@ -261,7 +262,10 @@ def struct_params(fl):
 
 def param_types(content):
     out, cur = {}, None
-    for _, line in config_lines(content / "configs" / "osrs243" / "all.param"):
+    import home_blocks  # noqa: E402  (tools/home_blocks.py, on the path above)
+    lines = [(0, l) for rel in home_blocks.listed(str(content), "osrs243", "param")
+             for _, l in config_lines(content / rel)]
+    for _, line in lines:
         m = re.match(r"^\[([^\]]+)\]", line)
         if m:
             cur = m.group(1)
@@ -689,7 +693,7 @@ def run(game_name, content, out, index_path):
         for i in sorted(S.sel[kind]):
             sym = ids[kind].get(i, f"{kind}_{i}")
             rec = recs[kind].get(sym)
-            src = f"configs/osrs243/all.{kind}:{rec[0]}" if rec else "(no record body)"
+            src = f"{rec[2]}:{rec[0]}" if rec else "(no record body)"
             head = len(lines) + 1
             lines.append(f"[{i}] {sym}    ({src})")
             lines.append(f"  why= {why_text(kind, i)}")

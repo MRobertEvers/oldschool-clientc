@@ -1,5 +1,11 @@
 # The Forsaken Tower — RSProx index 4424
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Rev 241.1, world 369, recorded 2026-10-29. The whole quest end to end: Lady Vulcana
 [258], Undor and Ignisia [353..422], the tower [570..1331], the hand-in [1352..1366],
 the completion [1487..1522], then the reward page into Kharedst's Memoirs [1541..1557].

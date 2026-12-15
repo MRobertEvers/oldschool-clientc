@@ -237,7 +237,7 @@ class Db(unittest.TestCase):
         self.rows = config_text.parse_dbrows(DBROW, self.tables)
         self.tmp = tempfile.TemporaryDirectory()
         root = self.tmp.name
-        os.makedirs(os.path.join(root, "configs"))
+        os.makedirs(os.path.join(root, "configs", "osrs243"))
         os.makedirs(os.path.join(root, "pack", "osrs243"))
         with open(os.path.join(root, "meta.ini"), "w") as f:
             f.write("[cache]\nrev_name = osrs243\n")
@@ -328,7 +328,7 @@ class Params(unittest.TestCase):
 
     def test_param_values_by_declared_type(self):
         with tempfile.TemporaryDirectory() as root:
-            os.makedirs(os.path.join(root, "configs"))
+            os.makedirs(os.path.join(root, "configs", "osrs243"))
             os.makedirs(os.path.join(root, "pack", "osrs243"))
             with open(os.path.join(root, "meta.ini"), "w") as f:
                 f.write("[cache]\nrev_name = osrs243\n")

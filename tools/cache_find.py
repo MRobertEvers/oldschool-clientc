@@ -27,22 +27,23 @@ you search by.
     tools/cache_find.py loc Sarcophagus
 """
 import os
+import re
 import sys
 
 import config_text
 
-CONTENT = "OSRS-Content/osrs-content/configs"
+CONTENT = "OSRS-Content/osrs-content"
 KINDS = ("npc", "obj", "loc", "seq", "spotanim", "inv", "enum", "struct",
          "varp", "varbit", "dbtable", "param")
 
 
 def search(kind, needle, exact=False):
-    path = os.path.join(CONTENT, "osrs243", "all.%s" % kind)
-    if not os.path.exists(path):
+    # every `kind` record osrs243's list names (its homes, docs/ORGANIZE.md)
+    if not os.path.exists(os.path.join(CONTENT, "pack", "osrs243", "%s.packsources" % kind)):
         return None
-    text = config_text.read_text(path, encoding="utf-8", errors="replace")
+    text = config_text.revision_text(CONTENT, "osrs243", kind)
     hits = []
-    for block in text.split("\n\n"):
+    for block in re.split(r"^(?=\[)", text, flags=re.M):
         lines = block.split("\n")
         if not lines or not lines[0].startswith("["):
             continue
@@ -69,7 +70,7 @@ def main():
         hits = search(k, needle)
         if hits is None:
             if kind != "all":
-                print("cache_find: no configs/osrs243/all.%s in this content tree" % k,
+                print("cache_find: no pack/osrs243/%s.packsources in this content tree" % k,
                       file=sys.stderr)
                 return 1
             continue

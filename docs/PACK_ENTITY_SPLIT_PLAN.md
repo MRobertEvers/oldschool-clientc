@@ -1,5 +1,11 @@
 # Two pack files per namespace, entity-level routing — the plan, and what it did
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 > **This was a plan; it is now a record.** Written 2026-08-01, built 2026-08-01/02.
 > Steps 1, 2 and 3 of §4 shipped in that order.
 > `pack/<ns>.client` and `pack/<ns>.server` exist for five namespaces, seeded

@@ -25,6 +25,7 @@ import name_ids
 from check_construction_catalog import (
     CONSTRUCTION_STAT_ID,
     CatalogError,
+    parse_blocks,
     read_blocks,
     read_compack,
     read_db,
@@ -314,7 +315,7 @@ def generate(
     row_id_to_name, row_name_to_id = read_compack(configs / "osrs243/all.dbrow.compack")
     obj_id_to_name, obj_name_to_id = read_compack(configs / "osrs243/all.obj.compack")
     loc_id_to_name, _ = read_compack(configs / "osrs243/all.loc.compack")
-    loc_by_name = {block.name: block for block in read_blocks(configs / "osrs243/all.loc")}
+    loc_by_name = {block.name: block for block in parse_blocks(config_text.revision_text(content, "osrs243", "loc"))}
     wiki_snapshot, wiki_by_item_id = load_wiki_snapshot(wiki_snapshot_path)
     reconciliations = load_reconciliations(reconciliations_path)
     wiki_by_title = wiki_title_index(wiki_snapshot)

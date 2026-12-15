@@ -1,5 +1,11 @@
 # The Lost Tribe from RSProx index 4454
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 **Recordings.**
 - RSProx index 4454 (rev 241, w495, 2026-11-02, "The Lost Tribe") is the whole quest, start to scroll, in 3,971 ticks.
 - Index 3165 (rev 232) walks the maze and reads the south marker.

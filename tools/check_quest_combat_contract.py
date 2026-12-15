@@ -323,7 +323,6 @@ PLAYER_HIT_FUNNEL = CONTENT / "osrs243/skill_combat/scripts/player/player_hit_np
 COMBAT_PARAM = CONTENT / "osrs243/skill_combat/configs/combat.param"
 SPELL_CONSTANTS = CONTENT / "osrs243/skill_combat/configs/magic/spells.constant"
 PLAYER_MAGIC = CONTENT / "osrs243/skill_combat/scripts/player/player_magic.rs2"
-SPAWN_GENERATOR = ROOT / "tools/gen_spawns.py"
 MOCK_HEADER = ROOT / "src/torirsserver/torirs_server.h"
 MOCK_WORLD = ROOT / "src/torirsserver/torirs_server_world.c"
 # The self-test was split out of the world; its assertions are still part of
@@ -371,6 +370,46 @@ def _load_var_names() -> dict[str, str]:
         if m:
             names[m.group(1)] = name
     return names
+
+
+# The generated layers are gone since `cachepack organize` (docs/ORGANIZE.md):
+# their records are authored whole in their homes. A check that read the combat
+# stats layer reads osrs243's npc records (the files its list names); the
+# animation layer's checks asked that it duplicate no authored block, which no
+# layer can any more (one home per record), so it reads as empty.
+_GONE_LAYERS = {
+    "combat_stats.generated.npc": "npc",
+    "npc_anims.generated.npc": None,
+    "server_fields.generated.npc": "npc",
+}
+_TREE = ROOT / "OSRS-Content/osrs-content"
+
+
+def _config(path: Path, **_) -> str:
+    """A config file's text as config_text.read_text gives it, `server_param=`
+    read as `param=` (the record's param, docs/ORGANIZE.md part 4). The gone
+    export `configs/osrs243/all.<type>` reads as osrs243's <type> records."""
+    path = Path(path)
+    if path.name in _GONE_LAYERS and not path.exists():
+        kind = _GONE_LAYERS[path.name]
+        return config_text.revision_text(_TREE, "osrs243", kind) if kind else ""
+    gone_export = re.fullmatch(r"all\.([a-z]+)", path.name)
+    if gone_export and path.parent.name == "osrs243" and not path.exists():
+        return config_text.revision_text(_TREE, "osrs243", gone_export.group(1))
+    return re.sub(r"^server_param=", "param=", config_text.read_text(path), flags=re.M)
+
+
+def _blocks_stating(text: str, names: tuple[str, ...], line: str) -> int:
+    """How many of the named blocks of a records file state `line`: a home file
+    holds its area's other records too (docs/ORGANIZE.md), so a count over the
+    whole file counts theirs."""
+    count = 0
+    for block in re.split(r"^(?=\[)", text, flags=re.M):
+        head = block.split("\n", 1)[0].strip()
+        if head[1:-1] in names and head.endswith("]") and \
+                any(l.strip().split(" //")[0].strip() == line for l in block.splitlines()):
+            count += 1
+    return count
 
 
 VAR_NAMES = _load_var_names()
@@ -720,15 +759,15 @@ def check_delrith() -> None:
     require("~p_choice4(" not in script, "Delrith: fixed whole-chant menu restored")
     require("Zaree" not in script, "Delrith: non-incantation word restored")
 
-    npc = config_text.read_text(DELRITH_NPC)
+    npc = _config(DELRITH_NPC)
     require_text(
         npc,
         ("[delrith]", "hitpoints=7", "param=attackrate,6", "param=damagetype,2", "[delrith_weakened]"),
         "Delrith NPC config",
     )
-    require(npc.count("param=death_drop,null") == 2, "Delrith NPC config: both forms must have null drops")
+    require(_blocks_stating(npc, ("delrith", "delrith_weakened"), "param=death_drop,null") == 2, "Delrith NPC config: both forms must have null drops")
 
-    varp = config_text.read_text(DELRITH_VARP)
+    varp = _config(DELRITH_VARP)
     require_text(
         varp,
         (
@@ -857,7 +896,7 @@ def check_witches_experiment() -> None:
     require("npc_add(^ball_experiment_spawn_coord, shapeshifterwolf" not in script,
             "Witch's experiment: wolf must transform, not respawn")
 
-    npc = config_text.read_text(WITCH_NPC)
+    npc = _config(WITCH_NPC)
     for form, hp, attack, defence, strength, damage_type in (
         ("shapeshifterglob", 21, 18, 19, 10, 2),
         ("shapeshifterspider", 31, 28, 29, 20, 2),
@@ -877,9 +916,9 @@ def check_witches_experiment() -> None:
             ),
             f"Witch's experiment NPC {form}",
         )
-    require(npc.count("param=death_drop,null") == 4,
+    require(_blocks_stating(npc, ("shapeshifterglob", "shapeshifterspider", "shapeshifterbear", "shapeshifterwolf"), "param=death_drop,null") == 4,
             "Witch's experiment: all four forms must suppress ordinary drops")
-    require_text(config_text.read_text(WITCH_VARP), ("[varp_torirs_ball_shed_unlocked]", "scope=temp"),
+    require_text(_config(WITCH_VARP), ("[varp_torirs_ball_shed_unlocked]", "scope=temp"),
                  "Witch's House shed lock state")
 
 
@@ -942,7 +981,7 @@ def check_fight_arena() -> None:
     require_text(encounter, ("[oploc1,fightarena_door2_escape]", "[oploc2,fightarena_door2_escape]"),
                  "Fight Arena escape door")
 
-    npc = config_text.read_text(ARENA_NPC)
+    npc = _config(ARENA_NPC)
     for name, hp, attack, strength, defence, rate, style in (
         ("arena_ogre", 60, 54, 53, 53, 6, 2),
         ("arena_scorpion", 40, 40, 39, 34, 4, 0),
@@ -983,15 +1022,8 @@ def check_fight_arena() -> None:
     for actor in ("arena_ogre", "arena_scorpion", "arena_bouncer", "general_khazard ", "arena_guard"):
         require(actor not in curated_rows and actor not in world_spawn.split("==== NPC ====")[-1],
                 f"Fight Arena: public spawn restored for {actor.strip()}")
-    require_text(
-        SPAWN_GENERATOR.read_text(),
-        ("NPC_SPAWN_EXCLUSIONS",
-         '("arena_scorpion", 2608, 3159, 0)',
-         '("arena_bouncer", 2608, 3162, 0)',
-         '("arena_ogre", 2608, 3165, 0)',
-         '("arena_guard1", 2584, 3141, 0)'),
-        "Fight Arena spawn regeneration",
-    )
+    # (tools/gen_spawns.py, which kept these out of a regenerated world roster,
+    # is retired: the roster is authored, and the spawn files are checked above.)
 
     lady = ARENA_LADY.read_text()
     require_text(
@@ -1033,7 +1065,7 @@ def check_hazeel_cult() -> None:
     require("obj_add(npc_coord, carnillean_armour" not in alomone,
             "Hazeel Cult: pre-2023 Alomone armour drop restored")
 
-    npc = config_text.read_text(HAZEEL_NPC)
+    npc = _config(HAZEEL_NPC)
     require_text(
         npc,
         (
@@ -1134,7 +1166,7 @@ def check_grand_tree() -> None:
     require("@black_demon_drop_table" not in demon,
             "The Grand Tree: generic Black demon loot restored")
 
-    npc = config_text.read_text(GRAND_NPC)
+    npc = _config(GRAND_NPC)
     require_text(
         npc,
         (
@@ -1156,7 +1188,7 @@ def check_grand_tree() -> None:
         ),
         "The Grand Tree NPC overlays",
     )
-    require(npc.count("param=death_drop,null") == 2,
+    require(_blocks_stating(npc, ("grandtree_blackdemon", "grandtree_foreman"), "param=death_drop,null") == 2,
             "The Grand Tree: both custom death handlers must suppress automatic drops")
 
     foreman = GRAND_FOREMAN.read_text()
@@ -1188,7 +1220,7 @@ def check_grand_tree() -> None:
         ),
         "The Grand Tree TUZO gate",
     )
-    require_text(config_text.read_text(GRAND_VARP), ("[varp_torirs_grandtree_tuzo_mask]", "scope=temp"),
+    require_text(_config(GRAND_VARP), ("[varp_torirs_grandtree_tuzo_mask]", "scope=temp"),
                  "The Grand Tree TUZO state")
 
     require_text(
@@ -1214,7 +1246,7 @@ def check_grand_tree() -> None:
     )
 
     require_text(
-        config_text.read_text(COMBAT_PARAM),
+        _config(COMBAT_PARAM),
         ("[elemental_weakness]", "[elemental_weakness_percent]"),
         "elemental weakness params",
     )
@@ -1288,7 +1320,7 @@ def check_underground_pass() -> None:
         require(actor not in static_actors,
                 f"Underground Pass: public static spawn restored for {actor}")
 
-    npc = config_text.read_text(UPASS_NPC)
+    npc = _config(UPASS_NPC)
     for actor, hp, attack, strength, defence, damage_type, attack_rate in (
         ("upass_paladin1", 57, 54, 54, 54, 1, 5),
         ("upass_paladin2", 57, 54, 54, 54, 1, 5),
@@ -1416,7 +1448,7 @@ def check_underground_pass() -> None:
 
 
 def check_observatory_quest() -> None:
-    npc = config_text.read_text(OBS_NPC)
+    npc = _config(OBS_NPC)
     require_text(
         npc,
         (
@@ -1587,7 +1619,7 @@ def check_tourist_trap() -> None:
     require("gosub(npc_death)" not in captain,
             "The Tourist Trap: obsolete double NPC-death dispatch restored")
 
-    npc = config_text.read_text(TOURIST_NPC)
+    npc = _config(TOURIST_NPC)
     require_text(
         npc,
         (
@@ -1602,7 +1634,7 @@ def check_tourist_trap() -> None:
         "The Tourist Trap captain NPC",
     )
     require_text(
-        config_text.read_text(TOURIST_VARP),
+        _config(TOURIST_VARP),
         ("[varp_torirs_desertrescue_captain_duel]", "scope=temp"),
         "The Tourist Trap duel state",
     )
@@ -1636,7 +1668,7 @@ def check_tourist_trap() -> None:
 
 
 def check_watchtower() -> None:
-    npc = config_text.read_text(WATCH_NPC)
+    npc = _config(WATCH_NPC)
     require_text(
         npc,
         (
@@ -1706,7 +1738,7 @@ def check_watchtower() -> None:
 
 
 def check_legends_quest() -> None:
-    npc = config_text.read_text(LEGENDS_NPC)
+    npc = _config(LEGENDS_NPC)
     require_text(
         npc,
         (
@@ -1838,7 +1870,7 @@ def check_legends_quest() -> None:
         "Legends' Quest deep sacred-water source",
     )
 
-    vars_text = config_text.read_text(LEGENDS_VARS)
+    vars_text = _config(LEGENDS_VARS)
     for spot in range(1, 7):
         require_text(vars_text, (f"[yommi_spot{spot}]", "type=player_uid"),
                      f"Legends' Quest Yommi plot {spot}")
@@ -1867,14 +1899,14 @@ def check_legends_quest() -> None:
     )
 
     require_text(
-        config_text.read_text(LEGENDS_VARP),
+        _config(LEGENDS_VARP),
         ("[varp_torirs_legends_nezikchened_dagger_used]", "[varp_torirs_legends_nezikchened_holy_water]"),
         "Legends' Quest attempt state",
     )
 
 
 def check_big_chompy() -> None:
-    npc = config_text.read_text(CHOMPY_NPC)
+    npc = _config(CHOMPY_NPC)
     require_text(
         npc,
         (
@@ -1997,13 +2029,13 @@ def check_big_chompy() -> None:
                  ("[oplocu,swampbubbles]", "[oplocu,swampbubbles_swamp]",
                   "inv_add(inv, filled_ogre_bellow3, 1);"),
                  "Big Chompy Bird Hunting swamp gas")
-    require_text(config_text.read_text(CHOMPY_VARN),
+    require_text(_config(CHOMPY_VARN),
                  ("[chompy_baiter]", "type=player_uid", "[chompy_target_toad]", "type=npc_uid"),
                  "Big Chompy Bird Hunting actor state")
 
 
 def check_elemental_workshops() -> None:
-    npc = config_text.read_text(ELEM1_NPC)
+    npc = _config(ELEM1_NPC)
     require_text(
         npc,
         (
@@ -2125,7 +2157,7 @@ def check_elemental_workshops() -> None:
 
 
 def check_nature_spirit() -> None:
-    npc = config_text.read_text(NATURE_NPC)
+    npc = _config(NATURE_NPC)
     for ghast in ("ghast_invis", "ghast_vis"):
         block = npc.split(f"[{ghast}]", 1)[1]
         if ghast == "ghast_invis":
@@ -2247,7 +2279,7 @@ def check_nature_spirit() -> None:
 def check_priest_in_peril() -> None:
     """Priest in Peril as RSProx index 4459 (rev 241, 2026-11-02) recorded it:
     docs/rsprox-analysis/quests/priest_in_peril.md."""
-    npc = config_text.read_text(PIP_NPC)
+    npc = _config(PIP_NPC)
     guardian_block = npc.split("[priestperilguarddog]", 1)[1].split(
         "[priestperilevilmonk1]", 1
     )[0]
@@ -2316,8 +2348,6 @@ def check_priest_in_peril() -> None:
     )
     require("obj_add" not in guardian,
             "Priest in Peril: Temple Guardian must not drop loot")
-    require("priestperilguarddog" in SPAWN_GENERATOR.read_text(),
-            "Priest in Peril: spawn generator must exclude the dump's Guardian")
     require("priestperilguarddog" not in PIP_WORLD_SPAWN.read_text(),
             "Priest in Peril: the dump's Guardian remained in generated world spawns")
     require("priestperilguarddog                           3405  9902 0" in PIP_QUEST_SPAWN.read_text(),
@@ -2581,9 +2611,6 @@ def check_regicide() -> None:
          "npc_type = regicide_tyras_guard", "$xp_damage = scale(105, 100, $prepared);"),
         "Regicide Tyras guard XP modifier",
     )
-    generator = SPAWN_GENERATOR.read_text()
-    require(generator.count('(\"regicide_old_camp_guard\",') == 3,
-            "Regicide: spawn generator must exclude all three public old-camp guards")
     king = REG_KING.read_text()
     require_text(
         king,
@@ -2651,10 +2678,6 @@ def check_tai_bwo_wannai_trio() -> None:
     )
     require(tamayu.count("npc_setowner;") >= 4,
             "Tai Bwo Wannai Trio: every hunt actor must be owner-private")
-    spawn_generator = SPAWN_GENERATOR.read_text()
-    for actor in ("tbwt_tamayu_hunter", "tbwt_tamayu_final_hunter", "tbwt_beast_cutscene"):
-        require(f'(\"{actor}\",' in spawn_generator,
-                f"Tai Bwo Wannai Trio: spawn generator must exclude {actor}")
 
     jogre = TBWT_JOGRE.read_text()
     require_text(
@@ -2679,7 +2702,7 @@ def check_tai_bwo_wannai_trio() -> None:
                  ("if ($ore1 = tbwt_jogre_bones)", "@tbwt_jogre_bones_superheat;"),
                  "Tai Bwo Wannai Trio Superheat hook")
 
-    grind = config_text.read_text(TBWT_GRIND)
+    grind = _config(TBWT_GRIND)
     for source, product in (
         ("tbwt_raw_karambwan", "tbwt_raw_karambwan_paste"),
         ("tbwt_poorly_cooked_karambwan", "tbwt_poisonous_karambwan_paste"),
@@ -2705,7 +2728,7 @@ def check_tai_bwo_wannai_trio() -> None:
         "Tai Bwo Wannai Trio Karambwan cooking",
     )
     require_text(
-        config_text.read_text(TBWT_COOKING_ROWS),
+        _config(TBWT_COOKING_ROWS),
         ("data=uncooked,tbwt_raw_karambwanji", "data=cooked,tbwt_cooked_karambwanji",
          "data=experience,100", "data=uncooked,tbwt_raw_karambwan", "data=burnt,tbwt_burnt_karambwan"),
         "Tai Bwo Wannai Trio cooking discovery rows",
@@ -2742,15 +2765,15 @@ def check_tai_bwo_wannai_trio() -> None:
                  ('"tamayus_spear_stall__1": []', '"tiadeches_karambwan_stall": []',
                   "QUEST_GATED_OWNER_OVERRIDES.get(shop_key, override.get(\"owners\", discovered_owners))"),
                  "Tai Bwo Wannai Trio durable shop generation gate")
-    require_text(config_text.read_text(TBWT_TAMAYU_STOCK),
+    require_text(_config(TBWT_TAMAYU_STOCK),
                  ("stock1=tbwt_bronze_spear_kp,10,10", "stock6=tbwt_rune_spear_kp,0,100",
                   "stock7=tbwt_cleaning_cloth,10,5"),
                  "Tai Bwo Wannai Trio Tamayu stock")
-    require_text(config_text.read_text(TBWT_TIADECHE_STOCK),
+    require_text(_config(TBWT_TIADECHE_STOCK),
                  ("stock1=tbwt_raw_karambwan,10,10", "stock2=tbwt_raw_karambwanji,50,10",
                   "stock3=tbwt_karambwan_vessel,2,100"),
                  "Tai Bwo Wannai Trio Tiadeche stock")
-    require_text(config_text.read_text(TBWT_NPC),
+    require_text(_config(TBWT_NPC),
                  ("[tbwt_tamayu_multinpc_house]", "multinpc7=tbwt_tamayu_final"),
                  "Tai Bwo Wannai Trio returned Tamayu form")
 
@@ -2761,7 +2784,7 @@ def check_tai_bwo_wannai_trio() -> None:
     require_text(PLAYER_HIT_FUNNEL.read_text(),
                  ("npc_type = tbwt_beast & ~tbwt_is_kp_spear", "$prepared = 0;"),
                  "Tai Bwo Wannai Trio Shaikahan direct-damage immunity")
-    require_text(config_text.read_text(TBWT_COMBAT_NPC),
+    require_text(_config(TBWT_COMBAT_NPC),
                  ("[tbwt_beast]", "hitpoints=100", "attack=80", "strength=80", "defence=25",
                   "param=attackrate,4", "param=damagetype,1", "param=death_drop,tbwt_beast_bones"),
                  "Tai Bwo Wannai Trio Shaikahan combat row")
@@ -2864,7 +2887,7 @@ def check_troll_stronghold() -> None:
         "Troll Stronghold Twig/Berry key and drop contract",
     )
 
-    overlay = config_text.read_text(TROLL_NPC)
+    overlay = _config(TROLL_NPC)
     require_text(
         overlay,
         (
@@ -2878,7 +2901,7 @@ def check_troll_stronghold() -> None:
         "Troll Stronghold NPC overlays",
     )
     require_text(
-        config_text.read_text(TBWT_COMBAT_NPC),
+        _config(TBWT_COMBAT_NPC),
         (
             "[troll_champion]", "hitpoints=120", "attack=60", "strength=120", "defence=50",
             "param=attackrate,8", "[troll_general]", "hitpoints=140",
@@ -2890,10 +2913,10 @@ def check_troll_stronghold() -> None:
     )
     # x1.0 for every npc that is not boosted is a statement on each npc now
     # (server_fields.generated.npc), not the param's default, which is absent.
-    require_text(config_text.read_text(COMBAT_PARAM),
+    require_text(_config(COMBAT_PARAM),
                  ("[combat_xp_multiplier]", "default=0"),
                  "Troll Stronghold combat-XP parameter")
-    require_text(config_text.read_text(
+    require_text(_config(
                      CONTENT / "osrs243/_explicit/configs/server_fields.generated.npc"),
                  ("param=combat_xp_multiplier,1000",),
                  "every unboosted npc states combat_xp_multiplier=1000")
@@ -2901,12 +2924,6 @@ def check_troll_stronghold() -> None:
                  ("scale(npc_param(combat_xp_multiplier), 1000, multiply($damage, 10))",),
                  "Troll Stronghold combat-XP multiplier application")
 
-    generator = SPAWN_GENERATOR.read_text()
-    for actor, x, z in (("troll_champion", 2911, 3612),
-                        ("troll_godric", 2827, 10077),
-                        ("troll_eadgar", 2829, 10083)):
-        require(f'(\"{actor}\", {x}, {z}, 0)' in generator,
-                f"Troll Stronghold: spawn generator must exclude {actor}")
     require("troll_champion" not in TROLL_DAD_SPAWN.read_text(),
             "Troll Stronghold: Dad must not have a public static spawn")
     prison_spawns = TROLL_PRISON_SPAWN.read_text()
@@ -2986,7 +3003,7 @@ def check_shades_of_mortton() -> None:
         ),
         "Shades of Mort'ton pyre, XP and private reward contract",
     )
-    pyre_config = config_text.read_text(MORTTON_PYRE_CONFIG)
+    pyre_config = _config(MORTTON_PYRE_CONFIG)
     for section, level, fire_xp, doses in (
         ("pyre_logs", 5, 505, 2), ("pyre_oak_logs", 20, 700, 2),
         ("pyre_willow_logs", 35, 1000, 3), ("pyre_teak_logs", 40, 1200, 3),
@@ -3002,7 +3019,7 @@ def check_shades_of_mortton() -> None:
                       f"param=pyre_required_doses,{doses}"),
                      f"Shades of Mort'ton {section} pyre row")
 
-    shade_config = config_text.read_text(MORTTON_SHADE_CONFIG)
+    shade_config = _config(MORTTON_SHADE_CONFIG)
     for section, low, high, low_key, high_key in (
         ("loar_shades", 200, 300, 0, 790),
         ("phrin_shades", 400, 500, 125, 665),
@@ -3055,7 +3072,7 @@ def check_shades_of_mortton() -> None:
         ),
         "Shades of Mort'ton Dampe and wearable coffin contract",
     )
-    require_text(config_text.read_text(MORTTON_COFFIN_CONFIG),
+    require_text(_config(MORTTON_COFFIN_CONFIG),
                  ("[mortton_coffin_storage]", "size=28"),
                  "Shades of Mort'ton private coffin storage")
 
@@ -3074,7 +3091,7 @@ def check_shades_of_mortton() -> None:
 
 
 def check_fremennik_trials() -> None:
-    npc = config_text.read_text(VIKING_NPC)
+    npc = _config(VIKING_NPC)
     for form, hp, attack, strength, defence, speed in (
         ("viking_enemy1", 30, 20, 20, 20, 4),
         ("viking_enemy2", 50, 40, 40, 40, 4),
@@ -3114,7 +3131,7 @@ def check_fremennik_trials() -> None:
         "The Fremennik Trials encounter constants",
     )
     require_text(
-        config_text.read_text(VIKING_VARP),
+        _config(VIKING_VARP),
         ("[varp_torirs_viking_draugen_spot]", "[varp_torirs_viking_draugen_active]",
          "[varp_torirs_viking_koschei_active]", "[varp_torirs_viking_koschei_phase]"),
         "The Fremennik Trials private encounter state",
@@ -3209,7 +3226,7 @@ def check_fremennik_trials() -> None:
                   "Crumble Undead has no effect on the Draugen."),
                  "The Fremennik Trials Draugen spell exception")
 
-    generated = config_text.read_text(VIKING_GENERATED_ANIMS)
+    generated = _config(VIKING_GENERATED_ANIMS)
     for actor in ("viking_enemy1", "viking_enemy2", "viking_enemy3", "viking_enemy4",
                   "viking_draugen", "viking_draugen_safe"):
         require(f"[{actor}]" not in generated,
@@ -3239,7 +3256,7 @@ def check_horror_from_the_deep() -> None:
         "Horror from the Deep route and item consumption",
     )
 
-    npc = config_text.read_text(HORROR_NPC)
+    npc = _config(HORROR_NPC)
     junior_forms = (
         "horror_dagannoth_jr1", "horror_dagannoth_jr2",
         "horror_dagannoth_jr3", "horror_dagannoth_jr4",
@@ -3289,7 +3306,7 @@ def check_horror_from_the_deep() -> None:
         "Horror from the Deep encounter constants",
     )
     require_text(
-        config_text.read_text(HORROR_VARP),
+        _config(HORROR_VARP),
         ("[varp_torirs_horror_boss_active]", "[varp_torirs_horror_magic_element]", "[varp_torirs_horror_reward_book]",
          "scope=temp", "scope=perm"),
         "Horror from the Deep private encounter and reward state",
@@ -3363,7 +3380,7 @@ def check_horror_from_the_deep() -> None:
     require_text(PLAYER_LOGOUT.read_text(), ("~horror_on_logout;",),
                  "Horror from the Deep logout cleanup hook")
 
-    generated = config_text.read_text(HORROR_GENERATED_ANIMS)
+    generated = _config(HORROR_GENERATED_ANIMS)
     for actor in junior_forms + mother_forms:
         require(f"[{actor}]" not in generated,
                 f"Horror from the Deep: authored {actor} must not be duplicated by generated animation config")
@@ -3391,7 +3408,7 @@ def check_monkey_madness_i() -> None:
         "Monkey Madness I disguise, alliance and sigil induction",
     )
 
-    npc = config_text.read_text(MM1_NPC)
+    npc = _config(MM1_NPC)
     require_text(
         npc,
         ("[mm_demon]", "hitpoints=170", "attack=170", "strength=170",
@@ -3406,7 +3423,7 @@ def check_monkey_madness_i() -> None:
         "Monkey Madness I Jungle Demon exact combat row",
     )
     require_text(
-        config_text.read_text(MM1_VARP),
+        _config(MM1_VARP),
         ("[varp_torirs_mm_demon_active]", "protect=no", "transmit=no", "scope=temp"),
         "Monkey Madness I private encounter state",
     )
@@ -3471,7 +3488,7 @@ def check_monkey_madness_i() -> None:
                  "Monkey Madness I death cleanup hook")
     require_text(PLAYER_LOGOUT.read_text(), ("~mm_demon_on_logout;",),
                  "Monkey Madness I logout cleanup hook")
-    require("[mm_demon]" not in config_text.read_text(MM1_GENERATED_ANIMS),
+    require("[mm_demon]" not in _config(MM1_GENERATED_ANIMS),
             "Monkey Madness I: authored Jungle Demon must not be duplicated by generated animation config")
 
 
@@ -3504,7 +3521,7 @@ def check_haunted_mine() -> None:
          "^hmq_crystalroom_min", "^hmq_crystalroom_max"),
         "Haunted Mine encounter coordinates and calibrated race",
     )
-    npc = config_text.read_text(HMQ_NPC)
+    npc = _config(HMQ_NPC)
     require_text(
         npc,
         ("[hauntedmine_boss_ghost]", "hitpoints=100", "attack=70", "strength=70",
@@ -3517,7 +3534,7 @@ def check_haunted_mine() -> None:
         "Haunted Mine exact Treus Dayth combat row",
     )
     require_text(
-        config_text.read_text(HMQ_VARP),
+        _config(HMQ_VARP),
         ("[varp_torirs_hmq_dayth_active]", "[varp_torirs_hmq_dayth_crane_cd]", "protect=no",
          "transmit=no", "scope=temp"),
         "Haunted Mine private encounter state",
@@ -3558,7 +3575,7 @@ def check_haunted_mine() -> None:
                  "Haunted Mine logout cleanup hook")
     require_text(PLAYER_LOGIN.read_text(), ("~hmq_fungus_login;",),
                  "Haunted Mine fungus login monitor")
-    require("[hauntedmine_boss_ghost]" not in config_text.read_text(HMQ_GENERATED_ANIMS),
+    require("[hauntedmine_boss_ghost]" not in _config(HMQ_GENERATED_ANIMS),
             "Haunted Mine: authored Treus must not be duplicated by generated animation config")
 
 
@@ -3573,12 +3590,12 @@ def check_troll_romance() -> None:
          "^troll_love_arena_min", "^troll_love_arena_max"),
         "Troll Romance encounter constants",
     )
-    require("[trollromance_arrg_attackable]" in config_text.read_text(TROLLLOVE_NPC),
+    require("[trollromance_arrg_attackable]" in _config(TROLLLOVE_NPC),
             "Troll Romance: Arrg's combat row")
     # His reach, his hunt and his death clock (4456: no swing from 2 or 4 tiles; the duel
     # hands him the player on A+1; his "Arrg!" and the stage with the death animation).
     require_text(
-        config_text.read_text(TROLLLOVE_NPC),
+        _config(TROLLLOVE_NPC),
         ("param=attackrange,1", "huntmode=none", "death_delay=0", "param=attackrate,4"),
         "Troll Romance: Arrg's reach, hunt and death clock (4456 [2071..2266])",
     )
@@ -3588,7 +3605,7 @@ def check_troll_romance() -> None:
         "Troll Romance: Arrg's rock (4456 [2076], [2087]; the wiki's max)",
     )
     require_text(
-        config_text.read_text(TROLLLOVE_VARP),
+        _config(TROLLLOVE_VARP),
         ("[varp_torirs_troll_love_arrg_active]", "[varp_torirs_troll_love_sled_riding]",
          "protect=no", "transmit=no", "scope=temp"),
         "Troll Romance private session state",
@@ -3668,7 +3685,7 @@ def check_troll_romance() -> None:
                  "Troll Romance logout cleanup hook")
     require_text(PLAYER_LOGIN.read_text(), ("~trollromance_on_login;",),
                  "Troll Romance login sled monitor")
-    require("[trollromance_arrg_attackable]" not in config_text.read_text(TROLLLOVE_GENERATED_ANIMS),
+    require("[trollromance_arrg_attackable]" not in _config(TROLLLOVE_GENERATED_ANIMS),
             "Troll Romance: authored Arrg must not be duplicated by generated animation config")
 
 
@@ -3682,7 +3699,7 @@ def check_in_search_of_the_myreque() -> None:
         "In Search of the Myreque route constants",
     )
     require_text(
-        config_text.read_text(ROUTEQUEST_NPC),
+        _config(ROUTEQUEST_NPC),
         ("[skeleton_hellhound]", "hitpoints=55", "attack=70", "strength=110",
          "defence=100", "magic=1", "ranged=1", "param=attackrate,4",
          "param=damagetype,^crush_style", "param=stabdefence,0",
@@ -3691,10 +3708,10 @@ def check_in_search_of_the_myreque() -> None:
          "param=elemental_weakness_percent,35", "param=death_drop,null"),
         "In Search of the Myreque exact Skeleton Hellhound row",
     )
-    require("param=undead" not in config_text.read_text(ROUTEQUEST_NPC),
+    require("param=undead" not in _config(ROUTEQUEST_NPC),
             "In Search of the Myreque: Skeleton Hellhound must not be undead")
     require_text(
-        config_text.read_text(ROUTEQUEST_VARP),
+        _config(ROUTEQUEST_VARP),
         ("[varp_torirs_routequest_hound_active]", "[varp_torirs_routequest_hound_death]",
          "protect=no", "transmit=no", "scope=temp"),
         "In Search of the Myreque private encounter state",
@@ -3784,7 +3801,7 @@ def check_contact() -> None:
     with no block it fought on npc_default.npc's 10 hp and died in 7 ticks).
     Wiki Giant_Scarab_(Contact!) oldid 15328051; summons Locust_rider oldid
     15281959 / Scarab_Mage oldid 15281960 (the Contact! versions, ids 799-801)."""
-    npc = config_text.read_text(CONTACT_NPC)
+    npc = _config(CONTACT_NPC)
     boss = _npc_block(npc, "contact_scarab_boss")
     for line in ("hitpoints=130", "attack=169", "strength=190", "defence=169",
                  "ranged=190", "huntmode=aggressive", "param=attackrate,4",
@@ -3845,7 +3862,7 @@ def check_anothersliceofham() -> None:
     block they fought on npc_default.npc's 10 hp). Wiki H.A.M._Mage oldid
     15199436, H.A.M._Archer oldid 15199383, Sigmund oldid 15285834 (Another
     Slice of H.A.M. version, level 64)."""
-    npc = config_text.read_text(SLICE_NPC)
+    npc = _config(SLICE_NPC)
     for name, needles in (
         ("slice_ham_mage", ("hitpoints=35", "defence=30", "magic=30", "huntmode=aggressive",
                             "param=attackrate,10", "param=damagetype,^magic_style",
@@ -3892,7 +3909,7 @@ def check_ascent_of_arceuus() -> None:
     a tick). Wiki Tormented_Soul oldid 15329160 (ids 8512/8513), Trapped_Soul
     oldid 15215953 (id 8514). They do not hunt (RSProx 4426): the locs script
     sets opplayer2 on the player who woke them."""
-    npc = config_text.read_text(ASCENT_NPC)
+    npc = _config(ASCENT_NPC)
     for name, needles in (
         ("arcquest_ghost1", ("hitpoints=20", "attack=16", "strength=12", "defence=10",
                              "huntmode=none", "param=attackrate,4",
@@ -3928,7 +3945,7 @@ def check_dreammentor() -> None:
     oldid 15199540, The_Untouchable 15199541, The_Illusive 15199542, A_Doubt
     15199544, The_Inadequacy 15292423 (cache stat1..4 = attack/defence/
     strength/hitpoints agree page for page)."""
-    npc = config_text.read_text(DREAMMENTOR_NPC)
+    npc = _config(DREAMMENTOR_NPC)
     for name, needles in (
         ("dream_everlasting", ("hitpoints=230", "attack=187", "strength=231", "defence=120",
                                "huntmode=aggressive", "param=attackrate,6",
@@ -3977,7 +3994,7 @@ def check_swansong() -> None:
     npc_default.npc's 10 hp and the Queen died to one Fire Blast). Wiki
     Sea_Troll_Queen oldid 15215925, Sea_troll oldid 15329222 (Level 79, id
     4308); Swan_Song oldid 15359363 for the untimed ambush and the fixed Queen."""
-    npc = config_text.read_text(SWANSONG_NPC)
+    npc = _config(SWANSONG_NPC)
     queen = _npc_block(npc, "swan_seatroll_queen")
     for line in ("hitpoints=200", "attack=100", "strength=70", "defence=100", "magic=150",
                  "ranged=1", "huntmode=aggressive", "wanderrange=0",
@@ -4043,7 +4060,7 @@ def check_troubledtortugans() -> None:
     fight on npc_default.npc's 10 hp). Wiki Gryphon_(Troubled_Tortugans) oldid
     15200682, Shellbane_gryphon_(Troubled_Tortugans) oldid 15267129; the cache
     stat1..6 agree."""
-    npc = config_text.read_text(TT_NPC)
+    npc = _config(TT_NPC)
     gryphon = _npc_block(npc, "tt_conch_gryphon")
     for line in ("hitpoints=110", "attack=65", "strength=75", "defence=50", "magic=50",
                  "huntmode=aggressive", "param=attackrate,5", "param=damagetype,^crush_style",
@@ -4078,7 +4095,7 @@ def check_twilightspromise() -> None:
     Knight_of_Varlamore_(Twilight's_Promise) oldid 15200510, Cultist oldid 15326762,
     Twilight's_Promise oldid 15356498."""
     base = ROOT / "OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_twilightspromise"
-    npc = config_text.read_text(base / "configs/twilightspromise.npc")
+    npc = _config(base / "configs/twilightspromise.npc")
     for name, needles in (
         ("vmq2_knight_6_combat", ("hitpoints=100", "attack=70", "strength=70", "defence=40",
                                   "magic=20", "param=attackrate,5", "param=damagetype,^slash_style",
@@ -4140,7 +4157,7 @@ def check_meatandgreet() -> None:
     tick, as Contact!'s scarab and Swan Song's Queen did). Wiki Dire_Wolf_Alpha
     oldid 15208071, Dire_Wolf oldid 15208070 (Meat and Greet version, id 13813),
     Minotaur_(Meat_and_Greet) oldid 15200556, Meat_and_Greet oldid 15355341."""
-    npc = config_text.read_text(MAG_NPC)
+    npc = _config(MAG_NPC)
     for name, needles in (
         ("mag_direwolf", ("hitpoints=100", "attack=120", "strength=110", "defence=80",
                           "magic=40", "huntmode=aggressive", "forcemulti=yes",
@@ -4237,7 +4254,7 @@ def check_creature_of_fenkenstrain() -> None:
     require("fenk_mausoleum_key" not in generic_drop and "rag_experiment_bone" not in generic_drop,
             "Creature of Fenkenstrain: level-25 Experiments must not leak quest keys or deferred bones")
     require_text(
-        config_text.read_text(FENK_GENERATED_COMBAT),
+        _config(FENK_GENERATED_COMBAT),
         ("[fenk_experiment_1]", "hitpoints=40", "attack=40", "strength=50",
          "defence=50", "magic=1", "ranged=1", "respawnrate=8",
          "param=attackrate,4", "param=damagetype,0", "param=stabattack,0",
@@ -4307,7 +4324,7 @@ def check_roving_elves() -> None:
         ),
         "Roving Elves Glarial tomb and post-Waterfall route",
     )
-    generated = config_text.read_text(ROVING_GENERATED_COMBAT)
+    generated = _config(ROVING_GENERATED_COMBAT)
     moss_row = generated.split("[roving_mossgiant]", 1)[1].split("\n[", 1)[0]
     require_text(
         moss_row,
@@ -4429,7 +4446,7 @@ def check_ghosts_ahoy() -> None:
         "Ghosts Ahoy recorded stages, tiles and fares",
     )
     require_text(
-        config_text.read_text(AHOY_VARP),
+        _config(AHOY_VARP),
         (
             "[varp_torirs_ahoy_lobster_active]", "scope=temp",
             "[varp_torirs_ahoy_flag_top]", "[varp_torirs_ahoy_flag_bottom]", "[varp_torirs_ahoy_flag_skull]",
@@ -4439,7 +4456,7 @@ def check_ghosts_ahoy() -> None:
         "Ghosts Ahoy private persistent puzzle state",
     )
     require_text(
-        config_text.read_text(AHOY_NPC),
+        _config(AHOY_NPC),
         (
             "[giant_lobster]", "hitpoints=32", "attack=18", "strength=26",
             "defence=40", "magic=1", "ranged=1", "huntmode=aggressive",
@@ -4599,14 +4616,14 @@ def check_one_small_favour() -> None:
         "One Small Favour exact encounter constants",
     )
     require_text(
-        config_text.read_text(OSF_VARP),
+        _config(OSF_VARP),
         ("[varp_torirs_osf_gang_kills]", "[varp_torirs_osf_slagilith_active]", "scope=temp"),
         "One Small Favour owner and dwarf state",
     )
-    require(config_text.read_text(OSF_VARP).count("scope=temp") == 2,
+    require(_config(OSF_VARP).count("scope=temp") == 2,
             "One Small Favour: both encounter latches must reset on logout")
     require_text(
-        config_text.read_text(OSF_NPC),
+        _config(OSF_NPC),
         (
             "[slagilith]", "hitpoints=60", "attack=60", "strength=120",
             "defence=75", "magic=1", "ranged=1",
@@ -4664,7 +4681,7 @@ def check_one_small_favour() -> None:
          "favour_gangster_dwarf_3"),
         "One Small Favour cache-authored dwarf gang spawns",
     )
-    generated = config_text.read_text(OSF_GENERATED_NPC)
+    generated = _config(OSF_GENERATED_NPC)
     for npc, row in (
         ("favour_gangster_dwarf", ("hitpoints=40", "attack=40", "strength=40", "defence=35")),
         ("favour_gangster_dwarf_2", ("hitpoints=25", "attack=80", "strength=30", "defence=25")),
@@ -5066,14 +5083,14 @@ def quest_progress_varp_sweep() -> tuple[list[tuple], int]:
     """(misses, vars checked): each quest's progress varp must transmit and persist."""
     basevar: dict[str, str] = {}
     current = None
-    for raw in config_text.read_text(ALL_VARBIT, errors="replace").splitlines():
+    for raw in _config(ALL_VARBIT, errors="replace").splitlines():
         line = raw.strip()
         header = re.match(r"^\[([^\]]+)\]$", line)
         if header:
             current = header.group(1)
         elif line.startswith("basevar=") and current:
             basevar[current] = line.split("=", 1)[1].strip()
-    known = set(re.findall(r"^\[([^\]]+)\]", config_text.read_text(ALL_VARP, errors="replace"), re.M))
+    known = set(re.findall(r"^\[([^\]]+)\]", _config(ALL_VARP, errors="replace"), re.M))
     known |= our_names("varp")
     defs = load_content_varp_defs()
     misses = []
@@ -5111,7 +5128,7 @@ def check_theeyesofglouphrie() -> None:
     1 is strength=1 + strengthbonus 0 through [proc,npc_melee_maxhit]; a
     `retaliate=no`, or any strength / strengthbonus that rolls above 1, is the
     regression this refuses."""
-    npc = config_text.read_text(EYEGLO_NPC)
+    npc = _config(EYEGLO_NPC)
     for number in range(1, 7):
         for name in (f"eyeglo_fluffie_{number}", f"eyeglo_fluffie_evil_{number}"):
             block = _npc_block(npc, name)
@@ -5130,7 +5147,7 @@ def check_theeyesofglouphrie() -> None:
             strengths = [line for line in block if line.startswith("strength=")]
             require(strengths == ["strength=1"],
                     f"The Eyes of Glouphrie: [{name}] strength lines {strengths}; max hit must be 1")
-    anims = config_text.read_text(CONTENT / "osrs243/npc/configs/npc_anims.generated.npc")
+    anims = config_text.revision_text(_TREE, "osrs243", "npc")   # each record whole in its home
     for number in range(1, 7):
         block = _npc_block(anims, f"eyeglo_fluffie_{number}")
         require("param=attack_anim,eyeglo_fluffie_attack" in block,
@@ -5161,7 +5178,7 @@ def check_shadow_of_the_storm() -> None:
         require(bool(rows[0][key]), f"Shadow of the Storm: empty evidence field {key}")
     require(15350581 in {audit["revision"] for audit in rows[0]["source_audits"]},
             "Shadow of the Storm: pinned Agrith_Naar Wiki audit drifted")
-    block = _npc_block(config_text.read_text(SHADOWSTORM_NPC), "agrith_naar")
+    block = _npc_block(_config(SHADOWSTORM_NPC), "agrith_naar")
     # hitpoints 96: fitted to RSProx 4477's 62 headbar readings (OSRS-Content
     # db72c124d6; the cache's 95 misses 8 of them).
     for line in ("hitpoints=96", "attack=83", "strength=90", "defence=82", "magic=100",
@@ -5201,7 +5218,7 @@ def check_between_a_rock() -> None:
     revisions = {audit["revision"] for audit in rows[0]["source_audits"]}
     for revision in (15200005, 15200004, 15200003):
         require(revision in revisions, f"Between a Rock...: pinned Avatar Wiki audit {revision} drifted")
-    text = config_text.read_text(BETWEENAROCK_NPC)
+    text = _config(BETWEENAROCK_NPC)
     # name: (hitpoints, attack, strength, defence, ranged, magic, style, extra lines)
     avatars = {
         "dwarf_rock_avatar_warrior": (200, 150, 130, 120, 0, 0, "crush", ()),
@@ -5232,10 +5249,11 @@ def check_between_a_rock() -> None:
             lines.append("param=attackrange,10")
         for line in lines:
             require(line in block, f"Between a Rock...: [{name}] lacks `{line}`")
-    # The Being of Bordanzan is Talk-to only and never fought: no block.
-    require(not _npc_block(text, "dwarf_rock_actual_demon"),
-            "Between a Rock...: the Being of Bordanzan is never fought, it takes no block")
-    scorpion = _npc_block(config_text.read_text(SCORPION_STATS_NPC), "scorpion")
+    # The Being of Bordanzan is Talk-to only and never fought: no combat stats
+    # (its record is whole in its home, docs/ORGANIZE.md: the name is there).
+    require(not [l for l in _npc_block(text, "dwarf_rock_actual_demon") if l.startswith("hitpoints=")],
+            "Between a Rock...: the Being of Bordanzan is never fought, it states no hitpoints")
+    scorpion = _npc_block(_config(SCORPION_STATS_NPC), "scorpion")
     require("hitpoints=17" in scorpion, "Between a Rock...: the level-14 scorpion lost its block")
     realm = BETWEENAROCK_REALM.read_text()
     needles = ["[proc,dwarfrock_spawn_avatar]", "npc_add(0_37_77_7_25, $dwarfrock_avatar, 1000);",
@@ -5285,7 +5303,7 @@ def check_rum_deal() -> None:
     _audited_row("quest-rum-deal", "Rum Deal", (15199641, 15275482),
                  ("source_audits", "npc_gamevals", "item_gamevals", "loc_gamevals",
                   "trigger_handlers", "loot_contract", "test_ids", "known_gaps"))
-    _require_npc_lines(config_text.read_text(RUMDEAL_NPC), "deal_evil_spirit", 90,
+    _require_npc_lines(_config(RUMDEAL_NPC), "deal_evil_spirit", 90,
                        ("attack=170", "strength=146", "defence=100", "magic=1", "ranged=1",
                         "huntmode=aggressive", "param=huntrange,5", "param=attackrate,4",
                         "param=damagetype,^crush_style", "param=crushattack,0",
@@ -5294,7 +5312,7 @@ def check_rum_deal() -> None:
                         "param=elemental_weakness,^element_air",
                         "param=elemental_weakness_percent,30", "param=death_drop,ashes"),
                        "Rum Deal")
-    spider = _npc_block(config_text.read_text(SCORPION_STATS_NPC), "deal_fever_spiders1")
+    spider = _npc_block(_config(SCORPION_STATS_NPC), "deal_fever_spiders1")
     require("hitpoints=40" in spider, "Rum Deal: the level-49 fever spider lost its block")
     require_text(RUMDEAL_COMBAT.read_text(), (
         "npc_add(^deal_multicontrol_coord, deal_evil_spirit, 1000);",
@@ -5322,7 +5340,7 @@ def check_wanted() -> None:
     _audited_row("quest-wanted", "Wanted!", (15204754, 15324646),
                  ("source_audits", "npc_gamevals", "item_gamevals", "trigger_handlers",
                   "loot_contract", "test_ids", "known_gaps"))
-    text = config_text.read_text(WANTED_NPC)
+    text = _config(WANTED_NPC)
     _require_npc_lines(text, "wanted_solus_attackable", 40,
                        ("attack=25", "strength=25", "defence=25", "magic=1", "ranged=1",
                         "huntmode=aggressive", "param=huntrange,5", "param=attackrate,3",
@@ -5429,7 +5447,8 @@ def check_test_fought_npc_blocks() -> None:
     for quest, path, symbol, oldid, hitpoints, lines in TEST_FOUGHT_NPC_BLOCKS:
         scope = f"{quest} [{symbol}]"
         if path not in texts:
-            texts[path] = (CONTENT / path).read_text()
+            # The table's paths predate the revision folder: they are osrs243's.
+            texts[path] = _config(CONTENT / "osrs243" / path)
         text = texts[path]
         require(f"oldid {oldid}" in text, f"{scope}: {path} does not cite wiki oldid {oldid}")
         block = _npc_block(text, symbol)
@@ -5460,7 +5479,7 @@ def check_taleoftherighteous() -> None:
     Bones and 3 Xerician fabric always. It is met in the player's own copy of
     m18_155, and its death writes the altar stage from the npc's own queue."""
     base = CONTENT / "osrs243/quests/quest_taleoftherighteous"
-    block = _npc_block(config_text.read_text(base / "configs/taleoftherighteous.npc"),
+    block = _npc_block(_config(base / "configs/taleoftherighteous.npc"),
                        "shayzienquest_lizardman_boss")
     for line in ("hitpoints=50", "attack=38", "strength=38", "defence=38", "magic=1",
                  "ranged=38", "param=huntrange,5",

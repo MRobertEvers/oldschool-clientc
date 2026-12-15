@@ -1,5 +1,11 @@
 # `shopmain`/`shopside` (300/301): what the server owes
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 > **Blockers A + B, 2026-08-02 — both cleared; neither was this feature's real
 > blocker.** A: `shop_main_init` (4 ints + 1 string) compiles and sends today on
 > `runclientscript*` and fits every cap. B: `container_for` is a registry that

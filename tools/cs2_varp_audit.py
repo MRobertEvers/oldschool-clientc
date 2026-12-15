@@ -23,6 +23,7 @@ import re
 import sys
 
 import config_text
+import home_blocks
 
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -136,11 +137,12 @@ def pack_ids():
 
 def carrier_counts():
     counts = collections.Counter()
-    path = os.path.join(TREE, "configs", "osrs243", "all.varbit")
-    for _, values, _ in blocks(path):
-        base = values.get("basevar")
-        if base:
-            counts[base] += 1
+    # every varbit record osrs243's list names (its homes, docs/ORGANIZE.md)
+    for rel in home_blocks.listed(TREE, "osrs243", "varbit"):
+        for _, values, _ in blocks(os.path.join(TREE, rel)):
+            base = values.get("basevar")
+            if base:
+                counts[base] += 1
     return counts
 
 
