@@ -225,12 +225,11 @@ parse_int(
  * A token naming an opcode `in` does not have is passed over.
  *
  * `drop_unnamed` 0: an opcode of `in` the line does not name (a field added
- * since) follows the named ones. 1: a labelled revision's pure client, whose
- * row is every opcode the cache stated: an opcode it does not name is refused
- * (0 returned, said), never left out -- the caller has already sent the keys
- * the register routes to the server there (pack_type, revision_unstated);
- * `filtered` then receives `in`'s opcodes in pack's order, terminator
- * included (`*filtered_size`), for the caller's meaning check.
+ * since) follows the named ones. 1: it is left out (a labelled revision's pure
+ * client: the line is every opcode the cache stated, and a key the cache did
+ * not state is the server's alone); `filtered` then receives `in`'s named
+ * opcodes in pack's order, terminator included (`*filtered_size`), for the
+ * caller's meaning check.
  */
 static uint32_t
 order_rearrange(
@@ -357,13 +356,7 @@ order_rearrange(
         for( int i = 0; i < count; i++ )
         {
             if( !used[i] )
-            {
-                fprintf(stderr, "cachepack: %s: opcode %d is stated, and Jagex's cache does not "
-                                "state it on this record\n",
-                        cp_type(type_id)->name, toks[i].code);
-                ok = 0;
-                break;
-            }
+                continue;
             if( f + (uint32_t)toks[i].len + 1 > capacity )
             {
                 ok = 0;
@@ -871,49 +864,6 @@ cp_order_apply(
     free(meaning_a);
     free(ordered);
     return size;
-}
-
-int
-cp_order_row_has(
-    struct CP_Ctx* ctx,
-    enum CP_TypeId type_id,
-    int id,
-    int code)
-{
-    struct OrderFile* file = &g_order[type_id];
-    const char* p;
-
-    assert(ctx);
-    if( !cp_order_type_has(ctx, type_id) )
-        return -1;
-    if( !file->loaded )
-        order_load(ctx, type_id);
-    if( id < 0 || id >= file->capacity || !file->lines[id] )
-        return -1;
-    for( p = file->lines[id]; *p; )
-    {
-        int written;
-        int stored = -1;
-
-        while( *p == ' ' )
-            p++;
-        if( !*p )
-            break;
-        p = parse_int(p, &written);
-        if( !p )
-            return -1;
-        if( *p == '<' )
-        {
-            p = parse_int(p + 1, &stored);
-            if( !p )
-                return -1;
-        }
-        if( written == code || stored == code )
-            return 1;
-        while( *p && *p != ' ' )
-            p++;
-    }
-    return 0;
 }
 
 int

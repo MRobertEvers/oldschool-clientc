@@ -259,25 +259,6 @@ cp_walk_revision(
     return walk->files[at].revision;
 }
 
-int
-cp_walk_copy(
-    const struct CP_Walk* walk,
-    const char* path)
-{
-    ptrdiff_t at;
-
-    assert(walk);
-    assert(path);
-    assert(walk->count > 0);
-    /* `path` is a CP_WalkFile's own `path` (cp_walk_find answers those):
-     * its index is where it sits in `files`. */
-    at = ((const char*)path - (const char*)walk->files) / (ptrdiff_t)sizeof(walk->files[0]);
-    assert(at >= 0);
-    assert(at < walk->count);
-    assert(walk->files[at].path == path);
-    return walk->files[at].copy_tail != 0;
-}
-
 void
 cp_walk_observe(
     void (*observer)(void* user, const char* ext, const char* const* paths, int count),

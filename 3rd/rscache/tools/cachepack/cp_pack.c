@@ -2511,8 +2511,7 @@ pure_revision_view(
     enum CP_TypeId type_id,
     int id,
     const struct CP_MergedRecord* rec,
-    struct CP_ClientView* view,
-    int world_copy)
+    struct CP_ClientView* view)
 {
     const struct CP_Type* type = cp_type(type_id);
 
@@ -2550,7 +2549,7 @@ pure_revision_view(
                 /* Every `param` line is in the client (the owner's rule): a
                  * Jagex param this record's row does not list is the
                  * server's, `server_param` (docs/ORGANIZE.md). */
-                if( !listed && !world_copy )
+                if( !listed )
                 {
                     const struct CP_MergedLine* at = merged_param_line(rec, subkey);
 
@@ -2573,99 +2572,6 @@ pure_revision_view(
             return 0;
     }
     return 1;
-}
-
-/* The opcode `line` encodes to on its own (the type's encoder on a record of
- * that one line), or -1. */
-static int
-line_opcode(
-    struct CP_Ctx* ctx,
-    const struct CP_Type* type,
-    int id,
-    const struct CP_ConfigLine* line)
-{
-    uint8_t* probe = malloc(64 * 1024);
-    struct CP_Config one;
-    uint32_t n;
-    int code;
-
-    assert(probe);
-    memset(&one, 0, sizeof(one));
-    one.debugname = (char*)"probe";
-    one.lines = (struct CP_ConfigLine*)line;
-    one.count = 1;
-    one.capacity = 1;
-    n = type->pack(ctx, id, &one, probe, 64 * 1024);
-    code = n >= 2 ? probe[0] : -1;
-    free(probe);
-    return code;
-}
-
-/*
- * A revision's record on a pure client, its client keys against what the
- * cache stated (its full `.order` row; loc, npc, obj): a key the register
- * routes to the server half (`server_section = own|adds`: loc and npc `desc`,
- * loc and obj `category`) that the cache does not state is the server's alone
- * and leaves the client view. Any other client key stated with a value the
- * cache does not state is:
- *   - in the revision's own file: refused, naming file, line, record and key
- *     (a labelled revision's client is Jagex's cache: the change belongs to a
- *     world);
- *   - in a world's whole copy of the revision's file (`world_copy`): the
- *     world's statement, kept: it reaches the world's client after the keys
- *     the row orders.
- * Returns 0 when it refused.
- */
-static int
-revision_unstated(
-    struct CP_Ctx* ctx,
-    const struct CP_Type* type,
-    enum CP_TypeId type_id,
-    int id,
-    const struct RSCache_Register* fields,
-    const struct CP_MergedRecord* rec,
-    struct CP_ClientView* view,
-    int world_copy)
-{
-    int ok = 1;
-    int w = 0;
-
-    if( !cp_order_full_rows(type_id) )
-        return 1;
-    for( int l = 0; l < view->config.count; l++ )
-    {
-        struct CP_ConfigLine line = view->config.lines[l];
-        const struct RSCache_RegisterField* field;
-        int code;
-
-        if( strcmp(line.key, "param") == 0 || cp_value_is_default(line.value) ||
-            (code = line_opcode(ctx, type, id, &line)) < 0 || cp_order_row_has(ctx, type_id, id, code) != 0 )
-        {
-            view->config.lines[w++] = line;
-            continue;
-        }
-        field = cp_register_find_line(fields, line.key);
-        if( field && (field->server_section == RSCACHE_REGISTER_SERVER_SECTION_OWN ||
-                      field->server_section == RSCACHE_REGISTER_SERVER_SECTION_ADDS) )
-            continue;
-        if( !world_copy )
-        {
-            const struct CP_MergedLine* at = NULL;
-
-            for( int i = 0; i < rec->count && !at; i++ )
-                if( strcmp(rec->lines[i].key, line.key) == 0 )
-                    at = &rec->lines[i];
-            fprintf(stderr,
-                    "cachepack: %s:%d: %s [%s]: Jagex's cache does not state `%s` on this record: "
-                    "a labelled revision's client is Jagex's cache; make this change in a world\n",
-                    at && at->origin ? at->origin : rec->origin, at ? at->line_no : rec->line_no,
-                    type->name, rec->debugname, line.key);
-            ok = 0;
-        }
-        view->config.lines[w++] = line;
-    }
-    view->config.count = w;
-    return ok;
 }
 
 /**
@@ -3424,7 +3330,6 @@ pack_type(
         const struct CP_MergedRecord* rec =
             i < merged.count ? &merged.records[i] : &pure.records[i - merged.count];
         int revision = ctx->client_pure && i < merged.count;
-        int world_copy = 0;
         struct CP_ClientView view;
         int id = 0;
         uint32_t size;
@@ -3487,9 +3392,7 @@ pack_type(
             stats->failed++;
             continue;
         }
-        world_copy = revision && cp_walk_copy(&ctx->walk, rec->origin);
-        if( revision && (!pure_revision_view(ctx, type_id, id, rec, &view, world_copy) ||
-                         !revision_unstated(ctx, type, type_id, id, &fields, rec, &view, world_copy)) )
+        if( revision && !pure_revision_view(ctx, type_id, id, rec, &view) )
         {
             client_view_free(&view);
             stats->failed++;
@@ -3512,10 +3415,9 @@ pack_type(
             stats->failed++;
             continue;
         }
-        /* In the order the cache it was unpacked from stored it (cp_order.h);
-         * a revision's record holds what the cache stated (anything else was
-         * refused above), a world's copy of it may state more, after. */
-        size = cp_order_apply(ctx, type_id, id, buffer, size, 64 * 1024, revision && !world_copy);
+        /* In the order the cache it was unpacked from stored it (cp_order.h),
+         * and for a revision's record only what the cache stated. */
+        size = cp_order_apply(ctx, type_id, id, buffer, size, 64 * 1024, revision);
         if( size == 0 )
         {
             fprintf(stderr, "cachepack: %s [%s]: not as the cache stated it (above)\n", type->name,

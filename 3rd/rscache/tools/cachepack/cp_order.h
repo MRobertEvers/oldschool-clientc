@@ -79,11 +79,10 @@ cp_order_unpack_record(
  * when the file names no order for `id`, or names pack's own order).
  *
  * `stated_only` 1: `id` is a labelled revision's record on its pure client, so
- * the client is Jagex's: an opcode the row does not name is refused (the
- * caller sends the register's server-routed keys to the server first). A type
- * with full rows (cp_order_full_rows) only; for another type the flag does
- * nothing. Returns 0 (reported) when the record has no row or the row does not
- * apply.
+ * the client is Jagex's: an opcode the row does not name is a key the cache did
+ * not state, the server's alone, and is left out. A type with full rows
+ * (cp_order_full_rows) only; for another type the flag does nothing. Returns 0
+ * (reported) when the record has no row or the row does not apply.
  */
 uint32_t
 cp_order_apply(
@@ -121,15 +120,6 @@ cp_order_params(
     int id,
     int* out,
     int max);
-
-/** 1 when record `id`'s row names opcode `code` (the cache stated it), 0 when
- *  it does not, -1 when the type keeps no rows or the record has none. */
-int
-cp_order_row_has(
-    struct CP_Ctx* ctx,
-    enum CP_TypeId type_id,
-    int id,
-    int code);
 
 /** Release what cp_order_apply loaded. */
 void

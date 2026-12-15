@@ -114,14 +114,6 @@ cp_walk_revision(
     const struct CP_Walk* walk,
     const char* path);
 
-/** 1 when `path`, a pointer cp_walk_find answered, is a world's whole copy of a
- *  revision file (server/scripts/<world>/replaces/<path>): the world's
- *  statement of the revision's records. */
-int
-cp_walk_copy(
-    const struct CP_Walk* walk,
-    const char* path);
-
 void
 cp_walk_observe(
     void (*observer)(void* user, const char* ext, const char* const* paths, int count),
