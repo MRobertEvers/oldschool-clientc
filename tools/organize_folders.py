@@ -141,10 +141,12 @@ def plan(args):
                     if s in moved:
                         lists.append((p, n, s, moved[s]))
     olds = [p[0] for p in pairs]
-    # A mention: the folder from the revision (`<rev>/areas/x/`), from a world's
-    # replaces/, from a staged server/scripts (`.../scripts/areas/x/`), or bare;
-    # a path that stops at the folder (`".../areas/x"`) too.
-    pat = re.compile(r"(?:(?<=%s/)|(?<=/replaces/)|(?<=/scripts/)|(?<![A-Za-z0-9_/.\-]))(%s)(?=/|\")" % (
+    # A mention: the folder from the revision (`<rev>/areas/x/`, `$rev/...`,
+    # `${rev}/...`, `%s/...`), from a world's replaces/, from a staged
+    # server/scripts (`.../scripts/areas/x/`), or bare; a path that stops at the
+    # folder (`".../areas/x"`) too.
+    pat = re.compile(r"(?:(?<=%s/)|(?<=\$rev/)|(?<=\}/)|(?<=%%s/)|(?<=/replaces/)|(?<=/scripts/)|(?<![A-Za-z0-9_/.\-]))"
+                     r"(%s)(?=/|\")" % (
         re.escape(args.rev), "|".join(re.escape(o) for o in sorted(olds, key=len, reverse=True)))) if olds else None
     refs = []
 

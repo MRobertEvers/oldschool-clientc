@@ -499,10 +499,33 @@ if part loc; then
     check "the recoloured floor was taken live: no restart, the players owed a REBUILD" \
         $(ok $(grep -q "reload: config: kind 1 (underlay) replaced: the server keeps no floor table; 1 player(s) owed a REBUILD" "$dir/live/scriptrun.log"; echo $?)) \
         "$(grep 'kind 1 (underlay)' "$dir/live/scriptrun.log" | tail -1)"
+    # Where the world's copy goes depends on where the revision states the
+    # record (editor_host_local.c cfg_base_files): a record of the dump gets the
+    # world's own configs/<world>/underlay_63.underlay, laid over the revision's
+    # block (the pack's except()); a record in a revision home file (an
+    # organized tree: floors/configs/underlay.underlay) gets the world's whole
+    # copy of that file under server/scripts/<world>/replaces/, in place of it.
+    floor_copy=""
+    for f in $(grep -x "configs/$world/underlay_63\.underlay\|server/scripts/$world/replaces/.*\.underlay" \
+                   "$dir/content/pack/$world/underlay.packsources"); do
+        grep -q '^\[underlay_63\]' "$dir/content/$f" && floor_copy=$f && break
+    done
+    floor_colour=""
+    [ -n "$floor_copy" ] && floor_colour=$(awk '/^\[underlay_63\]/ { p = 1; next } /^\[/ { p = 0 } p && /^colour=/' \
+        "$dir/content/$floor_copy")
+    floor_rc=1
+    case $floor_copy in
+        configs/*)
+            grep -q 'except("underlay_63")' "$dir/content/pack/$world/2_configs.client.pack" && floor_rc=0;;
+        server/*)
+            # the copy takes the revision file's line
+            grep -qx "server/scripts/[a-z0-9]*/${floor_copy#server/scripts/$world/replaces/}" \
+                "$dir/content/pack/$world/underlay.packsources" || floor_rc=0;;
+    esac
     check "the world's copy of the floor is in its folders and its pack" \
-        $(ok $(grep -q '^colour=0x4060E0' "$dir/content/configs/$world/underlay_63.underlay" && grep -q 'except("underlay_63")' "$dir/content/pack/$world/2_configs.client.pack"; echo $?)) ""
+        $(ok $([ "$floor_colour" = "colour=0x4060E0" ] && [ $floor_rc = 0 ]; echo $?)) "$floor_copy: $floor_colour"
     check "and the world's underlay.packsources names it (its save added the line)" \
-        $(ok $(grep -qx "configs/$world/underlay_63.underlay" "$dir/content/pack/$world/underlay.packsources"; echo $?)) ""
+        $(ok $([ -n "$floor_copy" ]; echo $?)) "$(grep -v '^//' "$dir/content/pack/$world/underlay.packsources" | tr '\n' ' ')"
     check "the server re-read the square and owed its covering player a REBUILD" \
         $(ok $(grep -q "reload: 1 square(s) current .* 1 player(s) owed a REBUILD" "$dir/live/scriptrun.log"; echo $?)) \
         "$(grep 'owed a REBUILD' "$dir/live/scriptrun.log" | tail -1)"
