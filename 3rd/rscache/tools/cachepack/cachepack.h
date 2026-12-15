@@ -489,8 +489,12 @@ cp_db_column_name(
  * lost nine, which costs a `^name` that resolves to nothing at a use site far
  * away. Raised to 1024 with that margin in mind; the array is
  * `sizeof(char*) * this` on one stack frame, so the cost is 8KB, not a table.
+ * Organized records (cachepack organize) put a revision's locs in over a
+ * thousand small home files, and 1024 silently lost the last 19 of them (908
+ * locs missing from the client): 8192 now (64KB a frame), and cp_walk_find
+ * asserts rather than drop a file past it.
  */
-#define CP_PACK_MAX_SOURCES 1024
+#define CP_PACK_MAX_SOURCES 8192
 
 /** Load `<srcdir>/pack/<type>.pack` for every type; missing files are empty. */
 int
@@ -793,6 +797,10 @@ struct CP_Ctx
      *  that revision's pack_revconfig_<rev>.ini goes; a pack revconfig's own
      *  directory otherwise (cp_rev_open). Read it through cp_state_path. */
     char statedir[1024];
+    /** The open world's folder (the pack revconfig's, pack/<world>/): its
+     *  lists. A labelled revision is the world whose folder is named for its
+     *  revision (pack/osrs243 builds osrs243). */
+    char world_dir[1100];
     /** The revision's map key file when it is stated somewhere else (a pack
      *  revconfig's `[sources] keys`). Empty: `5_maps.xteas.json` in statedir. */
     char keys_file[1024];

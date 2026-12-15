@@ -55,4 +55,25 @@ cp_unpack_dump_run(
     const struct CP_Selection* sel,
     const struct CP_UnpackDumpOptions* opts);
 
+/** The revision's server-field table, pack/<rev>/<type>.serverfields: one
+ *  `key=value` (or `param=<name>,<value>`) line per server field, or NULL when
+ *  the revision has none (its dump states each server field `key=default`). */
+const struct CP_Lines*
+cp_unpack_server_table(
+    struct CP_Ctx* ctx,
+    enum CP_TypeId type_id);
+
+/** `lines` (a record's client keys as the cache states them, every one, in
+ *  the decoder's order: what the type's unpack pushes) made the record's dump
+ *  block: the server fields from the table added, every field checked stated,
+ *  the reading order applied. 0 (said, naming `name`) when a field is left
+ *  unstated. cachepack organize writes `_unpack` blocks through this, so they
+ *  are the bytes `cachepack unpack` writes. */
+int
+cp_unpack_dump_block(
+    struct CP_Ctx* ctx,
+    enum CP_TypeId type_id,
+    const char* name,
+    struct CP_Lines* lines);
+
 #endif

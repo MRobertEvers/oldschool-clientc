@@ -39,6 +39,8 @@ struct CP_MergedLine
     int rank;
     /** The file it came from, borrowed. */
     const char* origin;
+    /** Its line in that file (cachepack organize says which lines it wrote). */
+    int line_no;
 };
 
 struct CP_MergedRecord
@@ -167,6 +169,21 @@ struct CP_MergeSet
  */
 int
 cp_merge_rank_for(int index, const char* path);
+
+/**
+ * The open world's ORGANIZED types (cp_walk_listed found no export in their
+ * list): in such a type every file under `revision_root` (the absolute
+ * `<content>/server/scripts/<rev>`) states whole records at rank 0, except a
+ * `*.parked.<type>` file (rank 3). `type_mask` 0 is today's layering.
+ */
+void
+cp_merge_organized_set(
+    unsigned type_mask,
+    const char* revision_root);
+
+/** 1 when `type_id` is organized in the open world. */
+int
+cp_merge_organized(int type_id);
 
 /*
  * Ranks: 0 the cache's export (`configs/osrs243/all.<type>`); 1 a world's own records

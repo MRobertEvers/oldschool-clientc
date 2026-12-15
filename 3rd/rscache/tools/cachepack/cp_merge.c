@@ -342,7 +342,7 @@ slot_for(const struct CP_MergedRecord* rec, const char* key, const char* value)
 
 static int
 push_line(struct CP_MergedRecord* rec, const char* key, const char* value, int rank,
-          const char* origin)
+          const char* origin, int line_no)
 {
     struct CP_MergedLine* slot;
 
@@ -362,6 +362,7 @@ push_line(struct CP_MergedRecord* rec, const char* key, const char* value, int r
     slot->value = strdup(value);
     slot->rank = rank;
     slot->origin = origin;
+    slot->line_no = line_no;
     return 1;
 }
 
@@ -513,16 +514,55 @@ drop_lower_column(
     rec->count = w;
 }
 
+/* The organized types of the open world (cp_merge_organized_set): one bit per
+ * config type, and the revision's record folder as the walk spells it. */
+static unsigned g_organized_mask;
+static char g_organized_root[1100];
+
+void
+cp_merge_organized_set(
+    unsigned type_mask,
+    const char* revision_root)
+{
+    assert(revision_root);
+    g_organized_mask = type_mask;
+    snprintf(g_organized_root, sizeof(g_organized_root), "%s", revision_root);
+}
+
+int
+cp_merge_organized(int type_id)
+{
+    assert(type_id >= 0);
+    assert(type_id < CP_TYPE_COUNT);
+    return (g_organized_mask >> type_id) & 1u;
+}
+
 int
 cp_merge_rank_for(int index, const char* path)
 {
     const char* base;
 
-    if( index == 0 )
-        return 0;
     assert(path);
     base = strrchr(path, '/');
     base = base ? base + 1 : path;
+    /* An organized type (docs/PACK_REVCONFIG.md, "Organized records"): every
+     * file of the revision's record folder states whole records, the cache's
+     * and the server's own alike, each record once; they are the revision's
+     * layer, rank 0, whatever their place in the list. A `*.parked.<type>`
+     * file is the exception: the server's value of a client key the owner has
+     * not ruled on (server_client_keys.txt), over the home block's cache
+     * value, as a server section was over the export. */
+    {
+        const char* dot = strrchr(base, '.');
+        int type = dot ? cp_type_by_name(dot + 1) : -1;
+        size_t root_length = strlen(g_organized_root);
+
+        if( type >= 0 && cp_merge_organized(type) && root_length &&
+            strncmp(path, g_organized_root, root_length) == 0 && path[root_length] == '/' )
+            return strstr(base, ".parked.") ? 3 : 0;
+    }
+    if( index == 0 )
+        return 0;
     /* A world's own records (configs/<world>/, the folder a `.revision`
      * marks) rank just above the cache's export, under every server overlay,
      * generated (2) or authored (3): a record it states whole in place of the
@@ -687,7 +727,7 @@ cp_merge_add(
             if( key_is_tuple_map(key) && !value_is_marker(value) )
             {
                 drop_lower_column(rec, value, rank);
-                if( !push_line(rec, key, value, rank, origin) )
+                if( !push_line(rec, key, value, rank, origin, block->lines[l].line_no) )
                     return 0;
                 contributed = 1;
                 continue;
@@ -717,7 +757,7 @@ cp_merge_add(
 
             if( at < 0 )
             {
-                if( !push_line(rec, key, value, rank, origin) )
+                if( !push_line(rec, key, value, rank, origin, block->lines[l].line_no) )
                     return 0;
                 contributed = 1;
                 continue;
@@ -732,7 +772,7 @@ cp_merge_add(
                  * learns one is never packed record by record (cp_records.h). */
                 cp_records_note_rank_multi();
                 remember_multi(set, key);
-                if( !push_line(rec, key, value, rank, origin) )
+                if( !push_line(rec, key, value, rank, origin, block->lines[l].line_no) )
                     return 0;
                 contributed = 1;
                 continue;
@@ -783,6 +823,7 @@ cp_merge_add(
                 free(rec->lines[at].value);
                 rec->lines[at].value = strdup(value);
                 rec->lines[at].origin = origin;
+                rec->lines[at].line_no = block->lines[l].line_no;
                 contributed = 1;
                 continue;
             }
@@ -800,7 +841,7 @@ cp_merge_add(
             if( rec->lines[at].rank == rank )
             {
                 /* Same rank, rank 0: a list. */
-                if( !push_line(rec, key, value, rank, origin) )
+                if( !push_line(rec, key, value, rank, origin, block->lines[l].line_no) )
                     return 0;
                 continue;
             }
@@ -812,6 +853,7 @@ cp_merge_add(
                 rec->lines[at].value = strdup(value);
                 rec->lines[at].rank = rank;
                 rec->lines[at].origin = origin;
+                rec->lines[at].line_no = block->lines[l].line_no;
                 contributed = 1;
             }
         }
