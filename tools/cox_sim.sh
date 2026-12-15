@@ -97,7 +97,7 @@ if ! grep -q "^compiled " build/cox_sim/compile.log; then
     src/build_opt/sscompile --src "$ISO/server/scripts" \
         --out "$ISO/server/scripts/build" \
         --content-root "$ISO" \
-        --pack "$ISO/pack/$REV" --pack $C/configs 2>&1 | tee build/cox_sim/compile_iso.log | tail -1
+        --pack "$ISO/pack/$REV" 2>&1 | tee build/cox_sim/compile_iso.log | tail -1
     if ! grep -q "^compiled " build/cox_sim/compile_iso.log; then
         echo "ISOLATED COMPILE FAILED - refusing to report a harness result"
         exit 1
@@ -170,7 +170,7 @@ PY
     [ -n "$ISO" ] && PACKDIR="$ISO/pack/$REV" && ROOTDIR="$ISO"
     src/build_opt/sscompile --src $SRC --out $SRC/build \
         --content-root $ROOTDIR \
-        --pack $PACKDIR --pack $C/configs > build/cox_sim/compile_mutation.log 2>&1
+        --pack $PACKDIR > build/cox_sim/compile_mutation.log 2>&1
     # CHECKED. An unchecked rebuild here leaves the previous script.dat in place,
     # so the "broken" run is really the good build measured twice -- it passes,
     # and the gate reports itself worthless. That is exactly what happened.

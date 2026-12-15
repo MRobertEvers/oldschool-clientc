@@ -11213,9 +11213,9 @@ WORLD_SERVCACHE_OUT ?= $(REPO_ROOT)/build/servcache/$(WORLD)
 WORLD_TREE = $(abspath $(TORIRSSERVER_CONTENT_DIR))
 WORLD_PACK = $(WORLD_TREE)/pack/$(WORLD)
 WORLD_SOURCES = $(WORLD_PACK)/script.packsources
-# world.ini's `[sources] scripts` (sscompile's output) and the directories of
-# its `[names]` tables, read when the recipe runs.
-WORLD_INI_READ = python3 -c 'import configparser,os,sys; c=configparser.ConfigParser(inline_comment_prefixes=(";",),allow_no_value=True,delimiters=("=",)); c.optionxform=str; c.read(sys.argv[1]); print(sys.argv[2]=="scripts" and c["sources"]["scripts"] or " ".join(sorted(set("--pack "+os.path.dirname(v) for v in (c["names"].values() if c.has_section("names") else [])))))' $(WORLD_PACK)/world.ini
+# world.ini's `[sources] scripts` (sscompile's output), read when the recipe
+# runs. The world's names are its own pack folder's id tables.
+WORLD_INI_READ = python3 -c 'import configparser,sys; c=configparser.ConfigParser(inline_comment_prefixes=(";",),allow_no_value=True,delimiters=("=",)); c.optionxform=str; c.read(sys.argv[1]); print(c["sources"]["scripts"])' $(WORLD_PACK)/world.ini
 .PHONY: torirsserver-servcache-world
 torirsserver-servcache-world: $(SSC_BIN)
 	@$(WORLD_FILES_CHECK) $(WORLD)

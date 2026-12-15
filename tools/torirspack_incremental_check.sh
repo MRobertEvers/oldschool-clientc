@@ -75,7 +75,7 @@ manifest() {
 compile() {
 	mkdir -p "$TREE/server/scripts/build_$WORLD"
 	"$SSC" --sources "$TREE/pack/$WORLD/script.packsources" --out "$TREE/server/scripts/build_$WORLD" \
-		--pack "$TREE/pack/$REV" --pack "$TREE/configs/$REV" --pack "$TREE/configs/$WORLD" \
+		--pack "$TREE/pack/$WORLD" \
 		--content-root "$TREE" > "$S/ssc.log" 2>&1 || { echo "FAIL: sscompile (see $S/ssc.log)"; exit 1; }
 }
 
@@ -100,9 +100,9 @@ regen() {
 		{ echo "FAIL: pack_revconfig_init.py (see $S/regen.log)"; exit 1; }
 }
 
-# pin <names file> <name>: a new record's line, as Copy to new writes it: the
-# id after the highest the world's table pins (a world's client records are
-# pinned: pack_revconfig_init.py refuses a bare name there).
+# pin <id table> <name>: a new record's line, as Copy to new writes it: the
+# id after the highest the world's table pins (a loc, npc or obj is pinned:
+# the loader refuses a bare one).
 pin() { append "$1" "$(( $(sed -n 's/^\([0-9][0-9]*\)=.*/\1/p' "$1" | sort -n | tail -1) + 1 ))=$2"; }
 
 # append <file> <text>: the file replaced by itself and the text, never written
@@ -133,7 +133,7 @@ block() { awk -v want="[$2]" '$0 == want { on = 1; print; next } /^\[/ { on = 0 
 # records: the editor's record edits, one config type each, then Copy to new
 # of an npc and of a loc (a new name in a world table), the copy renamed and
 # deleted, and a floor recoloured as the world's own copy of a revision
-# record (its file, its name table and the pack line that excepts it). Each
+# record (its file; the world's table already restates its name). Each
 # is built following the previous case and from nothing, and compared.
 records() {
 	local npc=configs/$WORLD/thistle.npc loc=configs/$WORLD/thistle.loc
@@ -155,9 +155,9 @@ records() {
 	local cnew=configs/$WORLD/thistle_elder_p5.npc
 	local snew=server/scripts/$WORLD/edited/thistle_elder_p5/configs/thistle_elder_p5.npc
 	local f
-	cp -p "$TREE/configs/$WORLD/npc.names" "$S/saved_npc.names"
+	cp -p "$TREE/pack/$WORLD/npc.pack" "$S/saved_npc.pack"
 	block "$TREE/$npc" thistle_elder | sed 's/^\[thistle_elder\]$/[thistle_elder_p5]/' > "$TREE/$cnew"
-	pin "$TREE/configs/$WORLD/npc.names" thistle_elder_p5
+	pin "$TREE/pack/$WORLD/npc.pack" thistle_elder_p5
 	list_add "$cnew"
 	# Its server section a file of its own while the record is split; a whole
 	# record (tools/organize_worlds.py) is copied whole into the one file.
@@ -170,12 +170,12 @@ records() {
 	fi
 	regen; pair "Copy to new of an npc (a new name, new files)"
 	sed -i 's/^\[thistle_elder_p5\]$/[thistle_elder_p6]/' "$TREE/$cnew" ${snew:+"$TREE/$snew"}
-	sed -i 's/=thistle_elder_p5$/=thistle_elder_p6/' "$TREE/configs/$WORLD/npc.names"
+	sed -i 's/=thistle_elder_p5$/=thistle_elder_p6/' "$TREE/pack/$WORLD/npc.pack"
 	regen; pair "a record renamed"
 	rm -rf "$TREE/$cnew" "$TREE/server/scripts/$WORLD/edited/thistle_elder_p5"
 	list_del "$cnew"; [ -z "$snew" ] || list_del "$snew"
 	rmdir "$TREE/server/scripts/$WORLD/edited" 2>/dev/null
-	cp -p --remove-destination "$S/saved_npc.names" "$TREE/configs/$WORLD/npc.names"
+	cp -p --remove-destination "$S/saved_npc.pack" "$TREE/pack/$WORLD/npc.pack"
 	regen; pair "a record deleted"
 	# Copy to new of a loc, deleted by the next case's put-back: the block in
 	# every file that states it (one whole block once the world's records are
@@ -184,21 +184,20 @@ records() {
 	for f in "$loc" "$sloc"; do
 		[ -f "$TREE/$f" ] && grep -q '^\[thistle_cellar_door\]' "$TREE/$f" && holds+=("$f")
 	done
-	for f in "${holds[@]}" "configs/$WORLD/loc.names"; do cp -p "$TREE/$f" "$S/saved_$(basename "$f")"; done
+	for f in "${holds[@]}" "pack/$WORLD/loc.pack"; do cp -p "$TREE/$f" "$S/saved_$(basename "$f")"; done
 	for f in "${holds[@]}"; do
 		append "$TREE/$f" "$(echo; block "$TREE/$f" thistle_cellar_door | sed 's/^\[thistle_cellar_door\]$/[thistle_cellar_door_p5]/')"
 	done
-	pin "$TREE/configs/$WORLD/loc.names" thistle_cellar_door_p5
+	pin "$TREE/pack/$WORLD/loc.pack" thistle_cellar_door_p5
 	regen; pair "Copy to new of a loc (a new name)"
-	for f in "${holds[@]}" "configs/$WORLD/loc.names"; do
+	for f in "${holds[@]}" "pack/$WORLD/loc.pack"; do
 		cp -p --remove-destination "$S/saved_$(basename "$f")" "$TREE/$f"
 	done
 	# A floor recoloured: the world's own copy of the revision's underlay_63.
 	printf '[underlay_63]\ncolour=0x4060E0\n' > "$TREE/configs/$WORLD/underlay_63.underlay"
-	printf '// floors\n63=underlay_63\n' > "$TREE/configs/$WORLD/underlay.names"
 	list_add "configs/$WORLD/underlay_63.underlay"
 	regen; pair "a floor recoloured (the world's own underlay)"
-	rm -f "$TREE/configs/$WORLD/underlay_63.underlay" "$TREE/configs/$WORLD/underlay.names"
+	rm -f "$TREE/configs/$WORLD/underlay_63.underlay"
 	list_del "configs/$WORLD/underlay_63.underlay"
 	regen
 }

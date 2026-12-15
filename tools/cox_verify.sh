@@ -69,12 +69,11 @@ if ! grep -q "^compiled " /tmp/cox_verify_compile.log; then
     done
     mkdir -p "$ISO/server/scripts/build"
     # --pack is stated here and only here: the isolated tree has its own
-    # `pack/<rev>/` (its allocations) but borrows the shared tree's `configs/`, which
-    # is not the two-directory default.
+    # `pack/<rev>/` (its id tables).
     src/build_opt/sscompile --src "$ISO/server/scripts" \
         --out "$ISO/server/scripts/build" \
         --content-root "$ISO" \
-        --pack "$ISO/pack/$REV" --pack $C/configs 2>&1 | tee /tmp/cox_verify_iso.log | tail -1
+        --pack "$ISO/pack/$REV" 2>&1 | tee /tmp/cox_verify_iso.log | tail -1
     # Same rule as the shared-tree compile: an unchecked compile leaves the
     # previous pack in place and the selftest then reports on THAT. This hole
     # cost a spurious green on a mutation test.
