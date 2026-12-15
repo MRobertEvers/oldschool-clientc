@@ -2875,11 +2875,14 @@ TorirsPack_Submit(
             size_t n = strlen(listed[i]);
 
             /* What sscompile reads: scripts, constants, the column and varp
-             * declarations, and the lists that name them. */
+             * declarations, the varbits whose bases its carrier rule reads,
+             * and the lists that name them. */
             if( (n >= 4 && strcmp(listed[i] + n - 4, ".rs2") == 0) ||
                 (n >= 9 && strcmp(listed[i] + n - 9, ".constant") == 0) ||
                 (n >= 8 && strcmp(listed[i] + n - 8, ".dbtable") == 0) ||
                 (n >= 5 && strcmp(listed[i] + n - 5, ".varp") == 0) ||
+                (n >= 7 && strcmp(listed[i] + n - 7, ".varbit") == 0) ||
+                (n >= 18 && strcmp(listed[i] + n - 18, "varbit.packsources") == 0) ||
                 (n >= 18 && strcmp(listed[i] + n - 18, "script.packsources") == 0) ||
                 (n >= 19 && strcmp(listed[i] + n - 19, "dbtable.packsources") == 0) ||
                 (n >= 16 && strcmp(listed[i] + n - 16, "varp.packsources") == 0) )
