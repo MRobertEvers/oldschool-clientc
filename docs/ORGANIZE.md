@@ -403,8 +403,9 @@ ls $T/server/scripts/osrs243/_unpack $T/server/scripts/osrs1/_unpack   # .unpack
    changed them).
 Never a half-organized tree: a list naming a dump git no longer has breaks every clone.
 
-**6. The two moves told to the owner, each its OWN commit after 5, each droppable.**
-Both use `tools/organize_folders.py` (plan touches nothing; apply performs the
+**6. The moves told to the owner ((a), (b), and the merges (c)), each its OWN commit
+after 5, each droppable.**
+All use `tools/organize_folders.py` (plan touches nothing; apply performs the
 plan; `make`-free, tested by tools/test_organize_folders.py). Run the plan on the
 tree AFTER step 5 (organize adds homes to these folders), read `refs.tsv`, then:
 
@@ -427,23 +428,54 @@ python3 tools/organize_folders.py plan --content $T --rev osrs243 \
     --spellings tools/organize_data/reconcile/area_spellings.tsv --spelling-only --repo . --out W/f_sp
 python3 tools/organize_folders.py apply --content $T --plan W/f_sp
 ```
-Dry run on 36cd3172ff: 15 folders (`areas/alkharid`, `ardougne_east`,
-`barbarian_village`, `draynor`, `edgeville`, `entrana`, `heroes_guild`, `karamja`,
-`lumbridge`, `monastery`, `port_sarim`, `rimmington`, `varrock`, `wilderness`,
-`wizard_tower` -> `areas/area_<name>`), 256 files (179 scripts moved, 1 renamed for
-a same-named script in the target: `areas/wizard_tower/scripts/wizard.rs2` ->
-`areas/area_wizard_tower/scripts/wizard_wizard_tower.rs2`; 68 record files moved, 4
-merged into the target's file of the same name; 4 other files), 763 list lines in
-36 lists (`script.packsources` 180/180/178 of osrs243/torirs/torirs_extras, the
-type lists), and 332 other mentions to change by hand in the same commit
-(`refs.tsv`: code 44 in src/ (editor tests and snippets, servcache tests, the world
-selftest), 7 in tools/, 188 in docs/, 93 in the content: comments in scripts and
-selftest INTERACTIONS ledgers). Not in (b): the folder MERGES the spellings table
-also lists (`trail` -> `minigames/game_trail`, `bosses/boss_skotizo` ->
-`minigames/minigame_skotizo` with a same-named `skotizo.constant`,
-`areas/taverly/dungeon` -> `areas/area_dungeon`): each is a decision of its own.
-After apply, re-resolve osrs243 (the tree folders now have the canonical names;
-the resolver stops keeping the old spellings by itself) and check as in 4.
+Rehearsed on 60953c828f (after steps 1-5 and (a)): 15 folders (`areas/alkharid`,
+`ardougne_east`, `barbarian_village`, `draynor`, `edgeville`, `entrana`,
+`heroes_guild`, `karamja`, `lumbridge`, `monastery`, `port_sarim`, `rimmington`,
+`varrock`, `wilderness`, `wizard_tower` -> `areas/area_<name>`), 278 files (179
+scripts moved, 1 renamed for a same-named script in the target:
+`areas/wizard_tower/scripts/wizard.rs2` ->
+`areas/area_wizard_tower/scripts/wizard_wizard_tower.rs2`; 88 record files moved, 4
+merged into the target's file of the same name; 4 other files; torirs_extras' 2
+copies under `replaces/` (`tanner.rs2`, `thurgo.rs2`) moved with their official
+folders), 825 list lines in 42 lists, and 361 other mentions to change in the same
+commit (`refs.tsv`: 62 in src/ (editor tests and snippets, servcache tests, the world
+selftest), 11 in tools/, 195 in docs/, 93 in the content: comments in scripts and
+selftest INTERACTIONS ledgers). The spawn lists change line for line in place (their
+order is load order). After apply, re-resolve osrs243 (the tree folders now have
+the canonical names; the resolver stops keeping the old spellings by itself), run
+step 2's organize again (it must write nothing new and leave `git status` clean),
+and check as in 4.
+
+(c) The three folder MERGES the spellings table also lists, approved as their own
+commit:
+```sh
+python3 tools/organize_folders.py plan --content $T --rev osrs243 \
+    --from trail --to minigames/game_trail --from bosses/boss_skotizo --to minigames/minigame_skotizo \
+    --from areas/taverly/dungeon --to areas/area_dungeon --repo . --out W/f_c
+python3 tools/organize_folders.py apply --content $T --plan W/f_c
+```
+Rehearsed on 60953c828f (after (b)): 38 files (27 scripts and 6 record files moved; 4
+record files merged: `trail.obj`, `trail.varp`, `trail_stash.loc`,
+`taverly_dungeon.npc`; `skotizo.constant` merged: 13 + 4 constants, none defined in
+both, so nothing to reconcile), 114 list lines in 27 lists, 30 other mentions
+(`refs.tsv`: content 8, tools 5, docs 17). Not in `refs.tsv`, change too: the trail
+generators spell the path as `os.path.join` parts (`"osrs243", "trail", "configs"`
+in `tools/gen_stash_locs.py`, `gen_trail_clue_drops.py`, `gen_trail_rewards.py`,
+`gen_trail_steps.py`). osrs1 has none of the three folders. Re-resolve, organize
+again (nothing changes), check as in 4.
+
+What the checks show after (b) and (c): the clients of all four worlds stay
+byte-identical (and equal to the official caches); the behaviour checker shows 0
+differences; the server caches differ in 32/4 (the inputs manifest: the paths), the
+reference tables, and the scripts (archive 33): each script's debug info holds its
+source path, and sscompile numbers scripts in PATH order (ssc_compile.c
+`compare_paths`, ssc_build.c `stage_order`), so a build of the scripts from nothing
+gives every script after a renamed path a new id. A world whose ids shift also
+differs in 32/0 (`layout_hash`, over the layout files, the script pack among them)
+and 32/5 (`torirs-script-dbg`, script id -> argument and label names). After (c)
+that is about 56,500 of the torirs scripts (`area_dungeon` sorts early). An
+incremental script build keeps the ids: its 1,333 differing script groups after (b)
+are equal once the renamed paths are spelled back.
 
 ### What the checker shows (content 9f87b8d9d1; the same in osrs243, torirs and torirs_extras)
 
