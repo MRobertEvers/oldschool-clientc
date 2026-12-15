@@ -2470,7 +2470,12 @@ client_view_finish(
 
                 assert(code > 0);
                 if( cp_order_row_has(ctx, type_id, id, code) == 0 )
-                    continue;
+                {
+                    /* Still stated: the client's record does not set it. */
+                    if( !cp_key_spec(ctx, type, line.key) )
+                        continue;
+                    line.value = (char*)CP_VALUE_DEFAULT;
+                }
             }
         }
         view->config.lines[w++] = line;
