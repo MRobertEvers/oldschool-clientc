@@ -592,8 +592,10 @@ def main():
             reply, _ = run.step("make_copy npc:farmer round %d" % (n + 1), "make_copy", 0, 0, entity="npc:farmer")
             if reply.get("ok"):
                 check_copy(run, reply, sources_now, "make_copy round %d" % (n + 1))
-            # Undo takes both files back in the session: two unsaved documents.
-            run.step("undo the copy round %d" % (n + 1), "action", 0, 2, action="edit.undo")
+            # Undo takes the copy back in the session: one unsaved document
+            # (the list is no document: the save that removes the copy gives
+            # the official file its line back, list_note_file).
+            run.step("undo the copy round %d" % (n + 1), "action", 0, 1, action="edit.undo")
             run.save()
             run.check(file_bytes(sources) == sources_now and run.git_status() == status_before,
                       "round %d: after Undo and Save the tree is as before the copy" % (n + 1),
