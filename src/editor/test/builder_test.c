@@ -40,6 +40,7 @@
  * every real shell and the compile section are skipped and say so; the
  * rest is content-free.
  */
+#include "editor/test/editor_test_lists.h"
 #include "editor/builder/builder_chat.h"
 #include "editor/test/editor_test_text.h"
 #include "platform/launch_sessions.h"
@@ -1496,6 +1497,8 @@ test_authority(const char* tmp)
         snprintf(path, sizeof(path), "%s/configs/osrs243/all.loc", content);
         spit(path, k_all_loc, sizeof(k_all_loc) - 1);
     }
+    /* Its record lists (editor/editor_records.h). */
+    editor_test_lists_write(content, "osrs243");
 
     memset(&host, 0, sizeof(host));
     check(Editor_HostOpenMapEdEmbed(&host, content, NULL) == 1, "the embedded authority opens a temp tree");

@@ -34,6 +34,7 @@
  *             a stamp for a loc; a search past one slice's rows
  */
 
+#include "editor/test/editor_test_lists.h"
 #include "editor/editor.h"
 #include "editor/editor_cfg.h"
 #include "editor/editor_doc.h"
@@ -217,6 +218,8 @@ write_fixture(void)
         write_at(g_content, rel, text);
     }
     make_dirs(g_repo);
+    /* Its lists (editor/editor_records.h: records are found through them). */
+    editor_test_lists_write(g_content, "osrs243");
 }
 
 /* ---- the harness ------------------------------------------------------------------ */

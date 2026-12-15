@@ -232,3 +232,6 @@ test-unpack-dump fast
 # ---- the organize command: tools/organize_apply.py, cachepack organize (package pk3, append-only) ----
 test-organize-apply fast
 test-organize fast
+
+# ---- the editor finds records through the lists (editor/editor_records.h; package er, append-only) ----
+test-editor-records-lookup fast

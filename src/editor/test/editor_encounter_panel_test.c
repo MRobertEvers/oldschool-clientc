@@ -30,6 +30,7 @@
  *             follows, a refusal says why, undo, save writes the file
  */
 
+#include "editor/test/editor_test_lists.h"
 #include "editor/builder/builder_panels.h"
 #include "editor/editor.h"
 #include "editor/editor_cmd.h"
@@ -211,6 +212,8 @@ write_fixture(const char* root)
     write_text(root, "server/scripts/osrs243/areas/test/scripts/guard_fight.rs2", "[ai_opplayer2,guard]\n~npc_meleeattack;\n");
     write_text(root, "npc_stats/g/goblin.stats", k_ledger);
     write_text(root, "editor/encounters.txt", k_encounters);
+    /* Its lists (editor/editor_records.h: records are found through them). */
+    editor_test_lists_write(root, "t");
 }
 
 /* ---- driving the panel -------------------------------------------------------------- */

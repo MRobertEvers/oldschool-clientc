@@ -18,6 +18,7 @@
  * usage: catalog_finder_test <scratch-dir>
  */
 
+#include "editor/test/editor_test_lists.h"
 #include "torirsmaped/torirs_maped.h"
 #include "torirsmaped/torirs_maped_buf.h"
 #include "torirsmaped/torirs_maped_catalog.h"
@@ -107,6 +108,8 @@ write_tree(const char* root)
     /* The server's overlay restates the crate's model rows: it is ground
      * decor now. */
     write_text(root, "server/scripts/area/configs/area.loc", "[crate]\nshape1=22,999\n");
+    /* Its record lists (editor/editor_records.h). */
+    editor_test_lists_write(root, "osrs243");
 }
 
 /* ---- the wire ---- */

@@ -37,6 +37,7 @@
  * usage: catalog_perf_test <scratch-dir> [<content-dir>]
  */
 
+#include "editor/test/editor_test_lists.h"
 #include "editor/editor_doc.h"
 #include "torirsmaped/torirs_maped.h"
 #include "torirsmaped/torirs_maped_buf.h"
@@ -243,6 +244,8 @@ write_tree(const char* root)
     /* An authored overlay over loc 5, for the stale-record check. */
     make_dir(root, "server/scripts/osrs243/areas/area_0/configs");
     write_text(root, "server/scripts/osrs243/areas/area_0/configs/perf.loc", "[perf_loc_5]\nop2=Kick\n");
+    /* Its record lists (editor/editor_records.h). */
+    editor_test_lists_write(root, "t");
 }
 
 /* ---- the wire, as the client asks it ---- */

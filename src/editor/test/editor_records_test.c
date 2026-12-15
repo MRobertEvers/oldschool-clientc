@@ -118,10 +118,13 @@ test_cache_layer_sentinel(void)
     CHECK(Editor_CfgLayerRank("areas/x/configs/x.generated.loc") == 1, "a generated overlay is rank 1");
     CHECK(Editor_CfgLayerRank("areas/x/configs/x.loc") == 2, "an authored overlay is rank 2");
     Editor_CfgRecordInit(&record, "loc", "crate");
+    /* The base layer is labelled by the file the lists say holds the block
+     * (the catalog's answer, editor_records.h); no path is assumed. */
+    Editor_CfgRecordSetBase(&record, "server/scripts/osrs243/areas/x/configs/x.loc", 1);
     CHECK(Editor_CfgRecordAddLayer(&record, NULL, k_block, strlen(k_block)), "a loc's cache layer is added");
     CHECK(record.layer_count == 1 && record.layers[0].rank == 0 && record.layers[0].present
-              && strcmp(record.layers[0].label, "configs/osrs243/all.loc") == 0,
-        "as rank 0, configs/osrs243/all.loc, holding the block");
+              && strcmp(record.layers[0].label, "server/scripts/osrs243/areas/x/configs/x.loc") == 0,
+        "as rank 0, labelled by the file that holds the block, holding it");
     Editor_CfgRecordFree(&record);
 }
 
@@ -401,6 +404,48 @@ test_check_lines(void)
     free(read);
 }
 
+/* What a labelled revision may save of its own record block: only fields the
+ * server reads may differ (Editor_CfgClientDiff). */
+static void
+test_client_diff(void)
+{
+    static const char k_register[] = "[npc.wanderrange]\ntype = int\n\n[npc.huntrange]\ntext = param\n\n"
+                                     "[npc.op6]\nscope = client\n";
+    static const char k_before[] = "[goblin]\nname=Goblin\nvislevel=2\nwanderrange=4\nparam=huntrange,3\n";
+    struct Editor_CfgRegisterField fields[8];
+    int const count = Editor_CfgRegisterParse("npc", k_register, strlen(k_register), fields, 8);
+    char key[64];
+
+    CHECK(count == 3, "the register has its three fields (%d)", count);
+    CHECK(!Editor_CfgClientDiff(fields, count, k_before, strlen(k_before), k_before, strlen(k_before), key, sizeof(key)),
+        "a block equals itself");
+    {
+        static const char k_after[] = "[goblin]\nname=Goblin\nvislevel=2\nwanderrange=9\nparam=huntrange,5\n"
+                                      "respawnrate=default\n";
+        static const char k_server[] = "[npc.respawnrate]\ntype = int\n";
+        struct Editor_CfgRegisterField more[8];
+        char text[256];
+        int n;
+
+        snprintf(text, sizeof(text), "%s\n%s", k_register, k_server);
+        n = Editor_CfgRegisterParse("npc", text, strlen(text), more, 8);
+        CHECK(!Editor_CfgClientDiff(more, n, k_before, strlen(k_before), k_after, strlen(k_after), key, sizeof(key)),
+            "server fields changed, added and a server param changed: the client lines are byte-equal");
+    }
+    {
+        static const char k_after[] = "[goblin]\nname=Hobgoblin\nvislevel=2\nwanderrange=4\nparam=huntrange,3\n";
+        CHECK(Editor_CfgClientDiff(fields, count, k_before, strlen(k_before), k_after, strlen(k_after), key, sizeof(key))
+                  && strcmp(key, "name") == 0,
+            "a cache key the register does not name is the client's: name differs (%s)", key);
+    }
+    {
+        static const char k_after[] = "[goblin]\nname=Goblin\nvislevel=2\nwanderrange=4\nparam=huntrange,3\nop6=Look\n";
+        CHECK(Editor_CfgClientDiff(fields, count, k_before, strlen(k_before), k_after, strlen(k_after), key, sizeof(key))
+                  && strcmp(key, "op6") == 0,
+            "a client-scoped field added is a client change (%s)", key);
+    }
+}
+
 int
 main(void)
 {
@@ -412,6 +457,7 @@ main(void)
     test_search();
     test_changed();
     test_check_lines();
+    test_client_diff();
     printf("editor_records_test: %d checks, %d failed\n", g_checks, g_failed);
     return g_failed ? 1 : 0;
 }

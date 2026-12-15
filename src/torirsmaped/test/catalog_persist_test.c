@@ -23,6 +23,7 @@
  * build, and the timings are printed.
  */
 
+#include "editor/test/editor_test_lists.h"
 #include "torirsmaped/torirs_maped.h"
 #include "torirsmaped/torirs_maped_buf.h"
 #include "torirsmaped/torirs_maped_catalog.h"
@@ -165,6 +166,9 @@ write_tree(const char* root)
     put(root, "pack/t/script.packsources", "server/scripts/area_a/scripts/a.rs2\n", 60);
     put(root, "pack/t/spawn.packsources", "// t\n", 60);
     put(root, "pack/t/pack_revconfig_t.ini", "[sources]\nrev = t\nconfigs = server/scripts\n", 60);
+    /* Its record lists: the catalog takes a record file only when one names
+     * it (editor/editor_records.h). */
+    editor_test_lists_write(root, "t");
 }
 
 static char*
@@ -345,6 +349,8 @@ test_cases(const char* scratch)
 
     /* A new file. */
     put(root, "server/scripts/area_a/configs/c.loc", "[lever]\ncategory=new_file_cat\n", 30);
+    /* Named in its list, as a save in the editor names it. */
+    editor_test_lists_write(root, "t");
     free(want);
     want = fresh_dump(root);
     catalog = start(root, dir, &state);
@@ -357,6 +363,7 @@ test_cases(const char* scratch)
     /* A deleted file. */
     snprintf(path, sizeof(path), "%s/server/scripts/area_a/configs/b.npc", root);
     check(remove(path) == 0, "delete a record file");
+    editor_test_lists_write(root, "t");
     free(want);
     want = fresh_dump(root);
     catalog = start(root, dir, &state);

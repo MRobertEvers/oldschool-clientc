@@ -29,6 +29,7 @@
  * overlay, a new world, and a sweep in flight -- each for one stat.
  */
 
+#include "editor/test/editor_test_lists.h"
 #include "editor/editor_host.h"
 #include "torirsmaped/torirs_maped.h"
 #include "torirsmaped/torirs_maped_catalog.h"
@@ -790,6 +791,9 @@ build_scratch(
     WRITE("server/scripts/test_area/scripts/test.rs2",
         "[opnpc1,test_guide]\n~chatnpc(\"hi\");\n\n[oploc1,test_door]\n~open();\n");
 #undef WRITE
+    /* Its lists name every record file it holds: the catalog takes a
+     * record file only when a list does (editor/editor_records.h). */
+    ok &= editor_test_lists_write(root, "t") > 0;
     return ok;
 }
 

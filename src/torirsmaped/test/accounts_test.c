@@ -13,6 +13,7 @@
  *   ./accounts_test <scratch> <peer-script> <repo-root>
  */
 
+#include "editor/test/editor_test_lists.h"
 #include "torirsmaped/torirs_maped.h"
 #include "torirsmaped/torirs_maped_accounts.h"
 #include "torirsmaped/torirs_maped_build.h"
@@ -1008,6 +1009,8 @@ write_content(const char* content)
     write_text(path, "// invs\n\n[inv]\nsize=28\nscope=default\n\n[worn]\nsize=14\n\n[bank]\nsize=1410\n\n[tob_chests]\nsize=12\n");
     snprintf(path, sizeof(path), "%s/configs/osrs243/all.inv.compack", content);
     write_text(path, "93=inv\n94=worn\n95=bank\n612=tob_chests\n");
+    /* Its record lists (editor/editor_records.h). */
+    editor_test_lists_write(content, "osrs243");
     snprintf(path, sizeof(path), "%s/server/scripts/osrs243/player/configs", content);
     mkdirs(path);
     snprintf(path, sizeof(path), "%s/server/scripts/osrs243/player/configs/appearance.enum", content);

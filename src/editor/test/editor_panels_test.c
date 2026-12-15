@@ -10,6 +10,7 @@
  * writes lands there.
  */
 
+#include "editor/test/editor_test_lists.h"
 #include "editor/editor.h"
 #include "rscache_nameids.h"
 #include "editor/editor_areas.h"
@@ -1145,6 +1146,8 @@ write_catalog_fixture(const char* root)
     write_text(root, "server/scripts/areas/test/scripts/test.rs2",
         "// test triggers\n[oploc1,test_crate]\nmes(\"A crate.\");\n\n[opnpc1,test_guard]\nmes(\"Halt.\");\n");
     write_field_register(root);
+    /* Its lists (editor/editor_records.h: records are found through them). */
+    editor_test_lists_write(root, "t");
 }
 
 /** The model over the embedded server: a query per change, none per frame. */
