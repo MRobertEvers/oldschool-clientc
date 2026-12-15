@@ -2387,6 +2387,30 @@ torirspack_command(
                     cp_prevbuild_layout_table(&prevbuild, type->tables[k].path,
                                               (int32_t)type->index);
             }
+            /* And each type's list beside the layout (<type>.packsources, and
+             * script.packsources for the .constant files the records read):
+             * a line added or taken out (a record file the editor made, a
+             * cache record's world copy) moves the configs index and the
+             * types whose files changed, not the session. As reads of the
+             * session, a world copy of one floor packed every index again
+             * (2026-12-14, maped-live-e2e "RUN (loc)"). */
+            if( S->config.type_count > 0 )
+            {
+                const char* slash = strrchr(S->config.path, '/');
+                const char* back = strrchr(S->config.path, '\\');
+                char list[1400];
+                int const dir_length = (int)((back && (!slash || back > slash) ? back : slash) - S->config.path);
+
+                assert(slash || back);
+                for( int t = 0; t < S->config.type_count; t++ )
+                {
+                    snprintf(list, sizeof(list), "%.*s/%s.packsources", dir_length, S->config.path,
+                             S->config.types[t]->name);
+                    cp_prevbuild_layout_table(&prevbuild, list, (int32_t)S->config.types[t]->index);
+                }
+                snprintf(list, sizeof(list), "%.*s/script.packsources", dir_length, S->config.path);
+                cp_prevbuild_layout_table(&prevbuild, list, (int32_t)S->config.types[0]->index);
+            }
             /* And every folder of the records: a record file made there (Copy
              * to new), or a name table probed and then made (a world's first
              * underlay), moves the configs index alone. */
