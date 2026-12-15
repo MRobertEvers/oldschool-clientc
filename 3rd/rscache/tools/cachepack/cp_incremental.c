@@ -2205,7 +2205,11 @@ cp_pack_client_incremental(
         return 0;
     }
 
-    cp_walk_content(ctx);
+    if( !cp_walk_content(ctx) )
+    {
+        lock_release(&lock);
+        return 0;
+    }
     cp_constants_load(ctx);
     printf("Typed %d param(s) from the tree\n", cp_param_types_load(ctx));
 

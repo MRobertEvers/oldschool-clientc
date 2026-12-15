@@ -3,6 +3,10 @@
 
     python3 tools/organize_apply.py resolve --content <tree> [--rev osrs243]
         [--mapping tools/organize_data | none] [--out <resolved.tsv>] [--summary]
+    python3 tools/organize_apply.py effective --content <tree> [--rev osrs243]
+        --dump <checker a.dump of the world's build> --missed <organize.missed.tsv>
+        --out <effective.tsv>      (cachepack organize --missed=effective; see
+                                    "effective" below)
 
 The organize mapping (tools/organize_data/) is many files written in rounds:
 rules.tsv (records a deterministic rule files), answers/NNNN.tsv (the rest,
@@ -454,6 +458,320 @@ def write_resolved(path, lines):
             f.write("\t".join(line) + "\n")
 
 
+# ---- effective: the engine's values for a missed record's absent fields ----------------------
+#
+# `cachepack organize --missed=effective --effective <tsv>` states, for every
+# server field a record leaves unstated (`organize.missed.tsv` of a keep run
+# names them), the value the engine EFFECTIVELY has for it today: read from the
+# behaviour checker's dump of the world's build (src/torirsserver/test/
+# servcache_semantic.c: `npcdef`, `eparam`, `objreq`, `varp`, `inv`, `sym`), and
+# spelled in the register's own value words (fields/<type>.ini `values`, the
+# pack id tables' names). Where the raw engine value has no word, the word that
+# BEHAVES the same is used, and why is the row's last column, naming the engine
+# code that makes it the same:
+#
+#   facing -1      south: npc_spawn (torirs_server_world.c) faces an npc with
+#                  facing < 0 TORIRSSERVER_FACE_SOUTH (6), and it is the only
+#                  reader of the def's facing.
+#   healthbar -2   the bar its size picks: npc_headbar_id (torirs_server_encode.c)
+#                  substitutes healthbar_for_size(npc->size) for UNSET, and a
+#                  change of type moves the size and the def together
+#                  (npc_changetype_rehydrate), so the record's own size decides.
+#   defaultmode    unstated: ToriRSServer_WorldNpcDefaultMode derives wander from
+#                  a radius (nomove ? 0 : wanderrange) > 0, else none; patrol
+#                  outranks both. The derived word stated gives the same mode.
+#   anims -1       null: the npc's attack/block/death seq is the def's -1 either
+#                  way (npc_spawn); `null` is -1, the params' declared default.
+#   a param with no row: the param's declared default (`default=` of its
+#                  `.param` block), which is what the script ops answer.
+#
+# A field no word reproduces gets the engine's own value and is listed (the row
+# says `difference:`): stating it gives the record a def or a param row where it
+# had none. The checker's differences after the build must be exactly those.
+
+EFF_NPC_INT = {"attack": "att", "defence": "def", "strength": "str", "hitpoints": "hp", "ranged": "rng",
+               "magic": "mag", "death_delay": "dd", "blocksight": "bs", "maxrange": "mx", "timer": "timer",
+               "respawnrate": "resp", "nomove": "nm", "wanderrange": "wr", "param:attackrate": "ar",
+               "param:huntrange": "hr", "param:attackrange": "arng"}
+EFF_NPC_WORDS = {"blockwalk": ("bw", {0: "none", 1: "npc", 2: "all", 3: "player"}),
+                 "moverestrict": ("mr", {0: "normal", 1: "blocked", 2: "blocked+normal", 3: "indoors",
+                                         4: "outdoors", 5: "nomove", 6: "passthru"}),
+                 "huntmode": ("hm", {0: "none", 1: "aggressive", 2: "aggressive_melee"}),
+                 "retaliate": ("ret", {0: "no", 1: "yes"}), "hitsplat": ("hs", {0: "no", 1: "yes"}),
+                 "forcemulti": ("fm", {0: "no", 1: "yes"}), "givechase": ("gc", {0: "no", 1: "yes"})}
+EFF_FACING = {0: "northwest", 1: "north", 2: "northeast", 3: "west", 4: "east", 5: "southwest", 6: "south",
+              7: "southeast"}
+EFF_MODES = {0: "none", 1: "wander", 2: "patrol"}
+# torirs_server_encode.c healthbar_for_size, by the names torirs_server_ids.c resolves.
+EFF_BAR_FOR_SIZE = {4: "healthbar_standard_60", 5: "healthbar_standard_80", 6: "healthbar_standard_120",
+                    7: "healthbar_standard_120", 8: "healthbar_standard_160", 9: "healthbar_standard_160"}
+# The checker dump's `sym` kinds (enum ToriRSServerPackKind order).
+EFF_SYM = {"npc": 0, "obj": 1, "loc": 2, "seq": 3, "spotanim": 4, "inv": 5, "varp": 6, "varbit": 7,
+           "stat": 12, "param": 13, "hitsplat": 14, "healthbar": 15, "synth": 16, "enum": 17, "struct": 18,
+           "dbrow": 20, "category": 21}
+EFF_PARAM_REF = {"seq": "seq", "obj": "obj", "namedobj": "obj", "synth": "synth", "loc": "loc", "npc": "npc",
+                 "spotanim": "spotanim", "struct": "struct", "enum": "enum", "stat": "stat", "inv": "inv",
+                 "category": "category", "dbrow": "dbrow", "healthbar": "healthbar", "hitsplat": "hitsplat"}
+EFF_INT_TYPES = ("int", "boolean", "coord", "char")
+
+
+def eff_dump(path):
+    """The checker dump's lines we read, keyed: names per sym kind, npcdef, eparam, objreq, varp, inv."""
+    d = {"names": collections.defaultdict(dict), "ids": collections.defaultdict(dict), "npcdef": {},
+         "eparam": {}, "objreq": {}, "varp": {}, "inv": {}}
+    with open(path, encoding="latin-1") as f:
+        for line in f:
+            w = line.split()
+            if not w:
+                continue
+            if w[0] == "sym":
+                kind, rid, name = int(w[1]), int(w[2]), w[3]
+                d["names"][kind][rid] = name
+                d["ids"][kind][name] = rid
+            elif w[0] == "npcdef":
+                d["npcdef"][int(w[1])] = w[2:]
+            elif w[0] == "npcdefault":
+                d["npcdefault"] = w[2:]
+            elif w[0] == "eparam":
+                kind, rid = w[1].split(":")
+                rest = line.rstrip("\n").split(" ", 2)[2]  # a string value may hold spaces
+                d["eparam"][(kind, int(rid))] = {m.group(1): m.group(2) for m in
+                                                 re.finditer(r"(\d+)=(.*?)(?= \d+=|$)", rest)}
+            elif w[0] == "objreq":
+                d["objreq"][int(w[1])] = [tuple(int(v) for v in x.split(":")) for x in w[2:]]
+            elif w[0] == "varp" and w[1] != "slots":
+                d["varp"][int(w[1])] = dict(zip(w[2::2], w[3::2]))
+            elif w[0] == "inv":
+                d["inv"][int(w[1])] = w[2:]
+    return d
+
+
+def eff_npcdef(words):
+    """`hp 10 att 1 ... anims a b c ... mode 0/0 bonus ... patrol N ...` -> {name: [values]}."""
+    out, name = {}, None
+    for word in words:
+        if re.match(r"^-?\d+(/\d+)?$", word) and name is not None:
+            out[name].append(word)
+        else:
+            name = word
+            out[name] = []
+    return out
+
+
+def eff_params(content, rev):
+    """{param name: (type, declared default text)} from the files param.packsources names."""
+    out = {}
+    lst = os.path.join(content, "pack", rev, "param.packsources")
+    for rel in read_list(lst):
+        name, block = None, {}
+        with open(os.path.join(content, rel), encoding="latin-1") as f:
+            for line in list(f) + ["[]\n"]:
+                s = line.strip()
+                if s.startswith("["):
+                    if name:
+                        out[name] = (block.get("type", "int"), block.get("default", "default"))
+                    name, block = s[1:-1], {}
+                elif "=" in s and not s.startswith(COMMENT):
+                    k, v = s.split("=", 1)
+                    block[k] = v
+    return out
+
+
+def eff_sizes(content, rev):
+    """{npc name: size} from the files npc.packsources names (a later stated size wins)."""
+    out = {}
+    for rel in read_list(os.path.join(content, "pack", rev, "npc.packsources")):
+        name = None
+        with open(os.path.join(content, rel), encoding="latin-1") as f:
+            for line in f:
+                s = line.strip()
+                if s.startswith("[") and s.endswith("]"):
+                    name = s[1:-1]
+                elif name and s.startswith("size=") and s[5:].isdigit():
+                    out[name] = int(s[5:])
+    return out
+
+
+def effective(content, rev, dump_path, missed_path):
+    """[(type, name, field, line, why)] for every missed field of every missed record."""
+    d = eff_dump(dump_path)
+    params = eff_params(content, rev)
+    sizes = eff_sizes(content, rev)
+    names = d["names"]
+    out, problems = [], []
+
+    def ref_name(kind, value, what):
+        v = int(value)
+        if v == -1:
+            return "null"
+        n = names[EFF_SYM[kind]].get(v)
+        if n is None:
+            problems.append("%s: %s id %d has no name in the dump" % (what, kind, v))
+            return str(v)
+        return n
+
+    def declared(pname, what):
+        ptype, text = params.get(pname, (None, None))
+        if ptype is None:
+            problems.append("%s: param %s is declared by no file param.packsources names" % (what, pname))
+            return "default"
+        if text in ("default", ""):
+            return "0" if ptype in EFF_INT_TYPES else "null"
+        return text
+
+    def param_value(kind, rid, pname, what):
+        """The script ops' answer for a param of a record (no def param): the row, else the declared default."""
+        pid = d["ids"][EFF_SYM["param"]].get(pname)
+        ep = d["eparam"].get((kind, rid), {})
+        if pid is not None and str(pid) in ep:
+            raw = ep[str(pid)]
+            if raw.startswith("s:"):
+                return raw[2:], "the record's param row (dump)"
+            ptype = params.get(pname, ("int", ""))[0]
+            if ptype in EFF_PARAM_REF:
+                return ref_name(EFF_PARAM_REF[ptype], raw, what), "the record's param row (dump)"
+            return raw, "the record's param row (dump)"
+        return declared(pname, what), "no row: the param's declared default"
+
+    for _, row in rows(missed_path):
+        t, name, fields = row[0], row[1], row[4]
+        what = "%s [%s]" % (t, name)
+        rid = d["ids"][EFF_SYM[t]].get(name)
+        if rid is None:
+            problems.append("%s: not in the dump's %s names" % (what, t))
+            continue
+        for field in fields.split(","):
+            pname = field[6:] if field.startswith("param:") else None
+            key = "param" if pname else field
+            why = None
+            value = None
+            if t == "npc":
+                nd = eff_npcdef(d["npcdef"].get(rid, []))
+                if not nd:
+                    problems.append("%s: no npcdef line in the dump" % what)
+                    break
+                # The dump writes the default for an npc with no def (dump_npcs).
+                has_def = d["npcdef"][rid] != d.get("npcdefault")
+                if field == "param:damagetype":
+                    # The def's damagetype is bound (servercodec) and read by
+                    # nothing in the engine; scripts read npc_param, which
+                    # answers the param's declared default for these.
+                    value, why = param_value("npc", rid, pname, what)
+                    why = "same behaviour: the def's field has no reader; npc_param: " + why
+                elif field in EFF_NPC_INT:
+                    value, why = nd[EFF_NPC_INT[field]][0], "engine field (npcdef)"
+                    if field == "param:attackrange":
+                        pdecl = declared(pname, what)
+                        if value != pdecl:
+                            why = ("difference: npc_param(attackrange) answers %s (the engine's field, "
+                                   "torirs_server_combat.c) where it answered the declared default %s; "
+                                   "its script readers (elvarg.rs2, cox_minions.rs2, fightcave_selftest.rs2) "
+                                   "ask their own npcs" % (value, pdecl))
+                elif field in EFF_NPC_WORDS:
+                    col, words = EFF_NPC_WORDS[field]
+                    value, why = words[int(nd[col][0])], "engine field (npcdef)"
+                elif field == "facing":
+                    f = int(nd["face"][0])
+                    value = EFF_FACING[f if f >= 0 else 6]
+                    why = "engine field" if f >= 0 else ("same behaviour: facing -1 spawns south "
+                                                         "(torirs_server_world.c npc_spawn)")
+                elif field == "healthbar":
+                    hb = int(nd["hb"][0])
+                    if hb == -2:
+                        size = sizes.get(name, 1)
+                        value = EFF_BAR_FOR_SIZE.get(size, "healthbar_standard_30")
+                        why = ("same behaviour: UNSET takes the bar of the npc's size %d "
+                               "(torirs_server_encode.c npc_headbar_id/healthbar_for_size)" % size)
+                    else:
+                        value, why = ref_name("healthbar", hb, what), "engine field (npcdef)"
+                elif field == "defaultmode":
+                    mode, stated = (int(x) for x in nd["mode"][0].split("/"))
+                    if stated:
+                        value, why = EFF_MODES[mode], "engine field (npcdef)"
+                    else:
+                        radius = 0 if int(nd["nm"][0]) else int(nd["wr"][0])
+                        derived = 2 if int(nd["patrol"][0]) > 0 else (1 if radius > 0 else 0)
+                        value = EFF_MODES[derived]
+                        why = ("same behaviour: unstated derives %s from the radius %d "
+                               "(torirs_server_world.c ToriRSServer_WorldNpcDefaultMode)" % (value, radius))
+                elif field == "patrol":
+                    if int(nd["patrol"][0]) != 0:
+                        problems.append("%s: a patrol the table does not state" % what)
+                        continue
+                    value, why = "empty", "engine field (npcdef)"
+                elif field in ("param:attack_anim", "param:defend_anim", "param:death_anim"):
+                    i = ("param:attack_anim", "param:defend_anim", "param:death_anim").index(field)
+                    value, why = ref_name("seq", nd["anims"][i], what), "engine field (npcdef)"
+                elif field == "param:death_drop":
+                    value, why = ref_name("obj", nd["drop"][0], what), "engine field (npcdef)"
+                elif field in ("param:attack_sound", "param:defend_sound", "param:death_sound"):
+                    i = ("param:attack_sound", "param:defend_sound", "param:death_sound").index(field)
+                    value, why = ref_name("synth", nd["snd"][i], what), "engine field (npcdef)"
+                elif pname:
+                    value, why = param_value("npc", rid, pname, what)
+                else:
+                    problems.append("%s: no engine reading for npc field %s" % (what, field))
+                    continue
+                if not has_def:
+                    why += "; gains a def"
+            elif t == "obj" and field == "levelrequire":
+                req = d["objreq"].get(rid, [])
+                if not req:
+                    out.append((t, name, field, "levelrequire=empty", "engine: no requirement (objreq)"))
+                for n, (stat, level) in enumerate(req, 1):
+                    out.append((t, name, field, "levelrequire%d=%s,%d" % (n, ref_name("stat", stat, what), level),
+                                "engine: the cache's requirement (objreq)"))
+                continue
+            elif pname and t in ("obj", "loc"):
+                value, why = param_value(t, rid, pname, what)
+            elif t == "varp":
+                v = d["varp"].get(rid)
+                words = {"transmit": ("transmit", "no", "yes"), "protect": ("protect", "no", "yes"),
+                         "wholewrite": ("ww", "deny", "allow"), "wholeread": ("wr", "deny", "allow"),
+                         "scope": ("perm", "temp", "perm")}
+                if v is None or field not in words:
+                    problems.append("%s: no engine reading for varp field %s" % (what, field))
+                    continue
+                col, off, on = words[field]
+                value, why = (on if v[col] == "1" else off), "engine (varp)"
+                if field == "scope" and value == "temp":
+                    why = "engine (varp): not perm; temp and shared read alike (apply_varp_scope)"
+            elif t == "inv":
+                v = d["inv"].get(rid)
+                cols = {"shared": 0, "restock": 1, "allstock": 2, "stackall": 3}
+                if v is None:
+                    problems.append("%s: no inv line in the dump" % what)
+                    continue
+                vals = dict(zip(v[0::2], v[1::2]))
+                if field in ("restock", "allstock", "stackall"):
+                    value, why = ("yes" if vals[field] == "1" else "no"), "engine (inv)"
+                elif field == "scope":
+                    value = "shared" if vals["shared"] == "1" else "perm"
+                    why = ("engine (inv): shared %s; perm and temp read alike (torirs_server_servercodec.c "
+                           "apply_inv_scope)" % vals["shared"])
+                elif field == "stock":
+                    if vals["stock"] != "0":
+                        problems.append("%s: stock the table does not state" % what)
+                        continue
+                    value, why = "empty", "engine (inv)"
+                else:
+                    problems.append("%s: no engine reading for inv field %s" % (what, field))
+                    continue
+            else:
+                problems.append("%s: no engine reading for %s field %s" % (what, t, field))
+                continue
+            line = "param=%s,%s" % (pname, value) if pname else "%s=%s" % (key, value)
+            out.append((t, name, field, line, why))
+    return out, problems
+
+
+def write_effective(path, lines):
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write("type\tname\tfield\tline\twhy\n")
+        for line in lines:
+            f.write("\t".join(line) + "\n")
+
+
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -465,7 +783,26 @@ def main(argv):
     p.add_argument("--out")
     p.add_argument("--folder-renames", help="write the tree folders the spellings rename (TSV)")
     p.add_argument("--max-problems", type=int, default=40)
+    e = sub.add_parser("effective", help="the engine's values for missed fields (--missed=effective)")
+    e.add_argument("--content", required=True)
+    e.add_argument("--rev", default="osrs243")
+    e.add_argument("--dump", required=True, help="the behaviour checker's dump of the world's build")
+    e.add_argument("--missed", required=True, help="organize.missed.tsv of a --missed=keep dry run")
+    e.add_argument("--out", required=True)
     args = ap.parse_args(argv)
+    if args.cmd == "effective":
+        lines, problems = effective(args.content, args.rev, args.dump, args.missed)
+        write_effective(args.out, lines)
+        whys = collections.Counter(w.split(":")[0].split(";")[0] for *_, w in lines)
+        gains = len({(t, n) for t, n, _, _, w in lines if w.endswith("gains a def")})
+        print("organize_apply: effective: %d line(s) for %d record(s); %d npc(s) gain a def" % (
+            len(lines), len({(t, n) for t, n, *_ in lines}), gains))
+        for k, v in whys.most_common():
+            print("  %s: %d" % (k, v))
+        for pr in problems[:40]:
+            print("organize_apply: " + pr)
+        print("organize_apply: %d problem(s)" % len(problems))
+        return 1 if problems else 0
     rev = Revision(args.content, args.rev)
     rev.cache_set = {t: set(v) for t, v in rev.cache.items()}
     mp = Mapping(None if args.mapping == "none" else args.mapping)

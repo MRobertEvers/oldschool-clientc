@@ -194,12 +194,13 @@ test_torirs_lookups(void)
         "Open config on thistle_elder: %s:%d first (%s)", n ? rows[0].rel : "(none)", n ? rows[0].line : 0,
         n ? rows[0].note : "");
     {
-        /* A cast member's name from the flat record file. */
+        /* A cast member's name from the world's record file: its block is
+         * whole there (tools/organize_worlds.py), the world's own layer. */
         FILE* f;
         char path[1200];
         char line[256];
         char name[96] = "";
-        snprintf(path, sizeof(path), "%s/server/scripts/torirs/halloween2026/halloween2026_cast.npc", g_content);
+        snprintf(path, sizeof(path), "%s/configs/torirs/halloween2026.npc", g_content);
         f = fopen(path, "rb");
         while( f && fgets(line, sizeof(line), f) && !name[0] )
             if( line[0] == '[' && strchr(line, ']') )
@@ -210,9 +211,8 @@ test_torirs_lookups(void)
         {
             int found = 0;
             for( int i = 0; i < n; i++ )
-                found |= strcmp(rows[i].rel, "server/scripts/torirs/halloween2026/halloween2026_cast.npc") == 0
-                         && rows[i].config_rank == 2;
-            CHECK(found, "halloween2026_cast.npc is a record source for %s (%d rows)", name, n);
+                found |= strcmp(rows[i].rel, "configs/torirs/halloween2026.npc") == 0 && rows[i].config_rank == 1;
+            CHECK(found, "configs/torirs/halloween2026.npc is the world's own record source for %s (%d rows)", name, n);
         }
     }
     n = ToriRSMapEd_LinksConfig(g_content, &set, "npc", "hans", rows, ROWS);
@@ -226,9 +226,11 @@ test_torirs_lookups(void)
             if( rows[i].config_rank == 3 && official < 0 )
                 official = i;
         }
-        CHECK(cache >= 0 && strcmp(rows[cache].rel, "configs/osrs243/all.npc") == 0 && (official < 0 || official < cache),
-            "hans: the cache record configs/osrs243/all.npc:%d comes after any authored section (%d rows)",
-            cache >= 0 ? rows[cache].line : 0, n);
+        /* Organized (docs/ORGANIZE.md): the revision's record is ONE block, in
+         * its home under server/scripts/osrs243/, its rank the revision's. */
+        CHECK(cache >= 0 && strncmp(rows[cache].rel, "server/scripts/osrs243/", 23) == 0 && official < 0,
+            "hans: the revision's record is one block in its home %s:%d (%d rows)",
+            cache >= 0 ? rows[cache].rel : "", cache >= 0 ? rows[cache].line : 0, n);
         for( int i = 1; i < n; i++ )
             CHECK(rows[i].config_rank >= rows[i - 1].config_rank, "hans's config rows are in rank order (%s %d)",
                 rows[i].rel, rows[i].config_rank);

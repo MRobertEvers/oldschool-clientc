@@ -71,8 +71,12 @@ $ctl undo > /dev/null 2>&1
 $ctl cfg-set loc:blueflower op3 Search > "$dir/edit_cfg.log" 2>&1
 cfg_rc=$?
 $ctl save > "$dir/save_cfg.log" 2>&1
+# The file that states blueflower: the one of $rev's loc list that holds its
+# block (its home or the dump once organized), still the mirror's link.
+loc_file=$(cd "$dir/content" && grep -v '^//' "pack/$rev/loc.packsources" | while read -r f; do
+    [ -n "$f" ] && grep -q '^\[blueflower\]' "$f" 2>/dev/null && { echo "$f"; break; }; done)
 check "a loc record field (client-side) is refused" \
-    $(ok $([ -L "$dir/content/configs/$rev/all.loc" ] && { [ $cfg_rc != 0 ] || ! grep -q "^saved [1-9]" "$dir/save_cfg.log"; }; echo $?)) \
+    $(ok $([ -n "$loc_file" ] && [ -L "$dir/content/$loc_file" ] && { [ $cfg_rc != 0 ] || ! grep -q "^saved [1-9]" "$dir/save_cfg.log"; }; echo $?)) \
     "edit: $(tail -1 "$dir/edit_cfg.log"); save: $(tail -1 "$dir/save_cfg.log")"
 $ctl undo > /dev/null 2>&1
 

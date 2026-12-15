@@ -19,6 +19,8 @@ import os
 import re
 import sys
 
+import home_blocks
+
 SRC = "docs/minigames/chompy/sources/Chompy_bird_hunting.wiki"
 DEFAULT_CONTENT = "OSRS-Content/osrs-content"
 DEST_REL = ("server/scripts/osrs243/quests/quest_chompybird/"
@@ -114,19 +116,16 @@ def main():
         return 1
 
     text = render(rows)
-    if args.check:
-        if not os.path.exists(DEST):
-            print("gen_chompy_hats: %s is missing" % DEST, file=sys.stderr)
-            return 1
-        with io.open(DEST, encoding="utf-8") as fh:
-            if fh.read() != text:
-                print("gen_chompy_hats: %s is stale" % DEST, file=sys.stderr)
-                return 1
-        print("gen_chompy_hats: %s is up to date" % DEST)
-        return 0
-    with io.open(DEST, "w", encoding="utf-8") as fh:
-        fh.write(text)
-    print("gen_chompy_hats: wrote %s" % DEST)
+    # The records live in their homes (docs/ORGANIZE.md): this generator owns
+    # the keys its rendered blocks state and updates exactly those, in place
+    # (tools/home_blocks.py), wherever pack/osrs243/enum.packsources says the
+    # record is.
+    problems = home_blocks.sync(args.content, "osrs243", "enum", text, args.check, "gen_chompy_hats")
+    if problems:
+        print("gen_chompy_hats: %d record(s) %s" % (problems, "stale -- re-run without --check"
+                                         if args.check else "not written"), file=sys.stderr)
+        return 1
+    print("gen_chompy_hats: %s" % ("up to date" if args.check else "its records are current in their homes"))
     return 0
 
 

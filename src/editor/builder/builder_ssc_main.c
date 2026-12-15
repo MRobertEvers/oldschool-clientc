@@ -185,7 +185,8 @@ main(
     assert(result);
     if( !Builder_SscInit(ssc, argv[1], argv[2], argv[3]) )
     {
-        printf("check: sscompile could not run (the work dir %s is inside the content tree, or a path is too long)\n",
+        printf("check: sscompile could not run (the work dir %s is inside the content tree, the tree names no revision "
+               "with a pack/<rev>/script.packsources, or a path is too long)\n",
             argv[3]);
         return 2;
     }

@@ -258,6 +258,58 @@ read_changed(char* out, size_t out_size)
     return 1;
 }
 
+/* The file of pack/osrs243/<type>.packsources (under src/) that holds the
+ * block `[name]`, or with `name` NULL the first file the list names: where
+ * the record is, the export before organize or its home after it. */
+static void
+listed_file(
+    const char* type,
+    const char* name,
+    char* out,
+    size_t out_size)
+{
+    char path[2048];
+    char line[1024];
+    char header[300];
+    FILE* list;
+
+    snprintf(path, sizeof(path), "%s/src/pack/osrs243/%s.packsources", g_scratch, type);
+    list = fopen(path, "rb");
+    if( !list )
+    {
+        fprintf(stderr, "cannot read %s\n", path);
+        exit(2);
+    }
+    snprintf(header, sizeof(header), "[%s]", name ? name : "");
+    while( fgets(line, sizeof(line), list) )
+    {
+        size_t size = 0;
+        char* text;
+
+        line[strcspn(line, "\r\n")] = '\0';
+        if( !line[0] || line[0] == '/' )
+            continue;
+        snprintf(out, out_size, "src/%s", line);
+        if( !name )
+        {
+            fclose(list);
+            return;
+        }
+        snprintf(path, sizeof(path), "%s/%s", g_scratch, out);
+        text = slurp(path, &size);
+        if( text && strstr(text, header) )
+        {
+            free(text);
+            fclose(list);
+            return;
+        }
+        free(text);
+    }
+    fclose(list);
+    fprintf(stderr, "no file of %s.packsources holds %s\n", type, header);
+    exit(2);
+}
+
 static void
 edit_file(
     const char* rel,
@@ -314,6 +366,7 @@ main(
     struct snapshot s4;
     struct snapshot s5;
     char changed[4096];
+    char where[1100];
     char command[8192];
     int varp_archive = 16;
     int others_kept = 1;
@@ -344,7 +397,8 @@ main(
     check(cachepack("pack --incremental --src src --out live", "inc2.log") == 0, "second incremental build");
     check(log_has("inc2.log", "0 type(s) repacked, 20 reused"), "nothing edited: every type reused");
 
-    edit_file("src/configs/osrs243/all.varp", "[varp_mcannonmulti]\nclientcode=default",
+    listed_file("varp", "varp_mcannonmulti", where, sizeof(where));
+    edit_file(where, "[varp_mcannonmulti]\nclientcode=default",
         "[varp_mcannonmulti]\nclientcode=7");
     check(cachepack("pack --incremental --src src --out live", "inc3.log") == 0, "incremental after a varp edit");
     check(log_has("inc3.log", "1 type(s) repacked, 19 reused") && log_has("inc3.log", "1 archive(s) changed"),
@@ -373,7 +427,8 @@ main(
               && s4.table_version == s3.table_version,
         "no edit since: all reused, nothing written");
 
-    edit_file("src/configs/osrs243/all.underlay", NULL, "\n// a comment changes no record\n");
+    listed_file("underlay", NULL, where, sizeof(where));
+    edit_file(where, NULL, "\n// a comment changes no record\n");
     check(cachepack("pack --incremental --src src --out live", "inc5.log") == 0, "incremental after a comment edit");
     snap("live", &s5);
     check(log_has("inc5.log", "repacked underlay — its files changed; its archive is unchanged"),

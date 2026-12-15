@@ -22,6 +22,7 @@ Exit status: 0 when every step succeeded, else 1.
 """
 
 import argparse
+import configparser
 import os
 import subprocess
 import sys
@@ -59,10 +60,18 @@ def main():
     args.sscompile = os.path.abspath(args.sscompile)
     args.cachepack = os.path.abspath(args.cachepack)
 
-    scripts = os.path.join(args.content, "server", "scripts")
+    # What the tree's revision compiles is what its list names
+    # (pack/<rev>/script.packsources, meta.ini's rev_name): nothing is walked.
+    meta = configparser.ConfigParser()
+    meta.read(os.path.join(args.content, "meta.ini"))
+    rev = meta.get("cache", "rev_name", fallback="")
+    if not rev:
+        print("build_packs: %s/meta.ini names no [cache] rev_name" % args.content, file=sys.stderr)
+        return 1
+    sources = os.path.join(args.content, "pack", rev, "script.packsources")
 
     def sscompile(*extra):
-        return [args.sscompile, "--src", scripts, "--out", args.out,
+        return [args.sscompile, "--sources", sources, "--out", args.out,
                 "--content-root", args.content] + list(extra)
 
     if args.explain:

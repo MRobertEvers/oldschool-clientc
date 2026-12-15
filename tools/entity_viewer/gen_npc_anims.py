@@ -40,6 +40,9 @@ import csv
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import home_blocks  # noqa: E402
 from collections import defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -333,6 +336,9 @@ def main():
     out_path = args.out or os.path.join(
         args.content, "server", "scripts", "osrs243", "npc", "configs",
         "npc_anims.generated.npc")
+    # Retired as a writer once organize folded its layer.
+    if args.write:
+        home_blocks.layer_writable(args.content, "osrs243", "npc", out_path, "gen_npc_anims")
 
     seqs_by_framemap, npc_rigs, npc_gameval = load_catalog(args.catalog)
     authored = load_authored_blocks(args.content, exclude_path=out_path)

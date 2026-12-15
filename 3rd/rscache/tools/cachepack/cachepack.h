@@ -1279,9 +1279,11 @@ cp_intlist_free(struct CP_IntList* list);
 struct RSCache_EntryKinds*
 cp_entry_kinds(struct CP_Ctx* ctx);
 
-/** Walk the content roots every command merges: `configs` (rank 0), then
- *  `server/scripts`. */
-void
+/** The files every command merges: what the tree revision's lists name
+ *  (pack/<rev>/<type>.packsources, the constants of script.packsources),
+ *  ranked as a build of the revision ranks them; 0 (said) when a list does
+ *  not read. Nothing is walked. */
+int
 cp_walk_content(struct CP_Ctx* ctx);
 
 /**

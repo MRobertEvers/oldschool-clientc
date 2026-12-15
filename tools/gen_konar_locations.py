@@ -20,6 +20,8 @@ import os
 import re
 import sys
 
+import home_blocks
+
 SRC = "docs/skills/slayer/sources/Konar_quo_Maten.wiki"
 
 
@@ -143,20 +145,16 @@ def main():
     dest = from_cwd(os.path.join(args.content, "server/scripts/osrs243/skill_slayer/configs/"
                                  "konar_locations.enum"))
     text = render(rows)
-    if args.check:
-        if not os.path.exists(dest):
-            print("gen_konar_locations: %s is missing" % dest, file=sys.stderr)
-            return 1
-        with io.open(dest, encoding="utf-8") as fh:
-            if fh.read() != text:
-                print("gen_konar_locations: %s is stale" % dest,
-                      file=sys.stderr)
-                return 1
-        print("gen_konar_locations: %s is up to date" % dest)
-        return 0
-    with io.open(dest, "w", encoding="utf-8") as fh:
-        fh.write(text)
-    print("gen_konar_locations: wrote %s" % dest)
+    # The records live in their homes (docs/ORGANIZE.md): this generator owns
+    # the keys its rendered blocks state and updates exactly those, in place
+    # (tools/home_blocks.py), wherever pack/osrs243/enum.packsources says the
+    # record is.
+    problems = home_blocks.sync(args.content, "osrs243", "enum", text, args.check, "gen_konar_locations")
+    if problems:
+        print("gen_konar_locations: %d record(s) %s" % (problems, "stale -- re-run without --check"
+                                         if args.check else "not written"), file=sys.stderr)
+        return 1
+    print("gen_konar_locations: %s" % ("up to date" if args.check else "its records are current in their homes"))
     return 0
 
 

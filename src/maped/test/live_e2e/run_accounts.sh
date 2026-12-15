@@ -70,7 +70,7 @@ cp -R "$content_src/server/pack" "$dir/live/servpack"
 # own folder), and without them the session reads as never built.
 # (Made first: sscompile takes its lock in --out before it makes the folder.)
 mkdir -p "$dir/live/scripts"
-"$repo/src/$sobj/sscompile" --src "$dir/content/server/scripts/$content_rev" --out "$dir/live/scripts" \
+"$repo/src/$sobj/sscompile" --sources "$dir/content/pack/$content_rev/script.packsources" --out "$dir/live/scripts" \
     --content-root "$dir/content" > "$dir/sscompile.log" 2>&1 \
     || { say "sscompile failed (its log: $dir/sscompile.log)"; tail -5 "$dir/sscompile.log"; exit 2; }
 cp -R "$repo/cache.$content_rev/" "$dir/live/cache"

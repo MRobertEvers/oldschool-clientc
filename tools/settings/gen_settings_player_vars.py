@@ -39,6 +39,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import home_blocks  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_CONTENT = os.path.join(HERE, "..", "..", "OSRS-Content", "osrs-content")
 OUT_REL = os.path.join("server", "scripts", "osrs243", "interface_settings_side", "configs",
@@ -174,11 +177,18 @@ def value_max(expr, kind, var):
     return None
 
 
+def listed_blocks(content, kind):
+    """osrs243's records of a type where its list names them (tools/home_blocks.py):
+    the export and its layers before `cachepack organize`, the homes after."""
+    return {name: [[k, v] for k, v in lines]
+            for name, lines in home_blocks.records(content, "osrs243", kind).items()}
+
+
 def load(content):
     configs = os.path.join(content, "configs")
-    enums = read_blocks(os.path.join(configs, "osrs243", "all.enum"))
-    structs = read_blocks(os.path.join(configs, "osrs243", "all.struct"))
-    varbit_blocks = read_blocks(os.path.join(configs, "osrs243", "all.varbit"))
+    enums = listed_blocks(content, "enum")
+    structs = listed_blocks(content, "struct")
+    varbit_blocks = listed_blocks(content, "varbit")
     for kind, files in (("varb", [os.path.join(configs, "osrs243", "all.varbit.compack")]),
                         ("varp", [os.path.join(configs, "osrs243", "all.varp.compack")])):
         for path in files:
@@ -295,32 +305,26 @@ def render(allowed):
     return "\n".join(lines) + "\n"
 
 
-GENERATED_VARP = os.path.join("server", "scripts", "osrs243", "_explicit", "configs",
-                              "server_fields.generated.varp")
-
-
 def declared_varps(content):
     """varp id -> {"scope": (value, file), "transmit": (value, file)}: what the
-    server's .varp configs say, an authored block's key over the generated
-    layer's (cp_merge_rank_for), as the pack build merges them."""
+    .varp files osrs243's list names say, an authored block's key over the
+    generated layer's (cp_merge_rank_for), as the pack build merges them
+    (after `cachepack organize` there is no layer: one block per varp)."""
     out = collections.defaultdict(dict)
-    root = os.path.join(content, "server", "scripts")
-    for dp, _, fns in os.walk(root):
-        for fn in sorted(fns):
-            if not fn.endswith(".varp"):
+    for rel in home_blocks.listed(content, "osrs243", "varp"):
+        generated = ".generated." in rel
+        path = os.path.join(content, rel)
+        for name, kv in read_blocks(path).items():
+            varp = NAME_IDS.get(("varp", name))
+            if varp is None:
                 continue
-            generated = ".generated." in fn
-            path = os.path.join(dp, fn)
-            for name, kv in read_blocks(path).items():
-                varp = NAME_IDS.get(("varp", name))
-                if varp is None:
+            for k, v in kv:
+                # `scope=default`: the block does not state it (the export's form).
+                if k not in ("scope", "transmit") or home_blocks.packer_value(v) == "default":
                     continue
-                for k, v in kv:
-                    if k not in ("scope", "transmit"):
-                        continue
-                    have = out[varp].get(k)
-                    if have is None or (have[2] and not generated):
-                        out[varp][k] = (v, os.path.relpath(path, content), generated)
+                have = out[varp].get(k)
+                if have is None or (have[2] and not generated):
+                    out[varp][k] = (v, os.path.relpath(path, content), generated)
     return out
 
 
@@ -358,28 +362,12 @@ def varp_plan(content, allowed, bases):
 
 
 def fix_generated(content, varps):
-    """scope=perm, transmit=yes on each varp's block in the generated layer."""
-    path = os.path.join(content, GENERATED_VARP)
-    lines = open(path).read().split("\n")
-    want = set(varps)
-    cur = None
-    done = set()
-    out = []
-    for line in lines:
-        m = re.match(r"^\[(varp_\w+)\]$", line)
-        if m:
-            cur = NAME_IDS.get(("varp", m.group(1)))
-        elif line.startswith("["):
-            cur = None
-        if cur in want and line == "scope=temp":
-            line = "scope=perm"
-            done.add(cur)
-        if cur in want and line == "transmit=no":
-            line = "transmit=yes"
-            done.add(cur)
-        out.append(line)
-    open(path, "w").write("\n".join(out))
-    return done
+    """scope=perm, transmit=yes on each varp's block, in place where its list
+    names it (tools/home_blocks.py: the generated layer before organize, the
+    varp's home after)."""
+    text = "".join("[%s]\nscope=perm\ntransmit=yes\n\n" % ID_NAMES[("varp", v)] for v in sorted(varps))
+    home_blocks.sync(content, "osrs243", "varp", text, False, "gen_settings_player_vars")
+    return set(varps)
 
 
 def main():
@@ -404,9 +392,8 @@ def main():
               % (len(done), " ".join(map(str, sorted(done)))))
         fix, keep, undeclared = varp_plan(content, allowed, bases)
     if args.check:
-        have = open(out).read() if os.path.exists(out) else ""
         bad = []
-        if have != text:
+        if home_blocks.sync(content, "osrs243", "enum", text, True, "gen_settings_player_vars"):
             bad.append("settings_player_vars.enum is stale")
         if fix or undeclared:
             bad.append("carriers not persisted: generated %s, undeclared %s" % (fix, undeclared))
@@ -416,9 +403,9 @@ def main():
               "authored blocks: %s" % (len(allowed), [v for v, _ in keep]))
         return 0
     if not args.fix_varps:
-        with open(out, "w") as f:
-            f.write(text)
-        print("wrote %s: %d vars from %d hubs" % (out, len(allowed), len(hubs)))
+        if home_blocks.sync(content, "osrs243", "enum", text, False, "gen_settings_player_vars"):
+            return 1
+        print("%s: %d vars from %d hubs, in their homes" % (out, len(allowed), len(hubs)))
     if fix or undeclared:
         print("not persisted, fixable: generated layer %s; undeclared %s" % (fix, undeclared))
     for varp, d in keep:

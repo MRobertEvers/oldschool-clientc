@@ -19,6 +19,7 @@ from collections import Counter, defaultdict
 from pathlib import Path, PurePosixPath
 
 import config_text
+import home_blocks
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -383,14 +384,20 @@ def build_rows() -> list[dict[str, str]]:
 
     params: dict[str, dict[str, str]] = defaultdict(dict)
     param_keys: dict[str, set[str]] = defaultdict(set)
-    for path in [
-        CONTENT / "configs/osrs243/all.npc",
-        SCRIPTS / "osrs243/npc/configs/combat_stats.generated.npc",
-        SCRIPTS / "osrs243/npc/configs/npc_anims.generated.npc",
-        GWD / "configs/godwars.npc",
-    ]:
+    # Every npc file osrs243's list names (the export and its layers before
+    # `cachepack organize`, the homes and the dump after), God Wars' own file
+    # last as before.
+    gwd_npc = GWD / "configs/godwars.npc"
+    listed = [CONTENT / rel for rel in home_blocks.listed(str(CONTENT), "osrs243", "npc")]
+    for path in [p for p in listed if p.resolve() != gwd_npc.resolve()] + [gwd_npc]:
         for name, entries in read_blocks(path).items():
             merge_block(params[name], param_keys[name], entries)
+    # A record states every field (no absent ones): `null` is the stated "none"
+    # of an absent sound or spotanim, and reads as the manifest always spelt it.
+    for p in params.values():
+        for key in ("attack_sound", "proj_launch", "proj_travel", "proj_impact"):
+            if p.get(key) == "null":
+                del p[key]
 
     rs2_sources = [(p, p.read_text(errors="replace")) for p in SCRIPTS.rglob("*.rs2")]
     rs2_text = "\n".join(text for _, text in rs2_sources)

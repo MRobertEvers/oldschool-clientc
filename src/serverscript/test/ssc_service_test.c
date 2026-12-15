@@ -1087,6 +1087,7 @@ run_sources_sequence(void)
     write_text(list_dir, "script.packsources", "base/base.rs2\nworld/w.constant\nworld/w.rs2\n");
     write_text(list_dir, "dbtable.packsources", "// no tables\n");
     write_text(list_dir, "varp.packsources", "// no varps\n");
+    write_text(list_dir, "varbit.packsources", "// no varbits\n");
     write_text(g_scripts, "base.rs2",
                "[proc,base_one]()(int)\n"
                "return(2);\n");
@@ -1158,6 +1159,7 @@ run_sources_sequence(void)
               "script.packsources:2: `base/base.rs2 -> world/w.rs2` swaps one file for another" },
             { "script.packsources", "base/base.rs2\nworld/w.varp\n", "is not a .rs2 or .constant file" },
             { "varp.packsources", "world/\n", "varp.packsources:1: \"world/\" names a folder" },
+            { "varbit.packsources", "world/\n", "varbit.packsources:1: \"world/\" names a folder" },
         };
 
         for( int r = 0; r < (int)(sizeof(refused) / sizeof(refused[0])); r++ )
@@ -1166,6 +1168,7 @@ run_sources_sequence(void)
 
             write_text(list_dir, "script.packsources", "base/base.rs2\n");
             write_text(list_dir, "varp.packsources", "// no varps\n");
+            write_text(list_dir, "varbit.packsources", "// no varbits\n");
             write_text(list_dir, refused[r].file, refused[r].text);
             snprintf(state, sizeof(state), "%s/refused%d", g_root, r);
             make_dir(state);
@@ -1184,6 +1187,7 @@ run_sources_sequence(void)
             SSC_ServiceResultRelease(result);
         }
         write_text(list_dir, "varp.packsources", "// no varps\n");
+        write_text(list_dir, "varbit.packsources", "// no varbits\n");
         remove_file(list_dir, "dbtable.packsources");
         config_for(&config, g_state, packs);
         service = SSC_ServiceOpen(&config, 0, &result);

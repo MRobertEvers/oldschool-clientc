@@ -36,6 +36,8 @@ import os
 import re
 import sys
 
+import home_blocks
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
@@ -208,6 +210,7 @@ def main():
             with open(path, "w") as f:
                 f.write("\n".join(out_lines))
             removed += here
+    home_blocks.layer_writable(CONTENT, "osrs243", "npc", OUT, "gen_npc_aggression")
     with open(OUT, "w") as f:
         f.write("".join(text))
     print("gen_npc_aggression: wrote %s; removed %d base lines" % (OUT, removed))

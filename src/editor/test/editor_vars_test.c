@@ -236,23 +236,43 @@ list_pair(
 static int
 count_varbit_headers(const char* content_dir)
 {
-    char path[1024];
-    FILE* file;
+    /* Every file the revision's varbit list names (the dump and the homes,
+     * once organized; the export before). */
+    char list_path[1024];
+    char line[1024];
+    FILE* list;
     int count = 0;
-    int at_line_start = 1;
-    int c;
 
-    snprintf(path, sizeof(path), "%s/configs/osrs243/all.varbit", content_dir);
-    file = fopen(path, "rb");
-    if( !file )
+    snprintf(list_path, sizeof(list_path), "%s/pack/osrs243/varbit.packsources", content_dir);
+    list = fopen(list_path, "rb");
+    if( !list )
         return -1;
-    while( (c = fgetc(file)) != EOF )
+    while( fgets(line, sizeof(line), list) )
     {
-        if( at_line_start && c == '[' )
-            count++;
-        at_line_start = c == '\n';
+        char path[2100];
+        FILE* file;
+        int at_line_start = 1;
+        int c;
+
+        line[strcspn(line, "\r\n")] = '\0';
+        if( !line[0] || line[0] == '/' )
+            continue;
+        snprintf(path, sizeof(path), "%s/%s", content_dir, line);
+        file = fopen(path, "rb");
+        if( !file )
+        {
+            fclose(list);
+            return -1;
+        }
+        while( (c = fgetc(file)) != EOF )
+        {
+            if( at_line_start && c == '[' )
+                count++;
+            at_line_start = c == '\n';
+        }
+        fclose(file);
     }
-    fclose(file);
+    fclose(list);
     return count;
 }
 
@@ -305,7 +325,7 @@ test_tree(const char* content_dir)
     {
         int const headers = count_varbit_headers(content_dir);
         check(headers > 0 && index.varbit_count == headers,
-            "every all.varbit record was read, long names included");
+            "every varbit record the list names was read, long names included");
         if( index.varbit_count != headers )
             printf("    all.varbit has %d record headers, the index read %d\n", headers, index.varbit_count);
     }

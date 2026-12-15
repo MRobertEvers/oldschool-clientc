@@ -36,17 +36,19 @@ check() {
 }
 
 rm -rf "$t"
-mkdir -p "$t/content/server/scripts/osrs243/areas/x/scripts" "$t/content/pack/t" "$t/content/configs" \
-    "$t/work/puts/areas/x/scripts"
+mkdir -p "$t/content/server/scripts/osrs243/areas/x/scripts" "$t/content/pack/t" "$t/content/configs/t" \
+    "$t/work/puts/osrs243/areas/x/scripts"
 # The tree's pack folder is its revision's, pack/<rev_name>/ (meta.ini).
 printf '[cache]\nrev_name = t\n' > "$t/content/meta.ini"
 printf '[opnpc1,hans]\nmes("a");\n' > "$t/content/server/scripts/osrs243/areas/x/scripts/hans.rs2"
-printf '[opnpc1,hans]\nmes2("a");\n' > "$t/work/puts/areas/x/scripts/hans.rs2"
+printf '[opnpc1,hans]\nmes2("a");\n' > "$t/work/puts/osrs243/areas/x/scripts/hans.rs2"
+# The revision is checked as a world: exactly what its list names.
+printf 'server/scripts/osrs243/areas/x/scripts/hans.rs2\n' > "$t/content/pack/t/script.packsources"
 cat > "$t/fake_sscompile" <<'EOF'
 #!/bin/sh
-# sscompile --src <stage> ...: an error for every `mes2` in a script the walk
-# reaches (never below a `.revision` folder); --sources <list>
-# --content-root <root>: the list's `.rs2` lines, each read under <root>.
+# sscompile --sources <list> --content-root <root>: an error for every `mes2`
+# in the list's `.rs2` lines, each read under <root> (the --src walk is kept
+# in the stand-in only to show the tool never uses it).
 # Every argument is kept in <stage's parent>/args for the test.
 src=""; sources=""; root=""
 args="$*"
@@ -87,8 +89,10 @@ out=$("$tool" "$ssc" "$t/content" "$t/work")
 code=$?
 [ "$code" = 1 ]
 check $? "an unsaved script with an error exits 1 (exit $code)"
-echo "$out" | grep -qx 'areas/x/scripts/hans.rs2:2: unknown command mes2'
+echo "$out" | grep -qx 'osrs243/areas/x/scripts/hans.rs2:2: unknown command mes2'
 check $? "its error is a line with the stage-relative path"
+grep -q -- "--sources $t/work/world_t/pack/t/script.packsources " "$t/work/world_t/args"
+check $? "the revision compiles its list (staged under its root), never a walk"
 echo "$out" | grep -qx 'check: 1 unsaved script(s) over the stage'
 check $? "the put is said"
 echo "$out" | tail -n 1 | grep -q '^check: 1 error(s), 0 warning(s), '
@@ -131,7 +135,7 @@ printf 'configs/tw/t.dbtable\n' > "$t/content/pack/tw/dbtable.packsources"
 out=$("$tool" "$ssc" "$t/content" "$t/work")
 code=$?
 [ "$code" = 0 ]
-check $? "without --world the tree's walk skips the world's .revision folder: clean (exit $code)"
+check $? "without --world only the revision's list is compiled, not the world's script: clean (exit $code)"
 
 out=$("$tool" "$ssc" "$t/content" "$t/work" --world tw --pack "$t/content/pack/t" \
     --pack "$t/content/configs/tw")
@@ -142,8 +146,10 @@ echo "$out" | grep -qx 'tw/x/scripts/x.rs2:2: unknown command mes2'
 check $? "its error is a line relative to server/scripts"
 echo "$out" | grep -q "^check: world tw: compiling exactly $t/content/pack/tw/script.packsources"
 check $? "the job says which list it compiles"
-grep -q -- "--sources $t/content/pack/tw/script.packsources " "$t/work/world_tw/args"
-check $? "sscompile is given the world's script.packsources"
+grep -q -- "--sources $t/work/world_tw/pack/tw/script.packsources " "$t/work/world_tw/args"
+check $? "sscompile is given the world's script.packsources, staged under its root"
+cmp -s "$t/content/pack/tw/dbtable.packsources" "$t/work/world_tw/pack/tw/dbtable.packsources"
+check $? "with the record lists beside it"
 grep -q -- "--content-root $t/work/world_tw " "$t/work/world_tw/args"
 check $? "read under the world's stage, never the content tree"
 grep -q -- "--pack $t/content/pack/t --pack $t/content/configs/tw" "$t/work/world_tw/args"

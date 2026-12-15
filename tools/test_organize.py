@@ -230,6 +230,21 @@ def pack(cp, root, world, cache, out, want_rc=0, what=None):
     return {h: groups(os.path.join(out, h)) for h in ("client", "server")}
 
 
+# Every config type's list (cachepack list): a tree is packed from exactly
+# the files its revision's lists name (cp_walk_content), so a fixture names
+# its export in its own type's list and leaves the others empty.
+LIST_TYPES = ("underlay", "overlay", "idk", "inv", "loc", "enum", "npc", "obj", "param", "seq", "spotanim",
+              "varbit", "varp", "varc", "hitsplat", "healthbar", "struct", "mapelement", "dbrow", "dbtable")
+
+
+def write_lists(tree, rev, types):
+    """pack/<rev>/<type>.packsources for every type and script.packsources:
+    `types` name configs/<rev>/all.<type>, the rest nothing."""
+    for t in LIST_TYPES + ("script",):
+        write(os.path.join(tree, "pack", rev, "%s.packsources" % t),
+              "configs/%s/all.%s\n" % (rev, t) if t in types else "// nothing\n")
+
+
 def organize(cp, root, world, resolved, report, missed="keep", want_rc=0, what=None):
     args = [cp, "organize", os.path.join(root, "pack", world, "pack_revconfig_%s.ini" % world).replace(os.sep, "/"),
             "--resolved", resolved, "--report", report]
@@ -254,6 +269,7 @@ def main():
         write(os.path.join(src, "configs", REV, "all.inv"), read(os.path.join(root, "configs", REV, "all.inv")))
         write(os.path.join(src, "configs", REV, "all.inv.compack"),
               read(os.path.join(root, "configs", REV, "all.inv.compack")))
+        write_lists(src, REV, ("inv",))
         cache = os.path.join(work, "cache")
         run([cp, "pack", "--src", src, "--out", cache, "--types", "inv"], "pack the base cache")
         # The revision's statements of how its cache stores its groups (an
@@ -292,6 +308,30 @@ def main():
               "stock=empty\n" in town, "  standard: the missed record states the table's values")
         check("inv\tfx_absent\t" in read(os.path.join(dry, "organize.missed.tsv")), "  ... and is listed")
         check(snapshot(root) == snap, "  ... and the dry run touched nothing in the tree")
+        # 6d. --missed=effective: the values tools/organize_apply.py effective
+        # gives (here by hand, other than the table's), never the table's; a
+        # missed field it gives no value is an error; the switch needs the file.
+        eff = os.path.join(work, "effective.tsv")
+        write(eff, "type\tname\tfield\tline\twhy\n" + "".join(
+            "inv\tfx_absent\t%s\t%s=%s\ttest\n" % (k, k, v) for k, v in
+            (("scope", "perm"), ("restock", "no"), ("allstock", "yes"), ("stackall", "no"), ("stock", "empty"))))
+        dry = os.path.join(work, "dry_eff")
+        run([cp, "organize", os.path.join(root, "pack", REV, "pack_revconfig_%s.ini" % REV).replace(os.sep, "/"),
+             "--resolved", resolved, "--missed=effective", "--effective", eff, "--dry-run", dry],
+            "a --missed=effective dry run")
+        town = read(os.path.join(dry, "tree", "server/scripts/%s/areas/area_town/configs/town.inv" % REV))
+        check("[fx_absent]\nsize=5\nparam=default\nscope=perm\nrestock=no\nallstock=yes\nstackall=no\n"
+              "stock=empty\n" in town, "  effective: the missed record states the effective values")
+        check("\teffective\t" in read(os.path.join(dry, "organize.missed.tsv")), "  ... and is listed")
+        write(eff, "".join(l for l in read(eff).splitlines(True) if "\tstock\t" not in l))
+        out = run([cp, "organize", os.path.join(root, "pack", REV, "pack_revconfig_%s.ini" % REV).replace(os.sep, "/"),
+                   "--resolved", resolved, "--missed=effective", "--effective", eff, "--dry-run",
+                   os.path.join(work, "dry_eff2")], "a missed field with no effective value fails", 1)
+        check("inv [fx_absent]: --missed=effective: no effective value for stock" in out, "  ... naming it")
+        out = run([cp, "organize", os.path.join(root, "pack", REV, "pack_revconfig_%s.ini" % REV).replace(os.sep, "/"),
+                   "--resolved", resolved, "--missed=effective", "--dry-run", os.path.join(work, "dry_eff3")],
+                  "--missed=effective without --effective is refused", 1)
+        check("go together" in out and snapshot(root) == snap, "  ... and nothing in the tree moved")
 
         # The real run, both worlds, --missed=keep.
         organize(cp, root, REV, resolved, os.path.join(work, "r2"))

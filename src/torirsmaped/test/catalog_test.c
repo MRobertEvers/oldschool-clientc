@@ -598,7 +598,8 @@ part_a(const char* content)
     total = ToriRSMapEdCatalog_Query(catalog, TORIRSMAPED_CATALOG_CS2, "kind=proc", 0, records, 8);
     check(total > 1000, "cs2 headers are found by kind");
 
-    /* the record view over the real 32 MB all.npc, by its indexed offset */
+    /* the record view over the real tree, by its indexed offset: the record
+     * is whole in its home (docs/ORGANIZE.md), the file the lists name */
     {
         struct ToriRSMapEdBuf request;
         struct ToriRSMapEdBuf answer;
@@ -635,8 +636,8 @@ part_a(const char* content)
             ToriRSMapEd_GetString(&reader, paths[i], sizeof(paths[i]));
             prov = ToriRSMapEd_GetU32(&reader);
             ToriRSMapEd_GetU32(&reader);
-            saw_overlay |= prov == TORIRSMAPED_PROV_OVERLAY
-                           && strcmp(paths[i], "server/scripts/osrs243/interface_farming/configs/farming_tools.npc") == 0;
+            (void)prov;
+            saw_overlay |= strcmp(paths[i], "server/scripts/osrs243/interface_farming/configs/farming_tools.npc") == 0;
             saw_stats |= prov == TORIRSMAPED_PROV_STATS;
         }
         count = ToriRSMapEd_GetU32(&reader);
@@ -654,14 +655,15 @@ part_a(const char* content)
             if( strcmp(key, "op1") == 0 && source < 64 )
             {
                 snprintf(op1_source, sizeof(op1_source), "%s", paths[source]);
-                op1_ok = strcmp(value, "Talk-to") == 0 && strcmp(op1_source, "configs/osrs243/all.npc") == 0;
+                op1_ok = strcmp(value, "Talk-to") == 0
+                         && strcmp(op1_source, "server/scripts/osrs243/interface_farming/configs/farming_tools.npc") == 0;
             }
         }
         printf("catalog: record farming_tools_leprechaun: %u fields in %.1f ms\n", count,
             (double)(clock() - start) * 1000.0 / CLOCKS_PER_SEC);
         check(status == EDITOR_HOST_OK && ToriRSMapEd_ReaderDone(&reader), "the record answers whole");
-        check(op1_ok, "op1 is read back from all.npc at its offset, provenanced to it");
-        check(saw_overlay, "the npc's server overlay is one of its sources");
+        check(op1_ok, "op1 is read back from the record's home at its offset, provenanced to it");
+        check(saw_overlay, "its home (interface_farming/configs/farming_tools.npc) is one of its sources");
         check(saw_stats, "and so is its npc_stats/npc_combat file");
         ToriRSMapEd_BufFree(&request);
         ToriRSMapEd_BufFree(&answer);
@@ -735,9 +737,12 @@ build_scratch(
 {
     char path[1024];
     char from[1024];
+    /* The floors' records are the revision's dump (pack/osrs243/underlay and
+     * overlay.packsources name only server/scripts/osrs243/_unpack/all.*). */
     static const char* const copies[] = {
-        "configs/osrs243/all.underlay", "configs/osrs243/all.underlay.compack", "configs/osrs243/all.overlay",
-        "configs/osrs243/all.overlay.compack", "maps/m50_50.jm2", "maps/m50_50.jl2",
+        "server/scripts/osrs243/_unpack/all.underlay", "configs/osrs243/all.underlay.compack",
+        "server/scripts/osrs243/_unpack/all.overlay", "configs/osrs243/all.overlay.compack", "maps/m50_50.jm2",
+        "maps/m50_50.jl2",
         "worldmap/areas/details.wma", "worldmap/areas/compositemap.wmc",
         "server/scripts/osrs243/areas/world/configs/m50_50.spawn",
     };
@@ -755,10 +760,12 @@ build_scratch(
     for( size_t i = 0; i < sizeof(copies) / sizeof(copies[0]); i++ )
     {
         tree_path(content, copies[i], from, sizeof(from));
-        /* The tree's records are its revision's, configs/osrs243/; the
-         * scratch's are its own, configs/t/. */
+        /* The tree's records are its revision's; the scratch's are its own,
+         * configs/t/. */
         if( strncmp(copies[i], "configs/osrs243/", 16) == 0 )
             snprintf(path, sizeof(path), "%s/configs/t/%s", root, copies[i] + 16);
+        else if( strncmp(copies[i], "server/scripts/osrs243/_unpack/", 31) == 0 )
+            snprintf(path, sizeof(path), "%s/configs/t/%s", root, copies[i] + 31);
         else
             snprintf(path, sizeof(path), "%s/%s", root, copies[i]);
         ok &= copy_file(from, path);

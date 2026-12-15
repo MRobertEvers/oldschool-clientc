@@ -853,9 +853,10 @@ test_copy_one(
     int splices = 0;
     int fields = 0;
 
-    snprintf(path, sizeof(path), "%s/configs/osrs243/all.%s", content_dir, ns);
+    /* A record of the revision's dump of its cache (docs/UNPACK.md). */
+    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/_unpack/all.%s", content_dir, ns);
     config = slurp(path, &config_length);
-    snprintf(what, sizeof(what), "copy: configs/osrs243/all.%s reads", ns);
+    snprintf(what, sizeof(what), "copy: server/scripts/osrs243/_unpack/all.%s reads", ns);
     check(config != NULL, what);
     if( !config )
         return;
