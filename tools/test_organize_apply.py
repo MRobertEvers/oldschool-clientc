@@ -14,6 +14,12 @@ Each precedence rule decides one record, each check fires once:
     folder the tree lacks while it has the same place under the old spelling
     goes to the tree's folder (never a second folder for one place);
   - a mapping line with no folder or file name is not applied (a note);
+  - rules_unpack.tsv homes a record the rest leaves in `_unpack`, a `stay`
+    answer included; `=<type>:<name>` follows that record's home (its file, or
+    the same-named file of the follower's type beside it), and a follower of a
+    record that stays in `_unpack` stays too (a note);
+  - an answer of batch 0500 on (round 4) replaces an earlier `stay`, and the
+    round-3 overrides do not touch it;
   - checks: a home of another extension, an undeclared folder.
 
     python3 tools/test_organize_apply.py
@@ -69,11 +75,13 @@ def tree(root):
     s = "server/scripts/rv/"
     write(os.path.join(c, "configs/rv/all.npc"), blocks(
         "ov_npc", "tree_npc", "two_npc", "ans_npc", "rule_npc", "stay_npc", "loose_npc", "fb_npc",
-        "spelt_npc", "bad_npc", "kept_npc"))
+        "spelt_npc", "bad_npc", "kept_npc", "ru_stay_npc", "ru_loose_npc", "follow_npc", "follow_left_npc",
+        "late_npc"))
     write(os.path.join(c, "configs/rv/all.npc.compack"),
           "".join("%d=%s\n" % (i, n) for i, n in enumerate(
               ["ov_npc", "tree_npc", "two_npc", "ans_npc", "rule_npc", "stay_npc", "loose_npc",
-               "fb_npc", "spelt_npc", "bad_npc", "kept_npc"])))
+               "fb_npc", "spelt_npc", "bad_npc", "kept_npc", "ru_stay_npc", "ru_loose_npc", "follow_npc",
+               "follow_left_npc", "late_npc"])))
     write(os.path.join(c, s + "areas/area_a/configs/a.npc"), blocks("tree_npc", "two_npc", "ov_npc"))
     write(os.path.join(c, s + "doors/configs/doors.npc"), blocks("two_npc"))
     write(os.path.join(c, s + "areas/oldspell/configs/old.npc"), blocks("server_only_npc"))
@@ -82,6 +90,10 @@ def tree(root):
         "configs/rv/all.npc", s + "areas/area_a/configs/a.npc", s + "areas/oldspell/configs/old.npc",
         s + "doors/configs/doors.npc", s + "npc/configs/anims.generated.npc"]))
     write(os.path.join(c, s + "areas/area_b/scripts/b.rs2"), "")
+    write(os.path.join(c, s + "areas/area_a/configs/a.varp"), blocks("a_varp"))
+    write(os.path.join(c, "pack/rv/varp.packsources"), s + "areas/area_a/configs/a.varp\n")
+    write(os.path.join(c, s + "_unpack/all.varbit"), blocks("a_varbit"))
+    write(os.path.join(c, "pack/rv/varbit.packsources"), s + "_unpack/all.varbit\n")
     return c
 
 
@@ -94,6 +106,13 @@ def mapping(root, overrides_round=1, bad_type=False, undeclared=False):
         ["npc", "4", "rule_npc", "follows_owner", "areas/area_b", "configs/b.npc"],
         ["npc", "3", "ans_npc", "follows_owner", "areas/area_b", "configs/ruled.npc"],
         ["npc", "9", "bad_npc", "single_script_folder", "", "configs/.npc"]])
+    tsv(os.path.join(m, "rules_unpack.tsv"), ["type", "id", "name", "rule", "home_folder", "home_file"], [
+        ["npc", "11", "ru_stay_npc", "users_one_folder", "areas/area_b", "configs/b.npc"],
+        ["npc", "12", "ru_loose_npc", "name_prefix", "areas/area_b", "configs/b.npc"],
+        ["npc", "13", "follow_npc", "cert_of", "=npc:tree_npc", "="],
+        ["npc", "14", "follow_left_npc", "cert_of", "=npc:loose_npc", "="],
+        ["npc", "1", "tree_npc", "name_prefix", "areas/area_b", "configs/b.npc"],
+        ["varbit", "0", "a_varbit", "varbit_of_varp", "=varp:a_varp", "="]])
     tsv(os.path.join(m, "answers/0000.tsv"), head, [
         ["npc", "0", "ov_npc", "areas/area_b", "configs/b.npc", "high", "r"],
         ["npc", "3", "ans_npc", "areas/area_b", "configs/b.%s" % ("loc" if bad_type else "npc"), "high", "r"],
@@ -101,8 +120,13 @@ def mapping(root, overrides_round=1, bad_type=False, undeclared=False):
         ["npc", "7", "fb_npc", "stay", "-", "low", "r"],
         ["npc", "8", "spelt_npc", "areas/spelt" if not undeclared else "areas/nowhere", "configs/s.npc",
          "high", "r"],
-        ["npc", "10", "kept_npc", "areas/area_oldspell", "configs/k.npc", "high", "r"]])
-    over = [["npc", "0", "ov_npc", "areas/area_b", "areas/area_c", "configs/c.npc", "why"]]
+        ["npc", "10", "kept_npc", "areas/area_oldspell", "configs/k.npc", "high", "r"],
+        ["npc", "11", "ru_stay_npc", "stay", "-", "low", "r"],
+        ["npc", "15", "late_npc", "stay", "-", "low", "r"]])
+    tsv(os.path.join(m, "answers/0500.tsv"), head, [
+        ["npc", "15", "late_npc", "areas/area_c", "configs/c.npc", "low", "r"]])
+    over = [["npc", "0", "ov_npc", "areas/area_b", "areas/area_c", "configs/c.npc", "why"],
+            ["npc", "15", "late_npc", "areas/area_b", "areas/area_b", "configs/b.npc", "why"]]
     tsv(os.path.join(m, "reconcile/overrides.tsv" if overrides_round == 1 else "reconcile/overrides3.tsv"),
         ["type", "id", "name", "old_home_folder", "new_home_folder", "new_home_file", "why"], over)
     for f in ("overrides.tsv", "overrides2.tsv", "overrides3.tsv"):
@@ -216,7 +240,22 @@ def main():
         check(t[("npc", "kept_npc")][1:] == (s + "areas/oldspell/configs/k.npc", "answer:0000") and
               "mapping home in areas/area_oldspell kept in the tree's areas/oldspell" in text,
               "a place the tree has under an old spelling only keeps the tree's folder (no second folder)")
-        check(len(t) == 13 and t[("npc", "ov_npc")][0] == "0", "every record once, with its id")
+        check(t[("npc", "ru_stay_npc")][1:] == (s + "areas/area_b/configs/b.npc", "rule:users_one_folder"),
+              "rules_unpack.tsv homes a record its answer said `stay`")
+        check(t[("npc", "ru_loose_npc")][1:] == (s + "areas/area_b/configs/b.npc", "rule:name_prefix"),
+              "rules_unpack.tsv homes an unmapped record")
+        check(t[("npc", "tree_npc")][1:] == (s + "areas/area_a/configs/a.npc", "tree"),
+              "rules_unpack.tsv never moves a record that has a home")
+        check(t[("npc", "follow_npc")][1:] == (s + "areas/area_a/configs/a.npc", "rule:cert_of"),
+              "a follow rule takes its target's home file")
+        check(t[("varbit", "a_varbit")][1:] == (s + "areas/area_a/configs/a.varbit", "rule:varbit_of_varp"),
+              "a follow rule of another type: the same-named file beside the target's")
+        check(t[("npc", "follow_left_npc")][1:] == ("_unpack", "unmapped") and
+              "follow rule whose target stays in _unpack" in text,
+              "a follower of a record that stays in _unpack stays, and said")
+        check(t[("npc", "late_npc")][1:] == (s + "areas/area_c/configs/c.npc", "answer:0500"),
+              "an answer of round 4 replaces an earlier `stay`; round 1's override does not touch it")
+        check(len(t) == 20 and t[("npc", "ov_npc")][0] == "0", "every record once, with its id")
         rc, text, t = run(c, mapping(root, overrides_round=3), out)
         check(t[("npc", "ov_npc")][1:] == (s + "areas/area_a/configs/a.npc", "tree") and
               "override3 outside its round (answered in round 1): 1" in text,
