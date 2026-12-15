@@ -54,6 +54,22 @@ def pairs_from(args):
     return out
 
 
+def constants(path):
+    out = {}
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            m = re.match(r"^\s*\^(\w+)\s*=\s*(.*?)\s*(//.*)?$", line)
+            if m:
+                out[m.group(1)] = m.group(2)
+    return out
+
+
+def constant_clash(a, b):
+    """The constant names two files both define with different values."""
+    ca, cb = constants(a), constants(b)
+    return sorted(k for k in set(ca) & set(cb) if ca[k] != cb[k])
+
+
 def plan(args):
     root = "server/scripts/%s/" % args.rev
     base = os.path.join(args.content, root)
@@ -72,7 +88,12 @@ def plan(args):
                 kind = "records" if ext in RECORD_EXT else "script" if ext in ("rs2", "constant") else "other"
                 exists = os.path.exists(os.path.join(args.content, dst))
                 how = why
-                if exists and kind != "records":
+                if exists and f.endswith(".constant"):
+                    clash = constant_clash(os.path.join(args.content, src), os.path.join(args.content, dst))
+                    if clash:
+                        problems.append("%s -> %s: both define %s differently" % (src, dst, ", ".join(clash)))
+                    kind = "constants"   # disjoint (or equal) constants: merged like records
+                elif exists and kind != "records":
                     # Two scripts of one name: a RuneScript file's name is not
                     # what its triggers are found by, so the moved one is
                     # renamed for the folder it came from.
@@ -175,8 +196,9 @@ def apply(args):
         if action == "merge":
             with open(s, encoding="utf-8") as fs, open(d, "a", encoding="utf-8", newline="\n") as fd:
                 body = [l for l in fs.read().split("\n")]
-                # the moved file's own header comment is dropped; its blocks are kept
-                while body and (body[0].startswith("//") or not body[0].strip()):
+                # a records file's own header comment is dropped (its blocks are
+                # kept); a constants file's comments say what its values are: kept
+                while kind == "records" and body and (body[0].startswith("//") or not body[0].strip()):
                     body.pop(0)
                 fd.write("\n" + "\n".join(body).rstrip("\n") + "\n")
             os.remove(s)

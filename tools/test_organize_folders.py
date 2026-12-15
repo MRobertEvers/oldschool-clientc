@@ -67,6 +67,8 @@ def main():
         write(c, "pack/rv/script.packsources", "// scripts\n%sareas/area_town/scripts/town.rs2\n"
                                                "%sareas/town/scripts/town.rs2\n" % (s, s))
         write(c, s + "quests/q/scripts/notes.rs2", "// see areas/town/scripts/town.rs2\n")
+        write(c, s + "areas/town/configs/town.constant", "// the town's\n^town_a = 1\n")
+        write(c, s + "areas/area_town/configs/town.constant", "// the area's\n^town_b = 2\n")
         sp = os.path.join(work, "spellings.tsv")
         write(work, "spellings.tsv", "spelling_used\tcanonical_folder\tn\tnote\nareas/town\tareas/area_town\t0\t\n"
                                      "trail\tminigames/game_trail\t0\t\n")
@@ -83,11 +85,21 @@ def main():
         check(read(plan, "lists.tsv").count("\n") == 4, "three list lines are rewritten")
         check("quests/q/scripts/notes.rs2" in read(plan, "refs.tsv"), "another mention is reported")
         check("trail" not in moves, "--spelling-only leaves a folder merge out")
+        check("town.constant\tconstants\tmerge" in moves, "two constants files with no clash are merged")
         rc, out = tool("apply", "--content", c, "--plan", plan)
         print(out)
         check(rc == 0 and not os.path.exists(os.path.join(c, s, "areas/town")), "apply: the old folder is gone")
         check(read(c, s + "areas/area_town/configs/shared.npc") == "// npcs\n\n[b_npc]\nsize=2\n\n[a_npc]\nsize=1\n",
               "the merged file holds both blocks, once")
+        check(read(c, s + "areas/area_town/configs/town.constant") ==
+              "// the area's\n^town_b = 2\n\n// the town's\n^town_a = 1\n", "the merged constants keep both")
+        clash = os.path.join(work, "clash")
+        write(clash, s + "a/configs/k.constant", "^k = 1\n")
+        write(clash, s + "b/configs/k.constant", "^k = 2\n")
+        write(clash, "pack/rv/script.packsources", "%sa/configs/k.constant\n%sb/configs/k.constant\n" % (s, s))
+        rc, out = tool("plan", "--content", clash, "--rev", "rv", "--from", "a", "--to", "b", "--out",
+                       os.path.join(work, "plan2"))
+        check(rc == 1 and "both define k differently" in out, "a constant both files define differently: refused")
         check(read(c, "pack/rv/loc.packsources") == "// locs\n%sareas/area_town/configs/town.loc\n%sz/configs/z.loc\n"
               % (s, s), "a list line is rewritten and the list stays sorted")
         check(read(c, "pack/rv/npc.packsources") == "// npcs\n%sareas/area_town/configs/shared.npc\n" % s,
