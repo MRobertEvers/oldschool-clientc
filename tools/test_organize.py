@@ -13,7 +13,8 @@ inv records in every shape organize meets, and a world over it:
   - one whose authored section holds a client key at another value than the
     cache, declared in server_client_keys.txt (a PARKED contradiction);
   - a server-only record (no cache record) in a feature file;
-  - a world (`fxw`) whose own server file overrides one revision record.
+  - a world (`fxw`) whose own server file overrides one revision record (one
+    whose home is the dump).
 
 Each world is packed (client and server, over the base cache) before and after
 `organize --missed=keep`; then:
@@ -153,6 +154,8 @@ def tree(root):
           "stock1=fx_bread,5,100\n"
           "// end of the shop\n\n"
           "[fx_server_only]\n"
+          "size=3\n"
+          "param=default\n"
           "scope=perm\n"
           "restock=no\n"
           "allstock=yes\n"
@@ -191,7 +194,7 @@ def tree(root):
               "[dat2_pack:server]\nmaster_index = 255\n2 = 2_configs.server.pack\n"
               % (REV, roots, REV, "statements = ../%s\n" % REV if world == "fxw" else ""))
     write(os.path.join(root, "server/scripts/fxw/fxw.inv"), "// The world's own shop rule.\n\n"
-                                                         "[fx_shop]\nrestock=no\n\n")
+                                                         "[fx_bag]\nstackall=yes\n\n")
 
 
 def mapping(root):
@@ -209,6 +212,7 @@ def mapping(root):
 
 
 def pack(cp, root, world, cache, out):
+    os.makedirs(out, exist_ok=True)
     for half in ("client", "server"):
         d = os.path.join(out, half)
         shutil.rmtree(d, ignore_errors=True)
@@ -302,7 +306,7 @@ def main():
               "   a home block states every client key (from the export) and moves the missed record in")
         check("[fx_absent]\nsize=5\nparam=default\nscope=default\n" in town,
               "   keep: the missed record keeps today's lines (absent fields stated `default`)")
-        check("[fx_server_only]\nsize=default\nparam=default\n" not in town and "[fx_server_only]" in town,
+        check("[fx_server_only]\nsize=3\nparam=default\nscope=perm\n" in town,
               "   the server-only record keeps its home")
         check("[fx_parked]\nsize=8\n" in town, "   the parked record's home holds the cache's value")
         parked = os.path.join(s, "areas/area_town/configs/town.parked.inv")
@@ -319,7 +323,7 @@ def main():
               "   the revision's list names the dump, the home and its parked file")
         check("server/scripts/fxw/fxw.inv" in read(os.path.join(root, "pack", "fxw", "inv.packsources")),
               "   the world's list keeps its own file")
-        check(read(os.path.join(root, "server/scripts/fxw/fxw.inv")).endswith("[fx_shop]\nrestock=no\n\n"),
+        check(read(os.path.join(root, "server/scripts/fxw/fxw.inv")).endswith("[fx_bag]\nstackall=yes\n\n"),
               "   the world's own file is untouched")
         # 4. every line not written is reported
         rep = read(os.path.join(work, "r2", "organize.lines.tsv"))

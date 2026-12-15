@@ -9,6 +9,7 @@
 #include "tool_posix_compat.h"
 
 #include <assert.h>
+#include <dirent.h>
 #include <errno.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -2024,9 +2025,9 @@ rewrite_list(
     struct CP_Ctx* ctx,
     const struct CP_OrganizeOptions* opts,
     enum CP_TypeId type_id,
-    struct Written* written)
+    struct Written* written,
+    const char* world)
 {
-    const char* world = strrchr(ctx->world_dir, '/');
     char rel[600], path[1600], src[1600];
     FILE* in;
     FILE* out;
@@ -2037,9 +2038,8 @@ rewrite_list(
     int path_count = 0;
     int in_head = 1;
 
-    world = world ? world + 1 : ctx->world_dir;
     snprintf(rel, sizeof(rel), "pack/%s/%s.packsources", world, cp_type(type_id)->name);
-    snprintf(src, sizeof(src), "%s/%s", ctx->world_dir, rel + strlen("pack/") + strlen(world) + 1);
+    snprintf(src, sizeof(src), "%s/%s", ctx->srcdir, rel);
     in = fopen(src, "rb");
     if( !in )
         return 1;
@@ -2090,6 +2090,118 @@ rewrite_list(
         free(paths[i]);
     free(paths);
     return 1;
+}
+
+/* The revision's files a world's list names, for `type_id`, sorted (NULL
+ * entries none): what organize replaces in it. */
+static int
+list_revision_files(
+    struct CP_Ctx* ctx,
+    const char* path,
+    char*** out)
+{
+    FILE* in = fopen(path, "rb");
+    char line[2048];
+    char cfg[256], srv[256];
+    int count = 0;
+
+    *out = NULL;
+    if( !in )
+        return -1;
+    snprintf(cfg, sizeof(cfg), "configs/%s/", ctx->rev_name);
+    snprintf(srv, sizeof(srv), "server/scripts/%s/", ctx->rev_name);
+    while( fgets(line, sizeof(line), in) )
+    {
+        const char* s;
+
+        line[strcspn(line, "\r\n")] = '\0';
+        s = skip_blank(line);
+        if( !*s || line_is_comment(s) )
+            continue;
+        if( strncmp(s, cfg, strlen(cfg)) == 0 || strncmp(s, srv, strlen(srv)) == 0 )
+            push_str(out, &count, s);
+    }
+    fclose(in);
+    qsort(*out, (size_t)count, sizeof(char*), cmp_str);
+    return count;
+}
+
+/*
+ * The lists of this world and of every other world that names the same files
+ * of the revision (torirs names osrs243's): each gets the revision's new files
+ * in place of the ones organize read, so organizing the revision once keeps
+ * every world over it building, and organizing a world after its revision is
+ * a run with nothing left to move. A world naming another set of the
+ * revision's files cannot follow (it overrides one by naming its own copy:
+ * step 5's "organize then name own file"): an error naming it.
+ */
+static int
+rewrite_lists(
+    struct CP_Ctx* ctx,
+    const struct CP_OrganizeOptions* opts,
+    enum CP_TypeId type_id,
+    struct Written* written)
+{
+    const char* self = strrchr(ctx->world_dir, '/');
+    char dir[1300];
+    DIR* handle;
+    struct dirent* entry;
+    char** mine = NULL;
+    int mine_count;
+    int ok = 1;
+
+    self = self ? self + 1 : ctx->world_dir;
+    if( !rewrite_list(ctx, opts, type_id, written, self) )
+        return 0;
+    mine = malloc(((size_t)written->listed_count[type_id] + 1) * sizeof(char*));
+    assert(mine);
+    for( int i = 0; i < written->listed_count[type_id]; i++ )
+        mine[i] = written->listed[type_id][i];
+    mine_count = written->listed_count[type_id];
+    qsort(mine, (size_t)mine_count, sizeof(char*), cmp_str);
+    snprintf(dir, sizeof(dir), "%s/pack", ctx->srcdir);
+    handle = opendir(dir);
+    assert(handle);
+    while( (entry = readdir(handle)) != NULL )
+    {
+        char path[1700];
+        char** theirs;
+        int n;
+        int same;
+
+        if( entry->d_name[0] == '.' || strcmp(entry->d_name, self) == 0 )
+            continue;
+        snprintf(path, sizeof(path), "%s/%s/%s.packsources", dir, entry->d_name, cp_type(type_id)->name);
+        n = list_revision_files(ctx, path, &theirs);
+        if( n <= 0 )
+        {
+            free(theirs);
+            continue;
+        }
+        same = n == mine_count;
+        for( int i = 0; same && i < n; i++ )
+            same = strcmp(theirs[i], mine[i]) == 0;
+        if( same )
+        {
+            ok = rewrite_list(ctx, opts, type_id, written, entry->d_name) && ok;
+            printf("  %-11s pack/%s/%s.packsources follows (it names the same files of %s)\n",
+                   cp_type(type_id)->name, entry->d_name, cp_type(type_id)->name, ctx->rev_name);
+        }
+        else
+        {
+            org_error("pack/%s/%s.packsources names another set of %s's %s files than pack/%s's (%d, not "
+                      "%d): it cannot follow this organize",
+                      entry->d_name, cp_type(type_id)->name, ctx->rev_name, cp_type(type_id)->name, self, n,
+                      mine_count);
+            ok = 0;
+        }
+        for( int i = 0; i < n; i++ )
+            free(theirs[i]);
+        free(theirs);
+    }
+    closedir(handle);
+    free(mine);
+    return ok;
 }
 
 /* ---- the run --------------------------------------------------------------------------- */
@@ -2158,7 +2270,7 @@ cp_organize_run(
     for( int t = 0; t < CP_TYPE_COUNT; t++ )
         ok = organize_type(ctx, &run, &resolved, (enum CP_TypeId)t, &written) && ok;
     for( int t = 0; t < CP_TYPE_COUNT; t++ )
-        ok = rewrite_list(ctx, &run, (enum CP_TypeId)t, &written) && ok;
+        ok = rewrite_lists(ctx, &run, (enum CP_TypeId)t, &written) && ok;
     if( g_report.errors_count )
         ok = 0;
     snprintf(path, sizeof(path), "%s/organize.deleted", opts->report);
