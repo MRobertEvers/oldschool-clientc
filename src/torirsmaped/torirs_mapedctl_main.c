@@ -33,6 +33,9 @@
  *                          one TEXT_SPLICE on a text document ("rs2:<path
  *                          under server/scripts>"): the first <find> becomes
  *                          <replace>; unsaved until save or RUN
+ *   text-new <key> <text>  one TEXT_SPLICE making a text document that no
+ *                          file holds yet: its save makes the file (and its
+ *                          line in the open revconfig's list)
  *   cfg-copy <type> <name> <new_name>
  *                          SAVE_AS: copy the loc / npc / obj definition
  *                          <name> to <new_name> with a fresh id pinned in
@@ -668,6 +671,54 @@ cmd_text_replace(
         return 1;
     }
     printf("spliced %s at %u: '%s' -> '%s'\n", key, splice.u.text_splice.offset, find, replace);
+    return 0;
+}
+
+/** A text document no file holds yet, given its whole text in one splice (a
+ *  new script, constant or record file, as a person's first typing makes
+ *  it). Refused when the document already holds text. */
+static int
+cmd_text_new(
+    struct EditorHost* host,
+    char const* key,
+    char const* body)
+{
+    struct EditorHost_DocText text;
+    struct Editor_Cmd splice;
+    size_t const length = strlen(body);
+    int empty;
+    enum EditorHost_Status status;
+
+    memset(&text, 0, sizeof(text));
+    if( Editor_HostMapEdDocOpen(host, EDITOR_DOC_TEXT, key, &text) != EDITOR_HOST_OK )
+    {
+        fprintf(stderr, "torirsmapedctl: cannot open %s\n", key);
+        return 1;
+    }
+    empty = !text.parts[0].data || text.parts[0].size == 0;
+    Editor_HostDocTextFree(&text);
+    if( !empty )
+    {
+        fprintf(stderr, "torirsmapedctl: %s already holds text\n", key);
+        return 1;
+    }
+    if( length == 0 || length > EDITOR_CMD_SPLICE_MAX )
+    {
+        fprintf(stderr, "torirsmapedctl: a new text is 1 to %d bytes\n", (int)EDITOR_CMD_SPLICE_MAX);
+        return 1;
+    }
+    Editor_CmdInit(&splice, EDITOR_DOC_TEXT, key, EDITOR_CMD_TEXT_SPLICE);
+    splice.u.text_splice.offset = 0;
+    splice.u.text_splice.before_len = 0;
+    splice.u.text_splice.after_len = (uint32_t)length;
+    memcpy(splice.u.text_splice.text, body, length);
+    status = Editor_HostMapEdCmd(host, &splice);
+    if( status != EDITOR_HOST_OK )
+    {
+        fprintf(stderr, "torirsmapedctl: the splice was refused (status %d)\n", (int)status);
+        return 1;
+    }
+    printf("made %s: %zu bytes\n", key, length);
     return 0;
 }
 
@@ -2663,7 +2714,7 @@ main(
             "  select <x> <z> <level> | tool <n> | sync | undo | redo | save\n"
             "  doc <square|spawn|cfg|iface|text> <key>\n"
             "  new <x> <z> [storage] [empty|flat <height>|copy <key>]\n"
-            "  text-replace <key> <find> <replace> | cfg-copy <type> <name> <new_name>\n"
+            "  text-replace <key> <find> <replace> | text-new <key> <text> | cfg-copy <type> <name> <new_name>\n"
             "  tile-height <mx> <mz> <level> <lx> <lz> <height>\n"
             "  spawn-edit [gen:]<kind> <name> <x> <z> <level> [count] to <kind> <name> <x> <z> <level> [count]\n"
             "  spawn-move [gen:]<kind> <name> <x> <z> <level> [count] to <x> <z> [level]\n"
@@ -2777,6 +2828,8 @@ main(
     }
     else if( strcmp(command, "text-replace") == 0 && arg_count >= 3 )
         result = cmd_text_replace(&host, args[0], args[1], args[2]);
+    else if( strcmp(command, "text-new") == 0 && arg_count >= 2 )
+        result = cmd_text_new(&host, args[0], args[1]);
     else if( strcmp(command, "cfg-copy") == 0 && arg_count >= 3 )
         result = cmd_cfg_copy(&host, args[0], args[1], args[2]);
     else if( strcmp(command, "tile-height") == 0 && arg_count >= 6 )

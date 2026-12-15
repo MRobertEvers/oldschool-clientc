@@ -45,8 +45,14 @@
 #            and the world's 5_maps.pack line point at the world's copy
 #   spawn    a spawn added to the world's edited spawns appears beside the bot;
 #            removed, it goes
-#   copy     Copy to new of an npc lands in the world's folders; spawned, the
-#            copy is live (npc records reload live)
+#   copy     Copy to new of an npc lands in the world's folders and its
+#            files in the world's npc.packsources; spawned, the copy is live
+#            (npc records reload live)
+#   lists    a new script and a new constant made through the editor join
+#            the world's script.packsources in the same save; the build reads
+#            them (the cheat says the constant's value); the Check and
+#            tools/check_world_files.py find no list line whose file is gone
+#            and no file in no revconfig; emptied, the files and lines go
 #   queue    a Submit during a Submit is queued and coalesced: three Submits
 #            from the command line at once give two jobs (the second
 #            superseded by the third), two generations, both applied
@@ -82,7 +88,7 @@ obj=${LIVE_E2E_OBJ:-build_opt}
 # base, not the default one another session may be using.
 objbase=${LIVE_E2E_OBJ_BASE:-${obj%_opt}}
 world=${LIVE_E2E_WORLD:-torirs}
-parts=${LIVE_E2E_PARTS:-run check script queue scripts fail loc spawn copy restart again}
+parts=${LIVE_E2E_PARTS:-run check script queue scripts fail loc spawn copy lists restart again}
 dir="$repo/src/$obj/tmp/live_$world"
 content_src="$repo/OSRS-Content/osrs-content"
 # Ports below every ephemeral range, checked free by binding
@@ -495,6 +501,8 @@ if part loc; then
         "$(grep 'kind 1 (underlay)' "$dir/live/scriptrun.log" | tail -1)"
     check "the world's copy of the floor is in its folders and its pack" \
         $(ok $(grep -q '^colour=0x4060E0' "$dir/content/configs/$world/underlay_63.underlay" && grep -q 'except("underlay_63")' "$dir/content/pack/$world/2_configs.client.pack"; echo $?)) ""
+    check "and the world's underlay.packsources names it (its save added the line)" \
+        $(ok $(grep -qx "configs/$world/underlay_63.underlay" "$dir/content/pack/$world/underlay.packsources"; echo $?)) ""
     check "the server re-read the square and owed its covering player a REBUILD" \
         $(ok $(grep -q "reload: 1 square(s) current .* 1 player(s) owed a REBUILD" "$dir/live/scriptrun.log"; echo $?)) \
         "$(grep 'owed a REBUILD' "$dir/live/scriptrun.log" | tail -1)"
@@ -554,6 +562,59 @@ if part copy; then
         "$copy_cfg"
     check "its name is in the world's name table" \
         $(ok $(grep -q "thistle_elder_e2e" "$dir/content/configs/$world/npc.names"; echo $?)) ""
+    for f in $copy_cfg; do
+        list=$(basename "$f" | sed 's/.*\.//').packsources
+        check "the copy's file $f is named by the world's $list" \
+            $(ok $(grep -qx "$f" "$dir/content/pack/$world/$list"; echo $?)) ""
+    done
+fi
+
+# ---- lists: every file the editor makes joins the world's lists ----
+if part lists; then
+    # A new script and a new constant it reads, made through the editor (the
+    # record files, a cache record's world copy, the spawn file and the
+    # square's first copy were made by the parts before): each save names its
+    # file in the world's list, the build reads them, the Check finds no list
+    # line whose file is gone and no file in no revconfig; emptied, both files
+    # and their lines go.
+    lists_constant="server/scripts/$world/e2e_lists/e2e_lists.constant"
+    lists_script="server/scripts/$world/e2e_lists/scripts/e2e_lists.rs2"
+    # (the texts end in a newline, which $(...) alone would drop)
+    constant_text=$(printf '^e2e_lists_word = 7\n_'); constant_text=${constant_text%_}
+    script_text=$(printf '[debugproc,e2e_lists]\nmes("e2e lists: <tostring(^e2e_lists_word)>");\n_'); script_text=${script_text%_}
+    $ctl text-new "rs2:${lists_constant#server/scripts/}" "$constant_text" > "$dir/edit_lists.log" 2>&1
+    rc_constant=$?
+    $ctl text-new "rs2:${lists_script#server/scripts/}" "$script_text" >> "$dir/edit_lists.log" 2>&1
+    check "a new constant and a new script are made through the editor" $(ok $(( rc_constant + $? ))) \
+        "$(tr '\n' ' ' < "$dir/edit_lists.log")"
+    gen_before=$(built); gen_next=$(next_gen)
+    run lists
+    check "RUN (lists) finishes every step" $(ok $run_rc) "$run_done"
+    budget lists
+    switched lists "$gen_next" "$gen_before"
+    lines=$(grep -v '^//' "$dir/content/pack/$world/script.packsources")
+    check "the world's script.packsources names both new files, in sorted place" \
+        $(ok $(echo "$lines" | grep -qx "$lists_constant" && echo "$lines" | grep -qx "$lists_script" \
+            && echo "$lines" | LC_ALL=C sort -c; echo $?)) ""
+    cheat lists "::e2e_lists"
+    check "the new script runs with the new constant's value" \
+        $(ok $(has "$dir/cheat_lists.log" "e2e lists: 7"; echo $?)) "$(grep '\[live\]' "$dir/cheat_lists.log" | head -2 | tr '\n' ' ')"
+    $ctl build check 600 > "$dir/check_lists.log" 2>&1
+    check "Check: the world's lists name every file it has, and each is there" \
+        $(ok $(has "$dir/check_lists.log" "its lists checked against its own folders (0 error(s))" \
+            && ! has "$dir/check_lists.log" "in no revconfig" && has "$dir/check_lists.log" "\] check: ok, "; echo $?)) \
+        "$(grep 'in no revconfig\|does not exist\|\] check: ' "$dir/check_lists.log" | head -3 | tr '\n' ' ')"
+    python3 "$repo/tools/check_world_files.py" --content "$dir/content" "$world" > "$dir/check_world_files.log" 2>&1
+    check "tools/check_world_files.py agrees: no stale line, no list problem" $(ok $?) \
+        "$(grep -v ': 0 problem' "$dir/check_world_files.log" | head -3 | tr '\n' ' ')"
+    $ctl text-replace "rs2:${lists_script#server/scripts/}" "$script_text" "" > /dev/null 2>&1
+    $ctl text-replace "rs2:${lists_constant#server/scripts/}" "$constant_text" "" > /dev/null 2>&1
+    gen_before=$(built); gen_next=$(next_gen)
+    run lists_gone
+    check "RUN (lists_gone): both emptied, the build finishes" $(ok $run_rc) "$run_done"
+    check "their files and their lines are gone" \
+        $(ok $([ ! -e "$dir/content/$lists_script" ] && [ ! -e "$dir/content/$lists_constant" ] \
+            && ! grep -q "e2e_lists" "$dir/content/pack/$world/script.packsources"; echo $?)) ""
 fi
 
 # ---- restart: a boot-only change; nothing applied; Restart world ----
