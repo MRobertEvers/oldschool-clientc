@@ -31,17 +31,17 @@
 #            builds the next generation; after a reload that applied, the
 #            one before is deleted and the game server holds no file of it
 #            (/proc/<pid>/fd)
-#   client   a loc's name edited in the world (the revision's blueflower: the
-#            editor saves the world's whole copy of its file under replaces/):
-#            RUN's new generation's client differs from the one before in
+#   client   a world's own file that states a revision's record, named by the
+#            world's list: blueflower's name edited through the editor (it
+#            writes the world's file), RUN's client differs from the first in
 #            exactly the loc group (2/6) and the config reference table
-#            (255/2), and decoded (cachepack unpack --types loc) exactly that
-#            record's name, every file-mate present and as it was; the name
-#            put back, the editor removes the copy (its bytes are the
-#            official file's again), the list names the revision's file, and
-#            the next generation's client is the first's in every group.
-#            (Fails until a world's replaces/ copy's records reach its client:
-#            the PK10 fix in cp_pack.c pack_type.)
+#            (255/2), decoded exactly that record's name, every file-mate
+#            present and as it was; set back, the client is the first's in
+#            every group. Then the world's file moved to another path in the
+#            world's tree (the list line follows): the same client; a hand
+#            edit there, the same exact checks; set back, the first's again.
+#            (Fails until the packer takes a world's listed file's records
+#            for its client wherever the file lives: PK10.)
 #   fail     a script with a compile error, then a broken config record: each
 #            RUN fails with the tool's own message, removes its generation and
 #            leaves the session running the one before; Restart world relaunches
@@ -52,8 +52,8 @@
 #            RUN hot-swaps it and the cheat answers with the new line
 #   loc      a loc placed in m50_50 (the bot's square), a map icon beside it and
 #            the grass floor recoloured (decoded: the world's client holds all
-#            the revision's underlays, underlay_63 recoloured; fails until the
-#            PK10 fix), in one RUN: it reloads the square and
+#            the revision's underlays, underlay_63 recoloured; fails until
+#            PK10), in one RUN: it reloads the square and
 #            the floor live and the bot gets one REBUILD; maps/<world>/m50_50
 #            and the world's 5_maps.pack line point at the world's copy
 #   spawn    a spawn added to the world's edited spawns appears beside the bot;
@@ -343,43 +343,75 @@ if part client; then
     cachepack="$repo/3rd/rscache/tools/cachepack/cachepack"
     [ -x "$cachepack" ] || make -C "$repo/3rd/rscache/tools" cachepack > /dev/null 2>&1
     g0=$(built)
-    rm -rf "$dir/client_before"
-    cp -a "$dir/live/pair/$g0/client" "$dir/client_before"
-    # Its name as the revision states it (the block in the revision's loc list).
+    rm -rf "$dir/client_first"
+    cp -a "$dir/live/pair/$g0/client" "$dir/client_first"
+    # client_edit <label> <name>: the newest generation's client against the
+    # first: exactly the loc group and the config reference table, decoded
+    # exactly blueflower's name -> <name> (every file-mate present, as it was).
+    client_edit() {
+        g=$(built)
+        python3 "$here/cache_groups.py" diff "$dir/client_first" "$dir/live/pair/$g/client" > "$dir/client_diff_$1.txt"
+        check "$1: generation $g's client differs from the first in exactly 2/6 (loc) and 255/2" \
+            $(ok $([ "$(tr '\n' ' ' < "$dir/client_diff_$1.txt")" = "2 6 255 2 " ]; echo $?)) \
+            "$(tr '\n' ' ' < "$dir/client_diff_$1.txt" | cut -c1-120)"
+        rm -rf "$dir/dec_first" "$dir/dec_now"
+        "$cachepack" unpack --cache "$dir/client_first" --rev osrs243 --src "$dir/dec_first" --types loc > /dev/null 2>&1
+        "$cachepack" unpack --cache "$dir/live/pair/$g/client" --rev osrs243 --src "$dir/dec_now" --types loc \
+            > /dev/null 2>&1
+        python3 "$here/cache_groups.py" blocks "$dir/dec_first/configs/osrs243/all.loc" \
+            "$dir/dec_now/configs/osrs243/all.loc" > "$dir/client_blocks_$1.txt"
+        check "$1: decoded, exactly blueflower's name is the edit; every file-mate present and as it was" \
+            $(ok $([ "$(wc -l < "$dir/client_blocks_$1.txt")" = 1 ] && grep -q "^\[blueflower\] name: .* -> $2\$" "$dir/client_blocks_$1.txt"; echo $?)) \
+            "$(head -3 "$dir/client_blocks_$1.txt" | tr '\n' ' ' | cut -c1-200)"
+        rm -rf "$dir/dec_first" "$dir/dec_now"
+    }
+    # client_first_again <label>: the newest generation's client is the first's in every group.
+    client_first_again() {
+        g=$(built)
+        python3 "$here/cache_groups.py" diff "$dir/client_first" "$dir/live/pair/$g/client" > "$dir/client_diff_$1.txt"
+        check "$1: generation $g's client is the first's in every group of every index" \
+            $(ok $([ $run_rc = 0 ] && [ ! -s "$dir/client_diff_$1.txt" ]; echo $?)) \
+            "$(tr '\n' ' ' < "$dir/client_diff_$1.txt" | cut -c1-120)"
+    }
+    # blueflower's name as the revision states it, and the world's file that
+    # states the record once the editor saved it (wherever the editor puts it).
     flower=$(cd "$dir/content" && grep -v '^//' pack/osrs243/loc.packsources | while read -r f; do
         [ -n "$f" ] && awk '/^\[blueflower\]$/{p=1;next} /^\[/{p=0} p&&/^name=/{sub(/^name=/,"");print;exit}' "$f" 2>/dev/null; done | head -1)
+    world_file() {
+        (cd "$dir/content" && grep -v '^//' "pack/$world/loc.packsources" | grep -v "^server/scripts/osrs243/\|^configs/osrs243/" \
+            | while read -r f; do [ -n "$f" ] && grep -q '^\[blueflower\]$' "$f" 2>/dev/null && { echo "$f"; break; }; done)
+    }
+    # A: through the editor.
     $ctl cfg-set loc:blueflower name "E2e flower" > "$dir/edit_client.log" 2>&1 && $ctl save > "$dir/save_client.log" 2>&1
-    check "a loc's name (blueflower) is edited and saved in the world" $(ok $?) "$(tail -1 "$dir/save_client.log")"
+    check "a revision-owned loc's name (blueflower) is edited and saved in the world" $(ok $?) \
+        "$(tail -1 "$dir/save_client.log"); the world's file: $(world_file)"
     run client
-    g1=$(built)
-    check "RUN (client) builds a new generation" $(ok $([ $run_rc = 0 ] && [ "$g1" != "$g0" ]; echo $?)) "$run_done"
-    python3 "$here/cache_groups.py" diff "$dir/client_before" "$dir/live/pair/$g1/client" > "$dir/client_diff.txt"
-    check "its client differs from the one before in exactly 2/6 (loc) and 255/2" \
-        $(ok $([ "$(tr '\n' ' ' < "$dir/client_diff.txt")" = "2 6 255 2 " ]; echo $?)) \
-        "$(tr '\n' ' ' < "$dir/client_diff.txt")"
-    rm -rf "$dir/dec_before" "$dir/dec_after"
-    "$cachepack" unpack --cache "$dir/client_before" --rev osrs243 --src "$dir/dec_before" --types loc > /dev/null 2>&1
-    "$cachepack" unpack --cache "$dir/live/pair/$g1/client" --rev osrs243 --src "$dir/dec_after" --types loc \
-        > /dev/null 2>&1
-    python3 "$here/cache_groups.py" blocks "$dir/dec_before/configs/osrs243/all.loc" \
-        "$dir/dec_after/configs/osrs243/all.loc" > "$dir/client_blocks.txt"
-    check "decoded, exactly blueflower's name differs, and it is the edit" \
-        $(ok $([ "$(wc -l < "$dir/client_blocks.txt")" = 1 ] && grep -q "^\[blueflower\] name: .* -> E2e flower$" "$dir/client_blocks.txt"; echo $?)) \
-        "$(head -3 "$dir/client_blocks.txt" | tr '\n' ' ')"
+    check "RUN (client) builds a new generation" $(ok $([ $run_rc = 0 ] && [ "$(built)" != "$g0" ]; echo $?)) "$run_done"
+    client_edit "the editor's file" "E2e flower"
     $ctl cfg-set loc:blueflower name "$flower" > "$dir/edit_client_back.log" 2>&1 && $ctl save > "$dir/save_client_back.log" 2>&1
     run client_back
-    g2=$(built)
-    # The copy holds the official file's bytes again: the editor removed it,
-    # and the list names the revision's file again.
-    copied=$(grep -v '^//' "$dir/content/pack/$world/loc.packsources" | grep "^server/scripts/$world/replaces/.*flower" | head -1)
-    check "the name put back: the world's copy is gone and the list names the revision's file again" \
-        $(ok $([ -z "$copied" ] && ! ls "$dir/content/server/scripts/$world/replaces/general/configs/flower.loc" > /dev/null 2>&1; echo $?)) \
-        "${copied:-no copy listed}"
-    python3 "$here/cache_groups.py" diff "$dir/client_before" "$dir/live/pair/$g2/client" > "$dir/client_diff_back.txt"
-    check "the name put back: generation $g2's client is the first's in every group" \
-        $(ok $([ $run_rc = 0 ] && [ ! -s "$dir/client_diff_back.txt" ]; echo $?)) \
-        "$(tr '\n' ' ' < "$dir/client_diff_back.txt")"
-    rm -rf "$dir/client_before" "$dir/dec_before" "$dir/dec_after"
+    client_first_again "the name set back"
+    # B: the world's file moved to another path in the world's tree (its list
+    # line follows): the path means nothing to the build.
+    wf=$(world_file)
+    moved="server/scripts/$world/e2e_moved/flower.loc"
+    if [ -n "$wf" ]; then
+        mkdir -p "$dir/content/$(dirname "$moved")"
+        cp "$dir/content/$wf" "$dir/content/$moved" && rm "$dir/content/$wf"
+        sed "s#^$wf\$#$moved#" "$dir/content/pack/$world/loc.packsources" > "$dir/list.tmp" \
+            && rm "$dir/content/pack/$world/loc.packsources" && mv "$dir/list.tmp" "$dir/content/pack/$world/loc.packsources"
+    fi
+    run client_moved
+    client_first_again "the world's file at another path"
+    awk 'BEGIN{p=0} /^\[blueflower\]$/{p=1} /^\[/{if($0!="[blueflower]")p=0} p&&/^name=/{print "name=E2e moved";p=0;next} {print}' \
+        "$dir/content/$moved" > "$dir/moved.tmp" && cat "$dir/moved.tmp" > "$dir/content/$moved"
+    run client_moved_edit
+    client_edit "a hand edit at another path" "E2e moved"
+    awk 'BEGIN{p=0} /^\[blueflower\]$/{p=1} /^\[/{if($0!="[blueflower]")p=0} p&&/^name=/{print "name='"$flower"'";p=0;next} {print}' \
+        "$dir/content/$moved" > "$dir/moved.tmp" && cat "$dir/moved.tmp" > "$dir/content/$moved"
+    run client_moved_back
+    client_first_again "the hand edit set back"
+    rm -rf "$dir/client_first" "$dir/moved.tmp" "$dir/list.tmp"
 fi
 
 # ---- check: Check compiles the world's own scripts ----
@@ -584,8 +616,8 @@ if part loc; then
     check "and the world's underlay.packsources names it (its save added the line)" \
         $(ok $([ -n "$floor_copy" ]; echo $?)) "$(grep -v '^//' "$dir/content/pack/$world/underlay.packsources" | tr '\n' ' ')"
     # Decoded, the world's client holds every underlay the revision's cache
-    # does (the copy's file-mates are the world's records, not dropped) and
-    # underlay_63 at its new colour.
+    # does (the file-mates of the world's file are its records, not dropped)
+    # and underlay_63 at its new colour.
     cachepack="$repo/3rd/rscache/tools/cachepack/cachepack"
     [ -x "$cachepack" ] || make -C "$repo/3rd/rscache/tools" cachepack > /dev/null 2>&1
     rm -rf "$dir/dec_floor" "$dir/dec_floor_rev"
