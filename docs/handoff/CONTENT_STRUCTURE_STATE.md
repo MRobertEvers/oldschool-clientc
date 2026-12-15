@@ -56,7 +56,10 @@ the content repository. Heads are in the table at the end.
 
 ### PK8: editor
 - Done: an osrs243 session's client equals Jagex's cache; every session builds through one path; a refused client edit reaches the author as a sentence and the next Submit works.
-- In progress: removing `replaces/`. The 25 world scripts move to `server/scripts/<world>/<p>`; the editor loses every meaning of that folder; the choice of a new file's path goes in one function.
+- In progress: removing `replaces/`. The 25 world scripts are moved to `server/scripts/<world>/<p>` in its content branch, **unproven**. The editor, its tests, its docs and the script language server still use `replaces/`; `src/editor/editor_worldfile.h` (one function that chooses a new file's path) exists but nothing calls it.
+- The code head has never been compiled. The last finished commit is `d34ff8c8bd`; `36e0a838db` merges PK9 on top, untested. The code pins content `23d338f058`, the parent of its content head.
+- Proven: `27b634e977` with content `7ad8cee14c` (clients unchanged, official caches matched, checker 0); the refused-edit test on `d34ff8c8bd`. Never run on this package: the WSL table, the incremental quick tier, the devstore tests, the Windows table.
+- Known failures until PK10 is in: the client and floor parts of `maped-live-e2e`.
 - Owns all of `src/editor/`, `src/torirsmaped/`, `src/maped/test/`: on a merge conflict there, PK8's side wins over PK10's.
 - Its world-edit tests need PK10's packer to pass.
 
@@ -107,4 +110,15 @@ target at a time; the Windows table alone.
 
 ## Heads at the stop
 
-HEADS_TABLE
+Every branch is pushed to both repositories.
+
+| Package | Code (`oldschool-clientc`) | Content (`OSRS-Content`) | State |
+|---|---|---|---|
+| integration, `claude/maped-redesign` | `f551c9d039` + this handoff | `fe3c716402` | tested |
+| PK8, `claude/maped-redesign-pk8` | `85e852d77b` | `146c16eab3` | WIP, never compiled |
+| PK10, `claude/maped-redesign-pk10` | `651e87887e` | `938c01f11b` | WIP, builds, tables not run |
+| PK11, `claude/maped-redesign-pk11` | `6fecd397b3` | `a545fc534a` | WIP, code and content do not match |
+| PK12, `claude/maped-redesign-pk12` | `a4e1f57f78` | none, the tool has not been applied | WIP, the move tool only |
+
+PK10's acceptance state before the rewrite is `b3aa930080` with content `36a75e1bd7`
+(all green on the fast table, but it has the `replaces/` rule: for comparison only, never merge it).
