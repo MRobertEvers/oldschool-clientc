@@ -9,7 +9,8 @@
 #   2. A tile height (a client-side square) and a loc record field are
 #      refused; the square and the record stay the tree's.
 #   3. A spawn row and a script line are saved, under server/scripts/osrs243/.
-#   4. Check compiles the tree's walk (no world list).
+#   4. Check compiles what the revision's pair compiles: its own
+#      pack/osrs243/script.packsources.
 #   5. The session's pair builds (BUILD packs: the revision's own pair,
 #      torirspack submit) and its client is Jagex's cache in every group of
 #      every index. A client-visible edit made by hand in the mirror (a loc's
@@ -99,10 +100,10 @@ check "the spawn is in server/scripts/$rev/areas/edited/configs/m50_50.spawn" \
 check "the script is saved in place under server/scripts/$rev/" \
     $(ok $(grep -q "here, editor?" "$dir/content/server/scripts/$rev/areas/area_lumbridge/scripts/hans.rs2"; echo $?)) ""
 
-# Check on a revision: the tree's walk, not a world's list.
+# Check on a revision: what its pair compiles, its own script list.
 $ctl build check 600 > "$dir/check.log" 2>&1
-check "Check on $rev compiles the tree's walk" \
-    $(ok $(grep -q '\] check: ok, ' "$dir/check.log" && ! grep -q 'check: world' "$dir/check.log"; echo $?)) \
+check "Check on $rev compiles its own script list, as its pair does" \
+    $(ok $(grep -q '\] check: ok, ' "$dir/check.log" && grep -q "check: world $rev: compiling exactly .*pack/$rev/script.packsources" "$dir/check.log"; echo $?)) \
     "$(grep '\] check: ' "$dir/check.log" | tail -1)"
 
 # The session's pair: the revision's own, its client Jagex's cache.
@@ -133,10 +134,13 @@ if [ -n "$loc_file" ] && [ -n "$g1" ]; then
     check "and the session keeps generation $g1" $(ok $([ "$(newest)" = "$g1" ]; echo $?)) "newest $(newest)"
     rm "$dir/content/$loc_file"
     ln -s "$link" "$dir/content/$loc_file"
+    # The link put back reads as it did for generation 1: the build says
+    # "no change" and the session stays on it, or builds the next.
     $ctl build packs 3600 > "$dir/build3.log" 2>&1
     build_rc=$?
     g3=$(newest)
-    check "put back, the pair builds again" $(ok $([ $build_rc = 0 ] && [ "$g3" != "$g1" ]; echo $?)) "generation $g3"
+    check "put back, the build succeeds" $(ok $([ $build_rc = 0 ]; echo $?)) \
+        "generation $g3: $(grep 'no change\|pair built' "$dir/live/logs/build.log" | tail -1 | cut -c1-120)"
     python3 "$here/cache_groups.py" diff "$repo/cache.$rev" "$dir/live/pair/$g3/client" > "$dir/diff3.txt"
     check "and its client is cache.$rev again in every group" $(ok $?) "$(wc -l < "$dir/diff3.txt") group(s) differ"
 fi

@@ -25,8 +25,9 @@ MAPED_CLIENT_SRCS += editor/panels/edpanel_problems.c
 #       `check: ...` summary. Nothing is written in the content tree (the
 #       tool refuses a MAPED_CHECK_DIR inside it).
 #
-#   [MAPED_PACK_REVCONFIG=<world>]: on a world (MAPED_WORLD, live-editor.mk)
-#       Check compiles what the world compiles -- pack/<world>/script.packsources
+#   [MAPED_PACK_REVCONFIG=<world>]: on a pair a session builds (MAPED_WORLD,
+#       live-editor.mk: a world, or a labelled revision with a pack revconfig)
+#       Check compiles what the pair compiles -- pack/<world>/script.packsources
 #       against the name tables torirsserver-scripts-<world> uses -- not the
 #       tree's walk of server/scripts, which never enters a `.revision` folder
 #       and so checked none of the world's own or editor-made scripts.
