@@ -16,7 +16,7 @@ inv records in every shape organize meets, and a world over it:
   - a world (`fxw`) whose own server file overrides one revision record (one
     whose home is the dump).
 
-Each world is packed (client and server, over the base cache) before and after
+Each world is packed (client --exact, server over the base cache) before and after
 `organize --missed=keep`; then:
   1. every client group and every server group is byte for byte the same;
   2. `cachepack unpack --organized` regenerates the dump organize wrote, byte
@@ -30,8 +30,8 @@ Each world is packed (client and server, over the base cache) before and after
      lists it); no --missed is refused; a record the resolved table lacks is an
      error naming it, and nothing is written;
   7. the build's checksum check: a home block changed to say another value
-     than the cache fails the revision's own pack naming the config group, and
-     `unpack --organized` names the block's file:line.
+     than the cache fails the revision's own (exact) client build naming the
+     config group, and `unpack --organized` names the block's file:line.
 
     python3 tools/test_organize.py --cachepack 3rd/rscache/tools/cachepack/cachepack
 """
@@ -211,13 +211,19 @@ def mapping(root):
     return m
 
 
-def pack(cp, root, world, cache, out):
+def pack(cp, root, world, cache, out, want_rc=0, what=None):
+    """The world's client from nothing (--exact: the revision's statements;
+    for the revision itself, its checksum check), its server over the base."""
     os.makedirs(out, exist_ok=True)
+    text = ""
     for half in ("client", "server"):
         d = os.path.join(out, half)
         shutil.rmtree(d, ignore_errors=True)
-        run([cp, "pack", "--revconfig", os.path.join(root, "pack", world, "pack_revconfig_%s.ini" % world),
-             "--output", half, "--out", d, "--base", cache], "pack %s's %s" % (world, half))
+        text += run([cp, "pack", "--revconfig", os.path.join(root, "pack", world, "pack_revconfig_%s.ini" % world),
+                     "--output", half, "--out", d] + (["--exact"] if half == "client" else ["--base", cache]),
+                    what or "pack %s's %s" % (world, half), want_rc if half == "client" else 0)
+        if want_rc:
+            return text
     return {h: groups(os.path.join(out, h)) for h in ("client", "server")}
 
 
@@ -247,6 +253,13 @@ def main():
               read(os.path.join(root, "configs", REV, "all.inv.compack")))
         cache = os.path.join(work, "cache")
         run([cp, "pack", "--src", src, "--out", cache, "--types", "inv"], "pack the base cache")
+        # The revision's statements of how its cache stores its groups (an
+        # exact build re-states them): what the old export writes.
+        old = os.path.join(work, "old_export")
+        run([cp, "unpack", "--cache", cache, "--rev", REV, "--src", old, "--types", "inv"],
+            "state the base cache's groups")
+        write(os.path.join(root, "pack", REV, "2_configs.groups"),
+              read(os.path.join(old, "pack", REV, "2_configs.groups")))
         lists = [os.path.join(root, "pack", REV, "%s.packsources" % t) for t in TYPES]
         before = {w: pack(cp, root, w, cache, os.path.join(work, "before", w)) for w in (REV, "fxw")}
 
@@ -281,6 +294,10 @@ def main():
         organize(cp, root, "fxw", resolved, os.path.join(work, "r3"))
         s = os.path.join(root, "server", "scripts", REV)
         dump_by_organize = read(os.path.join(s, "_unpack", "all.inv"))
+        # The revision's cache as the exact build states it (the text-packed
+        # base stores its containers otherwise; Jagex's cache is what an exact
+        # build reproduces, and so is this).
+        cache = os.path.join(work, "before", REV, "client")
         run([cp, "unpack", REV, cache, "--src", root] + sum((["--organized", l] for l in lists), []),
             "unpack --organized after organize")
         check(read(os.path.join(s, "_unpack", "all.inv")) == dump_by_organize,
@@ -341,9 +358,9 @@ def main():
         # 7. the checks a changed home block fails
         bad = town.replace("[fx_shop]\nsize=10\n", "[fx_shop]\nsize=11\n")
         write(os.path.join(s, "areas/area_town/configs/town.inv"), bad)
-        out = run([cp, "pack", "--revconfig", os.path.join(root, "pack", REV, "pack_revconfig_%s.ini" % REV),
-                   "--output", "client", "--out", os.path.join(work, "bad"), "--base", cache, "--exact-check"],
-                  "placeholder", 0) if False else None
+        out = pack(cp, root, REV, cache, os.path.join(work, "bad"), want_rc=1,
+                   what="7. the revision's own build fails on a home block that is not the cache's")
+        check("client config group 5 (inv) is not the cache's" in out, "   ... naming the config group")
         out = run([cp, "unpack", REV, cache, "--src", root] + sum((["--organized", l] for l in lists), []),
                   "unpack --organized holds a changed home block to the cache", want_rc=1)
         check("town.inv:" in out and "inv [fx_shop] size=11: the cache states 10" in out,
