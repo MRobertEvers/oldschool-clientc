@@ -222,7 +222,7 @@ struct TriggersPanel
     unsigned remote_ticks;
     /** The active world (Editor_AllocWorld) when it has its own folders,
      *  "torirs": a new quest goes to server/scripts/<world>/quests and its
-     *  variable to configs/<world>/varp.names. "" for the tree's own. */
+     *  variable to pack/<world>/varp.pack. "" for the tree's own. */
     char world[64];
     /** The server root the quest being worked on lives in ("torirs",
      *  "osrs243"); "" for a quest saved before worlds under the bare

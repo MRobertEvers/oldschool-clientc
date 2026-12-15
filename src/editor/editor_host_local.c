@@ -963,8 +963,8 @@ local_square_list(
  * table binds, and a save turns each id the tree allocated back into its
  * name. Jagex's locs keep their ids on disk; they are facts of the cache.
  *
- * The tables: the main tree's `pack/<rev>/loc.names` and, for a world's own
- * square (`maps/<world>/`), the world's `configs/<world>/loc.names`, with
+ * The tables: the main tree's `pack/<rev>/loc.pack` and, for a world's own
+ * square (`maps/<world>/`), the world's `pack/<world>/loc.pack`, with
  * the ids the build gives their names
  * (rscache_nameids.h: a pinned line's id, else the server-only id the rule
  * numbers it).

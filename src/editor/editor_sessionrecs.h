@@ -15,7 +15,7 @@
  *                               square that places it loads or a panel asks
  *                               for it (CacheProvider_SetAbsentRecordSource).
  *                               Its name is the session's name table's
- *                               (pack/<rev>/<type>.names: `id=name`), its fields
+ *                               (pack/<rev>/<type>.pack: `id=name`), its fields
  *                               the CFG document "<type>:<name>".
  *
  * and one way it stays right: Editor_SessionRecords_Tick, once a frame,

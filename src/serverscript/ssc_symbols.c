@@ -1102,7 +1102,7 @@ SSC_SymbolsLoadPackDir(
          * sprites, and `2_configs.pack`, whose twenty entries are config *group*
          * names. Loading those files every name under SSC_SYM_UNKNOWN, where an
          * unqualified lookup can pick one up: `2_configs.pack` says `5=inv` while
-         * `configs/osrs243/all.inv.compack` says `93=inv`, and the wrong one won — silently,
+         * `pack/osrs243/inv.pack` says `93=inv`, and the wrong one won — silently,
          * in ten places across the compiled scripts.
          *
          * The test is both halves. A member-level index with no kind (`hitsplat`)
@@ -1477,7 +1477,7 @@ SSC_SymbolsLoadDbTableDir(
  * The filename is composed from the register rather than typed, so a tree that
  * spells the namespace differently is still read: `ContentRegister` says which
  * namespace becomes SSC_SYM_VARBIT and the record file is `all.<that>`, the same
- * convention `all.<ns>.compack` already follows one level down.
+ * convention `pack/<world>/<ns>.pack` already follows one level down.
  */
 static const char*
 varbit_namespace(void)

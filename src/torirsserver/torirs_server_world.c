@@ -9264,7 +9264,7 @@ cheat_symbol_exact(
  *
  *   1. a plain number — `::give 995 1000` still has to work, and `::item` is
  *      the only other way to name an id;
- *   2. the cache's own gameval (`configs/osrs243/all.obj.compack`): first the
+ *   2. the cache's own gameval (`pack/osrs243/obj.pack`): first the
  *      argument exactly as typed, then underscored — `scythe_of_vitur` is
  *      22325 there either way, but `dragon_dagger_p++` (5698) is a symbol the
  *      underscoring would turn into `dragon_dagger_p` (1231), a different and

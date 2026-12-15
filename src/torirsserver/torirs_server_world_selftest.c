@@ -23752,7 +23752,7 @@ ToriRSServer_WorldSelftest(void)
              * the five namespaces whose ids are *ours*, and what is worth pinning
              * is the whole allocation chain rather than any one number:
              * `tools/ss_allocate.py` gave the table an id off layer 0's
-             * high-water mark, `configs/osrs243/all.dbtable.compack` records it,
+             * high-water mark, `pack/osrs243/dbtable.pack` records it,
              * `torirs_server_db.c` looks it up by that id, and the row's `npc` and
              * `namedobj` columns hold ids it resolved through the *packs* — not
              * ids copied from the reference, where the same names are npc 1379
@@ -28097,7 +28097,7 @@ ToriRSServer_WorldSelftest(void)
          * The ids were reached by *looking at the sprite* and calling 2270
          * "blue" and 3521 "red", which is how a purple star and a red icon
          * passed. Asserting the ids here is the cheap half;
-         * OSRS-Content/osrs-content/configs/osrs243/all.hitsplat.compack records
+         * OSRS-Content/osrs-content/pack/osrs243/hitsplat.pack records
          * that the method is the cache's gameval name and never the colour,
          * which is the half that stops it recurring.
          */
@@ -61066,7 +61066,7 @@ ToriRSServer_WorldSelftest(void)
             /*
              * C-side check the RS2 layer cannot make on its own: after
              * ~restless_ghost_take_skull's npc_add, the spawned skull_skeleton
-             * (npc type 924, per configs/osrs243/all.npc.compack) must actually carry
+             * (npc type 924, per pack/osrs243/npc.pack) must actually carry
              * the huntmode/stats quest_priest.npc now authors. Before that
              * file existed, skull_skeleton had no authored `.npc` block
              * anywhere, so it silently got engine defaults (hitpoints=10,

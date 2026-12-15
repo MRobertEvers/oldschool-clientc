@@ -630,10 +630,10 @@ prune_doors(const char* content)
 /*
  * Server-only ids have to clear the cache's own high-water mark.
  *
- * An unpinned name in `pack/<rev>/<ns>.names` (a record no client cache holds) takes
+ * An unpinned name in `pack/<rev>/<ns>.pack` (a record no client cache holds) takes
  * an id past the namespace's pinned high-water mark (rscache_nameids.h,
  * RSCache_ServerOnlyIdBase). The loader computes that mark from the tables:
- * `configs/osrs243/all.<ns>.compack` and every pinned line of ours. That is only right
+ * `pack/osrs243/<ns>.pack` and every pinned line of ours. That is only right
  * while the member index covers every id the cache uses, so this holds it
  * against the cache in front of it: a server-only id at or below the group's
  * last file id would be an id the client already gives to another record.

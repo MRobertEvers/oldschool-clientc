@@ -746,7 +746,7 @@ acct_var_name(
  * saved by NAME"); a save written before that holds their ids, which the
  * server still reads. These turn a save's TOKEN into the id the panel shows
  * and an id into the token a write puts down, through the catalog (the
- * compacks and pack/<rev>/<ns>.names both). Before the catalog is built a name
+ * compacks and pack/<rev>/<ns>.pack both). Before the catalog is built a name
  * resolves to -1 and a write falls back to the number -- a legacy token the
  * server accepts, never a wrong one.
  *
@@ -3016,7 +3016,7 @@ acct_edit_container(
         inv_id = inv->id;
     else
     {
-        /* A number, or a name no inv record sizes (pack/<rev>/inv.names). */
+        /* A number, or a name no inv record sizes (pack/<rev>/inv.pack). */
         inv_id = acct_token_id(state->maped, TORIRSMAPED_CATALOG_INV, inv_text);
         if( inv_id < 0 )
             return acct_edit_refuse(edit, "no inv is named '%s' (no inv record states it)", inv_text);

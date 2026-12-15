@@ -51,13 +51,13 @@
  * of this colour" and "New overlay of this colour". Either copies the
  * type's first record to the name with a fresh id (Editor_CopyRecord, the
  * Record panel's Copy to new: the id is the next pinned one, the `id=name`
- * line goes into pack/<rev>/<type>.names (a client cache holds it), the block into
+ * line goes into pack/<rev>/<type>.pack (a client cache holds it), the block into
  * configs/osrs243/all.<type>), sets its `colour` to the picker's, and picks it, so
  * the brush that paints it is armed. "Recolour" sets the picked record's
  * colour again, when the tree made it.
  *
- * The records the tree made are what pack/<rev>/underlay.names and
- * pack/<rev>/overlay.names pin, and each well lists them all, used or not: that
+ * The records the tree made are what pack/<rev>/underlay.pack and
+ * pack/<rev>/overlay.pack pin, and each well lists them all, used or not: that
  * is "in the palette". Their ids are past the cache's (the cache's own
  * underlays fill 1..256), which is why a tile's underlay is sixteen bits
  * (editor_types.h EDITOR_UNDERLAY_MAX).
@@ -210,7 +210,7 @@ struct PaletteList
     int count;
 };
 
-/** One floor record the tree made (a pinned line of pack/<rev>/<type>.names). */
+/** One floor record the tree made (a pinned line of pack/<rev>/<type>.pack). */
 struct PaletteCustom
 {
     /** The file id (config id + 1) and the record's name. */
@@ -2292,7 +2292,7 @@ palette_new_name(
 }
 
 /** The record a new one of `kind` is copied from: the first the type's
- *  member index names (configs/osrs243/all.<type>.compack). Its fields are the
+ *  member index names (pack/osrs243/<type>.pack). Its fields are the
  *  shape of a record; the ones that matter are then set. 0 when the tree
  *  has no record of the type. */
 static int

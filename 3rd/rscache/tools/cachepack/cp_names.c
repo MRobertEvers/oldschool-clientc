@@ -384,7 +384,7 @@ cp_names_save(
          * `cp_name_ensure` only ever fills an id that has no name. That is what makes
          * it safe to drop the `cp_register_may_write_pack` gate here — the gate was
          * against *regenerating* a hand-written file, and adding a line for an id
-         * that has none is not that. `configs/<rev>/all.param.compack`'s 58-line header
+         * that has none is not that. `pack/<rev>/param.pack`'s 58-line header
          * survives, which is the case that put the gate there.
          */
         cp_config_member_index(path, sizeof(path), srcdir, cp_type(i)->name);
@@ -446,7 +446,7 @@ cp_names_save(
      * The config table's archive index.
      *
      * Every other cache index has a pack naming its archives; index 2's archives are
-     * the config *groups*, and nothing named them — `configs/<rev>/all.npc.compack` names the records
+     * the config *groups*, and nothing named them — `pack/<rev>/npc.pack` names the records
      * inside archive 9, not the archive. So the twenty groups were the only archives
      * in the cache with no index entry anywhere, and "which archive is a seq in?" was
      * answerable only by reading `cp_types.c`.
@@ -466,7 +466,7 @@ cp_names_save(
         }
         /* Only when the file has none: a save lets the caller's comments win, so
          * setting this unconditionally would overwrite an edited header every run —
-         * which is how `configs/<rev>/all.param.compack` lost its 58 lines the first time. */
+         * which is how `pack/<rev>/param.pack` lost its 58 lines the first time. */
         if( !configs.preamble )
             configs.preamble = strdup(
                 "// The archives of cache index 2, the config table. Each one holds the\n"

@@ -894,7 +894,7 @@ static int save_client_membership(const struct Import_Manifest* m, const char* n
                                   const struct Import_Ints* ids, const char* closure_kind)
 {
     /* No membership file (docs/PACK_REVCONFIG.md, phase 6): an imported
-     * record is pinned in the destination's pack/<ns>.names (save_alloc), and a
+     * record is pinned in the destination's pack/<world>/<ns>.pack (save_alloc), and a
      * pinned name is the client's. */
     (void)m;
     (void)ns;

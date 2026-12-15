@@ -20,7 +20,7 @@
  * `cp_assets.h` already records for archive members.
  *
  * **Matching is last-dot equality, not a suffix test.** `all.npc` is a `.npc` file;
- * `all.npc.compack` is a `.compack` file and not a `.npc` one. A suffix test
+ * `pack/<world>/npc.pack` is a `.compack` file and not a `.npc` one. A suffix test
  * happens to give the same answers for every name in this tree today — that was
  * checked, not assumed — but it says something weaker than what is meant, and the
  * coincidence is not worth depending on.

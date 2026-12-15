@@ -11,9 +11,9 @@
 # catalog .c to a link line next to torirs_maped.c.
 
 # The catalog over the real content tree, READ ONLY, through the API: the index
-# build time, every name in every pack/<rev>/<t>.pack, configs/osrs243/all.<type>.compack
+# build time, every name in every pack/<rev>/<t>.pack, pack/osrs243/<type>.pack
 # and interfaces/<name>.compack found by exact search (every name of every
-# pack/<rev>/<ns>.names with the id RSCache_NameIdsLoad gives it), the square atlas against maps/ and the sessions. Then a small tree
+# pack/<rev>/<ns>.pack with the id RSCache_NameIdsLoad gives it), the square atlas against maps/ and the sessions. Then a small tree
 # written under $(OBJ_DIR)/tmp/catalog through the embedded server: query
 # paging and filters, record provenance, the atlas and its broadcast after
 # DOC_CREATE and Save, and the mtime refresh.

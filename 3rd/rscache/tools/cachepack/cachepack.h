@@ -159,7 +159,7 @@ struct CP_KeySpec
 struct CP_Type
 {
     /** Source file extension and pack basename, e.g. "npc" -> `all.npc`,
-     *  `configs/osrs243/all.npc.compack`. */
+     *  `pack/osrs243/npc.pack`. */
     const char* name;
     /** Which rscache datatype, for RSCache_RecordAddressFor. */
     enum RSCache_Type rs_type;
@@ -367,7 +367,7 @@ cp_type_by_name(const char* name);
  * be rather than here:
  *
  *   - `cp_register_may_write_pack` refuses to write a namespace the tree declares
- *     authored, so `configs/osrs243/all.param.compack` is never rewritten at all.
+ *     authored, so `pack/osrs243/param.pack` is never rewritten at all.
  *   - `seed_pack_from_gameval` never renames an id the pack already lists, so an
  *     authored name that replaces a cache name survives a re-seed.
  */
@@ -381,7 +381,7 @@ struct CP_Names
      * A second array and not more lines in `packs` — the separation is the
      * point, on both sides of the tool:
      *
-     *   - `cp_names_save` writes `packs` back to `configs/osrs243/all.<ns>.compack`, so a
+     *   - `cp_names_save` writes `packs` back to `pack/osrs243/<ns>.pack`, so a
      *     server name merged into it would be spliced into the machine-owned
      *     member index — the exact mixing this layer exists to end.
      *   - `--gamevals` emits `packs` into the cache's own symbol table, and a
@@ -399,7 +399,7 @@ struct CP_Names
     struct LC_Pack alloc[CP_TYPE_COUNT];
     /**
      * Our names a client cache holds: the pinned lines (`id=name`) of the
-     * content root's `pack/<rev>/<ns>.names` (rscache_nameids.h). Also in `alloc`.
+     * content root's `pack/<rev>/<ns>.pack` (rscache_nameids.h). Also in `alloc`.
      * A routing statement, the client half `<ns>.client` used to make: the
      * packer routes them to the client (`routing_client_member`).
      */

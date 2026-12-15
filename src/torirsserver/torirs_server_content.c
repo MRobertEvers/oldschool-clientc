@@ -189,8 +189,8 @@ ToriRSServer_ContentSectionHeader(char* line)
  * There used to be two — `pack/` for what the cache's gameval table said and
  * `names/` for what a human wrote — and the reason was never that a namespace has
  * two name domains. It was that a pack *save* emitted nothing but `id=name` lines,
- * so any tool regenerating `configs/osrs243/all.varp.compack` deleted every comment in it and every
- * line it had not generated. `configs/osrs243/all.param.compack` lost all 58 of its header lines to
+ * so any tool regenerating `pack/osrs243/varp.pack` deleted every comment in it and every
+ * line it had not generated. `pack/osrs243/param.pack` lost all 58 of its header lines to
  * one `cachepack unpack`, and that header was the record of which param-id claims
  * had been checked against a cache and how.
  *
@@ -210,7 +210,7 @@ ToriRSServer_ContentSectionHeader(char* line)
  * Which makes an override a *rename*, not an addition, and worth spending only
  * where the cache's name is wrong for what the id now holds. No file in this
  * tree spends it: there is not one `// cache:` note left. There were eleven, all
- * in `configs/osrs243/all.varp.compack`, and none of them earned it — eight varps
+ * in `pack/osrs243/varp.pack`, and none of them earned it — eight varps
  * relabelled after a varbit they merely carry (`843=varp_weapon_category`,
  * `867=bank_tab_a`, …) plus three holding this server's scratch counters. Each
  * cost the cache's own spelling: `randomhitsound` and `prayer23` resolved to
@@ -224,7 +224,7 @@ struct PackEntry
     int id;
     /*
      * 1 when this name came from `pack/<rev>/<ns>.alloc` rather than from the
-     * cache's own `configs/osrs243/all.<ns>.compack`.
+     * cache's own `pack/osrs243/<ns>.pack`.
      *
      * The two files are one namespace on purpose -- a lookup is one pass and a
      * rename across them is caught like a duplicate inside one -- so nothing
@@ -825,7 +825,7 @@ load_component_symbols_from_root(
 /*
  * Whether this id was MINTED by content rather than named by the cache.
  *
- * `pack/<rev>/<ns>.alloc` is the server's allocation ledger and `configs/osrs243/all.<ns>.compack`
+ * `pack/<rev>/<ns>.alloc` is the server's allocation ledger and `pack/osrs243/<ns>.pack`
  * is the cache's member index; both load into one namespace, so this is the
  * only thing that can still tell them apart afterwards. A world's own
  * `configs/<world>/<index>_<name>.pack` counts as minted too -- a world exists
@@ -1651,7 +1651,7 @@ ToriRSServer_ContentEnumById(int enum_id)
      * Id -> name -> def, rather than storing the id on the def.
      *
      * The name is the only thing a `.enum` block states; the id comes from
-     * `configs/osrs243/all.enum.compack`, which is loaded by the time any config is read. Going
+     * `pack/osrs243/enum.pack`, which is loaded by the time any config is read. Going
      * through the pack keeps one answer to "what number is this enum" — the
      * alternative, resolving it while parsing and caching it on the def, is a
      * second answer that silently disagrees when a pack is regenerated.
@@ -2553,8 +2553,8 @@ load_spawn_config(const char* path)
 
     memset(&reader, 0, sizeof(reader));
     reader.resolve = spawn_text_resolve;
-    reader.unknown[TORIRS_SPAWN_NPC] = "in configs/osrs243/all.npc.compack";
-    reader.unknown[TORIRS_SPAWN_OBJ] = "in configs/osrs243/all.obj.compack";
+    reader.unknown[TORIRS_SPAWN_NPC] = "in pack/osrs243/npc.pack";
+    reader.unknown[TORIRS_SPAWN_OBJ] = "in pack/osrs243/obj.pack";
     reader.error = spawn_text_error;
     reader.npc = spawn_text_npc;
     reader.obj = spawn_text_obj;
@@ -4158,7 +4158,7 @@ content_load_symbols(
      * refuse to boot is a tree whose declaration contradicts itself — a namespace
      * claiming `names = cache` with no gameval archive behind it tells cachepack it
      * may rewrite a hand-written file, and that has already cost this tree
-     * `configs/osrs243/all.param.compack`'s 58-line header once.
+     * `pack/osrs243/param.pack`'s 58-line header once.
      */
     ContentRegister_Load(&reg, dir);
     content_boot_world(dir, cache);
@@ -4203,7 +4203,7 @@ content_load_symbols(
          *
          * A config record is a *file* of a config archive — `[swarm_walk]` is file 0
          * of archive 12 — so what binds `0=swarm_walk` is a member index and lives
-         * beside the archive it indexes, as `configs/osrs243/all.seq.compack`. `pack/` holds
+         * beside the archive it indexes, as `pack/osrs243/seq.pack`. `pack/` holds
          * the other level: one file per cache index, naming that index's archives.
          *
          * Both are `id=name` and used to share a name and a directory, which is why
@@ -4351,7 +4351,7 @@ ToriRSServer_ContentLoad(
 
         /*
          * A server-only varp the tables declare but the pack has no record of
-         * -- another world's own (`configs/<world>/varp.names`) in a build of
+         * -- another world's own (`pack/<world>/varp.pack`) in a build of
          * this one -- still has its id: the numbering is the whole
          * tree's (rscache_nameids.h). The mapping takes it as long as the
          * server-only slots hold it; only past them is it an error.

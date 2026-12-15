@@ -2371,7 +2371,7 @@ save_as_overlay_plan(
  * "Save as new").
  *
  * The copy is a cache record with model data, so a client must hold it: it
- * is a PINNED line of pack/<rev>/<type>.names, `id=name` at the namespace's next
+ * is a PINNED line of pack/<rev>/<type>.pack, `id=name` at the namespace's next
  * pinned id (editor_alloc.h), numbered over the tree's name tables and
  * member indexes with the table and the member index read from their OPEN
  * documents when they are open — a copy not saved yet holds its id, one an
@@ -2438,8 +2438,8 @@ handle_save_as(
     }
     /* The types whose records are a block of fields and an id a name table
      * pins. The floors are two of them (the Palette's New underlay / New
-     * overlay): their ids are pinned in pack/<rev>/<type>.names too -- a world's
-     * underlays are in its configs/<world>/underlay.names the same way -- and a
+     * overlay): their ids are pinned in pack/<rev>/<type>.pack too -- a world's
+     * underlays are in its pack/<world>/underlay.pack the same way -- and a
      * map states one as the id + 1. */
     if( strcmp(type, "loc") != 0 && strcmp(type, "npc") != 0 && strcmp(type, "obj") != 0
         && strcmp(type, "underlay") != 0 && strcmp(type, "overlay") != 0 )

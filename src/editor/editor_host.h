@@ -889,7 +889,7 @@ Editor_HostMapEdDocCreate(
 /**
  * SAVE_AS: copy a document under a new key in the authority (design #save
  * "Save as new"). Today a CFG record of a loc, npc or obj type: "loc:<name>"
- * to "loc:<new name>", with a fresh id pinned in pack/<rev>/<type>.names (a
+ * to "loc:<new name>", with a fresh id pinned in pack/<rev>/<type>.pack (a
  * client cache holds the copy) and every field of the source, broadcast as
  * one undo step (editor_alloc.h Editor_AllocCopyPlan). `out_id` (may be
  * NULL) gets the new id. REFUSED when the new name is taken or not a name,

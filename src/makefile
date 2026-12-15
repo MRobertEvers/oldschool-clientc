@@ -8851,7 +8851,7 @@ test-poh-servants:
 TORIRSSERVER_SCRIPT_OUT ?= $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build
 
 # No allocation step: a `.enum` or `.dbtable` block declares a record by name,
-# and its id is the name table's (pack/<rev>/<ns>.names, numbered by
+# and its id is the name table's (pack/<rev>/<ns>.pack, numbered by
 # 3rd/rscache/src/rscache_nameids.c at load), so nothing runs before sscompile.
 #
 # It carries only the staleness checks (check-content-staleness): a generated
@@ -9183,7 +9183,7 @@ test-summoning-phase4f: torirsserver-servcache-torirs_extras
 # the same content and cache readers but none of the socket or tick code, and it
 # is run by hand rather than as part of a build.
 #
-# The name tables (pack/<rev>/<ns>.names) come in through rscache_unity.o's
+# The name tables (pack/<rev>/<ns>.pack) come in through rscache_unity.o's
 # rscache_nameids.c, the one loader every reader of them shares.
 TORIRSSERVER_PACK_SRCS = torirsserver/torirs_server_pack.c torirsserver/torirs_server_content.c \
 	torirsserver/torirs_server_listdir.c \
@@ -9812,7 +9812,7 @@ test-dbindex:
 
 # The compiler's symbol table, against the register and the live tree.
 #
-# Exists because `pack/npc.pack` moving to `configs/osrs243/all.npc.compack` and three
+# Exists because `pack/npc.pack` moving to `pack/osrs243/npc.pack` and three
 # namespaces being renamed silently cost sscompile almost every symbol, and the
 # stale `script.dat` on disk meant the server kept booting. The corpus tests run
 # against a vendored LostCity tree and cannot see any of that.

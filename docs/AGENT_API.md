@@ -1119,7 +1119,7 @@ the record, the count of tiles in the loaded window that use it, "and every
 other tile of this world that uses it", and that floor records need a server
 restart. `dry_run` defaults to true. `dry_run=false` WRITES it: `colour`
 (`#rrggbb`; default the panel's "minimap colour" field) as one CFG_FIELD on
-`underlay:<name>` / `overlay:<name>` (the name from pack/<type>.names, else
+`underlay:<name>` / `overlay:<name>` (the name from pack/<world>/<type>.pack, else
 the revision's index, else `<type>_<id>`), the Palette's record-edit path:
 the world's copy, configs/<world>/<name>.<type> on Save, one undo step.
 #000000 is refused for an underlay (the client reads it as none).

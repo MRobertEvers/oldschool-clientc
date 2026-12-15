@@ -106,7 +106,7 @@ typedef pthread_t cat_warm_thread_t;
 enum cat_src_type
 {
     CAT_SRC_PACK = 0,
-    /** pack/<rev>/<ns>.names: our names, numbered by RSCache_NameIdsLoad. */
+    /** pack/<rev>/<ns>.pack: our names, numbered by RSCache_NameIdsLoad. */
     CAT_SRC_NAMES,
     CAT_SRC_COMPACK,
     CAT_SRC_CONFIG,
@@ -2162,7 +2162,7 @@ cat_parse_source(
     if( src->type == CAT_SRC_PENDING )
     {
         /* What the table line and the block will say once they are files:
-         * the id (pinned in pack/<rev>/<type>.names: a copy is a client record),
+         * the id (pinned in pack/<rev>/<type>.pack: a copy is a client record),
          * then the block. */
         struct cat_contrib* c =
             cat_contrib_add(src, src->kind, TORIRSMAPED_PROV_NAMES | TORIRSMAPED_PROV_CLIENT);
