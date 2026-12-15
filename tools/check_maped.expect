@@ -231,6 +231,7 @@ test-unpack-dump fast
 
 # ---- the organize command: tools/organize_apply.py, cachepack organize (package pk3, append-only) ----
 test-organize-apply fast
+test-organize-folders fast
 test-organize fast
 
 # ---- the apply: a world's own records whole (tools/organize_worlds.py; package pk5, append-only) ----

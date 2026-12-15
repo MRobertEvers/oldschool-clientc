@@ -870,6 +870,8 @@ def main(argv):
     p.add_argument("--out")
     p.add_argument("--folder-renames", help="write the tree folders the spellings rename (TSV)")
     p.add_argument("--max-problems", type=int, default=40)
+    p.add_argument("--require-homes", action="store_true",
+                   help="a record left in _unpack is a problem (the dump is not kept by git)")
     e = sub.add_parser("effective", help="the engine's values for missed fields (--missed=effective)")
     e.add_argument("--content", required=True)
     e.add_argument("--rev", default="osrs243")
@@ -894,6 +896,9 @@ def main(argv):
     rev.cache_set = {t: set(v) for t, v in rev.cache.items()}
     mp = Mapping(None if args.mapping == "none" else args.mapping)
     lines, problems, notes = resolve(rev, mp)
+    if args.require_homes:
+        problems += ["%s [%s]: no home (%s): the dump is not kept, every record needs one" % (t, n, s)
+                     for t, _, n, h, s in lines if h == UNPACK]
     if args.out:
         write_resolved(args.out, lines)
     if args.folder_renames:

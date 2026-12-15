@@ -216,6 +216,10 @@ def main():
         check(unpack_files(root, "osrs242") == ["all.npc"], "a full dump writes all.npc alone")
         check(read(os.path.join(root, "configs", "osrs242", "all.npc.compack")) == table_242,
               "a table that names every id is not rewritten")
+        origin = os.path.join(root, "pack", "osrs242", "unpack.origin")
+        check(os.path.isfile(origin) and read(origin) ==
+              read(os.path.join(root, "server", "scripts", "osrs242", "_unpack", ".unpacked")),
+              "what the dump was made from is also in pack/<rev>/unpack.origin (git keeps it; not the dump)")
         first = snapshot(root)
         run(cp, ["unpack", "osrs242", prev_cache, "--src", root], "full dump again")
         check(snapshot(root) == first, "unpacking twice writes identical files")

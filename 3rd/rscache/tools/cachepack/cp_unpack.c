@@ -1994,6 +1994,27 @@ cp_unpack_dump_run(
         snprintf(marker, sizeof(marker), "%s/.unpacked", dump_dir);
         ok = origin_write(marker, &origin);
     }
+    if( ok )
+    {
+        /* The same statement where git keeps it: the dump folder is the
+         * cache's raw dump, which the content repository does not track
+         * (docs/UNPACK.md), so what the revision was unpacked from is also
+         * written to pack/<rev>/unpack.origin. */
+        char pack_rev[1100];
+        char tracked[1300];
+
+        /* (the unpacked revision's folder, not the tree's own: a new
+         * revision is unpacked into a tree whose meta.ini names the previous) */
+        snprintf(pack_rev, sizeof(pack_rev), "%s/pack/%s", ctx->srcdir, ctx->rev_name);
+        ok = ensure_dir_p(pack_rev) == 0;
+        if( !ok )
+            fprintf(stderr, "cachepack: unpack: cannot create %s\n", pack_rev);
+        else
+        {
+            snprintf(tracked, sizeof(tracked), "%s/unpack.origin", pack_rev);
+            ok = origin_write(tracked, &origin);
+        }
+    }
     printf("%s. %d short decodes, %d unresolved names.\n", ok ? "Done" : "FAILED",
            ctx->warn_short_decode, ctx->warn_unresolved_name);
     return ok;

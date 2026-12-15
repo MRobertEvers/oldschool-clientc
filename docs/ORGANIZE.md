@@ -299,6 +299,135 @@ whose list names no export but whose homes are missing does not build.
 **9. Afterwards**: `make -C src check-maped` on Linux and Windows; the devstore
 serve tests; the slow live e2e targets (the editor reads homes now).
 
+## Every record homed; `_unpack` out of git (part 3): the runbook
+
+The owner (2026-12-15): "54k files should not stay in _unpack. All files should have
+a home in the core folders. The _unpack files shouldn't even be checked into git."
+and "you need to organize osrs1 as well. For empty or unused, put them in an empty.X
+or unused.X". The mapping that does it is committed: osrs243 `tools/organize_data/`
+(rules_unpack.tsv, rules_lostcity_tables.tsv, rules_unused.tsv + unused_home.tsv,
+answers 0500-0622, reconcile/overrides4.tsv) and osrs1 `tools/organize_data/osrs1/`
+(the osrs243 namesake rule, its own evidence rules, answers 0700-0772). Proven by
+dry runs on content 36cd3172ff (package pk6): the numbers below. `T` and `W` as in
+part 2; the tree is the content branch AFTER part 2 and the worlds' whole records
+(a branch of its own).
+
+**0. Before you start.** This code (the resolver's rule files, `cachepack organize`
+refusing `_unpack` homes, `unpack` writing `pack/<rev>/unpack.origin`,
+check_world_files' dump check) is built: `make -C 3rd/rscache/tools cachepack`.
+Base pairs of all four worlds kept as in part 2 step 1 (`W/base/<w>`), the
+checker's dump `W/sem_base`.
+
+**1. Resolve both revisions; nothing may stay in `_unpack`:**
+
+```sh
+python3 tools/organize_apply.py resolve --content $T --rev osrs243 --require-homes \
+    --out W/resolved.osrs243.tsv
+python3 tools/organize_apply.py resolve --content $T --rev osrs1 --require-homes \
+    --mapping tools/organize_data/osrs1 --out W/resolved.osrs1.tsv
+```
+
+Expected: osrs243 207,422 records, 207,422 to homes, `0 problem(s)`; osrs1 59,025,
+59,025 to homes, `0 problem(s)`. Each table equals the committed one
+(`tools/organize_data/resolved.tsv`, `tools/organize_data/osrs1/resolved.tsv`); if
+the tree moved under it (a record renamed or added since), commit the new table
+with the code, and any problem stops the run.
+
+**2. Organize osrs243 (its worlds' lists follow), then osrs1:**
+
+```sh
+3rd/rscache/tools/cachepack/cachepack organize $T/pack/osrs243/pack_revconfig_osrs243.ini \
+  --resolved W/resolved.osrs243.tsv --missed=effective --effective W/effective.tsv --report W/r243
+3rd/rscache/tools/cachepack/cachepack organize $T/pack/osrs1/pack_revconfig_osrs1.ini \
+  --resolved W/resolved.osrs1.tsv --missed=effective --effective W/effective.tsv --report W/r1
+```
+
+(`W/effective.tsv`: part 2 step 4's; the dry runs missed no field, so no row of it
+is read.) Expected (dry runs on 36cd3172ff): osrs243 `7698 file(s) written (1462
+new), 30 deleted, 0 error(s)`: the 20 dumps and 10 one-record cert/placeholder
+files whose forms now follow their item; `organize.missed.tsv` empty; every
+`pack/torirs*/<type>.packsources` "follows". osrs1 `2846 file(s) written (2844 new),
+14 deleted, 0 error(s)`: its 14 dumps. Then:
+
+```sh
+grep -l _unpack $T/pack/*/*.packsources            # nothing
+ls $T/server/scripts/osrs243/_unpack $T/server/scripts/osrs1/_unpack   # .unpacked only
+```
+
+**3. The cache has nothing left to dump.** The unpack with every list as
+`--organized` (part 2 step 6's loop) writes no `all.<type>` for either revision
+(`0 value differences`; every cache record is stated by a home), rewrites
+`client.crcs` unchanged, and writes `pack/<rev>/unpack.origin`.
+
+**4. Build every world from `T` and check** (part 2 step 7, the same commands):
+- clients: all four byte-identical to the base, and the build's own check against
+  `pack/<rev>/client.crcs` green;
+- the behaviour checker (`tools/servcache_semantic_check.py W/base/<w> <new pair>`):
+  0 differences for osrs243, torirs and torirs_extras (no record changes a value:
+  records move between files only), and for osrs1;
+- `make -C src check-content-staleness`; `python3 tools/check_world_files.py
+  --content $T` (with step 5's `.gitignore` it also fails on any list line naming a
+  dump); both fast tables;
+- the open trace (part 2: scratch `impl/wp_pk5/opentrace.c`, `seed.sh`) of every
+  world's from-nothing build and of a session's first build opens no
+  `server/scripts/<rev>/_unpack/` file.
+
+**5. Commit, in this order, on the content branch:**
+1. the organized tree (homes, deleted dumps and files, rewritten lists,
+   `pack/<rev>/unpack.origin`, `client.crcs` if it changed) as ONE commit naming
+   this runbook;
+2. `_unpack` out of git, its own commit:
+   ```sh
+   echo 'osrs-content/server/scripts/*/_unpack/' >> $T/../.gitignore
+   git -C $T rm -r --cached --quiet server/scripts/osrs243/_unpack \
+       server/scripts/osrs1/_unpack     # ($T is osrs-content/; the .unpacked markers stay on disk)
+   ```
+3. then the code repository's pointer (and the two resolved tables if step 1
+   changed them).
+Never a half-organized tree: a list naming a dump git no longer has breaks every clone.
+
+**6. The two moves told to the owner, each its OWN commit after 5, each droppable.**
+Both use `tools/organize_folders.py` (plan touches nothing; apply performs the
+plan; `make`-free, tested by tools/test_organize_folders.py). Run the plan on the
+tree AFTER step 5 (organize adds homes to these folders), read `refs.tsv`, then:
+
+(a) Tourist Trap under LostCity's name (`quest_touristtrap` -> `quest_desertrescue`):
+```sh
+python3 tools/organize_folders.py plan --content $T --rev osrs243 \
+    --from quests/quest_touristtrap --to quests/quest_desertrescue --repo . --out W/f_tt
+python3 tools/organize_folders.py apply --content $T --plan W/f_tt
+```
+Dry run on 36cd3172ff: 1 file (configs/touristtrap.loc, 78 records) moved, 3 list
+lines (osrs243, torirs, torirs_extras loc lists), 0 other mentions. Add the row
+`quests/quest_touristtrap  quests/quest_desertrescue` to `reconcile/area_spellings.tsv`
+of BOTH mappings, re-resolve both (osrs1: its 19 records of that folder go to
+`quest_desertrescue`), re-organize osrs1 (its tree has the folder from step 2),
+and check as in 4.
+
+(b) The old-spelling osrs243 folders to the canonical spelling osrs1 already uses:
+```sh
+python3 tools/organize_folders.py plan --content $T --rev osrs243 \
+    --spellings tools/organize_data/reconcile/area_spellings.tsv --spelling-only --repo . --out W/f_sp
+python3 tools/organize_folders.py apply --content $T --plan W/f_sp
+```
+Dry run on 36cd3172ff: 15 folders (`areas/alkharid`, `ardougne_east`,
+`barbarian_village`, `draynor`, `edgeville`, `entrana`, `heroes_guild`, `karamja`,
+`lumbridge`, `monastery`, `port_sarim`, `rimmington`, `varrock`, `wilderness`,
+`wizard_tower` -> `areas/area_<name>`), 256 files (179 scripts moved, 1 renamed for
+a same-named script in the target: `areas/wizard_tower/scripts/wizard.rs2` ->
+`areas/area_wizard_tower/scripts/wizard_wizard_tower.rs2`; 68 record files moved, 4
+merged into the target's file of the same name; 4 other files), 763 list lines in
+36 lists (`script.packsources` 180/180/178 of osrs243/torirs/torirs_extras, the
+type lists), and 332 other mentions to change by hand in the same commit
+(`refs.tsv`: code 44 in src/ (editor tests and snippets, servcache tests, the world
+selftest), 7 in tools/, 188 in docs/, 93 in the content: comments in scripts and
+selftest INTERACTIONS ledgers). Not in (b): the folder MERGES the spellings table
+also lists (`trail` -> `minigames/game_trail`, `bosses/boss_skotizo` ->
+`minigames/minigame_skotizo` with a same-named `skotizo.constant`,
+`areas/taverly/dungeon` -> `areas/area_dungeon`): each is a decision of its own.
+After apply, re-resolve osrs243 (the tree folders now have the canonical names;
+the resolver stops keeping the old spellings by itself) and check as in 4.
+
 ### What the checker shows (content 9f87b8d9d1; the same in osrs243, torirs and torirs_extras)
 
 Each line names the field, how the checker compares it, and why the difference

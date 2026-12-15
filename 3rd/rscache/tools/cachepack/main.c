@@ -541,6 +541,8 @@ organize_command(
             opts.report = argv[++i];
         else if( strcmp(argv[i], "--scripts-dir") == 0 && i + 1 < argc )
             scripts_dir = argv[++i];
+        else if( strcmp(argv[i], "--allow-unpack") == 0 )
+            opts.allow_unpack = 1;
         else
         {
             fprintf(stderr, "cachepack: organize: unknown or incomplete option %s\n", argv[i]);
@@ -551,7 +553,7 @@ organize_command(
     {
         fprintf(stderr, "usage: cachepack organize <pack revconfig> --resolved <resolved.tsv> "
                         "--missed=standard|keep|effective [--effective TSV] [--dry-run DIR] [--report DIR] "
-                        "[--scripts-dir DIR]\n");
+                        "[--scripts-dir DIR] [--allow-unpack]\n");
         return 1;
     }
     if( opts.missed == CP_ORGANIZE_MISSED_UNSET )
