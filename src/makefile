@@ -9570,6 +9570,19 @@ INCREMENTAL_CHECK_ARGS ?= $(if $(shell command -v rsync 2>/dev/null),$(INCREMENT
 	$(INCREMENTAL_CHECK_DIR)/scratch)
 test-torirspack-incremental-quick:
 	@$(MAKE) --no-print-directory test-torirspack-incremental INCREMENTAL_CASES=quick
+# A world's whole copy of a revision record file (server/scripts/<world>/
+# replaces/<path>, named in place of the official file), on a copy of the real
+# tree: every config type's copy keeps the world's client byte-identical; a
+# loc, npc and obj copy carry an edited name, an op and a param to the world's
+# client and nothing else (tools/test_world_copies.sh). Eight torirs pairs from
+# nothing: the slow tier.
+WORLD_COPIES_SCRATCH ?= $(OBJ_DIR)/tmp/world_copies
+.PHONY: test-world-copies
+test-world-copies: torirspack sscompile
+	@$(if $(CHECK_MAPED_PREBUILT),,$(SUBMAKE) --no-print-directory -C $(RSCACHE_DIR)/tools cachepack > /dev/null)
+	bash $(REPO_ROOT)/tools/test_world_copies.sh $(REPO_ROOT) $(OBJ_DIR) $(TORIRSSERVER_CONTENT_DIR) \
+		$(TORIRSSERVER_CACHE_BASE) $(WORLD_COPIES_SCRATCH)
+
 test-torirspack-incremental: torirspack sscompile
 	@test -n "$(INCREMENTAL_CHECK_ARGS)" || { echo "test-torirspack-incremental: set" \
 		"INCREMENTAL_CHECK_ARGS = <a COPY of the content tree (the test edits it)> <scratch dir>" >&2; exit 2; }
