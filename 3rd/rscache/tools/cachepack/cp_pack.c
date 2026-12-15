@@ -3376,9 +3376,13 @@ pack_again:
          * same folder. Only files directly in a table's folder count, and never
          * a revision file's folder. */
         {
-            struct CP_ConfigFile world[CP_PACK_MAX_SOURCES];
-            const char* world_path[CP_PACK_MAX_SOURCES];
+            /* On the heap: CP_PACK_MAX_SOURCES of them is too big a frame. */
+            struct CP_ConfigFile* world = calloc(CP_PACK_MAX_SOURCES, sizeof(*world));
+            const char** world_path = calloc(CP_PACK_MAX_SOURCES, sizeof(*world_path));
             int world_count = 0;
+
+            assert(world);
+            assert(world_path);
 
             char revision_dir[PATH_MAX];
             int have_revision_dir = dir_real(found[0], revision_dir);
@@ -3439,6 +3443,8 @@ pack_again:
                 }
                 cp_config_file_free(&world[w]);
             }
+            free(world);
+            free(world_path);
         }
         if( !ok )
         {

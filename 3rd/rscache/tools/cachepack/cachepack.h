@@ -489,8 +489,12 @@ cp_db_column_name(
  * lost nine, which costs a `^name` that resolves to nothing at a use site far
  * away. Raised to 1024 with that margin in mind; the array is
  * `sizeof(char*) * this` on one stack frame, so the cost is 8KB, not a table.
+ * Organized records (cachepack organize) put a revision's locs in over a
+ * thousand small home files, and 1024 silently lost the last 19 of them (908
+ * locs missing from the client): 8192 now (64KB a frame), and cp_walk_find
+ * asserts rather than drop a file past it.
  */
-#define CP_PACK_MAX_SOURCES 1024
+#define CP_PACK_MAX_SOURCES 8192
 
 /** Load `<srcdir>/pack/<type>.pack` for every type; missing files are empty. */
 int

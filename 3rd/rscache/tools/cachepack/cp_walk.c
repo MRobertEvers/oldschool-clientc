@@ -272,12 +272,15 @@ cp_walk_find(
         g_compare_walk = NULL;
         cache->ordered = 1;
     }
-    for( int i = 0; i < walk->count && matched < out_capacity; i++ )
+    for( int i = 0; i < walk->count; i++ )
     {
         const struct CP_WalkFile* file = &walk->files[walk->order[i]];
 
-        if( strcmp(file->ext, ext) == 0 )
-            out_paths[matched++] = file->path;
+        if( strcmp(file->ext, ext) != 0 )
+            continue;
+        /* A file past the caller's room would be every record in it gone. */
+        assert(matched < out_capacity);
+        out_paths[matched++] = file->path;
     }
     if( g_observer )
         g_observer(g_observer_user, ext, out_paths, matched);
