@@ -6561,6 +6561,62 @@ selftest_capture_count_hpbar_show(
 }
 
 /*
+ * TzKal-Zuk never turns, on the cache's own record (turnspeed 32).
+ *
+ * RSProx index 110 and 1738 (rev 227) and 3281 (rev 234): Zuk carries 207
+ * SEQUENCE blocks and not one face block of any kind while he is hit through
+ * the whole fight; his healers in the same streams are faced. The client turns
+ * any npc with a face target at its turnspeed (deob client.java 5262-5285), so
+ * the official server never faces him: his own `[ai_queue1]` takes no target
+ * (LostCity's architecture: retaliation is the npc's `[ai_queue1]` script).
+ * Here `retaliate=no` on his server record keeps this engine's own latch off
+ * him (combat.c), where the content used to state turnspeed=0, a client key
+ * at a value the cache does not state.
+ */
+static void
+selftest_zuk_never_faces(
+    struct ToriRSServer* srv,
+    struct ToriRSServerPlayer* player)
+{
+    int const zuk = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC,
+                                               "inferno_tzkalzuk_placeholder");
+    int faced = 0;
+    int slot;
+
+    fprintf(stderr, "ToriRSServer selftest: TzKal-Zuk is hit and never faces\n");
+    selftest_reset_world(srv, player, 3222 >> 3, 3218 >> 3);
+    selftest_park_player(srv, 3222, 3214);
+    SELFTEST_CHECK(zuk >= 0, "zuk: inferno_tzkalzuk_placeholder resolves");
+    if( zuk < 0 )
+        return;
+    slot = ToriRSServer_WorldNpcSpawn(srv, zuk, 3219, 3220, 0);
+    SELFTEST_CHECK(slot >= 0, "zuk: TzKal-Zuk spawns");
+    if( slot < 0 )
+        return;
+    SELFTEST_CHECK(srv->npcs[slot].turnspeed == 32,
+                   "zuk: his turnspeed is the cache's 32, not a server value (got %d)",
+                   srv->npcs[slot].turnspeed);
+    for( int hit = 0; hit < 4; hit++ )
+    {
+        ToriRSServer_WorldSetActive(srv, player);
+        ToriRSServer_CombatHitNpc(srv, slot, 1, 1);
+        if( (srv->npcs[slot].masks & TORIRSSERVER_NMASK_FACE_ENTITY) ||
+            srv->npcs[slot].face_entity >= 0 )
+            faced++;
+        for( int t = 0; t < 3; t++ )
+        {
+            selftest_tick(srv);
+            if( srv->npcs[slot].face_entity >= 0 || srv->npcs[slot].combat_target >= 0 )
+                faced++;
+        }
+    }
+    SELFTEST_CHECK(faced == 0,
+                   "zuk: hit four times, he takes no target and no face (%d tick(s) faced)",
+                   faced);
+    ToriRSServer_WorldNpcFree(srv, slot);
+}
+
+/*
  * The boss bar after a fade, onto a new npc of the SAME type.
  *
  * A fade hides `hpbar_hud:hp` and leaves the panel open; 2376 alone shows it
@@ -7122,6 +7178,16 @@ ToriRSServer_WorldSelftest(void)
         fprintf(stderr, "ToriRSServer welcome selftest: %lu checks, %d failures\n",
                 g_selftest_checks, g_selftest_failures);
         selftest_evidence_end("welcome");
+        return g_selftest_failures;
+    }
+
+    /* TORIRSSERVER_SELFTEST_ZUK_ONLY=1 ./src/build_opt/torirsserver --selftest */
+    if( getenv("TORIRSSERVER_SELFTEST_ZUK_ONLY") )
+    {
+        selftest_zuk_never_faces(srv, player);
+        fprintf(stderr, "ToriRSServer zuk selftest: %lu checks, %d failures\n",
+                g_selftest_checks, g_selftest_failures);
+        selftest_evidence_end("zuk");
         return g_selftest_failures;
     }
 
@@ -67546,6 +67612,7 @@ ToriRSServer_WorldSelftest(void)
     }
     selftest_apmeng_engine(srv, player);
     selftest_hpbar_reshow(srv, player);
+    selftest_zuk_never_faces(srv, player);
     selftest_welcome_motw(srv, player);
     selftest_reset_world(srv, player, 402, 402);
 
