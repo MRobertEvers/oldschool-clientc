@@ -109,6 +109,24 @@ pin() { append "$1" "$(( $(sed -n 's/^\([0-9][0-9]*\)=.*/\1/p' "$1" | sort -n | 
 # into (a snapshot may hold a link to it).
 append() { { cat "$1"; printf '%s\n' "$2"; } > "$1.appended" && mv "$1.appended" "$1"; }
 
+# list_add / list_del <file under the tree>: the world's list of that kind of
+# file (pack/<world>/<type>.packsources; script for .rs2 and .constant) gains
+# the file's line in sorted place, or loses it, as the editor's save writes it
+# (editor_host_local.c Editor_HostListFor): every file a case makes by hand is
+# named, or the build has no record of it. The list is replaced, never
+# written into (a snapshot may hold a link to it).
+list_of() { case "$1" in *.rs2|*.constant) echo script;; *) echo "${1##*.}";; esac; }
+list_add() {
+	local list="$TREE/pack/$WORLD/$(list_of "$1").packsources"
+	grep -qxF "$1" "$list" && return
+	LC_ALL=C awk -v p="$1" '!done && $0 != "" && $0 !~ /^(\/\/|;|#)/ && $0 > p { print p; done = 1 } { print }
+		END { if( !done ) print p }' "$list" > "$list.new" && mv "$list.new" "$list"
+}
+list_del() {
+	local list="$TREE/pack/$WORLD/$(list_of "$1").packsources"
+	grep -vxF "$1" "$list" > "$list.new"; mv "$list.new" "$list"
+}
+
 # block <file> <record>: the record's block (its [name] line to the next).
 block() { awk -v want="[$2]" '$0 == want { on = 1; print; next } /^\[/ { on = 0 } on' "$1"; }
 
@@ -142,11 +160,13 @@ records() {
 	mkdir -p "$(dirname "$TREE/$snew")"
 	block "$TREE/$snpc" thistle_elder | sed 's/^\[thistle_elder\]$/[thistle_elder_p5]/' > "$TREE/$snew"
 	pin "$TREE/configs/$WORLD/npc.names" thistle_elder_p5
+	list_add "$cnew"; list_add "$snew"
 	regen; pair "Copy to new of an npc (a new name, new files)"
 	sed -i 's/^\[thistle_elder_p5\]$/[thistle_elder_p6]/' "$TREE/$cnew" "$TREE/$snew"
 	sed -i 's/=thistle_elder_p5$/=thistle_elder_p6/' "$TREE/configs/$WORLD/npc.names"
 	regen; pair "a record renamed"
 	rm -rf "$TREE/$cnew" "$TREE/server/scripts/$WORLD/edited/thistle_elder_p5"
+	list_del "$cnew"; list_del "$snew"
 	rmdir "$TREE/server/scripts/$WORLD/edited" 2>/dev/null
 	cp -p --remove-destination "$S/saved_npc.names" "$TREE/configs/$WORLD/npc.names"
 	regen; pair "a record deleted"
@@ -163,8 +183,10 @@ records() {
 	# A floor recoloured: the world's own copy of the revision's underlay_63.
 	printf '[underlay_63]\ncolour=0x4060E0\n' > "$TREE/configs/$WORLD/underlay_63.underlay"
 	printf '// floors\n63=underlay_63\n' > "$TREE/configs/$WORLD/underlay.names"
+	list_add "configs/$WORLD/underlay_63.underlay"
 	regen; pair "a floor recoloured (the world's own underlay)"
 	rm -f "$TREE/configs/$WORLD/underlay_63.underlay" "$TREE/configs/$WORLD/underlay.names"
+	list_del "configs/$WORLD/underlay_63.underlay"
 	regen
 }
 
@@ -293,8 +315,10 @@ added() {
 	[ -e "$TREE/$top" ] && top=$file
 	mkdir -p "$(dirname "$TREE/$file")"
 	printf '%s\n' "$text" > "$TREE/$file"
+	list_add "$file"
 	pair "$name"
 	rm -rf "${TREE:?}/${top:?}"
+	list_del "$file"
 }
 
 # own <name> <kind dir> <revision file stem> <pack file> <group name> <ext> <edit>
