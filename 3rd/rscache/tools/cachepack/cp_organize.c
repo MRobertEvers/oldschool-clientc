@@ -2986,6 +2986,11 @@ cp_client_crcs_check(
 
         if( !packed && !g_crcs.has[g] )
             continue;
+        /* A partial generation (a development store's following build) holds
+         * only the groups it wrote; the rest are the previous generation's,
+         * checked when it was built. */
+        if( !packed && ctx->gen_partial )
+            continue;
         if( packed && g_crcs.has[g] && crcs[g] == g_crcs.crc[g] )
             continue;
         for( int t = 0; t < CP_TYPE_COUNT && !type; t++ )
