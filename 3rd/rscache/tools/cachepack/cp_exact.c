@@ -1569,6 +1569,12 @@ static struct
     int files;
     int have;
     struct exact_memo memo;
+    /* The memo held before this build's finish replaced it: restored when the
+     * build fails after its finish (cp_exact_memo_settle), so a refused
+     * build's groups are never the next build's previous ones. */
+    int stashed;
+    int before_have;
+    struct exact_memo before;
 } g_held;
 
 static void exact_memo_index(struct exact_memo* m);
@@ -1589,6 +1595,28 @@ cp_exact_memo_write_held(
     ok = exact_memo_write(&g_held.memo, path, EXACT_MEMO_GENERATION | generation);
     g_held.on = on;
     return ok;
+}
+
+void
+cp_exact_memo_settle(int ok)
+{
+    if( !g_held.stashed )
+        return;
+    if( ok )
+    {
+        free(g_held.before.entries);
+        free(g_held.before.slots);
+    }
+    else
+    {
+        free(g_held.memo.entries);
+        free(g_held.memo.slots);
+        g_held.memo = g_held.before;
+        g_held.have = g_held.before_have;
+    }
+    memset(&g_held.before, 0, sizeof(g_held.before));
+    g_held.before_have = 0;
+    g_held.stashed = 0;
 }
 
 void
@@ -1622,8 +1650,17 @@ exact_memo_write(
 
     if( g_held.on )
     {
-        free(g_held.memo.entries);
-        free(g_held.memo.slots);
+        if( !g_held.stashed )
+        {
+            g_held.before = g_held.memo;
+            g_held.before_have = g_held.have;
+            g_held.stashed = 1;
+        }
+        else
+        {
+            free(g_held.memo.entries);
+            free(g_held.memo.slots);
+        }
         memset(&g_held.memo, 0, sizeof(g_held.memo));
         g_held.memo.count = m->count;
         g_held.memo.capacity = m->count;

@@ -1602,17 +1602,24 @@ layout_moved(
     return moved;
 }
 
+/* The server's types point into the session's layout: its lists are held
+ * apart before any session_free of the resident session. */
+static void
+resident_server_hold(void)
+{
+    if( !g_res.server )
+        return;
+    TorirsPack_HeldFree(g_res.held);
+    g_res.held = TorirsPack_ServerRelease(g_res.server);
+    g_res.server = NULL;
+}
+
 static void
 resident_close(void)
 {
     if( !g_res.open )
         return;
-    if( g_res.server )
-    {
-        TorirsPack_HeldFree(g_res.held);
-        g_res.held = TorirsPack_ServerRelease(g_res.server);
-        g_res.server = NULL;
-    }
+    resident_server_hold();
     cp_rev_close(&g_res.ctx);
     exact_empty_remove(g_res.ctx.rev_empty_base);
     session_free(&g_res.session);
@@ -2851,6 +2858,7 @@ torirspack_command(
                 exact_empty_remove(C->rev_empty_base);
             if( resident )
             {
+                resident_server_hold();
                 session_free(S);
                 memset(S, 0, sizeof(*S));
                 memset(C, 0, sizeof(*C));
@@ -3002,6 +3010,7 @@ torirspack_command(
             }
             if( resident )
                 resident_settle(ok);
+            cp_exact_memo_settle(ok);
             S->prevbuild = NULL;
             tracking = 0;
             build_phase("state, records and reads written");

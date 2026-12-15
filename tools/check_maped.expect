@@ -215,6 +215,7 @@ test-devstore-store fast
 test-devstore-serve slow timeout=1800
   windows skip
 test-devstore-serve-pipe slow timeout=5400
+test-devstore-serve-refused slow timeout=1800
 
 # ---- the script compiler kept resident (src/serverscript/ssc_service.h,
 # ---- src/devstore/devstore_scripts.c; append-only) ----

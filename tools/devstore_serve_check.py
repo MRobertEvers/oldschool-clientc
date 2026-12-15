@@ -450,6 +450,56 @@ def sequence(a, scratch):
     put_back_square(a.tree, a.world, made)
 
 
+REFUSED_LOC = "server/scripts/osrs243/general/configs/flower.loc"
+REFUSED_SPAWN = "server/scripts/osrs243/areas/area_quidamortem/configs/quidamortem.spawn"
+
+
+def refused(a, scratch):
+    """A labelled revision's session (--world osrs243): its client is Jagex's
+    cache, so a hand client edit is refused by the build in a sentence naming
+    the record and the key, and nothing is published. The service stays up and
+    the next build is right: the refused build once left its memo behind, and
+    the server's builder pointing into the layout it freed."""
+    session = os.path.join(scratch, "refused")
+    log = os.path.join(scratch, "refused.log")
+    shutil.rmtree(session, ignore_errors=True)
+    if os.path.exists(log):
+        os.remove(log)
+    loc = os.path.join(a.tree, REFUSED_LOC)
+    spawn = os.path.join(a.tree, REFUSED_SPAWN)
+    loc_text = read(loc)
+    spawn_text = read(spawn)
+    s = Service(a, session, log)
+    first = s.ask([])
+    check(first.get("outcome") == "built", "refused: the first build answers (%s)" % first.get("outcome"))
+    base = s.current()
+    try:
+        # One build published first, so the service holds its server builder.
+        write(spawn, spawn_text + "man 3211 3233 0\n")
+        time.sleep(2.1)
+        check(s.ask([REFUSED_SPAWN]).get("outcome") == "built" and s.current() == base + 1,
+              "refused: a spawn row builds generation %d" % (base + 1))
+        edit(a.tree, REFUSED_LOC, r"(\[blueflower\]\n(?:[^\[\n].*\n)*?name=).*", lambda m: m.group(1) + "Refused flower")
+        answer = s.ask([REFUSED_LOC])
+        message = answer.get("message", "")
+        check(answer.get("outcome") == "failed" and s.current() == base + 1,
+              "refused: a client edit publishes nothing (%s)" % answer.get("outcome"))
+        check("loc blueflower (id " in message and "`name`" in message and "make this change in a world" in message,
+              "refused: the answer names the record and the key: %s" % message)
+        write(loc, loc_text)
+        write(spawn, spawn_text)
+        time.sleep(2.1)
+        answer = s.ask([REFUSED_LOC, REFUSED_SPAWN])
+        check(answer.get("outcome") == "built" and s.current() == base + 2,
+              "refused: put back, the same service builds (%s: %s)" % (answer.get("outcome"), answer.get("message", "")))
+        s.close()
+        rc, verdict = verify(a, session, log)
+        check(verdict == "ok", "refused: generation %d is a build from nothing (%s)" % (s.current(), verdict))
+    finally:
+        write(loc, loc_text)
+        write(spawn, spawn_text)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--torirspack", required=True)
@@ -462,7 +512,7 @@ def main():
     ap.add_argument("--python", default="python3")
     ap.add_argument("--only", default="", help="sequence: the editor's sequence alone; pipe: a generator "
                     "under a service whose stdin is a pipe; pulled: a catch-up after content was pulled; reverted: files "
-                    "reverted between sessions; catch-up: both")
+                    "reverted between sessions; catch-up: both; refused: a labelled revision's client edit (--world osrs243)")
     ap.add_argument("--sync-from", default="", help="first make --tree a copy of this content tree (no rsync)")
     a = ap.parse_args()
     a.tree = os.path.abspath(a.tree)
@@ -490,8 +540,8 @@ def main():
         time.sleep(2.1)
         subprocess.call([a.torirspack, "tools-stamp", stamp, listing], stdout=subprocess.DEVNULL)
 
-    if a.only in ("sequence", "pipe", "reverted", "pulled"):
-        {"sequence": sequence, "pipe": pipe, "reverted": reverted, "pulled": pulled}[a.only](a, scratch)
+    if a.only in ("sequence", "pipe", "reverted", "pulled", "refused"):
+        {"sequence": sequence, "pipe": pipe, "reverted": reverted, "pulled": pulled, "refused": refused}[a.only](a, scratch)
         print("devstore-serve: %d checks, %d failed (%.0f s)" % (checks, failed, time.time() - started), flush=True)
         return 1 if failed else 0
     if a.only == "catch-up":

@@ -78,3 +78,16 @@ test-devstore-serve-pipe: torirspack sscompile
 		--tree $(DEVSTORE_PIPE_DIR)/tree --sync-from $(TORIRSSERVER_CONTENT_DIR) --cache-base $(TORIRSSERVER_CACHE_BASE) \
 		--world torirs --scratch $(DEVSTORE_PIPE_DIR)/scratch \
 		--python $(if $(filter Windows_NT,$(OS)),python,python3)
+
+# A client edit in a labelled revision's session (--only refused): the service
+# refuses it in a sentence naming the record and the key, and the same service
+# builds right once it is put back. Its own private copy of the tree.
+DEVSTORE_REFUSED_DIR = $(abspath $(OBJ_DIR))/tmp/devstore_refused
+.PHONY: test-devstore-serve-refused
+test-devstore-serve-refused: torirspack sscompile
+	@$(MAKE) --no-print-directory maped-world-tools-stamp
+	$(if $(filter Windows_NT,$(OS)),python,python3) $(REPO_ROOT)/tools/devstore_serve_check.py --only refused \
+		--torirspack $(abspath $(TORIRSPACK_BIN)) --sscompile $(abspath $(SSC_BIN)) --repo $(REPO_ROOT) \
+		--tree $(DEVSTORE_REFUSED_DIR)/tree --sync-from $(TORIRSSERVER_CONTENT_DIR) --cache-base $(TORIRSSERVER_CACHE_BASE) \
+		--world osrs243 --scratch $(DEVSTORE_REFUSED_DIR)/scratch \
+		--python $(if $(filter Windows_NT,$(OS)),python,python3)

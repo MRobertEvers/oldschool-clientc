@@ -86,6 +86,12 @@ cp_exact_previous_container(
     int id,
     uint32_t* out_size);
 
+/** The build that held a memo is over: `ok`, its memo is the next build's
+ *  previous one; failed (even after its finish wrote), the memo held before
+ *  it is restored. */
+void
+cp_exact_memo_settle(int ok);
+
 /** The build service's memo kept in memory between builds (`on`): a finish's
  *  memo is held instead of written to CP_Ctx.exact_memo_out (written as well
  *  when `files`), and the next build's previous memo is the held one, whatever

@@ -131,6 +131,16 @@ cp_client_crcs_check(
 void
 cp_client_crcs_official(const char* cache_dir);
 
+/** The last refusal cp_client_crcs_check printed, as one sentence ("refused:
+ *  osrs243 is a labelled revision ... make this change in a world"), or "":
+ *  what a caller that cannot show the build's lines says instead (the build
+ *  service's answer). Cleared by cp_client_crcs_refusal_clear. */
+const char*
+cp_client_crcs_refusal(void);
+
+void
+cp_client_crcs_refusal_clear(void);
+
 /** Forget what cp_client_crcs_has loaded (cp_rev_close). */
 void
 cp_client_crcs_drop(void);

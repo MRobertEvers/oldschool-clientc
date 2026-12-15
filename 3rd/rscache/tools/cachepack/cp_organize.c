@@ -2721,6 +2721,20 @@ cp_client_crcs_has(
 /* The labelled revision's own cache (cp_client_crcs_official): where a refused
  * group's records are read back to say which record and which key differ. */
 static char g_crcs_official[4096];
+/* The last refusal's one sentence (cp_client_crcs_refusal). */
+static char g_crcs_refusal[1400];
+
+const char*
+cp_client_crcs_refusal(void)
+{
+    return g_crcs_refusal;
+}
+
+void
+cp_client_crcs_refusal_clear(void)
+{
+    g_crcs_refusal[0] = '\0';
+}
 
 void
 cp_client_crcs_official(const char* cache_dir)
@@ -3005,17 +3019,18 @@ cp_client_crcs_check(
             int const differ = packed ? crcs_name_records(ctx, out_dir, g, first, sizeof(first)) : -1;
 
             if( differ > 0 )
-                fprintf(stderr,
-                        "cachepack: refused: %s is a labelled revision and its client is Jagex's cache: %s "
-                        "(%d record(s) of client config group %d (%s) differ); make this change in a world\n",
-                        ctx->rev_name, first, differ, g, type ? type : "undecoded");
+                snprintf(g_crcs_refusal, sizeof(g_crcs_refusal),
+                         "refused: %s is a labelled revision and its client is Jagex's cache: %s "
+                         "(%d record(s) of client config group %d (%s) differ); make this change in a world",
+                         ctx->rev_name, first, differ, g, type ? type : "undecoded");
             else
-                fprintf(stderr,
-                        "cachepack: refused: %s is a labelled revision and its client is Jagex's cache: its "
-                        "client config group %d (%s) is not the cache's (crc %08x, %s's %08x), a record of it "
-                        "says something the cache does not; make this change in a world\n",
-                        ctx->rev_name, g, type ? type : "undecoded", packed ? crcs[g] : 0, g_crcs.path,
-                        g_crcs.has[g] ? g_crcs.crc[g] : 0);
+                snprintf(g_crcs_refusal, sizeof(g_crcs_refusal),
+                         "refused: %s is a labelled revision and its client is Jagex's cache: its "
+                         "client config group %d (%s) is not the cache's (crc %08x, %s's %08x), a record of it "
+                         "says something the cache does not; make this change in a world",
+                         ctx->rev_name, g, type ? type : "undecoded", packed ? crcs[g] : 0, g_crcs.path,
+                         g_crcs.has[g] ? g_crcs.crc[g] : 0);
+            fprintf(stderr, "cachepack: %s\n", g_crcs_refusal);
         }
         ok = 0;
     }

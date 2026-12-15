@@ -16,6 +16,7 @@
 
 #include "../devstore/devstore_write.h"
 
+#include "cp_organize.h"
 #include "cp_prevbuild.h"
 
 #include <assert.h>
@@ -631,6 +632,7 @@ gen_build(
             hashed[i] = gen_content_hash(trusted[i], &hashes[i]);
     }
     g_cancel_seen = 0;
+    cp_client_crcs_refusal_clear();
 
     if( from_base )
         TorirsPack_Progress("generation %u: a build from the base (every group: a minute or more)",
@@ -719,10 +721,16 @@ gen_build(
     if( rc != 0 && after == current )
     {
         a->outcome = g_cancel_seen ? DEVSTORE_CANCELLED : DEVSTORE_FAILED;
-        snprintf(a->message, sizeof(a->message),
-                 g_cancel_seen ? "cancelled before anything was published: the session stays at %u"
-                               : "the world's build failed (its lines are in the service's log); the session stays at %u",
-                 (unsigned)current);
+        /* A labelled revision's refused client group: its one sentence (which
+         * record, which key, what to do) is the answer, not "see the log". */
+        if( !g_cancel_seen && cp_client_crcs_refusal()[0] )
+            snprintf(a->message, sizeof(a->message), "%s; the session stays at %u", cp_client_crcs_refusal(),
+                     (unsigned)current);
+        else
+            snprintf(a->message, sizeof(a->message),
+                     g_cancel_seen ? "cancelled before anything was published: the session stays at %u"
+                                   : "the world's build failed (its lines are in the service's log); the session stays at %u",
+                     (unsigned)current);
         gen_remove_tree(next);
         a->total_ms = (uint32_t)(gen_now_ms() - t0);
         return;
