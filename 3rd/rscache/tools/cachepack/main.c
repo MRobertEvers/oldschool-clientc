@@ -6,6 +6,7 @@
 #include "cp_import.h"
 #include "cp_exact.h"
 #include "cp_unpack.h"
+#include "cp_organize.h"
 #include "rscache_serverpack.h"
 #include "cache_write.h"
 #include "tool_profile.h"
@@ -30,6 +31,10 @@ usage(void)
         "  cachepack unpack REV CACHE [PREVIOUS_CACHE [--previous-rev NAME]] --src DIR\n"
         "                   [--types a,b] [--organized PACKSOURCES]... [--redump]\n"
         "                   (the _unpack raw dump: server/scripts/REV/_unpack/, docs/UNPACK.md)\n"
+        "  cachepack organize PACK_REVCONFIG --resolved FILE --missed=standard|keep\n"
+        "                   [--dry-run DIR] [--report DIR]\n"
+        "                   (each record of the world's revision written whole to its home,\n"
+        "                   docs/ORGANIZE.md)\n"
         "  cachepack unpack --cache DIR --rev NAME --src DIR [--types a,b]\n"
         "                   [--compare DIR] [--compare-rev NAME]\n"
         "                   [--assets[=models,songs]] [--binary[=1,2]]\n"
@@ -498,6 +503,97 @@ pack_revconfig(
 }
 
 /*
+ * `cachepack organize <pack revconfig> --resolved FILE --missed=standard|keep
+ * [--dry-run DIR] [--report DIR]` (cp_organize.h, docs/ORGANIZE.md): the
+ * world opened as its exact build opens it (no base cache: an empty stand-in
+ * beside the reports), then each record written whole to its home.
+ */
+static int
+organize_command(
+    int argc,
+    char** argv)
+{
+    struct CP_OrganizeOptions opts;
+    struct RSCache_PackRevLoadOptions load;
+    struct RSCache_PackRevConfig config;
+    struct RSCache_PackRevError err;
+    struct CP_Ctx ctx;
+    const char* path = argc >= 3 ? argv[2] : NULL;
+    const char* scripts_dir = NULL;
+    int ok;
+
+    memset(&opts, 0, sizeof(opts));
+    for( int i = 3; i < argc; i++ )
+    {
+        if( strcmp(argv[i], "--resolved") == 0 && i + 1 < argc )
+            opts.resolved = argv[++i];
+        else if( strcmp(argv[i], "--missed=standard") == 0 )
+            opts.missed = CP_ORGANIZE_MISSED_STANDARD;
+        else if( strcmp(argv[i], "--missed=keep") == 0 )
+            opts.missed = CP_ORGANIZE_MISSED_KEEP;
+        else if( strcmp(argv[i], "--dry-run") == 0 && i + 1 < argc )
+            opts.dry_run = argv[++i];
+        else if( strcmp(argv[i], "--report") == 0 && i + 1 < argc )
+            opts.report = argv[++i];
+        else if( strcmp(argv[i], "--scripts-dir") == 0 && i + 1 < argc )
+            scripts_dir = argv[++i];
+        else
+        {
+            fprintf(stderr, "cachepack: organize: unknown or incomplete option %s\n", argv[i]);
+            return 1;
+        }
+    }
+    if( !path || path[0] == '-' || !opts.resolved )
+    {
+        fprintf(stderr, "usage: cachepack organize <pack revconfig> --resolved <resolved.tsv> "
+                        "--missed=standard|keep [--dry-run DIR] [--report DIR] [--scripts-dir DIR]\n");
+        return 1;
+    }
+    if( opts.missed == CP_ORGANIZE_MISSED_UNSET )
+    {
+        fprintf(stderr, "cachepack: organize: refused: say what a record with an absent server field "
+                        "becomes: --missed=standard (the table's values, like every other record) or "
+                        "--missed=keep (today's lines, listed as exceptions)\n");
+        return 1;
+    }
+    if( !opts.report )
+        opts.report = opts.dry_run;
+    if( !opts.report )
+    {
+        fprintf(stderr, "cachepack: organize: a run into the tree needs --report DIR (where it stages "
+                        "and reports)\n");
+        return 1;
+    }
+    if( cp_mkdir(opts.report) != 0 && errno != EEXIST )
+    {
+        fprintf(stderr, "cachepack: organize: cannot create %s\n", opts.report);
+        return 1;
+    }
+    memset(&load, 0, sizeof(load));
+    memset(&config, 0, sizeof(config));
+    load.scripts_dir = scripts_dir;
+    if( RSCache_PackRevLoad(path, &load, &config, &err) != RSCACHE_PACKREV_OK )
+    {
+        fprintf(stderr, "%s:%d: %s\n", err.file, err.line, err.message);
+        RSCache_PackRevFree(&config);
+        return 1;
+    }
+    memset(&ctx, 0, sizeof(ctx));
+    ctx.warn_limit = 20;
+    snprintf(ctx.rev_empty_base, sizeof(ctx.rev_empty_base), "%s/.organize-empty", opts.report);
+    rev_empty_remove(ctx.rev_empty_base);
+    ok = cp_rev_open(&ctx, &config, NULL, NULL, &err);
+    if( !ok )
+        fprintf(stderr, "%s:%d: %s\n", err.file, err.line, err.message);
+    else
+        ok = cp_organize_run(&ctx, &opts);
+    cp_rev_close(&ctx);
+    rev_empty_remove(ctx.rev_empty_base);
+    RSCache_PackRevFree(&config);
+    return ok ? 0 : 1;
+}
+
+/*
  * `cachepack unpack <rev> <cache> [<previous cache>] --src <content root>`: the
  * `_unpack` process (cp_unpack.h, docs/UNPACK.md). Only the raw dump, the id
  * tables' new names and the stored order are written; the flag form below
@@ -695,6 +791,8 @@ main(int argc, char** argv)
         return cp_exact_command(argc, argv);
     if( strcmp(command, "unpack") == 0 && argc >= 3 && argv[2][0] != '-' )
         return unpack_dump_command(argc, argv);
+    if( strcmp(command, "organize") == 0 )
+        return organize_command(argc, argv);
     const char* cache_dir = NULL;
     const char* out_dir = NULL;
     const char* base_dir = NULL;

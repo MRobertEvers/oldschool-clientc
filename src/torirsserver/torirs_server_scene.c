@@ -1467,9 +1467,12 @@ apply_loc_collision(
         switch( loc->shape )
         {
         case RSCACHE_LOC_SHAPE_FLOOR_DECORATION:
-            /* Inactive ground decor never blocks — the reference gates on
-             * blockwalk == 1 *and* interactive. */
-            if( blockwalk == 1 && config->is_interactive )
+            /* Interact type 1. The 2004 reference also asks for active; the
+             * Old School client does not (deob class85.method6698). The
+             * era's ground_decor_blocks_inactive says which, the field the
+             * client's world_collision.u.c reads, so the two maps agree. */
+            if( blockwalk == 1 &&
+                (config->is_interactive || ToriRSServer_SceneFeatures()->ground_decor_blocks_inactive) )
             {
                 if( add )
                     collision_map_add_floor(map, scene_x, scene_z);

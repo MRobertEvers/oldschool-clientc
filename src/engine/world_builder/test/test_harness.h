@@ -25,6 +25,7 @@ void test_minimap_vis_below_keeps_walls(void);
 void test_lowmem_tile_rule(void);
 void test_minimap_redraw_tile_matches_bake(void);
 void test_builder_lifecycle(void);
+void test_ground_decor_blocks_per_era(void);
 void test_missing_square_edges_continue_the_ground(void);
 void test_instance_void_zone_edges_continue_the_ground(void);
 void test_rebuild_keeps_tagged_entity_elements(void);

@@ -236,8 +236,11 @@ def main() -> None:
     require(NEX, "randominc(75)", "Ice Prison maximum")
     require(NEX, "oc_category($weapon) = weapon_salamander", "Ice Prison salamander")
     require(NEX, "~player_attack_roll(%varp_torirs_damagetype)", "Ice Prison accuracy roll")
-    require(NEX, "add($dx, $dz) = 1", "Ice Prison adjacent displacement")
-    require(LOC, "[nex_icicle_1]\nop1=Attack", "attackable outer prison")
+    # The prison as recorded (RSProx index 805/806/807): the cache's blocking
+    # invisible loc on the prisoner's tile and nex_icicle_2 (Attack) around it.
+    require(NEX, "loc_add($target, invisible_type8_blocking,", "Ice Prison centre (recorded)")
+    require(NEX, "loc_add($tile, nex_icicle_2,", "Ice Prison ring of nex_icicle_2 (recorded)")
+    require(NEX, "[oploc1,nex_icicle_2]", "attackable prison icicles (the cache's op)")
     require(CONSTANT, "^nex_prison_defence_level", "named Ice Prison defence")
     require(NEX, "randominc(60)", "Containment maximum")
     require(NEX, "randominc(80)", "Blood Sacrifice maximum")

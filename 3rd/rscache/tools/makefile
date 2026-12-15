@@ -171,6 +171,7 @@ CACHEPACK_SRCS := \
 	$(TOOLS)/cachepack/cp_value.c \
 	$(TOOLS)/cachepack/cp_import.c \
 	$(TOOLS)/cachepack/cp_unpack.c \
+	$(TOOLS)/cachepack/cp_organize.c \
 	$(TOOLS)/cachepack/cp_pack.c \
 	$(TOOLS)/cachepack/cp_codec.c \
 	$(TOOLS)/cachepack/cp_binary.c \
