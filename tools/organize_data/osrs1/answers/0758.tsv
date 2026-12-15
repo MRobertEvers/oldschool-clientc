@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	5186	npc_5186	quests/quest_itwatchtower	configs/itwatchtower.npc	medium	ogre cast; used_by chain itwatchtower
+npc	5187	npc_5187	quests/quest_itwatchtower	configs/itwatchtower.npc	medium	ogre cast; used_by chain itwatchtower
+npc	5188	npc_5188	quests/quest_itwatchtower	configs/itwatchtower.npc	medium	ogre cast; used_by chain itwatchtower
+npc	5189	npc_5189	quests/quest_itwatchtower	configs/itwatchtower.npc	medium	ogre cast; used_by chain itwatchtower
+npc	5190	npc_5190	quests/quest_itwatchtower	configs/itwatchtower.npc	medium	ogre cast; used_by chain itwatchtower
+npc	5191	npc_5191	quests/quest_itwatchtower	configs/itwatchtower.npc	medium	ogre cast; used_by chain itwatchtower
+npc	5192	npc_5192	quests/quest_itwatchtower	configs/itwatchtower.npc	medium	ogre cast; used_by chain itwatchtower
+npc	5193	npc_5193	quests/quest_itwatchtower	configs/itwatchtower.npc	medium	ogre cast; used_by chain itwatchtower
+npc	5194	npc_5194	quests/quest_itwatchtower	configs/itwatchtower.npc	medium	ogre cast; used_by chain itwatchtower
+npc	5196	npc_5196	quests/quest_itwatchtower	configs/itwatchtower.npc	low	Wizard; near itwatchtower ids
+npc	5197	npc_5197	quests/quest_itwatchtower	configs/itwatchtower.npc	low	Wizard; near itwatchtower ids
+npc	5199	npc_5199	quests/quest_animalmagnetism	configs/animalmagnetism.npc	medium	names animalmagnetism; near ids
+npc	5200	npc_5200	quests/quest_animalmagnetism	configs/animalmagnetism.npc	medium	names animalmagnetism; near ids
+npc	5201	npc_5201	quests/quest_animalmagnetism	configs/animalmagnetism.npc	medium	names animalmagnetism; near ids
+npc	5202	npc_5202	quests/quest_animalmagnetism	configs/animalmagnetism.npc	medium	names animalmagnetism; near ids
+npc	5203	npc_5203	quests/quest_animalmagnetism	configs/animalmagnetism.npc	medium	names animalmagnetism; near ids
+npc	5204	npc_5204	quests/quest_animalmagnetism	configs/animalmagnetism.npc	medium	names animalmagnetism; near ids
+npc	5205	npc_5205	quests/quest_animalmagnetism	configs/animalmagnetism.npc	medium	names animalmagnetism; near ids
+npc	5206	npc_5206	quests/quest_animalmagnetism	configs/animalmagnetism.npc	medium	names animalmagnetism; near ids
+npc	5207	npc_5207	quests/quest_animalmagnetism	configs/animalmagnetism.npc	medium	names animalmagnetism; near ids
+npc	5208	npc_5208	quests/quest_animalmagnetism	configs/animalmagnetism.npc	medium	names animalmagnetism; near ids
+npc	5211	npc_5211	quests/quest_animalmagnetism	configs/animalmagnetism.npc	medium	names animalmagnetism; near ids
+npc	5212	npc_5212	quests/quest_animalmagnetism	configs/animalmagnetism.npc	medium	names animalmagnetism; near ids
+npc	5220	npc_5220	minigames/minigame_barbarianassault	configs/barbarianassault.npc	high	Penance; names BA
+npc	5229	npc_5229	minigames/minigame_barbarianassault	configs/barbarianassault.npc	high	Penance; names BA
+npc	5238	npc_5238	minigames/minigame_barbarianassault	configs/barbarianassault.npc	high	Penance; names BA
+npc	5250	npc_5250	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5251	npc_5251	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5252	npc_5252	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5253	npc_5253	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5254	npc_5254	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5255	npc_5255	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5256	npc_5256	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5257	npc_5257	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5259	npc_5259	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5261	npc_5261	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5263	npc_5263	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5265	npc_5265	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5267	npc_5267	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5269	npc_5269	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5270	npc_5270	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5271	npc_5271	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5272	npc_5272	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5273	npc_5273	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5274	npc_5274	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5275	npc_5275	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5276	npc_5276	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5280	npc_5280	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5281	npc_5281	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5282	npc_5282	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5283	npc_5283	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5285	npc_5285	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5286	npc_5286	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5287	npc_5287	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5288	npc_5288	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5289	npc_5289	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5290	npc_5290	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5291	npc_5291	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5292	npc_5292	quests/quest_contact	configs/contact.npc	medium	Sophanem cast; near contact ids
+npc	5293	npc_5293	npc	configs/zombie.npc	medium	Zombie; near npc zombie family
+npc	5294	npc_5294	npc	configs/zombie.npc	medium	Zombie; near npc zombie family
+npc	5295	npc_5295	npc	configs/zombie.npc	medium	Zombie; near npc zombie family
+npc	5296	npc_5296	npc	configs/zombie.npc	medium	Zombie; near npc zombie family
+npc	5297	npc_5297	npc	configs/zombie.npc	medium	Zombie; near npc zombie family
+npc	5299	npc_5299	npc	configs/zombie.npc	medium	Zombie; near npc zombie family
+npc	5304	npc_5304	npc	configs/zombie.npc	medium	Zombie; near npc zombie family
+npc	5306	npc_5306	npc	configs/zombie.npc	medium	Zombie; near npc zombie family
+npc	5307	npc_5307	npc	configs/zombie.npc	medium	Zombie; near npc zombie family
+npc	5309	npc_5309	npc	configs/zombie.npc	medium	Zombie; near npc zombie family
+npc	5310	npc_5310	npc	configs/zombie.npc	medium	Zombie; near npc zombie family
+npc	5311	npc_5311	npc	configs/zombie.npc	medium	Zombie; near npc zombie family
+npc	5312	npc_5312	npc	configs/zombie.npc	medium	Zombie; near npc zombie family
+npc	5314	npc_5314	npc	configs/zombie.npc	medium	Zombie; near npc zombie family
+npc	5315	npc_5315	npc	configs/zombie.npc	medium	Zombie; near npc zombie family
+npc	5318	npc_5318	npc	configs/zombie.npc	medium	Zombie; near npc zombie family
+npc	5319	npc_5319	npc	configs/zombie.npc	medium	Zombie; near npc zombie family
+npc	5320	npc_5320	npc	configs/zombie.npc	medium	Zombie; near npc zombie family
+npc	5321	npc_5321	npc	configs/zombie.npc	medium	Zombie; near npc zombie family
+npc	5322	npc_5322	npc	configs/zombie.npc	medium	Zombie; near npc zombie family
+npc	5323	npc_5323	npc	configs/zombie.npc	medium	Zombie; near npc zombie family
+npc	5324	npc_5324	npc	configs/zombie.npc	medium	Zombie; near npc zombie family
+npc	5326	npc_5326	npc	configs/zombie.npc	medium	Zombie; near npc zombie family
+npc	5332	npc_5332	npc	configs/skeleton.npc	medium	Skeleton; near npc skeleton family
+npc	5333	npc_5333	npc	configs/skeleton.npc	medium	Skeleton; near npc skeleton family
+npc	5334	npc_5334	npc	configs/skeleton.npc	medium	Skeleton; near npc skeleton family
+npc	5335	npc_5335	npc	configs/skeleton.npc	medium	Skeleton; near npc skeleton family
+npc	5336	npc_5336	npc	configs/skeleton.npc	medium	Skeleton; near npc skeleton family
+npc	5337	npc_5337	npc	configs/skeleton.npc	medium	Skeleton; near npc skeleton family
+npc	5338	npc_5338	npc	configs/skeleton.npc	medium	Skeleton; near npc skeleton family
+npc	5340	npc_5340	npc	configs/skeleton.npc	medium	Skeleton; near npc skeleton family
+npc	5342	npc_5342	npc	configs/ghost.npc	low	Ghost; generic creature
+npc	5343	npc_5343	npc	configs/ghost.npc	low	Ghost; generic creature
+npc	5344	npc_5344	npc	configs/ghost.npc	low	Ghost; generic creature
+npc	5345	npc_5345	npc	configs/ghost.npc	low	Ghost; generic creature
+npc	5346	npc_5346	npc	configs/ghost.npc	low	Ghost; generic creature
+npc	5347	npc_5347	npc	configs/ghost.npc	low	Ghost; generic creature
+npc	5348	npc_5348	npc	configs/ghost.npc	low	Ghost; generic creature
+npc	5349	npc_5349	npc	configs/ghost.npc	low	Ghost; generic creature
+npc	5350	npc_5350	npc	configs/ghost.npc	low	Ghost; generic creature
+npc	5351	npc_5351	npc	configs/ghost.npc	low	Ghost; generic creature
+npc	5352	npc_5352	npc	configs/ghost.npc	low	Ghost; generic creature
+npc	5353	npc_5353	npc	configs/undead_one.npc	low	Undead one; generic
+npc	5363	npc_5363	npc	configs/mithril_dragon.npc	low	Mithril dragon; generic
+npc	5365	npc_5365	npc	configs/skeleton.npc	low	Skeleton/Ghost; near npc ids
+npc	5366	npc_5366	npc	configs/skeleton.npc	low	Skeleton/Ghost; near npc ids
+npc	5367	npc_5367	npc	configs/skeleton.npc	low	Skeleton/Ghost; near npc ids
+npc	5368	npc_5368	npc	configs/skeleton.npc	low	Skeleton/Ghost; near npc ids
+npc	5369	npc_5369	npc	configs/ghost.npc	low	Skeleton/Ghost; near npc ids
+npc	5371	npc_5371	npc	configs/ghost.npc	low	Ghost/Zombie; near zamorakghost ids
+npc	5372	npc_5372	npc	configs/ghost.npc	low	Ghost/Zombie; near zamorakghost ids
+npc	5373	npc_5373	npc	configs/ghost.npc	low	Ghost/Zombie; near zamorakghost ids
+npc	5374	npc_5374	npc	configs/ghost.npc	low	Ghost/Zombie; near zamorakghost ids
+npc	5375	npc_5375	npc	configs/zombie.npc	low	Ghost/Zombie; near zamorakghost ids
+npc	5376	npc_5376	npc	configs/zombie.npc	low	Ghost/Zombie; near zamorakghost ids
+npc	5377	npc_5377	npc	configs/zombie.npc	low	Ghost/Zombie; near zamorakghost ids
+npc	5378	npc_5378	npc	configs/zombie.npc	low	Ghost/Zombie; near zamorakghost ids
+npc	5389	npc_5389	areas/area_tarn_razorlor	configs/tarn_razorlor.npc	medium	lotr_ neighbours
+npc	5390	npc_5390	areas/area_tarn_razorlor	configs/tarn_razorlor.npc	medium	lotr_ neighbours
+npc	5391	npc_5391	areas/area_tarn_razorlor	configs/tarn_razorlor.npc	medium	lotr_ neighbours
+npc	5392	npc_5392	areas/area_tarn_razorlor	configs/tarn_razorlor.npc	medium	lotr_ neighbours
+npc	5402	npc_5402	areas/area_tarn_razorlor	configs/tarn_razorlor.npc	medium	lotr_ neighbours
+npc	5405	npc_5405	areas/area_tarn_razorlor	configs/tarn_razorlor.npc	medium	lotr_ neighbours
+npc	5411	npc_5411	areas/area_tarn_razorlor	configs/tarn_razorlor.npc	medium	lotr_ neighbours
+npc	5412	npc_5412	areas/area_tarn_razorlor	configs/tarn_razorlor.npc	medium	lotr_ neighbours
+npc	5423	npc_5423	quests/quest_coldwar	configs/coldwar.npc	high	Cold War cast; names coldwar
+npc	5424	npc_5424	quests/quest_coldwar	configs/coldwar.npc	high	Cold War cast; names coldwar
+npc	5425	npc_5425	quests/quest_coldwar	configs/coldwar.npc	high	Cold War cast; names coldwar
+npc	5426	npc_5426	quests/quest_coldwar	configs/coldwar.npc	high	Cold War cast; names coldwar
+npc	5427	npc_5427	quests/quest_coldwar	configs/coldwar.npc	high	Cold War cast; names coldwar
+npc	5428	npc_5428	quests/quest_coldwar	configs/coldwar.npc	high	Cold War cast; names coldwar
+npc	5429	npc_5429	quests/quest_coldwar	configs/coldwar.npc	high	Cold War cast; names coldwar
+npc	5430	npc_5430	quests/quest_coldwar	configs/coldwar.npc	high	Cold War cast; names coldwar
+npc	5433	npc_5433	quests/quest_coldwar	configs/coldwar.npc	high	Cold War cast; names coldwar
+npc	5434	npc_5434	quests/quest_coldwar	configs/coldwar.npc	high	Cold War cast; names coldwar
+npc	5435	npc_5435	quests/quest_coldwar	configs/coldwar.npc	high	Cold War cast; names coldwar
+npc	5436	npc_5436	quests/quest_coldwar	configs/coldwar.npc	high	Cold War cast; names coldwar
+npc	5437	npc_5437	quests/quest_coldwar	configs/coldwar.npc	high	Cold War cast; names coldwar
+npc	5438	npc_5438	quests/quest_coldwar	configs/coldwar.npc	high	Cold War cast; names coldwar
+npc	5439	npc_5439	quests/quest_coldwar	configs/coldwar.npc	high	Cold War cast; names coldwar
+npc	5440	npc_5440	quests/quest_coldwar	configs/coldwar.npc	high	Cold War cast; names coldwar
+npc	5441	npc_5441	quests/quest_coldwar	configs/coldwar.npc	high	Cold War cast; names coldwar
+npc	5442	npc_5442	quests/quest_coldwar	configs/coldwar.npc	high	Cold War cast; names coldwar
+npc	5443	npc_5443	quests/quest_coldwar	configs/coldwar.npc	high	Cold War cast; names coldwar
+npc	5445	npc_5445	quests/quest_coldwar	configs/coldwar.npc	high	Cold War cast; names coldwar
+npc	5449	npc_5449	quests/quest_coldwar	configs/coldwar.npc	high	Cold War cast; names coldwar
+npc	5450	npc_5450	quests/quest_coldwar	configs/coldwar.npc	high	Cold War cast; names coldwar
+npc	5451	npc_5451	quests/quest_coldwar	configs/coldwar.npc	high	Cold War cast; names coldwar
+npc	5463	npc_5463	areas/area_fremennik_isles	configs/fremennik_isles.npc	low	Honour guard; near fremennik isles
+npc	5464	npc_5464	areas/area_fremennik_isles	configs/fremennik_isles.npc	low	Honour guard; fremennik isles
+npc	5469	npc_5469	skill_woodcutting	configs/woodcutting.npc	medium	Arctic Pine; chop down tree
+npc	5470	npc_5470	skill_fishing	configs/fishing.npc	high	Fishing spot; names fishing
+npc	5471	npc_5471	skill_fishing	configs/fishing.npc	high	Fishing spot; names fishing
+npc	5473	npc_5473	quests/quest_thefremennikisles	configs/thefremennikisles.npc	low	ice trolls; near quest ids
+npc	5474	npc_5474	quests/quest_thefremennikisles	configs/thefremennikisles.npc	low	ice trolls; near quest ids
+npc	5475	npc_5475	quests/quest_thefremennikisles	configs/thefremennikisles.npc	low	ice trolls; near quest ids
+npc	5476	npc_5476	quests/quest_thefremennikisles	configs/thefremennikisles.npc	low	ice trolls; near quest ids
+npc	5481	npc_5481	areas/area_fremennik_isles	configs/fremennik_isles.npc	low	Fremennik isles people; near ids
+npc	5482	npc_5482	areas/area_fremennik_isles	configs/fremennik_isles.npc	low	Fremennik isles people; near ids
+npc	5489	npc_5489	areas/area_fremennik_isles	configs/fremennik_isles.npc	low	Fremennik isles people; near ids
+npc	5490	npc_5490	areas/area_fremennik_isles	configs/fremennik_isles.npc	low	Fremennik isles people; near ids
+npc	5491	npc_5491	areas/area_fremennik_isles	configs/fremennik_isles.npc	low	Fremennik isles people; near ids
+npc	5492	npc_5492	areas/area_fremennik_isles	configs/fremennik_isles.npc	low	Fremennik isles people; near ids
+npc	5493	npc_5493	areas/area_fremennik_isles	configs/fremennik_isles.npc	low	Fremennik isles people; near ids
+npc	5494	npc_5494	areas/area_fremennik_isles	configs/fremennik_isles.npc	low	Fremennik isles people; near ids
+npc	5496	npc_5496	areas/area_fremennik_isles	configs/fremennik_isles.npc	low	Fremennik isles people; near ids
+npc	5497	npc_5497	areas/area_fremennik_isles	configs/fremennik_isles.npc	low	Fremennik isles people; near ids
+npc	5498	npc_5498	areas/area_fremennik_isles	configs/fremennik_isles.npc	low	Fremennik isles people; near ids
+npc	5507	npc_5507	areas/area_fremennik_isles	configs/fremennik_isles.npc	low	Fremennik isles people; near ids
+npc	5508	npc_5508	areas/area_fremennik_isles	configs/fremennik_isles.npc	low	Fremennik isles people; near ids
+npc	5514	npc_5514	areas/area_fremennik_isles	configs/fremennik_isles.npc	low	Fremennik isles people; near ids
+npc	5515	npc_5515	areas/area_fremennik_isles	configs/fremennik_isles.npc	low	Fremennik isles people; near ids
+npc	5521	npc_5521	quests/quest_thefremennikisles	configs/thefremennikisles.npc	low	ice trolls; near quest ids
+npc	5522	npc_5522	quests/quest_thefremennikisles	configs/thefremennikisles.npc	low	ice trolls; near quest ids
+npc	5523	npc_5523	quests/quest_thefremennikisles	configs/thefremennikisles.npc	low	ice trolls; near quest ids
+npc	5524	npc_5524	quests/quest_thefremennikisles	configs/thefremennikisles.npc	low	ice trolls; near quest ids
+npc	5525	npc_5525	quests/quest_thefremennikisles	configs/thefremennikisles.npc	low	ice trolls; near quest ids
+npc	5526	npc_5526	quests/quest_thefremennikisles	configs/thefremennikisles.npc	low	ice trolls; near quest ids
+npc	5527	npc_5527	quests/quest_thefremennikisles	configs/thefremennikisles.npc	low	ice trolls; near quest ids
+npc	5528	npc_5528	quests/quest_thefremennikisles	configs/thefremennikisles.npc	low	ice trolls; near quest ids
+npc	5530	npc_5530	quests/quest_thefremennikisles	configs/thefremennikisles.npc	low	ice trolls; near quest ids
+npc	5533	npc_5533	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5534	npc_5534	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5535	npc_5535	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5536	npc_5536	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5537	npc_5537	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5538	npc_5538	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5539	npc_5539	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5540	npc_5540	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5541	npc_5541	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5542	npc_5542	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5543	npc_5543	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5544	npc_5544	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5545	npc_5545	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5546	npc_5546	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5547	npc_5547	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5548	npc_5548	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5549	npc_5549	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5550	npc_5550	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5551	npc_5551	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5552	npc_5552	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5553	npc_5553	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5554	npc_5554	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5555	npc_5555	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5556	npc_5556	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5557	npc_5557	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5558	npc_5558	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5559	npc_5559	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5560	npc_5560	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5561	npc_5561	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	season elementals; names RFD
+npc	5564	npc_5564	quests/quest_arena	configs/arena.npc	low	Bouncer/Khazard; names arena
+npc	5565	npc_5565	quests/quest_arena	configs/arena.npc	low	Bouncer/Khazard; names arena
+npc	5566	npc_5566	quests/quest_arena	configs/arena.npc	low	Bouncer/Khazard; names arena
+npc	5573	npc_5573	quests/quest_arena	configs/arena.npc	low	Bouncer/Khazard; names arena
+npc	5574	npc_5574	quests/quest_arena	configs/arena.npc	low	Bouncer/Khazard; names arena
+npc	5575	npc_5575	quests/quest_arena	configs/arena.npc	low	Bouncer/Khazard; names arena
+npc	5576	npc_5576	quests/quest_arena	configs/arena.npc	low	Bouncer/Khazard; names arena
+npc	5577	npc_5577	quests/quest_arena	configs/arena.npc	low	Bouncer/Khazard; names arena
+npc	5578	npc_5578	quests/quest_toweroflife	configs/toweroflife.npc	medium	names toweroflife; near ids
+npc	5579	npc_5579	quests/quest_toweroflife	configs/toweroflife.npc	medium	names toweroflife; near ids
+npc	5581	npc_5581	quests/quest_toweroflife	configs/toweroflife.npc	medium	names toweroflife; near ids
+npc	5582	npc_5582	quests/quest_toweroflife	configs/toweroflife.npc	medium	names toweroflife; near ids
+npc	5583	npc_5583	quests/quest_toweroflife	configs/toweroflife.npc	medium	names toweroflife; near ids
+npc	5585	npc_5585	quests/quest_toweroflife	configs/toweroflife.npc	medium	names toweroflife; near ids
+npc	5586	npc_5586	quests/quest_toweroflife	configs/toweroflife.npc	medium	names toweroflife; near ids
+npc	5587	npc_5587	quests/quest_toweroflife	configs/toweroflife.npc	medium	names toweroflife; near ids
+npc	5588	npc_5588	quests/quest_toweroflife	configs/toweroflife.npc	medium	names toweroflife; near ids
+npc	5598	npc_5598	quests/quest_toweroflife	configs/toweroflife.npc	medium	names toweroflife; near ids
+npc	5599	npc_5599	quests/quest_toweroflife	configs/toweroflife.npc	medium	names toweroflife; near ids
+npc	5600	npc_5600	quests/quest_toweroflife	configs/toweroflife.npc	medium	names toweroflife; near ids
+npc	5601	npc_5601	quests/quest_toweroflife	configs/toweroflife.npc	medium	names toweroflife; near ids
+npc	5602	npc_5602	quests/quest_toweroflife	configs/toweroflife.npc	medium	names toweroflife; near ids
+npc	5604	npc_5604	quests/quest_toweroflife	configs/toweroflife.npc	medium	names toweroflife; near ids
+npc	5605	npc_5605	quests/quest_daddyshome	configs/daddyshome.npc	low	Clockwork cat; names daddyshome
+npc	5606	npc_5606	quests/quest_daddyshome	configs/daddyshome.npc	low	Clockwork cat; names daddyshome
+npc	5607	npc_5607	quests/quest_daddyshome	configs/daddyshome.npc	low	Clockwork cat; names daddyshome
+npc	5608	npc_5608	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	Monk; names quest
+npc	5609	npc_5609	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	Monk; names quest
+npc	5610	npc_5610	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	Monk; names quest
+npc	5611	npc_5611	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	Monk; names quest
+npc	5612	npc_5612	areas/area_canifis	configs/canifis.npc	low	Rufus; Canifis butcher
+npc	5617	npc_5617	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5618	npc_5618	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5619	npc_5619	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5620	npc_5620	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5621	npc_5621	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5622	npc_5622	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5627	npc_5627	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5628	npc_5628	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5629	npc_5629	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5630	npc_5630	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery

@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	12568	loc_12568	areas/area_ape_atoll	configs/ape_atoll.loc	medium	placed Ape Atoll 42_42/43_42
+loc	12573	loc_12573	areas/area_ape_atoll	configs/ape_atoll.loc	medium	placed Ape Atoll 42_42/43_42
+loc	12574	loc_12574	areas/area_ape_atoll	configs/ape_atoll.loc	medium	placed Ape Atoll 42_42/43_42
+loc	12575	loc_12575	areas/area_ape_atoll	configs/ape_atoll.loc	medium	placed Ape Atoll 42_42/43_42
+loc	12576	loc_12576	areas/area_ape_atoll	configs/ape_atoll.loc	medium	placed Ape Atoll 42_42/43_42
+loc	12577	loc_12577	areas/area_ape_atoll	configs/ape_atoll.loc	medium	placed Ape Atoll 42_42/43_42
+loc	12581	loc_12581	areas/area_ape_atoll	configs/ape_atoll.loc	medium	placed Ape Atoll 42_42/43_42
+loc	12582	loc_12582	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12583	loc_12583	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12584	loc_12584	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12585	loc_12585	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12586	loc_12586	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12587	loc_12587	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12591	loc_12591	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12592	loc_12592	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12593	loc_12593	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12594	loc_12594	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12595	loc_12595	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12596	loc_12596	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12597	loc_12597	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12599	loc_12599	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12610	loc_12610	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	NR RFD 5; near RFD
+loc	12611	loc_12611	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12612	loc_12612	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12613	loc_12613	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12614	loc_12614	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12617	loc_12617	areas/area_ape_atoll	configs/ape_atoll.loc	medium	placed Ape Atoll 42_42/43_42
+loc	12618	loc_12618	areas/area_ape_atoll	configs/ape_atoll.loc	medium	placed Ape Atoll 42_42/43_42
+loc	12619	loc_12619	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12620	loc_12620	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12621	loc_12621	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12623	loc_12623	areas/area_ape_atoll	configs/ape_atoll.loc	medium	placed Ape Atoll 42_42/43_42
+loc	12624	loc_12624	areas/area_ape_atoll	configs/ape_atoll.loc	medium	placed Ape Atoll 42_42/43_42
+loc	12625	loc_12625	areas/area_ape_atoll	configs/ape_atoll.loc	medium	placed Ape Atoll 42_42/43_42
+loc	12626	loc_12626	areas/area_ape_atoll	configs/ape_atoll.loc	medium	placed Ape Atoll 42_42/43_42
+loc	12628	loc_12628	areas/area_ape_atoll	configs/ape_atoll.loc	medium	placed Ape Atoll 42_42/43_42
+loc	12629	loc_12629	areas/area_ape_atoll	configs/ape_atoll.loc	medium	placed Ape Atoll 42_42/43_42
+loc	12630	loc_12630	areas/area_ape_atoll	configs/ape_atoll.loc	medium	placed Ape Atoll 42_42/43_42
+loc	12631	loc_12631	areas/area_ape_atoll	configs/ape_atoll.loc	medium	placed Ape Atoll 42_42/43_42
+loc	12632	loc_12632	areas/area_ape_atoll	configs/ape_atoll.loc	medium	placed Ape Atoll 42_42/43_42
+loc	12633	loc_12633	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12638	loc_12638	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12639	loc_12639	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12640	loc_12640	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12641	loc_12641	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12642	loc_12642	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12643	loc_12643	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12644	loc_12644	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12645	loc_12645	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12646	loc_12646	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12649	loc_12649	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	100_ilm snake holes; square 47_85
+loc	12654	loc_12654	quests/quest_recipefordisaster	configs/recipefordisaster.loc	low	gas anim; near RFD ids
+loc	12655	loc_12655	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	near RFD ids; square 47_85
+loc	12656	loc_12656	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	near RFD ids; square 47_85
+loc	12658	loc_12658	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	near RFD ids; square 47_85
+loc	12659	loc_12659	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	near RFD ids; square 47_85
+loc	12660	loc_12660	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	near RFD ids; square 47_85
+loc	12661	loc_12661	areas/area_ape_atoll	configs/ape_atoll.loc	medium	placed Ape Atoll 42_42/43_42
+loc	12662	loc_12662	areas/area_wizard_tower	configs/wizard_tower.loc	medium	placed wizard tower 48_49
+loc	12663	loc_12663	areas/area_wizard_tower	configs/wizard_tower.loc	medium	placed wizard tower 48_49
+loc	12664	loc_12664	areas/area_wizard_tower	configs/wizard_tower.loc	medium	placed wizard tower 48_49
+loc	12669	loc_12669	areas/area_wizard_tower	configs/wizard_tower.loc	medium	placed wizard tower 48_49
+loc	12671	loc_12671	areas/area_wizard_tower	configs/wizard_tower.loc	medium	placed wizard tower 48_49
+loc	12672	loc_12672	areas/area_wizard_tower	configs/wizard_tower.loc	medium	placed wizard tower 48_49
+loc	12674	loc_12674	areas/area_wizard_tower	configs/wizard_tower.loc	medium	placed wizard tower 48_49
+loc	12680	loc_12680	areas/area_wizard_tower	configs/wizard_tower.loc	medium	placed wizard tower 48_49
+loc	12682	loc_12682	areas/area_wizard_tower	configs/wizard_tower.loc	medium	placed wizard tower 48_49
+loc	12685	loc_12685	areas/area_wizard_tower	configs/wizard_tower.loc	medium	placed wizard tower 48_49
+loc	12686	loc_12686	areas/area_wizard_tower	configs/wizard_tower.loc	medium	placed wizard tower 48_49
+loc	12687	loc_12687	areas/area_wizard_tower	configs/wizard_tower.loc	medium	placed wizard tower 48_49
+loc	12688	loc_12688	areas/area_wizard_tower	configs/wizard_tower.loc	medium	placed wizard tower 48_49
+loc	12689	loc_12689	areas/area_wizard_tower	configs/wizard_tower.loc	medium	placed wizard tower 48_49
+loc	12690	loc_12690	areas/area_wizard_tower	configs/wizard_tower.loc	medium	placed wizard tower 48_49
+loc	12691	loc_12691	areas/area_wizard_tower	configs/wizard_tower.loc	medium	placed wizard tower 48_49
+loc	12692	loc_12692	areas/area_wizard_tower	configs/wizard_tower.loc	medium	placed wizard tower 48_49
+loc	12693	loc_12693	areas/area_wizard_tower	configs/wizard_tower.loc	medium	placed wizard tower 48_49
+loc	12694	loc_12694	areas/draynor	configs/draynor.loc	medium	placed draynor 48_50
+loc	12695	loc_12695	areas/area_wizard_tower	configs/wizard_tower.loc	medium	placed wizard tower 48_49
+loc	12696	loc_12696	areas/area_wizard_tower	configs/wizard_tower.loc	medium	placed wizard tower 48_49
+loc	12701	loc_12701	quests/quest_dreammentor	configs/dreammentor.loc	medium	lunar_dream shimmer; NR dreammentor
+loc	12702	loc_12702	quests/quest_dreammentor	configs/dreammentor.loc	medium	lunar_dream shimmer; NR dreammentor
+loc	12703	loc_12703	quests/quest_dreammentor	configs/dreammentor.loc	medium	lunar_dream shimmer; NR dreammentor
+loc	12704	loc_12704	quests/quest_dreammentor	configs/dreammentor.loc	medium	lunar_dream shimmer; NR dreammentor
+loc	12705	loc_12705	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	placed 46_154 RFD square
+loc	12706	loc_12706	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	placed 46_154 RFD square
+loc	12707	loc_12707	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	placed 46_154 RFD square
+loc	12708	loc_12708	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	placed 46_154 RFD square
+loc	12709	loc_12709	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	placed 46_154 RFD square
+loc	12710	loc_12710	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	placed 46_154 RFD square
+loc	12716	loc_12716	macro_gravedigger	configs/macro_gravedigger.loc	medium	gravestones graves; near gravedigger
+loc	12717	loc_12717	macro_gravedigger	configs/macro_gravedigger.loc	medium	gravestones graves; near gravedigger
+loc	12719	loc_12719	macro_gravedigger	configs/macro_gravedigger.loc	medium	gravestones graves; near gravedigger
+loc	12720	loc_12720	macro_gravedigger	configs/macro_gravedigger.loc	medium	gravestones graves; near gravedigger
+loc	12721	loc_12721	macro_gravedigger	configs/macro_gravedigger.loc	medium	gravestones graves; near gravedigger
+loc	12722	loc_12722	macro_gravedigger	configs/macro_gravedigger.loc	medium	gravestones graves; near gravedigger
+loc	12723	loc_12723	macro_gravedigger	configs/macro_gravedigger.loc	medium	gravestones graves; near gravedigger
+loc	12724	loc_12724	macro_gravedigger	configs/macro_gravedigger.loc	medium	gravestones graves; near gravedigger
+loc	12725	loc_12725	macro_gravedigger	configs/macro_gravedigger.loc	medium	gravestones graves; near gravedigger
+loc	12732	loc_12732	macro_gravedigger	configs/macro_gravedigger.loc	medium	gravestones graves; near gravedigger
+loc	12733	loc_12733	macro_gravedigger	configs/macro_gravedigger.loc	medium	gravestones graves; near gravedigger
+loc	12737	loc_12737	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.loc	low	NR myreque quest; placed Burgh de Rott
+loc	12738	loc_12738	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12743	loc_12743	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12751	loc_12751	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.loc	low	NR myreque quest; placed Burgh de Rott
+loc	12752	loc_12752	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12753	loc_12753	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12754	loc_12754	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12755	loc_12755	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12756	loc_12756	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12757	loc_12757	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12758	loc_12758	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12759	loc_12759	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.loc	low	NR myreque quest; placed Burgh de Rott
+loc	12760	loc_12760	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12762	loc_12762	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12772	loc_12772	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12775	loc_12775	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.loc	low	NR myreque quest; placed Burgh de Rott
+loc	12783	loc_12783	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.loc	low	NR myreque quest; placed Burgh de Rott
+loc	12788	loc_12788	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12789	loc_12789	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12790	loc_12790	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12791	loc_12791	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12792	loc_12792	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12793	loc_12793	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12794	loc_12794	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12795	loc_12795	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12797	loc_12797	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12802	loc_12802	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12803	loc_12803	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12805	loc_12805	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.loc	low	NR myreque quest; placed Burgh de Rott
+loc	12810	loc_12810	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12811	loc_12811	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12821	loc_12821	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12822	loc_12822	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12823	loc_12823	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12824	loc_12824	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12825	loc_12825	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12826	loc_12826	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12827	loc_12827	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12829	loc_12829	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12830	loc_12830	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12831	loc_12831	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12832	loc_12832	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12833	loc_12833	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12834	loc_12834	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12835	loc_12835	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12836	loc_12836	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12837	loc_12837	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12838	loc_12838	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12839	loc_12839	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12843	loc_12843	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12845	loc_12845	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12846	loc_12846	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12847	loc_12847	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12848	loc_12848	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12849	loc_12849	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12850	loc_12850	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12851	loc_12851	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12852	loc_12852	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12853	loc_12853	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12854	loc_12854	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12856	loc_12856	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12857	loc_12857	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12858	loc_12858	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12859	loc_12859	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12860	loc_12860	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12861	loc_12861	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12862	loc_12862	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12863	loc_12863	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12864	loc_12864	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12865	loc_12865	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12866	loc_12866	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12867	loc_12867	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12868	loc_12868	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12869	loc_12869	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12870	loc_12870	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12871	loc_12871	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12892	loc_12892	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12893	loc_12893	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12894	loc_12894	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12898	loc_12898	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12899	loc_12899	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12900	loc_12900	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12901	loc_12901	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12902	loc_12902	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12903	loc_12903	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12904	loc_12904	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12905	loc_12905	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12908	loc_12908	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12909	loc_12909	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12910	loc_12910	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12911	loc_12911	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12912	loc_12912	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12913	loc_12913	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12914	loc_12914	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12915	loc_12915	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12916	loc_12916	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12917	loc_12917	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12918	loc_12918	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12920	loc_12920	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12922	loc_12922	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12923	loc_12923	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12924	loc_12924	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	low	placed 55_50; also other squares
+loc	12925	loc_12925	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	low	placed 55_50; also other squares
+loc	12926	loc_12926	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	low	placed 55_50; also other squares
+loc	12927	loc_12927	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	low	placed 55_50; also other squares
+loc	12928	loc_12928	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	low	placed 55_50; also other squares
+loc	12929	loc_12929	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	low	placed 55_50; also other squares
+loc	12930	loc_12930	areas/area_meiyerditch	configs/meiyerditch.loc	medium	placed 56_50 Meiyerditch
+loc	12931	loc_12931	areas/area_meiyerditch	configs/meiyerditch.loc	medium	placed 56_50 Meiyerditch
+loc	12932	loc_12932	areas/area_meiyerditch	configs/meiyerditch.loc	medium	placed 56_50 Meiyerditch
+loc	12934	loc_12934	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12935	loc_12935	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12936	loc_12936	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12937	loc_12937	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12938	loc_12938	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12939	loc_12939	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12940	loc_12940	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12944	loc_12944	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	NR hallowvale quest only
+loc	12945	loc_12945	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	NR hallowvale quest only
+loc	12946	loc_12946	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12947	loc_12947	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	NR hallowvale quest only
+loc	12948	loc_12948	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12949	loc_12949	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12950	loc_12950	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12951	loc_12951	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12952	loc_12952	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12953	loc_12953	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12954	loc_12954	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12955	loc_12955	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12956	loc_12956	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12957	loc_12957	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12958	loc_12958	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12959	loc_12959	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12960	loc_12960	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	placed Burgh de Rott squares; near burgh
+loc	12976	loc_12976	areas/draynor	configs/draynor.loc	low	placed 49_51 Draynor; near doors
+loc	12983	loc_12983	areas/draynor	configs/draynor.loc	low	placed 49_51 Draynor; near doors
+loc	12990	loc_12990	areas/draynor	configs/draynor.loc	low	placed 49_51 Draynor; near doors
+loc	12991	loc_12991	areas/draynor	configs/draynor.loc	low	placed 49_51 Draynor; near doors
+loc	12992	loc_12992	areas/draynor	configs/draynor.loc	low	placed 49_51 Draynor; near doors
+loc	12993	loc_12993	areas/draynor	configs/draynor.loc	low	placed 49_51 Draynor; near doors
+loc	12994	loc_12994	areas/draynor	configs/draynor.loc	low	placed 49_51 Draynor; near doors
+loc	12995	loc_12995	areas/draynor	configs/draynor.loc	low	placed 49_51 Draynor; near doors
+loc	12996	loc_12996	areas/draynor	configs/draynor.loc	low	placed 49_51 Draynor; near doors
+loc	12997	loc_12997	areas/draynor	configs/draynor.loc	low	placed 49_51 Draynor; near doors
+loc	12998	loc_12998	areas/draynor	configs/draynor.loc	low	placed 49_51 Draynor; near doors
+loc	12999	loc_12999	areas/draynor	configs/draynor.loc	low	placed 49_51 Draynor; near doors
+loc	13000	loc_13000	areas/draynor	configs/draynor.loc	low	placed 49_51 Draynor; near doors
+loc	13011	loc_13011	quests/quest_dreammentor	configs/dreammentor.loc	low	squares 29_79/30_79 dream world
+loc	13019	loc_13019	quests/quest_dreammentor	configs/dreammentor.loc	low	squares 29_79/30_79 dream world
+loc	13020	loc_13020	quests/quest_dreammentor	configs/dreammentor.loc	low	squares 29_79/30_79 dream world

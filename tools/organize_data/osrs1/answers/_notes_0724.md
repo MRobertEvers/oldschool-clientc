@@ -1,0 +1,12 @@
+Least sure decisions (batches 0724-0727, osrs1 locs):
+- 14977-14997 (loc ids, z=80 instance, Door/Cogs/Junk): macro_evil_twin chosen on near ids; alternative quests/quest_swansong, which has same-named Cogs/Junk/Door at 36_57.
+- 36_57 colony scenery (14925-14965): quest_swansong for unnamed/quest pieces, areas/area_piscatoris for plain doors, crates, barrels, sink.
+- 14180-14200 and 15810 (38/39_82, 42_158): quests/quest_olafsquest on near ids only; area unknown.
+- 15693 (aide_small_crates), 15692, 15694: quest_deathtothedorgeshuun vs areas/area_lumbridge.
+- 16500 ntk_sarcophagus: minigame_pyramidplunder on names/near; ntk_ stem unknown.
+- 14033-14054 (41_53 Hemenster side): areas/area_seers vs quests/quest_fishingcompo.
+- 7491 vat_cider_brewing: skill_herblore (neighbours) vs skill_cooking.
+- 11360 skill_cooking_pie_stall: skill_cooking vs skill_thieving.
+- 13845-13865 swamp/lava scenery: minigame_templetrek on near ids, though squares say druidspirit.
+- 14384-14394, 14543-14558, 14744: multi-area scenery filed to general/configs/scenery.loc (or crate.loc, barrel.loc) with no family name known.
+- 16180: areas/area_lostcity vs transport_fairyrings.

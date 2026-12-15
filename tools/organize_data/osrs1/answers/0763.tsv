@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	9138	obj_9138	skill_fletching	configs/fletching.obj	medium	user ogre fletching seq
+obj	9146	obj_9146	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9147	obj_9147	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9148	obj_9148	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9149	obj_9149	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9150	obj_9150	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9151	obj_9151	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9152	obj_9152	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9153	obj_9153	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9154	obj_9154	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9155	obj_9155	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9156	obj_9156	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9157	obj_9157	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9158	obj_9158	general	configs/crossbow_bolts.obj	medium	user crossbow bolts general
+obj	9159	obj_9159	general	configs/crossbow_bolts.obj	medium	user crossbow bolts general
+obj	9160	obj_9160	general	configs/crossbow_bolts.obj	medium	user crossbow bolts general
+obj	9161	obj_9161	general	configs/crossbow_bolts.obj	medium	user crossbow bolts general
+obj	9162	obj_9162	general	configs/crossbow_bolts.obj	medium	user crossbow bolts general
+obj	9163	obj_9163	general	configs/crossbow_bolts.obj	medium	user crossbow bolts general
+obj	9164	obj_9164	general	configs/crossbow_bolts.obj	medium	user crossbow bolts general
+obj	9165	obj_9165	general	configs/crossbow_bolts.obj	medium	user crossbow bolts general
+obj	9166	obj_9166	general	configs/crossbow_bolts.obj	medium	user crossbow bolts general
+obj	9167	obj_9167	general	configs/crossbow_bolts.obj	medium	user crossbow bolts general
+obj	9168	obj_9168	general	configs/crossbow_bolts.obj	medium	user crossbow bolts general
+obj	9169	obj_9169	general	configs/crossbow_bolts.obj	medium	user crossbow bolts general
+obj	9170	obj_9170	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9171	obj_9171	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9172	obj_9172	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9173	obj_9173	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9174	obj_9174	skill_combat	configs/equipment.obj	medium	crossbow; near combat
+obj	9177	obj_9177	skill_combat	configs/equipment.obj	medium	crossbow; near combat
+obj	9179	obj_9179	skill_combat	configs/equipment.obj	medium	crossbow; near combat
+obj	9181	obj_9181	skill_combat	configs/equipment.obj	medium	crossbow; near combat
+obj	9183	obj_9183	skill_combat	configs/equipment.obj	medium	crossbow; near combat
+obj	9185	obj_9185	skill_combat	configs/equipment.obj	medium	crossbow; near combat
+obj	9195	obj_9195	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9196	obj_9196	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9197	obj_9197	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9198	obj_9198	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9199	obj_9199	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9200	obj_9200	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9201	obj_9201	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9202	obj_9202	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9207	obj_9207	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9208	obj_9208	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9209	obj_9209	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9210	obj_9210	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9211	obj_9211	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9212	obj_9212	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9213	obj_9213	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9214	obj_9214	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9215	obj_9215	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9216	obj_9216	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9217	obj_9217	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9218	obj_9218	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9219	obj_9219	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9220	obj_9220	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9221	obj_9221	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9222	obj_9222	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9223	obj_9223	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9224	obj_9224	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9225	obj_9225	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9226	obj_9226	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9227	obj_9227	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9228	obj_9228	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9229	obj_9229	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9230	obj_9230	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9231	obj_9231	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9232	obj_9232	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9233	obj_9233	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9234	obj_9234	skill_fletching	configs/fletching.obj	high	user bolt tips fletching
+obj	9246	obj_9246	skill_fletching	configs/fletching.obj	medium	user enchanted bolts fletching
+obj	9247	obj_9247	skill_fletching	configs/fletching.obj	medium	user enchanted bolts fletching
+obj	9248	obj_9248	skill_fletching	configs/fletching.obj	medium	user enchanted bolts fletching
+obj	9249	obj_9249	skill_fletching	configs/fletching.obj	medium	user enchanted bolts fletching
+obj	9250	obj_9250	skill_combat	configs/equipment.obj	high	user enchanted bolts combat
+obj	9251	obj_9251	skill_combat	configs/equipment.obj	high	user enchanted bolts combat
+obj	9252	obj_9252	skill_combat	configs/equipment.obj	high	user enchanted bolts combat
+obj	9253	obj_9253	skill_combat	configs/equipment.obj	high	user enchanted bolts combat
+obj	9254	obj_9254	skill_combat	configs/equipment.obj	high	user enchanted bolts combat
+obj	9255	obj_9255	skill_combat	configs/equipment.obj	high	user enchanted bolts combat
+obj	9256	obj_9256	skill_combat	configs/equipment.obj	high	user enchanted bolts combat
+obj	9257	obj_9257	skill_combat	configs/equipment.obj	high	user enchanted bolts combat
+obj	9258	obj_9258	skill_combat	configs/equipment.obj	high	user enchanted bolts combat
+obj	9259	obj_9259	skill_combat	configs/equipment.obj	high	user enchanted bolts combat
+obj	9260	obj_9260	skill_combat	configs/equipment.obj	high	user enchanted bolts combat
+obj	9261	obj_9261	skill_combat	configs/equipment.obj	high	user enchanted bolts combat
+obj	9262	obj_9262	skill_combat	configs/equipment.obj	high	user enchanted bolts combat
+obj	9263	obj_9263	skill_combat	configs/equipment.obj	high	user enchanted bolts combat
+obj	9264	obj_9264	skill_combat	configs/equipment.obj	high	user enchanted bolts combat
+obj	9265	obj_9265	skill_combat	configs/equipment.obj	high	user enchanted bolts combat
+obj	9266	obj_9266	skill_combat	configs/equipment.obj	high	user enchanted bolts combat
+obj	9267	obj_9267	skill_combat	configs/equipment.obj	high	user enchanted bolts combat
+obj	9268	obj_9268	skill_combat	configs/equipment.obj	high	user enchanted bolts combat
+obj	9269	obj_9269	skill_combat	configs/equipment.obj	high	user enchanted bolts combat
+obj	9270	obj_9270	skill_combat	configs/equipment.obj	high	user enchanted bolts combat
+obj	9271	obj_9271	skill_combat	configs/equipment.obj	high	user enchanted bolts combat
+obj	9272	obj_9272	skill_combat	configs/equipment.obj	high	user enchanted bolts combat
+obj	9273	obj_9273	skill_combat	configs/equipment.obj	high	user enchanted bolts combat
+obj	9274	obj_9274	general	configs/crossbow_bolts.obj	medium	user enchanted bolts general; near
+obj	9275	obj_9275	general	configs/crossbow_bolts.obj	medium	user enchanted bolts general; near
+obj	9276	obj_9276	general	configs/crossbow_bolts.obj	medium	user enchanted bolts general; near
+obj	9277	obj_9277	general	configs/crossbow_bolts.obj	medium	user enchanted bolts general; near
+obj	9278	obj_9278	general	configs/crossbow_bolts.obj	medium	user enchanted bolts general; near
+obj	9279	obj_9279	general	configs/crossbow_bolts.obj	medium	user enchanted bolts general; near
+obj	9280	obj_9280	general	configs/crossbow_bolts.obj	medium	user enchanted bolts general; near
+obj	9281	obj_9281	general	configs/crossbow_bolts.obj	medium	user enchanted bolts general; near
+obj	9282	obj_9282	general	configs/crossbow_bolts.obj	medium	user enchanted bolts general; near
+obj	9283	obj_9283	general	configs/crossbow_bolts.obj	medium	user enchanted bolts general; near
+obj	9284	obj_9284	general	configs/crossbow_bolts.obj	medium	user enchanted bolts general; near
+obj	9285	obj_9285	general	configs/crossbow_bolts.obj	medium	user enchanted bolts general; near
+obj	9307	obj_9307	skill_combat	configs/equipment.obj	low	unnamed bolts; near combat
+obj	9308	obj_9308	skill_combat	configs/equipment.obj	low	unnamed bolts; near combat
+obj	9309	obj_9309	skill_combat	configs/equipment.obj	low	unnamed bolts; near combat
+obj	9310	obj_9310	skill_combat	configs/equipment.obj	low	unnamed bolts; near combat
+obj	9311	obj_9311	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9312	obj_9312	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9313	obj_9313	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9314	obj_9314	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9315	obj_9315	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9316	obj_9316	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9317	obj_9317	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9318	obj_9318	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9319	obj_9319	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9320	obj_9320	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9321	obj_9321	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9322	obj_9322	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9323	obj_9323	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9324	obj_9324	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9325	obj_9325	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9326	obj_9326	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9327	obj_9327	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9328	obj_9328	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9329	obj_9329	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9330	obj_9330	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9331	obj_9331	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9332	obj_9332	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9333	obj_9333	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9334	obj_9334	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9343	obj_9343	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9344	obj_9344	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9345	obj_9345	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9346	obj_9346	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9347	obj_9347	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9348	obj_9348	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9349	obj_9349	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9350	obj_9350	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9351	obj_9351	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9352	obj_9352	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9353	obj_9353	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9354	obj_9354	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9355	obj_9355	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9356	obj_9356	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9357	obj_9357	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9358	obj_9358	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9359	obj_9359	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9360	obj_9360	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9361	obj_9361	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9362	obj_9362	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9363	obj_9363	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9364	obj_9364	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9365	obj_9365	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9366	obj_9366	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9367	obj_9367	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9368	obj_9368	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9369	obj_9369	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9370	obj_9370	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9371	obj_9371	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9372	obj_9372	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9373	obj_9373	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9374	obj_9374	skill_combat	configs/equipment.obj	high	user crossbow bolts combat
+obj	9383	obj_9383	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9384	obj_9384	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9385	obj_9385	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9386	obj_9386	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9387	obj_9387	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9388	obj_9388	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9389	obj_9389	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9390	obj_9390	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9391	obj_9391	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9392	obj_9392	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9393	obj_9393	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9394	obj_9394	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9395	obj_9395	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9396	obj_9396	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9397	obj_9397	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9398	obj_9398	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9399	obj_9399	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9400	obj_9400	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9401	obj_9401	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9402	obj_9402	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9403	obj_9403	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9404	obj_9404	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9405	obj_9405	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9406	obj_9406	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9407	obj_9407	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9408	obj_9408	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9409	obj_9409	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9410	obj_9410	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9411	obj_9411	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9412	obj_9412	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9413	obj_9413	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9414	obj_9414	skill_fletching	configs/fletching.obj	high	user unfeathered bolts fletching
+obj	9454	obj_9454	skill_fletching	configs/crossbow/crossbow.obj	high	user stringing crossbow seqs
+obj	9456	obj_9456	skill_fletching	configs/crossbow/crossbow.obj	high	user stringing crossbow seqs
+obj	9457	obj_9457	skill_fletching	configs/crossbow/crossbow.obj	high	user stringing crossbow seqs
+obj	9459	obj_9459	skill_fletching	configs/crossbow/crossbow.obj	high	user stringing crossbow seqs
+obj	9461	obj_9461	skill_fletching	configs/crossbow/crossbow.obj	high	user stringing crossbow seqs
+obj	9463	obj_9463	skill_fletching	configs/crossbow/crossbow.obj	high	user stringing crossbow seqs
+obj	9465	obj_9465	skill_fletching	configs/crossbow/crossbow.obj	high	user stringing crossbow seqs
+obj	9487	obj_9487	skill_cooking	configs/gnome_cooking/cocktails.obj	medium	wizard blizzard; near cooking
+obj	9489	obj_9489	skill_cooking	configs/gnome_cooking/cocktails.obj	medium	wizard blizzard; near cooking
+obj	9631	obj_9631	quests/quest_icthlarin	configs/icthlarin.obj	medium	user collect sap seq icthlarin
+obj	9666	obj_9666	quests/quest_wanted	configs/wanted.obj	low	proselyte harness; near wanted
+obj	9670	obj_9670	quests/quest_wanted	configs/wanted.obj	low	proselyte harness; near wanted
+obj	9707	obj_9707	skill_combat	configs/equipment.obj	medium	user aide arrow combat
+obj	9708	obj_9708	skill_combat	configs/equipment.obj	medium	user aide arrow combat
+obj	9709	obj_9709	skill_combat	configs/equipment.obj	medium	user aide arrow combat
+obj	9710	obj_9710	skill_combat	configs/equipment.obj	medium	user aide arrow combat
+obj	9735	obj_9735	skill_herblore	configs/herblore.obj	low	desert goat horn; near herblore
+obj	9845	obj_9845	skill_construction	configs/construction.obj	medium	flatpack; near construction
+obj	9852	obj_9852	skill_construction	configs/construction.obj	medium	flatpack; near construction
+obj	9853	obj_9853	skill_construction	configs/construction.obj	medium	flatpack; near construction
+obj	9854	obj_9854	skill_construction	configs/construction.obj	medium	flatpack; near construction
+obj	9855	obj_9855	skill_construction	configs/construction.obj	medium	flatpack; near construction
+obj	9856	obj_9856	skill_construction	configs/construction.obj	medium	flatpack; near construction
+obj	9857	obj_9857	skill_construction	configs/construction.obj	medium	flatpack; near construction
+obj	9858	obj_9858	skill_construction	configs/construction.obj	medium	flatpack; near construction
+obj	9861	obj_9861	skill_construction	configs/construction.obj	medium	flatpack; near construction
+obj	9863	obj_9863	skill_construction	configs/construction.obj	medium	flatpack; near construction
+obj	9865	obj_9865	skill_construction	configs/construction.obj	medium	flatpack; near construction
+obj	9866	obj_9866	skill_construction	configs/construction.obj	medium	flatpack; near construction
+obj	9867	obj_9867	skill_construction	configs/construction.obj	medium	flatpack; near construction
+obj	9893	obj_9893	interface_emote	configs/interface_emote.obj	high	user skillcape emote seqs
+obj	9894	obj_9894	interface_emote	configs/interface_emote.obj	high	user skillcape emote seqs
+obj	9895	obj_9895	interface_emote	configs/interface_emote.obj	high	user skillcape emote seqs
+obj	9896	obj_9896	interface_emote	configs/interface_emote.obj	high	user skillcape emote seqs
+obj	9897	obj_9897	interface_emote	configs/interface_emote.obj	high	user skillcape emote seqs
+obj	9898	obj_9898	interface_emote	configs/interface_emote.obj	high	user skillcape emote seqs
+obj	9899	obj_9899	interface_emote	configs/interface_emote.obj	high	user skillcape emote seqs
+obj	9905	obj_9905	quests/quest_desertrescue	configs/desertrescue.obj	high	user tourist trap seqs
+obj	10010	obj_10010	skill_hunter	configs/hunter.obj	medium	butterfly net; near hunter
+obj	10022	obj_10022	skill_hunter	configs/hunter.obj	high	user hunting seqs
+obj	10079	obj_10079	skill_hunter	configs/hunter.obj	low	spiky vambs; near crafting/hunter
+obj	10081	obj_10081	skill_hunter	configs/hunter.obj	low	spiky vambs; near crafting/hunter
+obj	10083	obj_10083	skill_hunter	configs/hunter.obj	low	spiky vambs; near crafting/hunter
+obj	10085	obj_10085	skill_hunter	configs/hunter.obj	low	spiky vambs; near crafting/hunter
+obj	10131	obj_10131	skill_fishing	configs/fishing.obj	medium	user barbed harpoon seq fishing
+obj	10152	obj_10152	skill_hunter	configs/hunter.obj	high	user hunting seqs
+obj	10153	obj_10153	skill_hunter	configs/hunter.obj	high	user hunting seqs

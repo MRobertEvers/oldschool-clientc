@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	6526	loc_6526	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	near dt_dummy_square; placed desert
+loc	6527	loc_6527	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	near dt_dummy_square; placed desert
+loc	6529	loc_6529	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	near dt_dummy_square; placed desert
+loc	6530	loc_6530	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	near dt_dummy_square; placed desert
+loc	6531	loc_6531	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	near dt_dummy_square; placed desert
+loc	6532	loc_6532	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	near dt_dummy_square; placed desert
+loc	6535	loc_6535	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	near dt_dummy_square; placed desert
+loc	6536	loc_6536	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	near dt_dummy_square; placed desert
+loc	6537	loc_6537	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	near dt_dummy_square; placed desert
+loc	6539	loc_6539	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	near dt_dummy_square; placed desert
+loc	6540	loc_6540	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	near dt_dummy_square; placed desert
+loc	6541	loc_6541	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	near dt_dummy_square; placed desert
+loc	6542	loc_6542	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	near dt_dummy_square; placed desert
+loc	6543	loc_6543	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	near dt_dummy_square; placed desert
+loc	6544	loc_6544	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	near dt_dummy_square; placed desert
+loc	6550	loc_6550	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	near four_diamonds; names deserttreasure
+loc	6557	loc_6557	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	near dt_ancient_temple
+loc	6558	loc_6558	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	near dt_ancient_temple
+loc	6559	loc_6559	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	near dt_ancient_temple
+loc	6560	loc_6560	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	near dt_ancient_temple
+loc	6562	loc_6562	quests/quest_deserttreasure	configs/deserttreasure.loc	low	near fd_shadow ladder; placed desert
+loc	6563	loc_6563	quests/quest_deserttreasure	configs/deserttreasure.loc	low	near fd_shadow ladder; placed desert
+loc	6564	loc_6564	quests/quest_deserttreasure	configs/deserttreasure.loc	low	near fd_shadow ladder; placed desert
+loc	6565	loc_6565	quests/quest_deserttreasure	configs/deserttreasure.loc	low	near fd_shadow ladder; placed desert
+loc	6576	loc_6576	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_; placed desert
+loc	6578	loc_6578	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_; placed desert
+loc	6580	loc_6580	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_; placed desert
+loc	6582	loc_6582	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_; placed desert
+loc	6583	loc_6583	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_; placed desert
+loc	6584	loc_6584	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_; placed desert
+loc	6585	loc_6585	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_; placed desert
+loc	6586	loc_6586	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_; placed desert
+loc	6587	loc_6587	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_; placed desert
+loc	6588	loc_6588	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_; placed desert
+loc	6589	loc_6589	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_; placed desert
+loc	6590	loc_6590	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_; placed desert
+loc	6591	loc_6591	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_; placed desert
+loc	6592	loc_6592	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_; placed desert
+loc	6593	loc_6593	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_; placed desert
+loc	6594	loc_6594	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_; placed desert
+loc	6595	loc_6595	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_; placed desert
+loc	6596	loc_6596	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_; placed desert
+loc	6599	loc_6599	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_; placed desert
+loc	6600	loc_6600	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_; placed desert
+loc	6601	loc_6601	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_; placed desert
+loc	6602	loc_6602	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_; placed desert
+loc	6603	loc_6603	quests/quest_icthlarin	configs/icthlarin.loc	low	near icthalarins_tent; unplaced
+loc	6604	loc_6604	quests/quest_icthlarin	configs/icthlarin.loc	low	near icthalarins_tent; unplaced
+loc	6606	loc_6606	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_ and ics_; placed desert
+loc	6617	loc_6617	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_ and ics_; placed desert
+loc	6618	loc_6618	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_ and ics_; placed desert
+loc	6619	loc_6619	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_ and ics_; placed desert
+loc	6621	loc_6621	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_ and ics_; placed desert
+loc	6628	loc_6628	quests/quest_icthlarin	configs/icthlarin.loc	low	near icthalarins_door; placed wilderness
+loc	6630	loc_6630	quests/quest_deserttreasure	configs/deserttreasure.loc	low	near deserttreasure_wall; Sarcophagus
+loc	6634	loc_6634	quests/quest_icthlarin	configs/icthlarin.loc	medium	names icthlarin; near ics_ locs
+loc	6636	loc_6636	quests/quest_icthlarin	configs/icthlarin.loc	medium	names icthlarin; near ics_ locs
+loc	6638	loc_6638	quests/quest_icthlarin	configs/icthlarin.loc	medium	names icthlarin; near ics_ locs
+loc	6640	loc_6640	quests/quest_icthlarin	configs/icthlarin.loc	medium	names icthlarin; near ics_ locs
+loc	6642	loc_6642	quests/quest_icthlarin	configs/icthlarin.loc	medium	names icthlarin; near ics_ locs
+loc	6643	loc_6643	quests/quest_icthlarin	configs/icthlarin.loc	medium	names icthlarin; near ics_ locs
+loc	6651	loc_6651	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_stairs; quest beats stairs
+loc	6652	loc_6652	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_stairs; quest beats stairs
+loc	6653	loc_6653	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_stairs; quest beats stairs
+loc	6654	loc_6654	quests/quest_icthlarin	configs/icthlarin.loc	medium	near icthalarins_stairs; quest beats stairs
+loc	6657	loc_6657	minigames/game_tearsofguthix	configs/tog.loc	medium	Juna; nro tearsofguthix; tog anim
+loc	6664	loc_6664	minigames/game_tearsofguthix	configs/tog.loc	medium	near tog_; placed tears cave
+loc	6668	loc_6668	minigames/game_tearsofguthix	configs/tog.loc	medium	near tog_; placed tears cave
+loc	6669	loc_6669	skill_mining	configs/mining.loc	low	Rocks Mine Prospect; near tog_ locs
+loc	6670	loc_6670	skill_mining	configs/mining.loc	low	Rocks Mine Prospect; near tog_ locs
+loc	6671	loc_6671	skill_mining	configs/mining.loc	low	Rocks Mine Prospect; near tog_ locs
+loc	6674	loc_6674	minigames/game_tearsofguthix	configs/tog.loc	medium	near tog_; placed tears cave
+loc	6675	loc_6675	minigames/game_tearsofguthix	configs/tog.loc	medium	near tog_; placed tears cave
+loc	6676	loc_6676	minigames/game_tearsofguthix	configs/tog.loc	medium	near tog_; placed tears cave
+loc	6677	loc_6677	minigames/game_tearsofguthix	configs/tog.loc	medium	near tog_; placed tears cave
+loc	6678	loc_6678	minigames/game_tearsofguthix	configs/tog.loc	medium	near tog_; placed tears cave
+loc	6679	loc_6679	minigames/game_tearsofguthix	configs/tog.loc	medium	near tog_; placed tears cave
+loc	6680	loc_6680	minigames/game_tearsofguthix	configs/tog.loc	medium	near tog_; placed tears cave
+loc	6681	loc_6681	minigames/game_tearsofguthix	configs/tog.loc	medium	near tog_; placed tears cave
+loc	6682	loc_6682	minigames/game_tearsofguthix	configs/tog.loc	medium	near tog_; placed tears cave
+loc	6683	loc_6683	minigames/game_tearsofguthix	configs/tog.loc	medium	near tog_; placed tears cave
+loc	6684	loc_6684	minigames/game_tearsofguthix	configs/tog.loc	medium	near tog_; placed tears cave
+loc	6685	loc_6685	minigames/game_tearsofguthix	configs/tog.loc	medium	near tog_; placed tears cave
+loc	6687	loc_6687	minigames/game_tearsofguthix	configs/tog.loc	medium	near tog_; placed tears cave
+loc	6688	loc_6688	minigames/game_tearsofguthix	configs/tog.loc	medium	near tog_; placed tears cave
+loc	6689	loc_6689	minigames/game_tearsofguthix	configs/tog.loc	medium	near tog_; placed tears cave
+loc	6690	loc_6690	minigames/game_tearsofguthix	configs/tog.loc	medium	near tog_; placed tears cave
+loc	6691	loc_6691	minigames/game_tearsofguthix	configs/tog.loc	medium	near tog_; placed tears cave
+loc	6692	loc_6692	minigames/game_tearsofguthix	configs/tog.loc	medium	near tog_; placed tears cave
+loc	6693	loc_6693	minigames/game_tearsofguthix	configs/tog.loc	medium	near tog_; placed tears cave
+loc	6694	loc_6694	minigames/game_tearsofguthix	configs/tog.loc	medium	near tog_; placed tears cave
+loc	6695	loc_6695	minigames/game_tearsofguthix	configs/tog.loc	medium	near tog_; placed tears cave
+loc	6696	loc_6696	minigames/game_tearsofguthix	configs/tog.loc	medium	near tog_; placed tears cave
+loc	6697	loc_6697	minigames/game_tearsofguthix	configs/tog.loc	medium	near tog_; placed tears cave
+loc	6699	loc_6699	minigames/game_tearsofguthix	configs/tog.loc	medium	near tog_; placed tears cave
+loc	6700	loc_6700	minigames/game_tearsofguthix	configs/tog.loc	medium	near tog_; placed tears cave
+loc	6701	loc_6701	minigames/game_tearsofguthix	configs/tog.loc	medium	near tog_; placed tears cave
+loc	6702	loc_6702	minigames/minigame_barrows	configs/barrows.loc	low	Staircase x6 like six brothers; unplaced
+loc	6703	loc_6703	minigames/minigame_barrows	configs/barrows.loc	low	Staircase x6 like six brothers; unplaced
+loc	6704	loc_6704	minigames/minigame_barrows	configs/barrows.loc	low	Staircase x6 like six brothers; unplaced
+loc	6705	loc_6705	minigames/minigame_barrows	configs/barrows.loc	low	Staircase x6 like six brothers; unplaced
+loc	6706	loc_6706	minigames/minigame_barrows	configs/barrows.loc	low	Staircase x6 like six brothers; unplaced
+loc	6707	loc_6707	minigames/minigame_barrows	configs/barrows.loc	low	Staircase x6 like six brothers; unplaced
+loc	6709	loc_6709	minigames/minigame_barrows	configs/barrows.loc	low	near barrows_ladder; unplaced
+loc	6710	loc_6710	minigames/minigame_barrows	configs/barrows.loc	low	near barrows_ladder; unplaced
+loc	6711	loc_6711	minigames/minigame_barrows	configs/barrows.loc	low	near barrows_ladder; unplaced
+loc	6712	loc_6712	minigames/minigame_barrows	configs/barrows.loc	low	near barrows_ladder; unplaced
+loc	6714	loc_6714	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6715	loc_6715	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6716	loc_6716	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6717	loc_6717	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6718	loc_6718	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6719	loc_6719	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6720	loc_6720	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6721	loc_6721	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6722	loc_6722	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6723	loc_6723	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6724	loc_6724	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6725	loc_6725	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6726	loc_6726	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6727	loc_6727	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6728	loc_6728	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6729	loc_6729	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6730	loc_6730	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6731	loc_6731	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6733	loc_6733	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6734	loc_6734	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6735	loc_6735	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6736	loc_6736	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6737	loc_6737	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6738	loc_6738	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6739	loc_6739	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6740	loc_6740	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6741	loc_6741	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6742	loc_6742	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6743	loc_6743	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6744	loc_6744	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6745	loc_6745	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6746	loc_6746	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6747	loc_6747	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6748	loc_6748	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6749	loc_6749	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6750	loc_6750	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6751	loc_6751	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6752	loc_6752	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6753	loc_6753	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6754	loc_6754	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6755	loc_6755	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6756	loc_6756	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6757	loc_6757	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6758	loc_6758	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6759	loc_6759	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6760	loc_6760	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6761	loc_6761	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6762	loc_6762	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6763	loc_6763	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6764	loc_6764	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6765	loc_6765	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6766	loc_6766	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; nro barrows
+loc	6768	loc_6768	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; placed barrows
+loc	6769	loc_6769	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; placed barrows
+loc	6770	loc_6770	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_; placed barrows
+loc	6779	loc_6779	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_skeleton; placed barrows
+loc	6780	loc_6780	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_skeleton; placed barrows
+loc	6781	loc_6781	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_skeleton; placed barrows
+loc	6782	loc_6782	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_skeleton; placed barrows
+loc	6783	loc_6783	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_skeleton; placed barrows
+loc	6784	loc_6784	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_skeleton; placed barrows
+loc	6785	loc_6785	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_skeleton; placed barrows
+loc	6786	loc_6786	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_skeleton; placed barrows
+loc	6787	loc_6787	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_skeleton; placed barrows
+loc	6788	loc_6788	general	skeleton	low	placed in four areas; near barrows_skeleton
+loc	6792	loc_6792	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_bed; placed barrows
+loc	6793	loc_6793	minigames/minigame_barrows	configs/barrows.loc	low	near barrows_bed; placed in three areas
+loc	6794	loc_6794	minigames/minigame_barrows	configs/barrows.loc	low	near barrows_bed; placed in three areas
+loc	6795	loc_6795	minigames/minigame_barrows	configs/barrows.loc	low	near barrows_bed; placed in three areas
+loc	6796	loc_6796	minigames/minigame_barrows	configs/barrows.loc	low	near barrows_bed; placed in three areas
+loc	6797	loc_6797	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_bed; placed barrows
+loc	6798	loc_6798	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_bed; placed barrows
+loc	6800	loc_6800	minigames/minigame_barrows	configs/barrows.loc	medium	near barrows_bed; placed barrows
+loc	6801	loc_6801	minigames/minigame_barrows	configs/barrows.loc	low	near barrows_bed; placed in three areas
+loc	6802	loc_6802	minigames/minigame_barrows	configs/barrows.loc	low	near barrows_bed; placed in three areas
+loc	6803	loc_6803	minigames/minigame_barrows	configs/barrows.loc	low	near barrows_bed; placed in three areas
+loc	6804	loc_6804	minigames/minigame_barrows	configs/barrows.loc	low	near barrows_bed; unplaced
+loc	6805	loc_6805	minigames/minigame_barrows	configs/barrows.loc	low	near barrows_bed; unplaced
+loc	6806	loc_6806	minigames/minigame_barrows	configs/barrows.loc	low	near barrows_bed; unplaced
+loc	6807	loc_6807	minigames/minigame_barrows	configs/barrows.loc	low	near barrows_bed; unplaced
+loc	6808	loc_6808	minigames/minigame_barrows	configs/barrows.loc	low	near barrows_bed; unplaced
+loc	6810	loc_6810	minigames/minigame_barrows	configs/barrows.loc	low	near barrows_bed; unplaced
+loc	6811	loc_6811	minigames/minigame_barrows	configs/barrows.loc	low	near barrows_bed; unplaced
+loc	6812	loc_6812	minigames/minigame_barrows	configs/barrows.loc	low	near barrows_bed; unplaced
+loc	6813	loc_6813	minigames/minigame_barrows	configs/barrows.loc	low	near barrows_bed; unplaced
+loc	6814	loc_6814	minigames/minigame_barrows	configs/barrows.loc	low	near barrows_bed; unplaced
+loc	6815	loc_6815	minigames/minigame_barrows	configs/barrows.loc	low	near barrows_bed; unplaced
+loc	6816	loc_6816	minigames/minigame_barrows	configs/barrows.loc	low	near barrows_bed; unplaced
+loc	6817	loc_6817	minigames/minigame_barrows	configs/barrows.loc	low	near barrows_bed; unplaced
+loc	6818	loc_6818	minigames/minigame_barrows	configs/barrows.loc	low	near barrows_bed; unplaced
+loc	6819	loc_6819	minigames/minigame_barrows	configs/barrows.loc	low	near barrows_bed; unplaced
+loc	6820	loc_6820	minigames/minigame_barrows	configs/barrows.loc	low	near barrows_bed; unplaced
+loc	6824	loc_6824	minigames/minigame_barrows	configs/barrows.loc	medium	near barrow sarcophagi; placed barrows
+loc	6825	loc_6825	minigames/minigame_barrows	configs/barrows.loc	medium	near barrow sarcophagi; placed barrows
+loc	6826	loc_6826	minigames/minigame_barrows	configs/barrows.loc	medium	near barrow sarcophagi; placed barrows
+loc	6828	loc_6828	minigames/minigame_barrows	configs/barrows.loc	medium	near barrow sarcophagi; placed barrows
+loc	6829	loc_6829	minigames/minigame_barrows	configs/barrows.loc	medium	near barrow sarcophagi; placed barrows
+loc	6830	loc_6830	minigames/minigame_barrows	configs/barrows.loc	medium	near barrow sarcophagi; placed barrows
+loc	6831	loc_6831	minigames/minigame_barrows	configs/barrows.loc	medium	near barrow sarcophagi; placed barrows
+loc	6832	loc_6832	minigames/minigame_barrows	configs/barrows.loc	medium	near barrow sarcophagi; placed barrows
+loc	6833	loc_6833	minigames/minigame_barrows	configs/barrows.loc	medium	near barrow sarcophagi; placed barrows
+loc	6834	loc_6834	minigames/minigame_barrows	configs/barrows.loc	medium	near barrow sarcophagi; placed barrows
+loc	6836	loc_6836	general	cage	low	Cage Unlock in three areas
+loc	6837	loc_6837	general	cage	low	Cage Unlock in three areas
+loc	6838	loc_6838	general	cage	low	Cage Unlock in three areas
+loc	6843	loc_6843	quests/quest_zogreflesheaters	configs/zogreflesheaters.loc	medium	nro zogreflesheaters; ogre_stairs
+loc	6846	loc_6846	quests/quest_zogreflesheaters	configs/zogreflesheaters.loc	medium	near zogre_coffin; Broken Lecturn
+loc	6859	loc_6859	quests/quest_zogreflesheaters	configs/zogreflesheaters.loc	medium	near ogre_barricade; placed feldip
+loc	6860	loc_6860	quests/quest_zogreflesheaters	configs/zogreflesheaters.loc	medium	near ogre_barricade; placed feldip
+loc	6861	loc_6861	quests/quest_zogreflesheaters	configs/zogreflesheaters.loc	medium	near ogre_barricade; placed feldip
+loc	6863	loc_6863	quests/quest_zogreflesheaters	configs/zogreflesheaters.loc	medium	near ogre_barricade; placed feldip
+loc	6864	loc_6864	quests/quest_zogreflesheaters	configs/zogreflesheaters.loc	medium	near ogre_barricade; placed feldip
+loc	6869	loc_6869	quests/quest_zogreflesheaters	configs/zogreflesheaters.loc	medium	near ogre_drum; placed feldip
+loc	6870	loc_6870	quests/quest_zogreflesheaters	configs/zogreflesheaters.loc	medium	near ogre_drum; placed feldip
+loc	6878	loc_6878	quests/quest_zogreflesheaters	configs/zogreflesheaters.loc	medium	near sithiks; nro zogreflesheaters
+loc	6879	loc_6879	quests/quest_zogreflesheaters	configs/zogreflesheaters.loc	medium	near sithiks; nro zogreflesheaters
+loc	6884	loc_6884	quests/quest_zogreflesheaters	configs/zogreflesheaters.loc	medium	near ogre_dark_coffin
+loc	6885	loc_6885	quests/quest_zogreflesheaters	configs/zogreflesheaters.loc	medium	near ogre_dark_coffin
+loc	6886	loc_6886	quests/quest_zogreflesheaters	configs/zogreflesheaters.loc	medium	near ogre_dark_coffin
+loc	6887	loc_6887	quests/quest_zogreflesheaters	configs/zogreflesheaters.loc	medium	near ogre_dark_coffin
+loc	6895	loc_6895	quests/quest_chompybird	configs/chompybird.loc	low	nro chompybird; roast anim; feldip
+loc	6898	loc_6898	quests/quest_losttribe	configs/losttribe.loc	medium	nro losttribe; placed lost tribe cave
+loc	6899	loc_6899	quests/quest_losttribe	configs/losttribe.loc	medium	nro losttribe; placed lost tribe cave
+loc	6900	loc_6900	quests/quest_losttribe	configs/losttribe.loc	medium	nro losttribe; placed lost tribe cave
+loc	6901	loc_6901	quests/quest_losttribe	configs/losttribe.loc	medium	nro losttribe; placed lost tribe cave
+loc	6902	loc_6902	quests/quest_losttribe	configs/losttribe.loc	medium	nro losttribe; placed lost tribe cave
+loc	6906	loc_6906	quests/quest_losttribe	configs/losttribe.loc	medium	near lost_tribe_; placed misthalin cave
+loc	6908	loc_6908	quests/quest_losttribe	configs/losttribe.loc	medium	near lost_tribe_; placed misthalin cave
+loc	6913	loc_6913	quests/quest_losttribe	configs/losttribe.loc	medium	near lost_tribe_; placed misthalin cave
+loc	6918	loc_6918	quests/quest_losttribe	configs/losttribe.loc	medium	near lost_tribe_; placed misthalin cave
+loc	6925	loc_6925	quests/quest_losttribe	configs/losttribe.loc	low	near swamp_cavewall losttribe
+loc	6926	loc_6926	general	cavewall	low	cave wall in four areas
+loc	6941	loc_6941	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	near goblin_cavewall; placed misthalin_underground
+loc	6943	loc_6943	skill_mining	configs/mining.loc	medium	Rocks Mine Prospect
+loc	6944	loc_6944	skill_mining	configs/mining.loc	medium	Rocks Mine Prospect
+loc	6945	loc_6945	skill_mining	configs/mining.loc	medium	Rocks Mine Prospect
+loc	6946	loc_6946	skill_mining	configs/mining.loc	medium	Rocks Mine Prospect
+loc	6949	loc_6949	quests/quest_losttribe	configs/losttribe.loc	medium	nro losttribe; collapsing floor
+loc	6954	loc_6954	quests/quest_losttribe	configs/losttribe.loc	medium	near lost_tribe_trap
+loc	6955	loc_6955	quests/quest_losttribe	configs/losttribe.loc	medium	near lost_tribe_trap
+loc	6956	loc_6956	quests/quest_losttribe	configs/losttribe.loc	medium	near lost_tribe_trap
+loc	6957	loc_6957	quests/quest_losttribe	configs/losttribe.loc	medium	near lost_tribe_trap
+loc	6958	loc_6958	quests/quest_losttribe	configs/losttribe.loc	medium	near lost_tribe_trap

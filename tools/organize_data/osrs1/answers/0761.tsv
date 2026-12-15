@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	3810	obj_3810	skill_combat	configs/equipment.obj	high	user bolt combat
+obj	3811	obj_3811	skill_combat	configs/equipment.obj	low	no name; bolt neighbours
+obj	3812	obj_3812	skill_combat	configs/equipment.obj	low	no name; bolt neighbours
+obj	3813	obj_3813	skill_combat	configs/equipment.obj	low	no name; bolt neighbours
+obj	3814	obj_3814	skill_combat	configs/equipment.obj	low	no name; bolt neighbours
+obj	3815	obj_3815	skill_combat	configs/equipment.obj	high	user bolt combat
+obj	3816	obj_3816	skill_combat	configs/equipment.obj	high	user bolt combat
+obj	3817	obj_3817	skill_combat	configs/equipment.obj	high	user bolt combat
+obj	3818	obj_3818	skill_combat	configs/equipment.obj	high	user bolt combat
+obj	3819	obj_3819	skill_combat	configs/equipment.obj	high	user bolt combat
+obj	3820	obj_3820	skill_combat	configs/equipment.obj	high	user bolt combat
+obj	3821	obj_3821	skill_combat	configs/equipment.obj	high	user bolt combat
+obj	3822	obj_3822	skill_combat	configs/equipment.obj	high	user bolt combat
+obj	3823	obj_3823	skill_combat	configs/equipment.obj	high	user bolt combat
+obj	3824	obj_3824	skill_combat	configs/equipment.obj	high	user bolt combat
+obj	3825	obj_3825	skill_combat	configs/equipment.obj	high	user bolt combat
+obj	3826	obj_3826	skill_combat	configs/equipment.obj	high	user bolt combat
+obj	3844	obj_3844	quests/quest_horror	configs/horror.obj	low	book of balance; horror seq
+obj	3850	obj_3850	general	configs/book.obj	low	unnamed; read book seq general
+obj	3902	obj_3902	quests/quest_misc	configs/misc.obj	low	sliding button; near misc
+obj	4080	obj_4080	seasonal	configs/seasonal.obj	medium	user yoyo seqs seasonal
+obj	4099	obj_4099	skill_combat	configs/equipment.obj	medium	mystic robes; near combat
+obj	4101	obj_4101	skill_combat	configs/equipment.obj	medium	mystic robes; near combat
+obj	4103	obj_4103	skill_combat	configs/equipment.obj	medium	mystic robes; near combat
+obj	4105	obj_4105	skill_combat	configs/equipment.obj	medium	mystic robes; near combat
+obj	4107	obj_4107	skill_combat	configs/equipment.obj	medium	mystic robes; near combat
+obj	4109	obj_4109	skill_combat	configs/equipment.obj	medium	mystic robes; near combat
+obj	4111	obj_4111	skill_combat	configs/equipment.obj	medium	mystic robes; near combat
+obj	4113	obj_4113	skill_combat	configs/equipment.obj	medium	mystic robes; near combat
+obj	4115	obj_4115	skill_combat	configs/equipment.obj	medium	mystic robes; near combat
+obj	4117	obj_4117	skill_combat	configs/equipment.obj	medium	mystic robes; near combat
+obj	4172	obj_4172	skill_slayer	configs/slayer.obj	high	user slayer broad arrows
+obj	4173	obj_4173	skill_slayer	configs/slayer.obj	high	user slayer broad arrows
+obj	4174	obj_4174	skill_slayer	configs/slayer.obj	high	user slayer broad arrows
+obj	4175	obj_4175	skill_slayer	configs/slayer.obj	high	user slayer broad arrows
+obj	4279	obj_4279	quests/quest_ghostsahoy	configs/ghostsahoy.obj	high	user ecto token; near
+obj	4281	obj_4281	quests/quest_ghostsahoy	configs/ghostsahoy.obj	high	user ecto token; near
+obj	4306	obj_4306	minigames/minigame_ham_storerooms	configs/ham_storerooms.obj	low	H.A.M. gear
+obj	4308	obj_4308	minigames/minigame_ham_storerooms	configs/ham_storerooms.obj	low	H.A.M. gear
+obj	4310	obj_4310	minigames/minigame_ham_storerooms	configs/ham_storerooms.obj	low	H.A.M. gear
+obj	4313	obj_4313	minigames/minigame_ham_storerooms	configs/ham_storerooms.obj	low	H.A.M. gear
+obj	4525	obj_4525	general	configs/lantern.obj	low	lamp; near general
+obj	4527	obj_4527	general	configs/lantern.obj	low	lamp; near general
+obj	4535	obj_4535	general	configs/lantern.obj	low	lamp; near general
+obj	4544	obj_4544	general	configs/lantern.obj	low	lamp; near general
+obj	4546	obj_4546	general	configs/lantern.obj	low	lamp; near general
+obj	4591	obj_4591	quests/quest_thefeud	configs/thefeud.obj	medium	feud item; near thefeud
+obj	4600	obj_4600	quests/quest_thefeud	configs/thefeud.obj	medium	feud item; near thefeud
+obj	4705	obj_4705	minigames/game_tearsofguthix	configs/tearsofguthix.obj	low	unnamed book; user seq
+obj	4708	obj_4708	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4710	obj_4710	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4712	obj_4712	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4714	obj_4714	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4716	obj_4716	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4720	obj_4720	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4722	obj_4722	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4724	obj_4724	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4726	obj_4726	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4728	obj_4728	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4730	obj_4730	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4732	obj_4732	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4734	obj_4734	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4736	obj_4736	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4738	obj_4738	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4741	obj_4741	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4742	obj_4742	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4743	obj_4743	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4744	obj_4744	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4745	obj_4745	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4747	obj_4747	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4749	obj_4749	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4751	obj_4751	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4753	obj_4753	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4755	obj_4755	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4757	obj_4757	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4759	obj_4759	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4774	obj_4774	skill_combat	configs/equipment.obj	medium	user zogre brutal arrows combat
+obj	4775	obj_4775	skill_combat	configs/equipment.obj	medium	user zogre brutal arrows combat
+obj	4776	obj_4776	skill_combat	configs/equipment.obj	medium	user zogre brutal arrows combat
+obj	4777	obj_4777	skill_combat	configs/equipment.obj	medium	user zogre brutal arrows combat
+obj	4779	obj_4779	skill_combat	configs/equipment.obj	medium	user zogre brutal arrows combat
+obj	4780	obj_4780	skill_combat	configs/equipment.obj	medium	user zogre brutal arrows combat
+obj	4781	obj_4781	skill_combat	configs/equipment.obj	medium	user zogre brutal arrows combat
+obj	4782	obj_4782	skill_combat	configs/equipment.obj	medium	user zogre brutal arrows combat
+obj	4784	obj_4784	skill_combat	configs/equipment.obj	medium	user zogre brutal arrows combat
+obj	4785	obj_4785	skill_combat	configs/equipment.obj	medium	user zogre brutal arrows combat
+obj	4786	obj_4786	skill_combat	configs/equipment.obj	medium	user zogre brutal arrows combat
+obj	4787	obj_4787	skill_combat	configs/equipment.obj	medium	user zogre brutal arrows combat
+obj	4789	obj_4789	skill_combat	configs/equipment.obj	medium	user zogre brutal arrows combat
+obj	4790	obj_4790	skill_combat	configs/equipment.obj	medium	user zogre brutal arrows combat
+obj	4791	obj_4791	skill_combat	configs/equipment.obj	medium	user zogre brutal arrows combat
+obj	4792	obj_4792	skill_combat	configs/equipment.obj	medium	user zogre brutal arrows combat
+obj	4794	obj_4794	skill_combat	configs/equipment.obj	medium	user zogre brutal arrows combat
+obj	4795	obj_4795	skill_combat	configs/equipment.obj	medium	user zogre brutal arrows combat
+obj	4796	obj_4796	skill_combat	configs/equipment.obj	medium	user zogre brutal arrows combat
+obj	4797	obj_4797	skill_combat	configs/equipment.obj	medium	user zogre brutal arrows combat
+obj	4799	obj_4799	skill_combat	configs/equipment.obj	medium	user zogre brutal arrows combat
+obj	4800	obj_4800	skill_combat	configs/equipment.obj	medium	user zogre brutal arrows combat
+obj	4801	obj_4801	skill_combat	configs/equipment.obj	medium	user zogre brutal arrows combat
+obj	4802	obj_4802	skill_combat	configs/equipment.obj	medium	user zogre brutal arrows combat
+obj	4804	obj_4804	skill_combat	configs/equipment.obj	medium	user zogre brutal arrows combat
+obj	4805	obj_4805	skill_combat	configs/equipment.obj	medium	user zogre brutal arrows combat
+obj	4806	obj_4806	skill_combat	configs/equipment.obj	medium	user zogre brutal arrows combat
+obj	4807	obj_4807	skill_combat	configs/equipment.obj	medium	user zogre brutal arrows combat
+obj	4860	obj_4860	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4866	obj_4866	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4872	obj_4872	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4878	obj_4878	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4884	obj_4884	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4890	obj_4890	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4896	obj_4896	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4902	obj_4902	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4908	obj_4908	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4914	obj_4914	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4920	obj_4920	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4926	obj_4926	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4932	obj_4932	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4938	obj_4938	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4944	obj_4944	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4950	obj_4950	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4956	obj_4956	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4962	obj_4962	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4968	obj_4968	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4974	obj_4974	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4980	obj_4980	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4986	obj_4986	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4992	obj_4992	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	4998	obj_4998	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour; near barrows
+obj	5107	obj_5107	skill_farming	configs/farming.obj	high	user seed farming
+obj	5108	obj_5108	skill_farming	configs/farming.obj	high	user seed farming
+obj	5109	obj_5109	skill_farming	configs/farming.obj	high	user seed farming
+obj	5110	obj_5110	skill_farming	configs/farming.obj	high	user seed farming
+obj	5111	obj_5111	skill_farming	configs/farming.obj	high	user seed farming
+obj	5112	obj_5112	skill_farming	configs/farming.obj	high	user seed farming
+obj	5113	obj_5113	skill_farming	configs/farming.obj	high	user seed farming
+obj	5114	obj_5114	skill_farming	configs/farming.obj	high	user seed farming
+obj	5115	obj_5115	skill_farming	configs/farming.obj	high	user seed farming
+obj	5116	obj_5116	skill_farming	configs/farming.obj	high	user seed farming
+obj	5117	obj_5117	skill_farming	configs/farming.obj	high	user seed farming
+obj	5118	obj_5118	skill_farming	configs/farming.obj	high	user seed farming
+obj	5119	obj_5119	skill_farming	configs/farming.obj	high	user seed farming
+obj	5120	obj_5120	skill_farming	configs/farming.obj	high	user seed farming
+obj	5121	obj_5121	skill_farming	configs/farming.obj	high	user seed farming
+obj	5122	obj_5122	skill_farming	configs/farming.obj	high	user seed farming
+obj	5123	obj_5123	skill_farming	configs/farming.obj	high	user seed farming
+obj	5124	obj_5124	skill_farming	configs/farming.obj	high	user seed farming
+obj	5125	obj_5125	skill_farming	configs/farming.obj	high	user seed farming
+obj	5126	obj_5126	skill_farming	configs/farming.obj	high	user seed farming
+obj	5127	obj_5127	skill_farming	configs/farming.obj	high	user seed farming
+obj	5128	obj_5128	skill_farming	configs/farming.obj	high	user seed farming
+obj	5129	obj_5129	skill_farming	configs/farming.obj	high	user seed farming
+obj	5130	obj_5130	skill_farming	configs/farming.obj	high	user seed farming
+obj	5131	obj_5131	skill_farming	configs/farming.obj	high	user seed farming
+obj	5132	obj_5132	skill_farming	configs/farming.obj	high	user seed farming
+obj	5133	obj_5133	skill_farming	configs/farming.obj	high	user seed farming
+obj	5134	obj_5134	skill_farming	configs/farming.obj	high	user seed farming
+obj	5135	obj_5135	skill_farming	configs/farming.obj	high	user seed farming
+obj	5136	obj_5136	skill_farming	configs/farming.obj	high	user seed farming
+obj	5137	obj_5137	skill_farming	configs/farming.obj	high	user seed farming
+obj	5138	obj_5138	skill_farming	configs/farming.obj	high	user seed farming
+obj	5139	obj_5139	skill_farming	configs/farming.obj	high	user seed farming
+obj	5140	obj_5140	skill_farming	configs/farming.obj	high	user seed farming
+obj	5141	obj_5141	skill_farming	configs/farming.obj	high	user seed farming
+obj	5142	obj_5142	skill_farming	configs/farming.obj	high	user seed farming
+obj	5143	obj_5143	skill_farming	configs/farming.obj	high	user seed farming
+obj	5144	obj_5144	skill_farming	configs/farming.obj	high	user seed farming
+obj	5145	obj_5145	skill_farming	configs/farming.obj	high	user seed farming
+obj	5146	obj_5146	skill_farming	configs/farming.obj	high	user seed farming
+obj	5147	obj_5147	skill_farming	configs/farming.obj	high	user seed farming
+obj	5148	obj_5148	skill_farming	configs/farming.obj	high	user seed farming
+obj	5149	obj_5149	skill_farming	configs/farming.obj	high	user seed farming
+obj	5150	obj_5150	skill_farming	configs/farming.obj	high	user seed farming
+obj	5151	obj_5151	skill_farming	configs/farming.obj	high	user seed farming
+obj	5152	obj_5152	skill_farming	configs/farming.obj	high	user seed farming
+obj	5153	obj_5153	skill_farming	configs/farming.obj	high	user seed farming
+obj	5154	obj_5154	skill_farming	configs/farming.obj	high	user seed farming
+obj	5155	obj_5155	skill_farming	configs/farming.obj	high	user seed farming
+obj	5156	obj_5156	skill_farming	configs/farming.obj	high	user seed farming
+obj	5157	obj_5157	skill_farming	configs/farming.obj	high	user seed farming
+obj	5158	obj_5158	skill_farming	configs/farming.obj	high	user seed farming
+obj	5159	obj_5159	skill_farming	configs/farming.obj	high	user seed farming
+obj	5160	obj_5160	skill_farming	configs/farming.obj	high	user seed farming
+obj	5161	obj_5161	skill_farming	configs/farming.obj	high	user seed farming
+obj	5162	obj_5162	skill_farming	configs/farming.obj	high	user seed farming
+obj	5163	obj_5163	skill_farming	configs/farming.obj	high	user seed farming
+obj	5164	obj_5164	skill_farming	configs/farming.obj	high	user seed farming
+obj	5165	obj_5165	skill_farming	configs/farming.obj	high	user seed farming
+obj	5166	obj_5166	skill_farming	configs/farming.obj	high	user seed farming
+obj	5167	obj_5167	skill_farming	configs/farming.obj	high	user seed farming
+obj	5168	obj_5168	skill_farming	configs/farming.obj	high	user seed farming
+obj	5169	obj_5169	skill_farming	configs/farming.obj	high	user seed farming
+obj	5170	obj_5170	skill_farming	configs/farming.obj	high	user seed farming
+obj	5172	obj_5172	skill_farming	configs/farming.obj	high	user seed farming
+obj	5173	obj_5173	skill_farming	configs/farming.obj	high	user seed farming
+obj	5174	obj_5174	skill_farming	configs/farming.obj	high	user seed farming
+obj	5175	obj_5175	skill_farming	configs/farming.obj	high	user seed farming
+obj	5176	obj_5176	skill_farming	configs/farming.obj	high	user seed farming
+obj	5177	obj_5177	skill_farming	configs/farming.obj	high	user seed farming
+obj	5178	obj_5178	skill_farming	configs/farming.obj	high	user seed farming
+obj	5179	obj_5179	skill_farming	configs/farming.obj	high	user seed farming
+obj	5180	obj_5180	skill_farming	configs/farming.obj	high	user seed farming
+obj	5181	obj_5181	skill_farming	configs/farming.obj	high	user seed farming
+obj	5182	obj_5182	skill_farming	configs/farming.obj	high	user seed farming
+obj	5183	obj_5183	skill_farming	configs/farming.obj	high	user seed farming
+obj	5184	obj_5184	skill_farming	configs/farming.obj	high	user seed farming
+obj	5185	obj_5185	skill_farming	configs/farming.obj	high	user seed farming
+obj	5186	obj_5186	skill_farming	configs/farming.obj	high	user seed farming
+obj	5187	obj_5187	skill_farming	configs/farming.obj	high	user seed farming
+obj	5188	obj_5188	skill_farming	configs/farming.obj	high	user seed farming
+obj	5189	obj_5189	skill_farming	configs/farming.obj	high	user seed farming
+obj	5190	obj_5190	skill_farming	configs/farming.obj	high	user seed farming
+obj	5191	obj_5191	skill_farming	configs/farming.obj	high	user seed farming
+obj	5192	obj_5192	skill_farming	configs/farming.obj	high	user seed farming
+obj	5193	obj_5193	skill_farming	configs/farming.obj	high	user seed farming
+obj	5194	obj_5194	skill_farming	configs/farming.obj	high	user seed farming
+obj	5195	obj_5195	skill_farming	configs/farming.obj	high	user seed farming
+obj	5196	obj_5196	skill_farming	configs/farming.obj	high	user seed farming
+obj	5197	obj_5197	skill_farming	configs/farming.obj	high	user seed farming
+obj	5198	obj_5198	skill_farming	configs/farming.obj	high	user seed farming
+obj	5199	obj_5199	skill_farming	configs/farming.obj	high	user seed farming
+obj	5200	obj_5200	skill_farming	configs/farming.obj	high	user seed farming
+obj	5201	obj_5201	skill_farming	configs/farming.obj	high	user seed farming
+obj	5202	obj_5202	skill_farming	configs/farming.obj	high	user seed farming
+obj	5203	obj_5203	skill_farming	configs/farming.obj	high	user seed farming
+obj	5204	obj_5204	skill_farming	configs/farming.obj	high	user seed farming
+obj	5205	obj_5205	skill_farming	configs/farming.obj	high	user seed farming
+obj	5206	obj_5206	skill_farming	configs/farming.obj	high	user seed farming
+obj	5207	obj_5207	skill_farming	configs/farming.obj	high	user seed farming
+obj	5208	obj_5208	skill_farming	configs/farming.obj	high	user seed farming
+obj	5209	obj_5209	skill_farming	configs/farming.obj	high	user seed farming
+obj	5210	obj_5210	skill_farming	configs/farming.obj	high	user seed farming
+obj	5211	obj_5211	skill_farming	configs/farming.obj	high	user seed farming
+obj	5212	obj_5212	skill_farming	configs/farming.obj	high	user seed farming
+obj	5213	obj_5213	skill_farming	configs/farming.obj	high	user seed farming
+obj	5214	obj_5214	skill_farming	configs/farming.obj	high	user seed farming
+obj	5215	obj_5215	skill_farming	configs/farming.obj	high	user seed farming
+obj	5216	obj_5216	skill_farming	configs/farming.obj	high	user seed farming
+obj	5217	obj_5217	skill_farming	configs/farming.obj	high	user seed farming
+obj	5218	obj_5218	skill_farming	configs/farming.obj	high	user seed farming
+obj	5219	obj_5219	skill_farming	configs/farming.obj	high	user seed farming
+obj	5220	obj_5220	skill_farming	configs/farming.obj	high	user seed farming
+obj	5221	obj_5221	skill_farming	configs/farming.obj	high	user seed farming
+obj	5222	obj_5222	skill_farming	configs/farming.obj	high	user seed farming
+obj	5223	obj_5223	skill_farming	configs/farming.obj	high	user seed farming
+obj	5224	obj_5224	skill_farming	configs/farming.obj	high	user seed farming
+obj	5225	obj_5225	skill_farming	configs/farming.obj	high	user seed farming
+obj	5226	obj_5226	skill_farming	configs/farming.obj	high	user seed farming
+obj	5227	obj_5227	skill_farming	configs/farming.obj	high	user seed farming
+obj	5228	obj_5228	skill_farming	configs/farming.obj	high	user seed farming
+obj	5229	obj_5229	skill_farming	configs/farming.obj	high	user seed farming
