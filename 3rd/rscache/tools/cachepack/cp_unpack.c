@@ -980,8 +980,10 @@ organized_free(struct Organized* set)
     memset(set, 0, sizeof(*set));
 }
 
-/* The cache's spelling of a value as a file holds it: an unescaped `//` is
- * written `/\/` (cp_line_write). */
+/* The cache's spelling of a value as a file holds it (cp_line_write's
+ * line_escape): an unescaped `//` is written `/\/`, and each trailing space
+ * `\ ` (a value that ends in spaces would otherwise lose them when the file
+ * is read back; `val=5, - Mastered - ` is written `val=5, - Mastered -\ `). */
 static void
 value_as_written(
     const char* value,
@@ -989,10 +991,16 @@ value_as_written(
     size_t out_size)
 {
     size_t w = 0;
+    size_t length = strlen(value);
+    size_t trailing = 0;
 
+    while( trailing < length && value[length - 1 - trailing] == ' ' )
+        trailing++;
     for( size_t i = 0; value[i] && w + 3 < out_size; i++ )
     {
         if( value[i] == '/' && i > 0 && value[i - 1] == '/' )
+            out[w++] = '\\';
+        else if( value[i] == ' ' && i >= length - trailing )
             out[w++] = '\\';
         out[w++] = value[i];
     }
