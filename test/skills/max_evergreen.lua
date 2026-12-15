@@ -18,7 +18,9 @@ return {
         "::give bronze_axe 1",
     },
     run = function(t)
-        t.exec("goto", t.player.goto_tile, 2828, 3546, 0)
+        -- West of it on the path it closes (3127: the recorder stood at
+        -- 2827,3543 and 2830,3543 either side).
+        t.exec("goto", t.player.goto_tile, 2826, 3543, 0)
         t.ticks(3)
         t.ticklog.start()
         t.ticklog.mark("chop")

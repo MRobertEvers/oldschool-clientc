@@ -26,7 +26,10 @@ return {
         t.ticklog.mark("trap")
         t.exec("rock", t.player.click_loc, "pmoon_lizard_rock", 1, { at = { 1381, 9680 } })
         t.ticks(5)
-        t.check("rope.used", count(t, "rope") == 0, "rope " .. count(t, "rope"))
+        local _, lines = t.msg.last(3)
+        local said = {}
+        for _, l in ipairs(type(lines) == "table" and lines or {}) do said[#said + 1] = tostring(type(l) == "table" and (l.text or l[1]) or l) end
+        t.check("rope.used", count(t, "rope") == 0, "rope " .. count(t, "rope") .. "; said: " .. table.concat(said, " | "))
         t.ticklog.mark("rustle")
         t.exec("bush", t.player.click_loc, "pmoon_lizard_bush", 1, { at = { 1380, 9684 } })
         local caught = false
