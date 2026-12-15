@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+enum	1109	enum_1109	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1110	enum_1110	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1111	enum_1111	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1112	enum_1112	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1113	enum_1113	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1114	enum_1114	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1115	enum_1115	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1116	enum_1116	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1117	enum_1117	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1118	enum_1118	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1119	enum_1119	minigames/game_clanwars	configs/clanwars.enum	medium	read by clanwars_hud_info_update
+enum	1120	enum_1120	minigames/game_clanwars	configs/clanwars.enum	medium	read by clanwars_hud_info_update
+enum	1124	enum_1124	minigames/minigame_deadman	configs/deadman_tournament.enum	low	tournament supplies/fog clientscripts
+enum	1125	enum_1125	interface_logout	configs/worldswitcher.enum	medium	worldswitcher_entry_draw reads it
+enum	1129	enum_1129	interface_chrome	configs/toplevel.enum	high	toplevel_* clientscripts and components
+enum	1130	enum_1130	interface_chrome	configs/toplevel.enum	high	toplevel_* clientscripts and components
+enum	1131	enum_1131	interface_chrome	configs/toplevel.enum	high	toplevel_* clientscripts and components
+enum	1132	enum_1132	interface_chrome	configs/toplevel.enum	high	toplevel_* clientscripts and components
+enum	1133	enum_1133	interface_chrome	configs/toplevel.enum	high	toplevel_* clientscripts and components
+enum	1134	enum_1134	interface_chrome	configs/toplevel.enum	high	toplevel_* clientscripts and components
+enum	1135	enum_1135	interface_chrome	configs/toplevel.enum	high	toplevel_* clientscripts and components
+enum	1136	enum_1136	interface_chrome	configs/toplevel.enum	high	toplevel_* clientscripts and components
+enum	1137	enum_1137	interface_chrome	configs/toplevel.enum	high	toplevel_* clientscripts and components
+enum	1138	enum_1138	interface_chrome	configs/toplevel.enum	high	toplevel_* clientscripts and components
+enum	1139	enum_1139	interface_chrome	configs/toplevel.enum	high	toplevel_* clientscripts and components
+enum	1141	enum_1141	interface_chrome	configs/toplevel.enum	high	toplevel_* clientscripts and components
+enum	1160	enum_1160	interface_settings_side	configs/keybinds.enum	medium	keybind clientscripts
+enum	1161	enum_1161	interface_settings_side	configs/keybinds.enum	medium	keybind clientscripts
+enum	1162	enum_1162	interface_chrome	configs/xpdrops.enum	high	xpdrops_* clientscripts
+enum	1163	enum_1163	interface_chrome	configs/xpdrops.enum	high	xpdrops_* clientscripts
+enum	1167	enum_1167	interface_chrome	configs/xpdrops.enum	high	xpdrops_* clientscripts
+enum	1169	enum_1169	interface_chrome	configs/xpdrops.enum	high	xpdrops_* clientscripts
+enum	1171	enum_1171	interface_chrome	configs/xpdrops.enum	high	xpdrops_* clientscripts
+enum	1173	enum_1173	general	configs/inv_special.enum	low	torirs_inv_special_ok only
+enum	1174	enum_1174	general	configs/inv_special.enum	low	torirs_inv_special_ok only
+enum	1235	enum_1235	interface_farming	configs/farming_view.enum	high	farming_view clientscripts
+enum	1236	enum_1236	interface_farming	configs/farming_view.enum	high	farming_view clientscripts
+enum	1237	enum_1237	interface_farming	configs/farming_view.enum	high	farming_view clientscripts
+enum	1243	enum_1243	minigames/minigame_deadman	configs/deadman_loot.enum	high	deadmanloot clientscripts, deadman values
+enum	1244	enum_1244	minigames/minigame_deadman	configs/deadman_loot.enum	high	deadmanloot clientscripts, deadman values
+enum	1261	enum_1261	skill_farming	configs/compost_certs.enum	medium	cert compost buckets, farming items
+enum	1262	enum_1262	skill_farming	configs/compost_certs.enum	medium	cert compost buckets, farming items
+enum	1266	enum_1266	general	configs/misc.enum	low	used by structs only; no clear home
+enum	1267	enum_1267	general	configs/misc.enum	low	used by structs only; no clear home
+enum	1268	enum_1268	interface_chrome	configs/crm.enum	low	welcome/crm overlay clientscripts
+enum	1269	enum_1269	interface_chrome	configs/crm.enum	low	welcome/crm overlay clientscripts
+enum	1297	enum_1297	general	configs/fairy_rings.enum	high	fairyrings_log; fairy_rings.varp is general
+enum	1298	enum_1298	general	configs/fairy_rings.enum	high	fairyrings_log; fairy_rings.varp is general
+enum	1299	enum_1299	general	configs/fairy_rings.enum	high	fairyrings_log; fairy_rings.varp is general
+enum	1302	enum_1302	general	configs/bond.enum	low	bond_main package slots
+enum	1310	enum_1310	interface_chrome	configs/crm.enum	low	welcome/crm overlay clientscripts
+enum	1316	enum_1316	general	configs/misc.enum	low	ii_tracker element models only
+enum	1360	enum_1360	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1361	enum_1361	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1362	enum_1362	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1363	enum_1363	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1368	enum_1368	minigames/game_trail	configs/hidey_holes.enum	high	hh_ hidey hole locs, names game_trail
+enum	1373	enum_1373	general	configs/steam.enum	low	steam achievement clientscripts
+enum	1378	enum_1378	minigames/game_pvparena	configs/1v1arena.enum	medium	1v1arena hud/review components
+enum	1379	enum_1379	minigames/game_pvparena	configs/1v1arena.enum	medium	1v1arena hud/review components
+enum	1386	enum_1386	general	configs/misc.enum	low	vexpuzzle hint graphics only
+enum	1398	enum_1398	skill_combat	configs/combat.enum	medium	combat items; names skill_combat
+enum	1399	enum_1399	seasonal	configs/league.enum	low	100-name lists read by league struct 6436
+enum	1401	enum_1401	general	configs/alphabet.enum	medium	letter lists used by many menus
+enum	1402	enum_1402	general	configs/alphabet.enum	medium	letter lists used by many menus
+enum	1403	enum_1403	minigames/minigame_barbarianassault	configs/ba_rewards.enum	high	torirs_ba_reward_roles
+enum	1404	enum_1404	minigames/minigame_barbarianassault	configs/ba_rewards.enum	high	torirs_ba_reward_roles
+enum	1405	enum_1405	minigames/minigame_barbarianassault	configs/ba_rewards.enum	high	torirs_ba_reward_roles
+enum	1406	enum_1406	minigames/minigame_barbarianassault	configs/ba_rewards.enum	high	torirs_ba_reward_roles
+enum	1407	enum_1407	minigames/minigame_barbarianassault	configs/ba_rewards.enum	high	torirs_ba_reward_roles
+enum	1408	enum_1408	minigames/minigame_barbarianassault	configs/ba_rewards.enum	high	torirs_ba_reward_roles
+enum	3723	enum_3723	interface_collection	configs/collection.enum	medium	read by collection structs
+enum	1409	enum_1409	minigames/minigame_barbarianassault	configs/ba_rewards.enum	high	torirs_ba_reward_roles
+enum	1410	enum_1410	minigames/minigame_barbarianassault	configs/ba_rewards.enum	high	torirs_ba_reward_roles
+enum	1411	enum_1411	minigames/minigame_barbarianassault	configs/ba_rewards.enum	high	torirs_ba_reward_roles
+enum	1412	enum_1412	minigames/minigame_barbarianassault	configs/ba_rewards.enum	high	torirs_ba_reward_roles
+enum	1413	enum_1413	minigames/minigame_barbarianassault	configs/ba_rewards.enum	high	torirs_ba_reward_roles
+enum	1414	enum_1414	minigames/minigame_barbarianassault	configs/ba_rewards.enum	high	torirs_ba_reward_roles
+enum	1415	enum_1415	minigames/minigame_barbarianassault	configs/ba_rewards.enum	high	torirs_ba_reward_roles
+enum	1416	enum_1416	minigames/minigame_barbarianassault	configs/ba_rewards.enum	high	torirs_ba_reward_roles
+enum	1423	enum_1423	skill_construction	configs/construction.enum	high	poh/construction clientscripts and rows
+enum	1424	enum_1424	skill_construction	configs/construction.enum	high	poh/construction clientscripts and rows
+enum	1433	enum_1433	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1434	enum_1434	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1435	enum_1435	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1436	enum_1436	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1437	enum_1437	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1438	enum_1438	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	2157	enum_2157	interface_collection	configs/collection.enum	medium	read by collection structs
+enum	1439	enum_1439	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1440	enum_1440	minigames/game_trail	configs/hidey_holes.enum	high	hh_ hidey hole locs, names game_trail
+enum	1441	enum_1441	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1442	enum_1442	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1443	enum_1443	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1444	enum_1444	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1445	enum_1445	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1461	enum_1461	skill_construction	configs/construction.enum	high	poh/construction clientscripts and rows
+enum	1469	enum_1469	quests/quest_championschallenge	configs/champions_log.enum	medium	champions_log_build clientscript
+enum	1470	enum_1470	quests/quest_championschallenge	configs/champions_log.enum	medium	champions_log_build clientscript
+enum	1496	enum_1496	interface_logout	configs/worldswitcher.enum	medium	worldswitcher_entry_draw reads it
+enum	1497	enum_1497	interface_chrome	configs/stats.enum	medium	stats tab clientscripts
+enum	1498	enum_1498	skill_magic	configs/runes.enum	low	rune list; names magic, runecraft
+enum	1505	enum_1505	interface_chrome	configs/stats.enum	medium	stats tab clientscripts
+enum	1506	enum_1506	general	configs/misc.enum	low	struct reader only; no clear home
+enum	1511	enum_1511	skill_runecraft	configs/zmi_bank.enum	medium	zmi_bank_payment components
+enum	1512	enum_1512	skill_runecraft	configs/zmi_bank.enum	medium	zmi_bank_payment components
+enum	1514	enum_1514	minigames/minigame_adventurepaths	configs/adventurepaths.enum	medium	adventurepath vouchers; structs 689/690
+enum	1515	enum_1515	minigames/minigame_adventurepaths	configs/adventurepaths.enum	medium	adventurepath vouchers; structs 689/690
+enum	1516	enum_1516	minigames/minigame_adventurepaths	configs/adventurepaths.enum	medium	adventurepath vouchers; structs 689/690
+enum	1517	enum_1517	minigames/minigame_adventurepaths	configs/adventurepaths.enum	medium	adventurepath vouchers; structs 689/690
+enum	1518	enum_1518	minigames/minigame_adventurepaths	configs/adventurepaths.enum	medium	adventurepath vouchers; structs 689/690
+enum	1519	enum_1519	minigames/minigame_adventurepaths	configs/adventurepaths.enum	medium	adventurepath vouchers; structs 689/690
+enum	1520	enum_1520	minigames/minigame_adventurepaths	configs/adventurepaths.enum	medium	adventurepath vouchers; structs 689/690
+enum	1521	enum_1521	minigames/minigame_adventurepaths	configs/adventurepaths.enum	medium	adventurepath vouchers; structs 689/690
+enum	1522	enum_1522	minigames/minigame_adventurepaths	configs/adventurepaths.enum	medium	adventurepath vouchers; structs 689/690
+enum	1523	enum_1523	minigames/minigame_adventurepaths	configs/adventurepaths.enum	medium	adventurepath vouchers; structs 689/690
+enum	1525	enum_1525	minigames/game_trail	configs/hidey_holes.enum	high	hh_ hidey hole locs, names game_trail
+enum	1526	enum_1526	minigames/game_trail	configs/hidey_holes.enum	high	hh_ hidey hole locs, names game_trail
+enum	1527	enum_1527	minigames/game_trail	configs/hidey_holes.enum	high	hh_ hidey hole locs, names game_trail
+enum	1528	enum_1528	minigames/game_trail	configs/hidey_holes.enum	high	hh_ hidey hole locs, names game_trail
+enum	1529	enum_1529	minigames/game_trail	configs/hidey_holes.enum	high	hh_ hidey hole locs, names game_trail
+enum	1530	enum_1530	minigames/game_trail	configs/hidey_holes.enum	high	hh_ hidey hole locs, names game_trail
+enum	1531	enum_1531	minigames/game_trail	configs/hidey_holes.enum	high	hh_ hidey hole locs, names game_trail
+enum	1533	enum_1533	general	configs/ring_of_wealth.enum	medium	ring of wealth charges
+enum	1537	enum_1537	minigames/minigame_cox	configs/cox.enum	high	raids_ values and party list
+enum	1611	enum_1611	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1612	enum_1612	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1654	enum_1654	interface_account	configs/account.enum	medium	login/session clientscripts
+enum	1662	enum_1662	minigames/minigame_cox	configs/cox.enum	high	raids_ values and party list
+enum	1670	enum_1670	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1682	enum_1682	minigames/minigame_adventurepaths	configs/adventurepaths.enum	medium	adventurepath vouchers; structs 689/690
+enum	1697	enum_1697	interface_orbs	configs/worldmap.enum	medium	worldmap_* clientscripts
+enum	1701	enum_1701	interface_chrome	configs/crm.enum	low	welcome/crm overlay clientscripts
+enum	1702	enum_1702	skill_magic	configs/npc_contact.enum	medium	lunar npc contact names in spellbook
+enum	1704	enum_1704	interface_orbs	configs/worldmap.enum	medium	worldmap_* clientscripts
+enum	3164	enum_3164	skill_construction	configs/construction.enum	low	read by construction enum 3077; gravedigger
+enum	1705	enum_1705	interface_orbs	configs/worldmap.enum	medium	worldmap_* clientscripts
+enum	1712	enum_1712	interface_orbs	configs/worldmap.enum	medium	worldmap_* clientscripts
+enum	1713	enum_1713	interface_orbs	configs/worldmap.enum	medium	worldmap_* clientscripts
+enum	1715	enum_1715	interface_orbs	configs/worldmap.enum	medium	worldmap_* clientscripts
+enum	1727	enum_1727	minigames/game_wildyevents	configs/wildwars.enum	high	wildwars capes and champions
+enum	1733	enum_1733	skill_combat	configs/combat.enum	medium	combat items; names skill_combat
+enum	1734	enum_1734	skill_combat	configs/combat.enum	medium	combat items; names skill_combat
+enum		toa_wd_siphons_group_4	minigames/minigame_toa	configs/toa.enum	high	toa_wardens.rs2
+enum	1735	enum_1735	minigames/minigame_deadman	configs/deadman_tournament.enum	low	tournament supplies/fog clientscripts
+enum	1736	enum_1736	minigames/game_wildyevents	configs/wildwars.enum	high	wildwars capes and champions
+enum	1738	enum_1738	skill_combat	configs/combat.enum	medium	combat items; names skill_combat
+enum	1739	enum_1739	skill_combat	configs/combat.enum	medium	combat items; names skill_combat
+enum	1740	enum_1740	areas/varrock	configs/varrock_museum.enum	high	vm_ museum clientscripts; varrock vm varps
+enum	1742	enum_1742	areas/varrock	configs/varrock_museum.enum	high	vm_ museum clientscripts; varrock vm varps
+enum	1743	enum_1743	areas/varrock	configs/varrock_museum.enum	high	vm_ museum clientscripts; varrock vm varps
+enum	1744	enum_1744	areas/varrock	configs/varrock_museum.enum	high	vm_ museum clientscripts; varrock vm varps
+enum	1745	enum_1745	interface_chrome	configs/toplevel.enum	high	toplevel_* clientscripts and components
+enum	1753	enum_1753	player	configs/gravestone.enum	medium	gravestone_retrieval_unlocks
+enum	1756	enum_1756	player	configs/gravestone.enum	medium	gravestone_retrieval_unlocks
+enum	1757	enum_1757	player	configs/gravestone.enum	medium	gravestone_retrieval_unlocks
+enum	1762	enum_1762	skill_hunter	configs/herbiboar.enum	medium	herbiboar npcs, hunter names
+enum	1764	enum_1764	skill_herblore	configs/potion_store.enum	high	potion store lists herblore potions
+enum	1771	enum_1771	interface_orbs	configs/worldmap.enum	medium	worldmap_* clientscripts
+enum	1779	enum_1779	minigames/minigame_volcanic_mine	configs/volcanic_shop.enum	medium	fossil_volcanic_shop_init
+enum	1780	enum_1780	minigames/minigame_volcanic_mine	configs/volcanic_shop.enum	medium	fossil_volcanic_shop_init
+enum	1781	enum_1781	areas/area_fossil_island	configs/fossil_island.enum	high	fossil storage and map clientscripts
+enum	1782	enum_1782	areas/area_fossil_island	configs/fossil_island.enum	high	fossil storage and map clientscripts
+enum	1783	enum_1783	areas/area_fossil_island	configs/fossil_island.enum	high	fossil storage and map clientscripts
+enum	1789	enum_1789	areas/varrock	configs/varrock_museum.enum	high	vm_ museum clientscripts; varrock vm varps
+enum	1794	enum_1794	skill_herblore	configs/potion_store.enum	high	potion store lists herblore potions
+enum	1795	enum_1795	skill_herblore	configs/potion_store.enum	high	potion store lists herblore potions
+enum	1807	enum_1807	sailing	configs/sailing.enum	low	Only show on boat; structs only
+enum	1812	enum_1812	interface_skillmulti	configs/skillmulti.enum	medium	skillmulti clientscripts
+enum	1813	enum_1813	skill_crafting	configs/crafting.enum	low	string items; names crafting
+enum	1820	enum_1820	seasonal	configs/league.enum	low	100-name lists read by league struct 6436
+enum	1828	enum_1828	areas/area_fossil_island	configs/fossil_island.enum	high	fossil storage and map clientscripts
+enum	1829	enum_1829	areas/area_fossil_island	configs/fossil_island.enum	high	fossil storage and map clientscripts
+enum	1878	enum_1878	skill_herblore	configs/potion_store.enum	high	potion store lists herblore potions
+enum	1895	enum_1895	skill_construction	configs/construction.enum	high	poh/construction clientscripts and rows
+enum	1904	enum_1904	minigames/minigame_deadman	configs/deadman_tournament.enum	low	tournament supplies/fog clientscripts
+enum	1906	enum_1906	minigames/minigame_deadman	configs/deadman_tournament.enum	low	tournament supplies/fog clientscripts
+enum	1907	enum_1907	interface_bank	configs/bank.enum	high	bank_fillermode_handle_event
+enum	1911	enum_1911	interface_chrome	configs/crm.enum	low	welcome/crm overlay clientscripts
+enum	1912	enum_1912	interface_friends	configs/friends.enum	high	friends sort clientscripts
+enum	1913	enum_1913	skill_woodcutting	configs/axes.enum	medium	torirs_wc_axe_find
+enum	1921	enum_1921	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum	1922	enum_1922	general	configs/misc.enum	low	pattern_cards clientscripts only
+enum		fishing_movement_0_55_49_memberfish_enum	skill_fishing	configs/fishing_movement.enum	high	npc fishing spot movement
+enum	1923	enum_1923	skill_herblore	configs/potion_store.enum	high	potion store lists herblore potions
+enum	1924	enum_1924	skill_herblore	configs/potion_store.enum	high	potion store lists herblore potions
+enum	1937	enum_1937	minigames/minigame_tob	configs/tob_partylist.enum	high	tob_partylist clientscripts
+enum	1960	enum_1960	interface_chrome	configs/toplevel.enum	high	toplevel_* clientscripts and components
+enum	1961	enum_1961	interface_chrome	configs/toplevel.enum	high	toplevel_* clientscripts and components
+enum	1968	enum_1968	interface_questjournal	configs/questjournal.enum	high	questjournal components
+enum	1970	enum_1970	minigames/minigame_colosseum	configs/colosseum.enum	medium	struct of colosseum
+enum	1978	enum_1978	interface_chrome	configs/crm.enum	low	welcome/crm overlay clientscripts
+enum	1980	enum_1980	general	configs/item_sets.enum	medium	set_ enum read by enums 1033/1034
+enum		farming_mushroom_diseased	skill_farming	configs/farming_disease.enum	high	farming_disease.rs2
+enum	1981	enum_1981	skill_magic	configs/spellbook.enum	high	magic_spellbook/autocast clientscripts
+enum	1982	enum_1982	skill_magic	configs/spellbook.enum	high	magic_spellbook/autocast clientscripts
+enum	1983	enum_1983	skill_magic	configs/spellbook.enum	high	magic_spellbook/autocast clientscripts
+enum	1984	enum_1984	skill_magic	configs/spellbook.enum	high	magic_spellbook/autocast clientscripts
+enum	1985	enum_1985	skill_magic	configs/spellbook.enum	high	magic_spellbook/autocast clientscripts
+enum	1986	enum_1986	skill_magic	configs/spellbook.enum	high	magic_spellbook/autocast clientscripts
+enum	1987	enum_1987	quests/quest_contact	configs/quest_items.enum	high	quest item list; names its quest
+enum	1988	enum_1988	quests/quest_death	configs/quest_items.enum	high	quest item list; names its quest
+enum	1989	enum_1989	quests/quest_deserttreasure	configs/quest_items.enum	high	quest item list; names its quest
+enum	1990	enum_1990	quests/quest_deviousminds	configs/quest_items.enum	high	quest item list; names its quest
+enum	1991	enum_1991	quests/quest_itexam	configs/quest_items.enum	high	quest item list; names its quest
+enum	1992	enum_1992	quests/quest_dreammentor	configs/quest_items.enum	high	quest item list; names its quest
+enum	1993	enum_1993	quests/quest_druid	configs/quest_items.enum	high	quest item list; names its quest
+enum	1994	enum_1994	quests/quest_mcannon	configs/quest_items.enum	high	quest item list; names its quest
+enum	1995	enum_1995	quests/quest_eadgar	configs/quest_items.enum	high	quest item list; names its quest
+enum	1996	enum_1996	quests/quest_eaglepeak	configs/quest_items.enum	high	quest item list; names its quest
+enum	1997	enum_1997	quests/quest_elemental_workshop	configs/quest_items.enum	high	quest item list; names its quest
+enum	1998	enum_1998	quests/quest_elementalworkshopii	configs/quest_items.enum	high	quest item list; names its quest
+enum	1999	enum_1999	quests/quest_enakhraslament	configs/quest_items.enum	high	quest item list; names its quest
+enum	2000	enum_2000	quests/quest_enlightenedjourney	configs/quest_items.enum	high	quest item list; names its quest
+enum	2001	enum_2001	quests/quest_theeyesofglouphrie	configs/quest_items.enum	high	quest item list; names its quest
+enum	2002	enum_2002	quests/quest_fairytale1	configs/quest_items.enum	high	quest item list; names its quest
+enum	2003	enum_2003	quests/quest_fairytale2	configs/quest_items.enum	high	quest item list; names its quest
+enum	2004	enum_2004	quests/quest_crest	configs/quest_items.enum	high	quest item list; names its quest
+enum	2005	enum_2005	quests/quest_fenkenstrain	configs/quest_items.enum	high	quest item list; names its quest
+enum	2006	enum_2006	quests/quest_cabinfever	configs/quest_items.enum	high	quest item list; names its quest
+enum	2007	enum_2007	quests/quest_arena	configs/quest_items.enum	high	quest item list; names its quest
+enum	2008	enum_2008	quests/quest_fishingcompo	configs/quest_items.enum	high	quest item list; names its quest
+enum	2009	enum_2009	quests/quest_forgettabletale	configs/quest_items.enum	high	quest item list; names its quest
+enum	2010	enum_2010	quests/quest_thefremennikisles	configs/quest_items.enum	high	quest item list; names its quest
+enum	2011	enum_2011	quests/quest_gardenoftranquility	configs/quest_items.enum	high	quest item list; names its quest
+enum	2012	enum_2012	quests/quest_giantdwarf	configs/quest_items.enum	high	quest item list; names its quest
+enum	2013	enum_2013	quests/quest_golem	configs/quest_items.enum	high	quest item list; names its quest
+enum	2014	enum_2014	quests/quest_grandtree	configs/quest_items.enum	high	quest item list; names its quest
+enum	2015	enum_2015	quests/quest_grimtales	configs/quest_items.enum	high	quest item list; names its quest
+enum	2016	enum_2016	quests/quest_handinthesand	configs/quest_items.enum	high	quest item list; names its quest
+enum	2017	enum_2017	quests/quest_hauntedmine	configs/quest_items.enum	high	quest item list; names its quest
+enum	2018	enum_2018	quests/quest_hazeelcult	configs/quest_items.enum	high	quest item list; names its quest
+enum	2019	enum_2019	quests/quest_hero	configs/quest_items.enum	high	quest item list; names its quest
+enum	2020	enum_2020	quests/quest_grail	configs/quest_items.enum	high	quest item list; names its quest
+enum	2021	enum_2021	quests/quest_horror	configs/quest_items.enum	high	quest item list; names its quest
+enum	2022	enum_2022	quests/quest_icthlarin	configs/quest_items.enum	high	quest item list; names its quest
+enum	2023	enum_2023	quests/quest_ikov	configs/quest_items.enum	high	quest item list; names its quest
+enum	2024	enum_2024	quests/quest_kingsransom	configs/quest_items.enum	high	quest item list; names its quest
+enum	2025	enum_2025	quests/quest_legends	configs/quest_items.enum	high	quest item list; names its quest
+enum	2026	enum_2026	quests/quest_losttribe	configs/quest_items.enum	high	quest item list; names its quest
+enum	2027	enum_2027	quests/quest_lunardiplomacy	configs/quest_items.enum	low	quest item list; names its quest
+enum	2028	enum_2028	quests/quest_makinghistory	configs/quest_items.enum	high	quest item list; names its quest
+enum	2029	enum_2029	quests/quest_misc	configs/quest_items.enum	high	quest item list; names its quest
+enum	2030	enum_2030	quests/quest_mm	configs/quest_items.enum	high	quest item list; names its quest
+enum	2031	enum_2031	quests/quest_monkeymadnessii	configs/quest_items.enum	high	quest item list; names its quest
+enum	2032	enum_2032	quests/quest_mountaindaughter	configs/quest_items.enum	high	quest item list; names its quest
+enum	2033	enum_2033	quests/quest_mourningsendparti	configs/quest_items.enum	low	quest item list; names its quest
+enum	2034	enum_2034	quests/quest_murder	configs/quest_items.enum	high	quest item list; names its quest
+enum	2035	enum_2035	quests/quest_myarmsbigadventure	configs/quest_items.enum	low	quest item list; names its quest
+enum	2036	enum_2036	quests/quest_inaidofthemyreque	configs/quest_items.enum	high	quest item list; names its quest
+enum	2037	enum_2037	quests/quest_darknessofhallowvale	configs/quest_items.enum	high	quest item list; names its quest
+enum	2038	enum_2038	quests/quest_druidspirit	configs/quest_items.enum	high	quest item list; names its quest
+enum	2039	enum_2039	quests/quest_itgronigen	configs/quest_items.enum	high	quest item list; names its quest
+enum	2040	enum_2040	quests/quest_onesmallfavour	configs/quest_items.enum	high	quest item list; names its quest
+enum	2041	enum_2041	quests/quest_coldwar	configs/quest_items.enum	high	quest item list; names its quest
+enum	2042	enum_2042	quests/quest_elena	configs/quest_items.enum	high	quest item list; names its quest

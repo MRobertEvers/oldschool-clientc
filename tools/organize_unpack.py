@@ -100,6 +100,60 @@ for _k in OBJ_LINK:
 CS1_VAR = {5: ("varp", 1), 13: ("varp", 1), 14: ("varbit", 1), 4: ("inv", 1), 10: ("inv", 1)}
 
 
+def _smart(data, i):
+    if data[i] < 128:
+        return data[i], i + 1
+    return ((data[i] << 8) | data[i + 1]) - 32768, i + 2
+
+
+def binary_locs(data):
+    """The loc ids of a cache loc map file (smart id deltas, smart position
+    deltas, an attribute byte each)."""
+    out, i, lid = [], 0, -1
+    try:
+        while i < len(data):
+            d, i = _smart(data, i)
+            if d == 0:
+                break
+            lid += d
+            while True:
+                pd, i = _smart(data, i)
+                if pd == 0:
+                    break
+                i += 1
+                out.append(lid)
+    except IndexError:
+        pass
+    return out
+
+
+def binary_floors(data):
+    """(kind, id) of every tile's overlay ('o') and underlay ('u') in a cache
+    terrain file (4 x 64 x 64 tiles of byte opcodes: 0 ends a tile, 1 a height
+    byte ends it, 2-49 an overlay byte, 50-81 settings, 82+ underlay = op - 81;
+    the floors are stored as id + 1)."""
+    out, i = [], 0
+    try:
+        for _ in range(4 * 64 * 64):
+            while True:
+                op = data[i]
+                i += 1
+                if op == 0:
+                    break
+                if op == 1:
+                    i += 1
+                    break
+                if op <= 49:
+                    if data[i]:
+                        out.append(("o", data[i] - 1))
+                    i += 1
+                elif op > 81:
+                    out.append(("u", op - 82))
+    except IndexError:
+        pass
+    return out
+
+
 def read_list(path):
     out = []
     with open(path, encoding="utf-8") as f:
@@ -452,6 +506,22 @@ class Graph:
                                 i = int(tok[1:]) - 1
                                 if i in ubyid:
                                     self.place[("underlay", ubyid[i])][sq] += 1
+        # A revision whose maps are the cache's binary files (osrs1:
+        # maps/<rev>/l<x>_<z>.map locs, m<x>_<z>.map terrain).
+        for path in glob.glob(os.path.join(tr.content, "maps", tr.rev, "[lm]*_*.map")):
+            m = re.search(r"([lm])(\d+)_(\d+)\.map$", path)
+            sq = (int(m.group(2)), int(m.group(3)))
+            with open(path, "rb") as f:
+                data = f.read()
+            if m.group(1) == "l":
+                for lid in binary_locs(data):
+                    if lid in lbyid:
+                        self.place[("loc", lbyid[lid])][sq] += 1
+            else:
+                for kind, fid in binary_floors(data):
+                    byid = obyid if kind == "o" else ubyid
+                    if fid in byid:
+                        self.place[("overlay" if kind == "o" else "underlay", byid[fid])][sq] += 1
         mebyid = tr.byid.get("mapelement", {})
         for path in glob.glob(os.path.join(tr.content, "worldmap", "areas", tr.rev, "*.wmc")):
             with open(path, encoding="utf-8", errors="replace") as f:
@@ -713,6 +783,11 @@ class Planner:
                     c = +c
                 if len(c) == 1 and sum(c.values()) >= 2:
                     out["rig_one_folder"] = next(iter(c))
+        if getattr(self, "display", None) is not None and t in ("npc", "loc", "obj"):
+            k = orec.lc_key(t, tree.keys(t, n))
+            c = collections.Counter(f for on, f in self.display.get((t, k), ()) if on != n) if k else None
+            if c and len(c) == 1:
+                out["other_rev_display"] = next(iter(c))
         pl = g.place.get((t, n))
         if pl and t != "loc":
             # A loc's placement is a hint for the classifier, never a rule.
@@ -729,7 +804,7 @@ class Planner:
 PREFIX_MIN = 10
 PREFIX_PURITY = 0.95
 RULE_ORDER = ["cert_of", "placeholder_of", "bought_of", "users_one_folder", "lostcity_name",
-              "users_one_folder_chain", "spotanim_of_seq", "rig_one_folder", "varbit_of_varp",
+              "users_one_folder_chain", "other_rev_display", "spotanim_of_seq", "rig_one_folder", "varbit_of_varp",
               "dbrow_table_rows", "name_prefix", "names_one_folder", "placed_one_area", "spawn_folder"]
 ALWAYS = {"cert_of", "placeholder_of", "bought_of", "varbit_of_varp"}   # certain by construction
 
@@ -987,6 +1062,23 @@ def build(args):
     # for absent fields that `cachepack organize --missed=effective` kept in
     # the dump (their block says what the dump says).
     target = sorted(k for k in tree.dumped if not tree.homes.get(k))
+    tree.virtual = set()
+    namesake = {}
+    if args.namesake:
+        # Another revision's resolved table: a record of the same type and
+        # REAL name takes that home's folder and file under this revision's
+        # tree. (A `<type>_<id>` name is no name: ids are not stable across
+        # revisions; osrs1's npc 6 is a Woman, osrs243's an aberrant spectre.)
+        other = load_resolved(args.namesake)
+        oroot = "server/scripts/%s/" % args.namesake_rev
+        for k in target:
+            v = other.get(k)
+            if v and not nameless(*k) and v[1].startswith(oroot):
+                namesake[k] = tree.root + v[1][len(oroot):]
+        for k, path in namesake.items():
+            tree.homes[k].add(path)
+            tree.virtual.add(k)
+        target = [k for k in target if k not in namesake]
     in_res = sum(1 for k in target if k in res and res[k][1] == UNPACK)
     kept = collections.Counter("%s %s" % (k[0], res[k][2]) for k in target if k in res and res[k][1] != UNPACK)
     g = Graph(tree)
@@ -1011,6 +1103,20 @@ def build(args):
     fmap = read_fmap(args.folder_map)
     squares = read_squares(args.squares)
     plan = Planner(tree, g, lc, fmap, squares)
+    plan.display = None
+    if args.namesake:
+        # The other revision's records by what they show (display name, size or
+        # wear slot, ops: LostCity's matching key): a record with no name of
+        # its own matches the other revision's records that show the same.
+        print("organize_unpack: the other revision's records ...", flush=True)
+        ot = Tree(args.content, args.namesake_rev)
+        plan.display = collections.defaultdict(list)
+        for (t, n), hs in ot.homes.items():
+            if t in ("npc", "loc", "obj"):
+                k = orec.lc_key(t, ot.keys(t, n))
+                f = ot.home_folder(t, n)
+                if k and f:
+                    plan.display[(t, k)].append((n, f))
     os.makedirs(args.out, exist_ok=True)
     report = []
     report.append("TARGET: %d records the organized tree leaves in _unpack: %d resolved there (%s), and %s"
@@ -1144,6 +1250,20 @@ def build(args):
                 # no name and no user, but its values name homed records: a
                 # classifier can use that, so it is batched too
                 descs.append(descs_by[(t, n)])
+    for (t, n), path in sorted(namesake.items()):
+        folder = server_folder(path, tree.rev)
+        rows.append((t, tree.ids.get(t, {}).get(n, "-"), n, "%s_namesake" % args.namesake_rev, folder,
+                     path[len(tree.root) + len(folder) + 1:]))
+        filed[t]["%s_namesake" % args.namesake_rev] += 1
+    # A cert/placeholder form the mapping sent to `stay` and a fallback homed in
+    # a file of its own: it follows its item (the resolver applies this only
+    # where nothing else gives it a home).
+    for (t, n), (i, h, src) in sorted(res.items()):
+        if src.startswith("fallback") and (t, n) in tree.blocks:
+            ft = follow_target(tree, t, n)
+            if ft and ft[2] in ("cert_of", "placeholder_of", "bought_of"):
+                rows.append((t, i, n, ft[2], "=%s:%s" % (ft[0], ft[1]), "="))
+                filed[t]["fallback_form_follows"] += 1
     with open(os.path.join(args.out, "rules_unpack.tsv"), "w", encoding="utf-8", newline="\n") as f:
         f.write("type\tid\tname\trule\thome_folder\thome_file\n")
         for r in rows:
@@ -1152,6 +1272,15 @@ def build(args):
         f.write("type\tid\tname\trule\thome_folder\thome_file\n")
         for r in props:
             f.write("\t".join(str(x) for x in r) + "\n")
+    # The owner (2026-12-15): "For empty or unused, put them in an empty.X or
+    # unused.X". `=unused` resolves through the mapping's unused_home.tsv.
+    with open(os.path.join(args.out, "rules_unused.tsv"), "w", encoding="utf-8", newline="\n") as f:
+        f.write("type\tid\tname\trule\thome_folder\thome_file\n")
+        for t, n, why in remainder:
+            if why == "nothing":
+                rule = "unused_no_evidence" if tree.keys(t, n) else "empty_no_evidence"
+                f.write("%s\t%s\t%s\t%s\t=unused\t=\n" % (t, tree.ids.get(t, {}).get(n, "-"), n, rule))
+                filed[t][rule] += 1
     with open(os.path.join(args.out, "remainder.tsv"), "w", encoding="utf-8", newline="\n") as f:
         f.write("type\tid\tname\twhy\tblock\n")
         for t, n, why in remainder:
@@ -1215,7 +1344,10 @@ def write_batches(args, tree, g, plan, squares, res, descs):
     types = {d["t"] for d in descs}
     pool = []
     for (t, n), hs in sorted(tree.homes.items()):
-        if t in types and len({server_folder(h, tree.rev) for h in hs}) == 1 and tree.home_folder(t, n):
+        # (a record with no cache id is a server-only record: its empty id
+        # would mark it as held out)
+        if t in types and len({server_folder(h, tree.rev) for h in hs}) == 1 and tree.home_folder(t, n) \
+                and tree.ids.get(t, {}).get(n) is not None:
             pool.append((t, n))
     pool = pool[::5]
     pool.sort(key=lambda tn: (zlib.crc32(("%s:%s" % tn).encode()) % 100000, tn))
@@ -1281,6 +1413,9 @@ def main(argv):
     p.add_argument("--batches")
     p.add_argument("--first-batch", type=int, default=500)
     p.add_argument("--key")
+    p.add_argument("--namesake", help="another revision's resolved.tsv: a record of the same type and name "
+                                      "takes that home under this revision")
+    p.add_argument("--namesake-rev", default="osrs243")
     args = ap.parse_args(argv)
     return build(args)
 

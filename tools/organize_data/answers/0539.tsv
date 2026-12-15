@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	213	bowcornerl	general	configs/bowcornerl.loc	low	near general
+loc	214	bowcornerr	general	configs/bowcornerr.loc	low	near general
+loc	215	bowmiddle	general	configs/bowmiddle.loc	low	near general
+loc	216	bowshortl	general	configs/bowshortl.loc	low	near general
+loc	217	bowshortr	general	configs/bowshortr.loc	low	near general
+loc	40924	br_timber_scafold	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br battle royale; neighbours
+loc	40930	br_timber_scafoldtop	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br battle royale; neighbours
+loc	45378	brazier_tomb01_left01	minigames/minigame_toa	configs/toa.loc	medium	tomb braziers; neighbours toa
+loc	45379	brazier_tomb01_right01	minigames/minigame_toa	configs/toa.loc	medium	tomb braziers; neighbours toa
+loc	45244	brazier_tomb02_broken01	minigames/minigame_toa	configs/toa.loc	medium	tomb braziers; neighbours toa
+loc	45245	brazier_tomb02_default01	minigames/minigame_toa	configs/toa.loc	medium	tomb braziers; neighbours toa
+loc	45246	brazier_tomb03_default01	minigames/minigame_toa	configs/toa.loc	medium	tomb braziers; neighbours toa
+loc	45247	brazier_tomb03_ornate01	minigames/minigame_toa	configs/toa.loc	medium	tomb braziers; neighbours toa
+loc	45248	brazier_tomb03_ornate02	minigames/minigame_toa	configs/toa.loc	medium	tomb braziers; neighbours toa
+loc	16026	brew_blue_conveyor_1	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	brew stem; names brewing
+loc	15979	brew_landscape_desert_1	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	brew stem; names brewing
+loc	16025	brew_red_conveyor_1	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	brew stem; names brewing
+loc	1952	bricks_1	general	configs/bricks.loc	low	near ids only
+loc	1953	bricks_2	general	configs/bricks.loc	low	near ids only
+loc	9547	brickwall_bars	general	configs/brickwall.loc	low	near general
+loc	13090	brickwall_nosharelight	general	configs/brickwall.loc	low	near general
+loc	1903	brickwallskew	general	configs/brickwallskew.loc	low	near general
+loc	1707	bridge_corner	general	configs/bridge.loc	low	near general; bridge parts
+loc	1705	bridge_floorplain	general	configs/bridge.loc	low	near general; bridge parts
+loc	1038	bridge_sign	general	configs/bridge.loc	low	near general; bridge parts
+loc	60917	bridgekit_vampyrium_planks04_mirror	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; neighbours
+loc	15643	bridgelum_short_grass_3	general	configs/bridgelum.loc	low	near general; bridge parts
+loc	15644	bridgelum_short_grass_4	general	configs/bridgelum.loc	low	near general; bridge parts
+loc	1717	bridgesupport5	general	configs/bridgesupport.loc	low	near general; bridge parts
+loc	1715	bridgesupport2_r	general	configs/bridgesupport.loc	low	near general; bridge parts
+loc	1712	bridgesupportlong_posh	general	configs/bridgesupportlong.loc	low	near general; bridge parts
+loc	1713	bridgesupportlong_posh2	general	configs/bridgesupportlong.loc	low	near general; bridge parts
+loc	1709	bridgesupportshort	general	configs/bridgesupportshort.loc	low	near general; bridge parts
+loc	13012	brimhaven_poh_roof_1	skill_construction	configs/construction.loc	medium	POH roof/wall style
+loc	13014	brimhaven_poh_roof_2	skill_construction	configs/construction.loc	medium	POH roof/wall style
+loc	13013	brimhaven_poh_roof_1_mirror	skill_construction	configs/construction.loc	medium	POH roof/wall style
+loc	34336	brimstone_pillar1	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; neighbours
+loc	34339	brimstone_rockywall	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; neighbours
+loc	34340	brimstone_rockywindow	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; neighbours
+loc	34378	brimstone_sulphur_cliff_e	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; neighbours
+loc	34381	brimstone_sulphur_cliff_r	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; neighbours
+loc	34382	brimstone_sulphur_cliff_t	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; neighbours
+loc	34383	brimstone_sulphur_cliff_u	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; neighbours
+loc	34367	brimstone_sulphur_soil_corner	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; neighbours
+loc	34366	brimstone_sulphur_soil_dense	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; neighbours
+loc	34365	brimstone_sulphur_soil_light	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; neighbours
+loc	1004	broken_railing_left	general	configs/broken.loc	low	near general
+loc	1005	broken_railing_right	general	configs/broken.loc	low	near general
+loc	1006	broken_railing_hole	general	configs/broken.loc	low	near general
+loc	1842	brokenelfwindow	general	configs/brokenelfwindow.loc	low	near general
+loc	1866	brokenpillar	general	configs/brokenpillar.loc	low	near general
+loc	1718	brown_bridgesupport2	general	configs/brown.loc	low	near general; bridge parts
+loc	1720	brown_bridgesupport5	general	configs/brown.loc	low	near general; bridge parts
+loc	25298	brut_cave_lvl2b	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	neighbours ancient_cavern
+loc	25313	brut_cave_var1_lvl2_m	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	neighbours ancient_cavern
+loc	25307	brut_cavehangvar1_noback	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	neighbours ancient_cavern
+loc	25358	brut_cavewall_top_lightdark_lvl2	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	neighbours ancient_cavern
+loc	25366	brut_step_stone1_high	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	neighbours ancient_cavern
+loc	25365	brut_step_stone1_low	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	neighbours ancient_cavern
+loc	4375	building_steps	general	configs/building.loc	low	near ids only
+loc	23111	building_steps_offset	general	configs/building.loc	low	near ids only
+loc	47146	callisto_trap_loc	bosses/boss_wilderness_singles	configs/wilderness_singles.loc	medium	callisto wilderness boss
+loc	56152	canifis_poh_wall_inner	skill_construction	configs/construction.loc	medium	POH roof/wall style
+loc	57661	castlearrowslit_diag	general	configs/castlearrowslit.loc	medium	castle kit; near general
+loc	1914	castlebattlements_wiztorch	general	configs/castlebattlements.loc	medium	castle kit; near general
+loc	1918	castleedge_brickbattlements2_l	general	configs/castleedge.loc	medium	castle kit; near general
+loc	1919	castleedge_brickbattlements2_r	general	configs/castleedge.loc	medium	castle kit; near general
+loc	1916	castleedge_brickbattlements_l	general	configs/castleedge.loc	medium	castle kit; near general
+loc	1917	castleedge_brickbattlements_r	general	configs/castleedge.loc	medium	castle kit; near general
+loc	1915	castleedgewall	general	configs/castleedgewall.loc	medium	castle kit; near general
+loc	1921	castlewall_with_battlements_b	general	configs/castlewall.loc	medium	castle kit; near general
+loc	1922	castlewall_with_battlements_b2	general	configs/castlewall.loc	medium	castle kit; near general
+loc	28903	cata_hole1_corner_multi	minigames/minigame_catacombs	configs/catacombs.loc	high	cata stem; names catacombs
+loc	16068	100_ilm_sliding_vine_diag	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	stem 100_ RfD cast
+loc	28902	cata_hole1_side_multi	minigames/minigame_catacombs	configs/catacombs.loc	high	cata stem; names catacombs
+loc	1456	cave_climbingrocks	general	configs/cave.loc	low	near general
+loc	51875	cave_rock01_entrance01_wolfden01	areas/area_varlamore	configs/varlamore.loc	medium	Wolf Den; neighbours
+loc	54187	cavekit_araxxor_cavetop02	bosses/boss_araxxor	configs/araxxor.loc	high	stem araxxor; neighbours
+loc	54192	cavekit_araxxor_cavetop02_walltop01	bosses/boss_araxxor	configs/araxxor.loc	high	stem araxxor; neighbours
+loc	54193	cavekit_araxxor_cavetop02_walltop02	bosses/boss_araxxor	configs/araxxor.loc	high	stem araxxor; neighbours
+loc	54194	cavekit_araxxor_cavetop02_walltop03	bosses/boss_araxxor	configs/araxxor.loc	high	stem araxxor; neighbours
+loc	54195	cavekit_araxxor_cavetop02_walltop04	bosses/boss_araxxor	configs/araxxor.loc	high	stem araxxor; neighbours
+loc	54197	cavekit_araxxor_cavetop03_walltop01	bosses/boss_araxxor	configs/araxxor.loc	high	stem araxxor; neighbours
+loc	54188	cavekit_araxxor_cavetop_walltop01	bosses/boss_araxxor	configs/araxxor.loc	high	stem araxxor; neighbours
+loc	41592	cavekit_falloff_imcando02	areas/area_camdozaal	configs/camdozaal.loc	high	imcando; neighbours
+loc	54609	cavekit_ice01_corner02	general	configs/cavekit.loc	low	kit; near general
+loc	54610	cavekit_ice01_corner01	general	configs/cavekit.loc	low	kit; near general
+loc	54615	cavekit_ice01_corner03	general	configs/cavekit.loc	low	kit; near general
+loc	54605	cavekit_ice01_edge01	general	configs/cavekit.loc	low	kit; near general
+loc	54607	cavekit_ice01_edge03	general	configs/cavekit.loc	low	kit; near general
+loc	54608	cavekit_ice01_edge04	general	configs/cavekit.loc	low	kit; near general
+loc	54613	cavekit_ice01_edge02	general	configs/cavekit.loc	low	kit; near general
+loc	54614	cavekit_ice01_filler01	general	configs/cavekit.loc	low	kit; near general
+loc	54606	cavekit_ice01_half01	general	configs/cavekit.loc	low	kit; near general
+loc	54611	cavekit_ice01_join01	general	configs/cavekit.loc	low	kit; near general
+loc	54612	cavekit_ice01_join02	general	configs/cavekit.loc	low	kit; near general
+loc	42252	cavekit_rock01_default02	general	configs/cavekit.loc	low	kit; near general
+loc	42253	cavekit_rock01_default03	general	configs/cavekit.loc	low	kit; near general
+loc	42254	cavekit_rock01_default04	general	configs/cavekit.loc	low	kit; near general
+loc	58022	cavekit_rock01_default02b	general	configs/cavekit.loc	low	kit; near general
+loc	60082	cavekit_rock01_default05_stalagmites_falloff	areas/area_unquiet_ocean_underground	configs/unquiet_ocean_underground.loc	medium	neighbours unquiet ocean
+loc	60086	cavekit_rock01_default05_stalagmites_falloff_tall	areas/area_unquiet_ocean_underground	configs/unquiet_ocean_underground.loc	medium	neighbours unquiet ocean
+loc	60085	cavekit_rock01_default05_stalagmites_twin_tall	areas/area_unquiet_ocean_underground	configs/unquiet_ocean_underground.loc	medium	neighbours unquiet ocean
+loc	57264	cavekit_rock02_scratches01	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	neighbours varlamore underground
+loc	57265	cavekit_rock02_scratches02	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	neighbours varlamore underground
+loc	54209	cavekit_web03_floor03	bosses/boss_araxxor	configs/araxxor.loc	high	stem araxxor; neighbours
+loc	54210	cavekit_web03_floor04	bosses/boss_araxxor	configs/araxxor.loc	high	stem araxxor; neighbours
+loc	54211	cavekit_web03_floor07	bosses/boss_araxxor	configs/araxxor.loc	high	stem araxxor; neighbours
+loc	54182	cavekit_web03_strand03	bosses/boss_araxxor	configs/araxxor.loc	high	stem araxxor; neighbours
+loc	54185	cavekit_web03_strand03_blood01	bosses/boss_araxxor	configs/araxxor.loc	high	stem araxxor; neighbours
+loc	54169	cavekit_web04_blood01a	bosses/boss_araxxor	configs/araxxor.loc	high	stem araxxor; neighbours
+loc	54171	cavekit_web05_blood01	bosses/boss_araxxor	configs/araxxor.loc	high	stem araxxor; neighbours
+loc	1806	cavern1	general	configs/cavern.loc	low	near ids only
+loc	1807	cavern2	general	configs/cavern.loc	low	near ids only
+loc	12581	cavetempledoor_statue_right	quests/quest_upass	configs/upass.loc	medium	family upass
+loc	4916	cavewall_face1_end_grey_left	quests/quest_hauntedmine	configs/hauntedmine.loc	medium	neighbours hauntedmine
+loc	4917	cavewall_face1_end_grey_right	quests/quest_hauntedmine	configs/hauntedmine.loc	medium	neighbours hauntedmine
+loc	1418	cavewall_face1withcrack	general	configs/cavewall.loc	medium	cave wall kit; near general
+loc	4934	cavewall_face_forsupport	quests/quest_hauntedmine	configs/hauntedmine.loc	medium	neighbours hauntedmine
+loc	1427	cavewall_faceforrope	general	configs/cavewall.loc	medium	cave wall kit; near general
+loc	1421	cavewall_facewithledge1	general	configs/cavewall.loc	medium	cave wall kit; near general
+loc	42488	cavewall_join_grey	general	configs/cavewall.loc	medium	cave wall kit; near general
+loc	42489	cavewall_join_grey_m	general	configs/cavewall.loc	medium	cave wall kit; near general
+loc	1433	cavewall_small_corner	general	configs/cavewall.loc	medium	cave wall kit; near general
+loc	6391	cavewall_top5_vdarkbrown	general	configs/cavewall.loc	medium	cave wall kit; near general
+loc	6392	cavewall_top_highervdarkbrown	general	configs/cavewall.loc	medium	cave wall kit; near general
+loc	1443	cavewall_top_higherwhite	general	configs/cavewall.loc	medium	cave wall kit; near general
+loc	22948	dorgesh_1walls_tunnel_top_corner	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh; placed dorgeshkaan
+loc	1485	cavewall_top_lower	general	configs/cavewall.loc	medium	cave wall kit; near general
+loc	1486	cavewall_top_lower_dark	general	configs/cavewall.loc	medium	cave wall kit; near general
+loc	1487	cavewall_top_lower_light	general	configs/cavewall.loc	medium	cave wall kit; near general
+loc	3385	cavewall_top_mudtogrey_endl	general	configs/cavewall.loc	medium	cave wall kit; near general
+loc	1420	cavewall_waterface1_lev2	general	configs/cavewall.loc	medium	cave wall kit; near general
+loc	16344	ccosmic2_floor_sofpurple11	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	54672	chest_zema01_closed	areas/area_cam_torum	configs/cam_torum.loc	low	near cam_torum
+loc	34941	chestclosed_noop	general	configs/chestclosed.loc	low	chest; near general
+loc	34942	chestclosedgold_noop	general	configs/chestclosedgold.loc	low	chest; near general
+loc	2996	chestlockedgold	general	configs/chestlockedgold.loc	low	chest; near ids only
+loc	60012	chinchompa_island_cauldron	sailing	configs/sailing.loc	medium	sailing island; neighbours
+loc	60013	chinchompa_island_cushion	sailing	configs/sailing.loc	medium	sailing island; neighbours
+loc	57198	civitas_palace_wall_diagram	areas/area_varlamore	configs/varlamore.loc	high	civitas; neighbours varlamore
+loc	56162	civitas_poh_roof01	skill_construction	configs/construction.loc	medium	POH roof/wall style
+loc	50759	civitas_vine01_hanging01	areas/area_varlamore	configs/varlamore.loc	medium	family civitas varlamore
+loc	26701	clanwars_hill_firstteam_domination	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars; names
+loc	26699	clanwars_hill_firstteam_majority	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars; names
+loc	26702	clanwars_hill_secondteam_domination	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars; names
+loc	26700	clanwars_hill_secondteam_majority	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars; names
+loc	44157	cliff_sand01_0	areas/area_desert	configs/desert.loc	medium	neighbours desert
+loc	44158	cliff_sand01_1	areas/area_desert	configs/desert.loc	medium	neighbours desert
+loc	44159	cliff_sand02_1	areas/area_desert	configs/desert.loc	medium	neighbours desert
+loc	44160	cliff_sand01_2	areas/area_desert	configs/desert.loc	medium	neighbours desert
+loc	44161	cliff_sand02_2	areas/area_desert	configs/desert.loc	medium	neighbours desert
+loc	44162	cliff_sand01_3	areas/area_desert	configs/desert.loc	medium	neighbours desert
+loc	20095	tobanchestopen	quests/quest_itwatchtower	configs/itwatchtower.loc	high	used by itwatchtower script
+loc	44163	cliff_sand01_4	areas/area_desert	configs/desert.loc	medium	neighbours desert
+loc	44164	cliff_sand01_6	areas/area_desert	configs/desert.loc	medium	neighbours desert
+loc	44167	cliff_sand01_e	areas/area_desert	configs/desert.loc	medium	neighbours desert
+loc	44171	cliff_sand01_flat01	areas/area_desert	configs/desert.loc	medium	neighbours desert
+loc	44172	cliff_sand01_flat02	areas/area_desert	configs/desert.loc	medium	neighbours desert
+loc	44173	cliff_sand01_flat03	areas/area_desert	configs/desert.loc	medium	neighbours desert
+loc	44165	cliff_sand01_q	areas/area_desert	configs/desert.loc	medium	neighbours desert
+loc	44168	cliff_sand01_r	areas/area_desert	configs/desert.loc	medium	neighbours desert
+loc	44169	cliff_sand01_t	areas/area_desert	configs/desert.loc	medium	neighbours desert
+loc	40305	daddyshome_carpet_side	quests/quest_daddyshome	configs/daddyshome.loc	high	stem daddyshome
+loc	44166	cliff_sand01_w	areas/area_desert	configs/desert.loc	medium	neighbours desert
+loc	44170	cliff_sand01_x	areas/area_desert	configs/desert.loc	medium	neighbours desert
+loc	10794	climbing_rocks	general	configs/climbing.loc	low	near general
+loc	9548	coals_bucket	general	configs/coals.loc	low	near ids only
+loc	9549	coals_bucket_large	general	configs/coals.loc	low	near ids only
+loc	30227	cof_cavewall_no_soil	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	high	stem cof; neighbours
+loc	30228	cof_cavewall_outsidecorner_no_soil	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	high	stem cof; neighbours
+loc	30229	cof_cavewallinsidecorner_no_soil	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	high	stem cof; neighbours
+loc	30262	cof_hole_edge_l	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	high	stem cof; neighbours
+loc	30261	cof_hole_edge_r	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	high	stem cof; neighbours
+loc	30246	cof_over_falloff_10	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	high	stem cof; neighbours
+loc	30248	cof_over_falloff_12	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	high	stem cof; neighbours
+loc	30230	cof_wall_01	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	high	stem cof; neighbours
+loc	30232	cof_wall_top_upper	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	high	stem cof; neighbours
+loc	30233	cof_wall_upper_01	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	high	stem cof; neighbours
+loc	1892	collapsed_floor2_r	general	configs/collapsed.loc	low	near ids only
+loc	6927	collapsing_roof_location	areas/area_misthalin_underground	configs/misthalin_underground.loc	low	near misthalin underground
+loc	52967	colossi_javelin	minigames/minigame_colosseum	configs/colosseum.loc	medium	colossi Colosseum
+loc	52966	colossi_shockwave	minigames/minigame_colosseum	configs/colosseum.loc	medium	colossi Colosseum
+loc	52964	colossi_weapons	minigames/minigame_colosseum	configs/colosseum.loc	medium	colossi Colosseum
+loc	2770	cooking_store_icon	general	configs/cooking.loc	medium	placed in several areas
+loc	36870	sote_light_2_f_5_east_size4	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote
+loc	42459	akd_temple_door	quests/quest_kingdomdivided	configs/kingdomdivided.loc	high	stem akd
+loc	1877	cornersupportpole	general	configs/cornersupportpole.loc	low	near general
+loc	16363	cosmic2_floating_crystals_small	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16323	cosmic2_floor_pink1	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16324	cosmic2_floor_pink2	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16325	cosmic2_floor_pink3	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16326	cosmic2_floor_pink4	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16327	cosmic2_floor_pink5	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16328	cosmic2_floor_pink6	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16329	cosmic2_floor_pink7	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16330	cosmic2_floor_pink8	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16331	cosmic2_floor_pink9	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16332	cosmic2_floor_pink10	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16333	cosmic2_floor_pink11	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16334	cosmic2_floor_sofpurple1	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16335	cosmic2_floor_sofpurple2	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16336	cosmic2_floor_sofpurple3	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16337	cosmic2_floor_sofpurple4	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16338	cosmic2_floor_sofpurple5	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16339	cosmic2_floor_sofpurple6	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16340	cosmic2_floor_sofpurple7	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16341	cosmic2_floor_sofpurple8	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16342	cosmic2_floor_sofpurple9	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16343	cosmic2_floor_sofpurple10	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16345	cosmic2_floor_softgreen1	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16346	cosmic2_floor_softgreen2	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16347	cosmic2_floor_softgreen3	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16348	cosmic2_floor_softgreen4	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16349	cosmic2_floor_softgreen5	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16350	cosmic2_floor_softgreen6	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16351	cosmic2_floor_softgreen7	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16352	cosmic2_floor_softgreen8	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16353	cosmic2_floor_softgreen9	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16354	cosmic2_floor_softgreen10	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16355	cosmic2_floor_softgreen11	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16368	cosmic_dragon_cage	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16369	cosmic_dragon_cage_slope	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16370	cosmic_dragon_cage_slope2	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16371	cosmic_dragon_cage_top	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16372	cosmic_fairy_bench_viles_broken_lft	quests/quest_fairytale2	configs/fairytale2.loc	low	fairy cosmic; near fairytale2
+loc	16373	cosmic_fairy_bench_viles_broken_rht	quests/quest_fairytale2	configs/fairytale2.loc	low	fairy cosmic; near fairytale2
+loc	16378	cosmic_fairy_cert_large_broken_a	quests/quest_fairytale2	configs/fairytale2.loc	low	fairy cosmic; near fairytale2
+loc	16379	cosmic_fairy_cert_large_broken_b	quests/quest_fairytale2	configs/fairytale2.loc	low	fairy cosmic; near fairytale2
+loc	16376	cosmic_fairy_shelf_broken	quests/quest_fairytale2	configs/fairytale2.loc	low	fairy cosmic; near fairytale2
+loc	16377	cosmic_fairy_shelf_var_broken	quests/quest_fairytale2	configs/fairytale2.loc	low	fairy cosmic; near fairytale2
+loc	16374	cosmic_fairy_shelves_broken	quests/quest_fairytale2	configs/fairytale2.loc	low	fairy cosmic; near fairytale2
+loc	16317	cosmic_wall_face1_shorter	skill_runecraft	configs/runecraft.loc	low	cosmic plane wall
+loc	16320	cosmic_wall_top5	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16321	cosmic_wall_top_higher	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	16322	cosmic_wall_top_lower	skill_runecraft	configs/runecraft.loc	medium	cosmic plane; neighbours runecraft
+loc	60772	cowboss_demonic_potato	quests/quest_idesofmilk	configs/idesofmilk.loc	high	cowboss idesofmilk neighbours
+loc	60770	cowboss_demonic_potato_multi	quests/quest_idesofmilk	configs/idesofmilk.loc	high	cowboss idesofmilk neighbours
+loc	60771	cowboss_demonic_potato_noop	quests/quest_idesofmilk	configs/idesofmilk.loc	high	cowboss idesofmilk neighbours
+loc	60766	cowboss_scoreboard_multi	quests/quest_idesofmilk	configs/idesofmilk.loc	high	cowboss idesofmilk neighbours
+loc	60769	cowboss_sign_warning	quests/quest_idesofmilk	configs/idesofmilk.loc	high	cowboss idesofmilk neighbours
+loc	2756	crafting_store_icon	general	configs/crafting.loc	medium	placed in several areas
+loc	11936	crater_small	general	configs/crater.loc	low	near general
+loc	61536	crest_darkmeyer01_default01	areas/area_darkmeyer	configs/darkmeyer.loc	high	stem darkmeyer
+loc	51874	crevice_rock01_entrance01_ruby_ravine	areas/area_varlamore	configs/varlamore.loc	medium	Ruby Ravine; neighbours
+loc	1657	crumblywall_with_roof_diag	general	configs/crumblywall.loc	low	near general
+loc	2630	cryptstairsdown_inactive	quests/quest_hero	configs/hero.loc	low	neighbours hero
+loc	8853	crystal_wall_back	general	configs/crystal.loc	low	near general
+loc	8855	crystal_wall_back2	general	configs/crystal.loc	low	near general
+loc	8856	crystal_wall_back2l	general	configs/crystal.loc	low	near general
+loc	8854	crystal_wall_backl	general	configs/crystal.loc	low	near general
+loc	8846	crystal_wall_base	general	configs/crystal.loc	low	near general
+loc	8848	crystal_wall_base2	general	configs/crystal.loc	low	near general
+loc	8850	crystal_wall_base3	general	configs/crystal.loc	low	near general
+loc	8849	crystal_wall_base2_diag	general	configs/crystal.loc	low	near general
+loc	8851	crystal_wall_base3_diag	general	configs/crystal.loc	low	near general

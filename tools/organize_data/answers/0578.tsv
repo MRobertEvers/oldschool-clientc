@@ -1,0 +1,256 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	11494	npc_araxyte02_idle	bosses/boss_araxxor	configs/araxxor.seq	high	araxxor stem and near
+seq	11495	npc_araxyte02_walk	bosses/boss_araxxor	configs/araxxor.seq	high	araxxor stem and near
+seq	11496	npc_araxyte02_walk_fast	bosses/boss_araxxor	configs/araxxor.seq	high	araxxor stem and near
+seq	11499	npc_araxyte_acidic_02_attack	bosses/boss_araxxor	configs/araxxor.seq	high	araxxor stem and near
+seq	11504	npc_araxyte_explode	bosses/boss_araxxor	configs/araxxor.seq	high	araxxor stem and near
+seq	11501	npc_araxyte_mirror_back_02_attack	bosses/boss_araxxor	configs/araxxor.seq	high	araxxor stem and near
+seq	9097	npc_boar_combat_melee	minigames/minigame_ent_totems	configs/ent_totems.seq	low	animal; near ent_totems/general
+seq	9099	npc_boar_combat_spawn	minigames/minigame_ent_totems	configs/ent_totems.seq	low	animal; near ent_totems/general
+seq	10297	npc_buff01_despawn01	bosses/boss_dt2	configs/dt2.seq	medium	near boss_dt2
+seq	10296	npc_buff01_spawn01	bosses/boss_dt2	configs/dt2.seq	medium	near boss_dt2
+seq	10014	npc_callisto_attack_magic01	bosses/boss_wilderness_singles	configs/bosses.seq	medium	wilderness boss; bosses.npc home
+seq	10013	npc_callisto_attack_ranged01	bosses/boss_wilderness_singles	configs/bosses.seq	medium	wilderness boss; bosses.npc home
+seq	10015	npc_callisto_enraged01	bosses/boss_wilderness_singles	configs/bosses.seq	medium	wilderness boss; bosses.npc home
+seq	10016	npc_callisto_spawn01	bosses/boss_wilderness_singles	configs/bosses.seq	medium	wilderness boss; bosses.npc home
+seq	10962	npc_capybara_walk01	areas/area_varlamore	configs/varlamore.seq	low	animal; near varlamore
+seq	13188	npc_clam01_open	sailing	configs/sailing.seq	medium	near sailing seqs
+seq	6952	godwars_armadyl_ready	areas/area_godwars	configs/godwars.seq	high	godwars npc users; near godwars
+seq	13183	npc_clam01_close	sailing	configs/sailing.seq	medium	near sailing seqs
+seq	13186	npc_clam01_closed_despawn	sailing	configs/sailing.seq	medium	near sailing seqs
+seq	13184	npc_clam01_closed_idle	sailing	configs/sailing.seq	medium	near sailing seqs
+seq	13185	npc_clam01_closed_spawn	sailing	configs/sailing.seq	medium	near sailing seqs
+seq	13181	npc_clam01_despawn01	sailing	configs/sailing.seq	medium	near sailing seqs
+seq	13182	npc_clam01_despawn02	sailing	configs/sailing.seq	medium	near sailing seqs
+seq	13187	npc_clam01_open_despawn	sailing	configs/sailing.seq	medium	near sailing seqs
+seq	13180	npc_clam01_spawn01	sailing	configs/sailing.seq	medium	near sailing seqs
+seq	12364	npc_custodian_stalker02_ready02	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.seq	medium	stalker family; near custodia/varlamore
+seq	12367	npc_custodian_stalker02_run01	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.seq	medium	stalker family; near custodia/varlamore
+seq	12366	npc_custodian_stalker02_stomp01	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.seq	medium	stalker family; near custodia/varlamore
+seq	12370	npc_custodian_stalker03_ready01	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.seq	medium	stalker family; near custodia/varlamore
+seq	12374	npc_custodian_stalker03_stomp01	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.seq	medium	stalker family; near custodia/varlamore
+seq	12381	npc_custodian_stalker04_howl01	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.seq	medium	stalker family; near custodia/varlamore
+seq	12382	npc_custodian_stalker04_stomp01	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.seq	medium	stalker family; near custodia/varlamore
+seq	12378	npc_custodian_stalker04_walk02	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.seq	medium	stalker family; near custodia/varlamore
+seq	12379	npc_custodian_stalker04_walk03	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.seq	medium	stalker family; near custodia/varlamore
+seq	12389	npc_custodian_stalker05_howl01	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.seq	medium	stalker family; near custodia/varlamore
+seq	12384	npc_custodian_stalker05_ready01	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.seq	medium	stalker family; near custodia/varlamore
+seq	12385	npc_custodian_stalker05_ready02	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.seq	medium	stalker family; near custodia/varlamore
+seq	12390	npc_custodian_stalker05_stomp01	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.seq	medium	stalker family; near custodia/varlamore
+seq	12458	npc_demonic_grub_spawn	minigames/minigame_dom	configs/dom.seq	medium	near dom
+seq	11004	npc_djinn_01_combo	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	djinn family; near perilousmoons
+seq	2973	npc_djinn_01_combo_merge	quests/quest_perilousmoons	configs/perilousmoons.seq	low	djinn_01 family; near mixed
+seq	11000	npc_djinn_01_magic	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	djinn family; near perilousmoons
+seq	10987	npc_djinn_01_melee	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	djinn family; near perilousmoons
+seq	11001	npc_djinn_01_spawn	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	djinn family; near perilousmoons
+seq	11002	npc_djinn_01_teleport_idle_appear	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	djinn family; near perilousmoons
+seq	11003	npc_djinn_01_teleport_idle_disappear	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	djinn family; near perilousmoons
+seq	11023	npc_djinn_02_combo	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	djinn family; near perilousmoons
+seq	11017	npc_djinn_02_magic	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	djinn family; near perilousmoons
+seq	11022	npc_djinn_02_melee	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	djinn family; near perilousmoons
+seq	11019	npc_djinn_02_spawn	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	djinn family; near perilousmoons
+seq	11020	npc_djinn_02_teleport_idle_appear	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	djinn family; near perilousmoons
+seq	11021	npc_djinn_02_teleport_idle_disappear	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	djinn family; near perilousmoons
+seq	11010	npc_djinn_03_beam_magic	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	djinn family; near perilousmoons
+seq	11014	npc_djinn_03_combo	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	djinn family; near perilousmoons
+seq	11006	npc_djinn_03_idle	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	djinn family; near perilousmoons
+seq	11007	npc_djinn_03_magic	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	djinn family; near perilousmoons
+seq	11013	npc_djinn_03_melee	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	djinn family; near perilousmoons
+seq	11009	npc_djinn_03_spawn	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	djinn family; near perilousmoons
+seq	11011	npc_djinn_03_teleport_idle_appear	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	djinn family; near perilousmoons
+seq	10988	npc_djinn_04_melee	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	djinn family; near perilousmoons
+seq	10998	npc_djinn_05_fadeout	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	djinn family; near perilousmoons
+seq	10997	npc_djinn_05_magic_02	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	djinn family; near perilousmoons
+seq	10996	npc_djinn_05_spawn	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	djinn family; near perilousmoons
+seq	12292	npc_djinn_earth01_attack02	areas/area_varlamore	configs/varlamore.seq	medium	family and near varlamore
+seq	12294	npc_djinn_earth01_break01	areas/area_varlamore	configs/varlamore.seq	medium	family and near varlamore
+seq	12293	npc_djinn_earth01_reinforce01	areas/area_varlamore	configs/varlamore.seq	medium	family and near varlamore
+seq	10555	forestry_fox_trap_idle	forestry	configs/forestry.seq	high	forestry npc user; near forestry
+seq	10176	npc_duke_sucellus01_attack_melee_01	quests/quest_deserttreasureii	configs/deserttreasureii.seq	high	near desert treasure ii
+seq	10182	npc_duke_sucellus01_death_reset_01	quests/quest_deserttreasureii	configs/deserttreasureii.seq	high	near desert treasure ii
+seq	10178	npc_duke_sucellus01_magic_attack_faster01	quests/quest_deserttreasureii	configs/deserttreasureii.seq	high	near desert treasure ii
+seq	10180	npc_duke_sucellus01_sight_attack_01	quests/quest_deserttreasureii	configs/deserttreasureii.seq	high	near desert treasure ii
+seq	10179	npc_duke_sucellus01_wake_up_01	quests/quest_deserttreasureii	configs/deserttreasureii.seq	high	near desert treasure ii
+seq	11698	npc_dwarf_summon_orb	bosses/boss_hueycoatl	configs/hueycoatl.seq	medium	near hueycoatl
+seq	11699	npc_dwarf_summon_orb_end	bosses/boss_hueycoatl	configs/hueycoatl.seq	medium	near hueycoatl
+seq	14059	npc_efaritay_hallow_attack_magic_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises; hallow quest alt
+seq	14060	npc_efaritay_hallow_attack_magic_01_loud	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises; hallow quest alt
+seq	14066	npc_efaritay_hallow_attack_maintain_spell_end_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises; hallow quest alt
+seq	14065	npc_efaritay_hallow_attack_maintain_spell_start_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises; hallow quest alt
+seq	14058	npc_efaritay_hallow_attack_melee_01_loud	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises; hallow quest alt
+seq	14062	npc_efaritay_hallow_attack_summon_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises; hallow quest alt
+seq	14063	npc_efaritay_hallow_attack_summon_01_loud	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises; hallow quest alt
+seq	14056	npc_efaritay_hallow_land_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises; hallow quest alt
+seq	14070	npc_efaritay_hallow_summon_portal_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises; hallow quest alt
+seq	14055	npc_efaritay_hallow_take_off_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises; hallow quest alt
+seq	14072	npc_efaritay_hallow_trapped_drained_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises; hallow quest alt
+seq	14069	npc_efaritay_hallow_trapped_transition_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises; hallow quest alt
+seq	12507	npc_ent_attack_02	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	ent stem; near ent_totems
+seq	12505	npc_ent_defend_02	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	ent stem; near ent_totems
+seq	10532	npc_ent_stump_despawn01	forestry	configs/forestry.seq	medium	ent trunk; near forestry
+seq	10529	npc_ent_stump_idle01	forestry	configs/forestry.seq	medium	ent trunk; near forestry
+seq	10530	npc_ent_stump_spawn	forestry	configs/forestry.seq	medium	ent trunk; near forestry
+seq	12510	npc_ent_worship_01	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	ent stem; near ent_totems
+seq	14280	stymphike_death	skill_hunter	configs/skill_hunter.seq	high	hunter npc and script user
+seq	12511	npc_ent_worship_02	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	ent stem; near ent_totems
+seq	11720	npc_huey_tail_appear_01	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	huey stem; near hueycoatl
+seq	11723	npc_huey_tail_break_01	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	huey stem; near hueycoatl
+seq	11721	npc_huey_tail_disappear_01	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	huey stem; near hueycoatl
+seq	12498	npc_jaguar_combat_melee	areas/area_varlamore	configs/varlamore.seq	low	animal; near varlamore
+seq	14773	npc_jelly_jump_3	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	family npc_jelly_jump; near archive
+seq	13225	npc_kraken01_magic01	sailing	configs/sailing.seq	medium	family sailing; near sailing
+seq	13217	npc_kraken01_melee01	sailing	configs/sailing.seq	medium	family sailing; near sailing
+seq	13215	npc_kraken01_walk01	sailing	configs/sailing.seq	medium	family sailing; near sailing
+seq	14114	npc_leechfin_swim01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	low	near bloodmoonrises; spotanim
+seq	14275	npc_letvek_approach	skill_hunter	configs/skill_hunter.seq	medium	near hunter
+seq	14276	npc_letvek_backoff	skill_hunter	configs/skill_hunter.seq	medium	near hunter
+seq	10287	npc_leviathan_01_360_end	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10286	npc_leviathan_01_360_loop	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10285	npc_leviathan_01_360_start	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10290	npc_leviathan_01_explosion_start	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10283	npc_leviathan_01_melee_01	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10284	npc_leviathan_01_melee_02	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10280	npc_leviathan_01_projectile_end_01	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10279	npc_leviathan_01_projectile_loop_01	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10281	npc_leviathan_01_projectile_single_01	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10278	npc_leviathan_01_projectile_start_01	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10291	npc_leviathan_01_spawn	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10289	npc_leviathan_01_spit_loop	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10288	npc_leviathan_01_spit_start	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10282	npc_leviathan_01_stun_01	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10294	npc_leviathan_01_stun_idle	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10301	npc_leviathan_tail01_melee01	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10302	npc_leviathan_tail01_meleevariant01	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10303	npc_leviathan_tail01_meleevariant02	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10304	npc_leviathan_tail01_stun01	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10305	npc_leviathan_tail01_stunvariant01	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10306	npc_leviathan_tail01_stunvariant02	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	9092	npc_lynx_combat_melee	minigames/minigame_ent_totems	configs/ent_totems.seq	low	animal; near ent_totems/general
+seq	9094	npc_lynx_combat_spawn	minigames/minigame_ent_totems	configs/ent_totems.seq	low	animal; near ent_totems/general
+seq	14443	npc_mad_angel_attack_bomb_throw	areas/area_guthixian_archive	configs/guthixian_archive.seq	low	near archive and grotesque
+seq	14448	npc_mad_angel_attack_death	areas/area_guthixian_archive	configs/guthixian_archive.seq	low	near archive and grotesque
+seq	4589	npc_mad_angel_attack_melee	npc	configs/mad_angel.seq	medium	mad_angel npc users; near
+seq	4590	npc_mad_angel_attack_smite	npc	configs/mad_angel.seq	medium	mad_angel npc users; near
+seq	8543	npc_mad_angel_attack_smite_enraged	npc	configs/mad_angel.seq	low	mad_angel; near mixed
+seq	14429	npc_mad_angel_attack_sweep_right_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	low	near archive and grotesque
+seq	14430	npc_mad_angel_attack_sweep_right_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	low	near archive and grotesque
+seq	14433	npc_mad_angel_attack_sweep_left_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	low	near archive and grotesque
+seq	14434	npc_mad_angel_attack_sweep_left_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	low	near archive and grotesque
+seq	1245	rabbit_attack	quests/quest_viking	configs/viking.seq	high	viking_bunny users; near viking
+seq	14435	npc_mad_angel_attack_sweep_left_right	areas/area_guthixian_archive	configs/guthixian_archive.seq	low	near archive and grotesque
+seq	14440	npc_mad_angel_attack_sweep_left_enraged_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	low	near archive and grotesque
+seq	14441	npc_mad_angel_attack_sweep_left_enraged_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	low	near archive and grotesque
+seq	14436	npc_mad_angel_attack_sweep_left_reset	areas/area_guthixian_archive	configs/guthixian_archive.seq	low	near archive and grotesque
+seq	14442	npc_mad_angel_attack_sweep_left_right_enraged	areas/area_guthixian_archive	configs/guthixian_archive.seq	low	near archive and grotesque
+seq	14431	npc_mad_angel_attack_sweep_right_left	areas/area_guthixian_archive	configs/guthixian_archive.seq	low	near archive and grotesque
+seq	14437	npc_mad_angel_attack_sweep_right_enraged_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	low	near archive and grotesque
+seq	14438	npc_mad_angel_attack_sweep_right_enraged_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	low	near archive and grotesque
+seq	14439	npc_mad_angel_attack_sweep_right_left_enraged	areas/area_guthixian_archive	configs/guthixian_archive.seq	low	near archive and grotesque
+seq	14432	npc_mad_angel_attack_sweep_right_reset	areas/area_guthixian_archive	configs/guthixian_archive.seq	low	near archive and grotesque
+seq	4588	npc_mad_angel_idle	npc	configs/mad_angel.seq	medium	mad_angel npc users; near
+seq	3321	npc_mad_angel_spawn	npc	configs/mad_angel.seq	low	mad_angel; near mixed
+seq	13938	npc_maggot_king_death_03	quests/quest_sinsofthefather	configs/sinsofthefather.seq	low	family; near construction/bloodmoonrises
+seq	13930	npc_maggot_king_walk_backward_melee_01	quests/quest_sinsofthefather	configs/sinsofthefather.seq	low	family; near construction/bloodmoonrises
+seq	13928	npc_maggot_king_walk_forward_melee_01	quests/quest_sinsofthefather	configs/sinsofthefather.seq	low	family; near construction/bloodmoonrises
+seq	13151	npc_mining	sailing	configs/sailing.seq	low	near sailing ids
+seq	11747	npc_minotaur_boss_attack_melee_louder	quests/quest_forgettabletale	configs/forgettabletale.seq	low	near forgettabletale ids
+seq	11748	npc_minotaur_boss_death_louder	quests/quest_forgettabletale	configs/forgettabletale.seq	low	near forgettabletale ids
+seq	11746	npc_minotaur_boss_walk_fast	quests/quest_forgettabletale	configs/forgettabletale.seq	low	near forgettabletale ids
+seq	12518	npc_nature_spirit_bison_despawn	minigames/minigame_ent_totems	configs/ent_totems.seq	low	spirit animals; near varlamore/ent_totems
+seq	12517	npc_nature_spirit_bison_spawn	minigames/minigame_ent_totems	configs/ent_totems.seq	low	spirit animals; near varlamore/ent_totems
+seq	12223	npc_nature_spirit_eagle_despawn	minigames/minigame_ent_totems	configs/ent_totems.seq	low	spirit animals; near varlamore/ent_totems
+seq	12222	npc_nature_spirit_eagle_spawn	minigames/minigame_ent_totems	configs/ent_totems.seq	low	spirit animals; near varlamore/ent_totems
+seq	12494	npc_nature_spirit_jaguar_despawn	minigames/minigame_ent_totems	configs/ent_totems.seq	low	spirit animals; near varlamore/ent_totems
+seq	12493	npc_nature_spirit_jaguar_spawn	minigames/minigame_ent_totems	configs/ent_totems.seq	low	spirit animals; near varlamore/ent_totems
+seq	12520	npc_nature_spirit_scorpion_despawn	minigames/minigame_ent_totems	configs/ent_totems.seq	low	spirit animals; near varlamore/ent_totems
+seq	12519	npc_nature_spirit_scorpion_spawn	minigames/minigame_ent_totems	configs/ent_totems.seq	low	spirit animals; near varlamore/ent_totems
+seq	12208	npc_nature_spirit_snake_despawn	minigames/minigame_ent_totems	configs/ent_totems.seq	low	spirit animals; near varlamore/ent_totems
+seq	12207	npc_nature_spirit_snake_spawn	minigames/minigame_ent_totems	configs/ent_totems.seq	low	spirit animals; near varlamore/ent_totems
+seq	12516	npc_nature_spirit_wolf_despawn	minigames/minigame_ent_totems	configs/ent_totems.seq	low	spirit animals; near varlamore/ent_totems
+seq	12515	npc_nature_spirit_wolf_spawn	minigames/minigame_ent_totems	configs/ent_totems.seq	low	spirit animals; near varlamore/ent_totems
+seq	12496	npc_ocelot_combat_melee	areas/area_varlamore	configs/varlamore.seq	low	animal; near varlamore
+seq	11597	npc_porcupine_combat_melee	areas/area_varlamore	configs/varlamore.seq	low	animal; near varlamore
+seq	11599	npc_porcupine_combat_spawn	areas/area_varlamore	configs/varlamore.seq	low	animal; near varlamore
+seq	10953	npc_quetzal_flying_attack_pet_01	skill_hunter	configs/skill_hunter.seq	medium	quetzal transport; near hunter
+seq	14397	npc_quetzal_headbob	skill_hunter	configs/skill_hunter.seq	low	quetzal family; near bloodmoonrises
+seq	10946	npc_quetzal_idle_02	skill_hunter	configs/skill_hunter.seq	medium	quetzal transport; near hunter
+seq	10949	npc_quetzal_land_01	skill_hunter	configs/skill_hunter.seq	medium	quetzal transport; near hunter
+seq	10950	npc_quetzal_takeoff_01	skill_hunter	configs/skill_hunter.seq	medium	quetzal transport; near hunter
+seq	15271	npc_raeun_attack	quests/quest_graveyard	configs/graveyard.seq	medium	near graveyard
+seq	15272	npc_raeun_attack_merge	quests/quest_graveyard	configs/graveyard.seq	medium	near graveyard
+seq	15280	npc_raeun_death	quests/quest_graveyard	configs/graveyard.seq	medium	near graveyard
+seq	15292	npc_raeun_defend	quests/quest_graveyard	configs/graveyard.seq	medium	near graveyard
+seq	15283	npc_raeun_despawn	quests/quest_graveyard	configs/graveyard.seq	medium	near graveyard
+seq	15278	npc_raeun_spawn	quests/quest_graveyard	configs/graveyard.seq	medium	near graveyard
+seq	15274	npc_raeun_special_attack_magic	quests/quest_graveyard	configs/graveyard.seq	medium	near graveyard
+seq	15273	npc_raeun_special_attack_melee	quests/quest_graveyard	configs/graveyard.seq	medium	near graveyard
+seq	15277	npc_raeun_special_attack_soul_chain	quests/quest_graveyard	configs/graveyard.seq	medium	near graveyard
+seq	15293	npc_raeun_teleport	quests/quest_graveyard	configs/graveyard.seq	medium	near graveyard
+seq	10696	npc_rat_boss_attack_magic_01	general	configs/rat_boss.seq	medium	near general both sides
+seq	10693	npc_rat_boss_attack_melee_02	general	configs/rat_boss.seq	medium	near general both sides
+seq	10694	npc_rat_boss_attack_ranged_01	general	configs/rat_boss.seq	medium	near general both sides
+seq	10698	npc_rat_boss_attack_stomp_01	general	configs/rat_boss.seq	medium	near general both sides
+seq	10700	npc_rat_boss_attack_summon_01	general	configs/rat_boss.seq	medium	near general both sides
+seq	10701	npc_rat_boss_attack_summon_02	general	configs/rat_boss.seq	medium	near general both sides
+seq	10704	npc_rat_boss_enrage_01	general	configs/rat_boss.seq	medium	near general both sides
+seq	10706	npc_rat_boss_enrage_02	general	configs/rat_boss.seq	medium	near general both sides
+seq	10697	npc_rat_boss_feeding_attack_magic_01	general	configs/rat_boss.seq	medium	near general both sides
+seq	10695	npc_rat_boss_feeding_attack_ranged_01	general	configs/rat_boss.seq	medium	near general both sides
+seq	10699	npc_rat_boss_feeding_attack_stomp_01	general	configs/rat_boss.seq	medium	near general both sides
+seq	10702	npc_rat_boss_feeding_attack_summon_01	general	configs/rat_boss.seq	medium	near general both sides
+seq	10703	npc_rat_boss_feeding_attack_summon_02	general	configs/rat_boss.seq	medium	near general both sides
+seq	10688	npc_rat_boss_feeding_idle_01	general	configs/rat_boss.seq	medium	near general both sides
+seq	10689	npc_rat_boss_feeding_idle_02	general	configs/rat_boss.seq	medium	near general both sides
+seq	10686	npc_rat_boss_spawn_01	general	configs/rat_boss.seq	medium	near general both sides
+seq	15291	npc_rauen_chain_test	quests/quest_graveyard	configs/graveyard.seq	low	test seq; near graveyard
+seq	15294	npc_rauen_robe_test	quests/quest_graveyard	configs/graveyard.seq	low	test seq; near graveyard
+seq	9279	npc_revenant_superior_attack_heal	minigames/minigame_revcaves	configs/revcaves.seq	medium	near revcaves
+seq	9277	npc_revenant_superior_attack_melee	minigames/minigame_revcaves	configs/revcaves.seq	medium	near revcaves
+seq	9278	npc_revenant_superior_attack_stun	minigames/minigame_revcaves	configs/revcaves.seq	medium	near revcaves
+seq	9281	npc_revenant_superior_spawn	minigames/minigame_revcaves	configs/revcaves.seq	medium	near revcaves
+seq	10379	npc_shadow_creature_arm_spawn_01	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	near boss_dt2 and ii
+seq	13651	npc_strykewyrm_lava01_burrow01	skill_slayer	configs/skill_slayer.seq	medium	near slayer; family
+seq	13657	npc_strykewyrm_lava01_burrow_attack02	skill_slayer	configs/skill_slayer.seq	medium	near slayer; family
+seq	13658	npc_strykewyrm_lava01_burrow_attack03	skill_slayer	configs/skill_slayer.seq	medium	near slayer; family
+seq	13650	npc_strykewyrm_lava01_emerge01	skill_slayer	configs/skill_slayer.seq	medium	near slayer; family
+seq	13653	npc_strykewyrm_lava01_hidden01	skill_slayer	configs/skill_slayer.seq	medium	near slayer; family
+seq	13654	npc_strykewyrm_lava01_melee01	skill_slayer	configs/skill_slayer.seq	medium	near slayer; family
+seq	13655	npc_strykewyrm_lava01_range01	skill_slayer	configs/skill_slayer.seq	medium	near slayer; family
+seq	13649	npc_strykewyrm_lava01_walk02	skill_slayer	configs/skill_slayer.seq	medium	near slayer; family
+seq	14048	npc_superior_venator_death01	areas/area_castle_drakan	configs/castle_drakan.seq	high	venator stem; near castle_drakan
+seq	14047	npc_superior_venator_melee_attack01	areas/area_castle_drakan	configs/castle_drakan.seq	high	venator stem; near castle_drakan
+seq	10341	npc_vardorvis_01_dash_01	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	8153	my2arm_troll_walking_knuckledrag_2x2	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.seq	high	my2arm npc users
+seq	10347	npc_vardorvis_01_death_01_pet	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10344	npc_vardorvis_01_entangle_end	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10343	npc_vardorvis_01_entangle_loop	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10342	npc_vardorvis_01_entangle_start	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10340	npc_vardorvis_01_melee_01	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10345	npc_vardorvis_01_spawn_01	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10364	npc_vardorvis_axe_01_spawn_01	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10335	npc_vardorvis_axe_02_spawn_02	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10332	npc_vardorvis_projectile_01_axe_spin_01	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10333	npc_vardorvis_projectile_01_axe_spin_02	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10355	npc_vardorvis_spike_01_chase_01	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10354	npc_vardorvis_spike_01_despawn_01	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	10353	npc_vardorvis_spike_01_spawn_01	bosses/boss_dt2	configs/dt2.seq	high	near boss_dt2
+seq	14046	npc_venator_melee_attack01	areas/area_castle_drakan	configs/castle_drakan.seq	high	venator stem; near castle_drakan
+seq	14050	npc_venator_special01	areas/area_castle_drakan	configs/castle_drakan.seq	high	venator stem; near castle_drakan
+seq	9990	npc_venenatis_magic_01	bosses/boss_wilderness_singles	configs/bosses.seq	medium	wilderness boss; bosses.npc home
+seq	9991	npc_venenatis_melee_01	bosses/boss_wilderness_singles	configs/bosses.seq	medium	wilderness boss; bosses.npc home
+seq	9993	npc_venenatis_spawn_01	bosses/boss_wilderness_singles	configs/bosses.seq	medium	wilderness boss; bosses.npc home
+seq	9970	npc_vetion_attack_magic_02	bosses/boss_wilderness_singles	configs/bosses.seq	medium	wilderness boss; bosses.npc home
+seq	9971	npc_vetion_attack_melee_01	bosses/boss_wilderness_singles	configs/bosses.seq	medium	wilderness boss; bosses.npc home
+seq	9972	npc_vetion_attack_melee_02	bosses/boss_wilderness_singles	configs/bosses.seq	medium	wilderness boss; bosses.npc home
+seq	9981	npc_vetion_death_02	bosses/boss_wilderness_singles	configs/bosses.seq	medium	wilderness boss; bosses.npc home
+seq	9974	npc_vetion_defend_parry_02	bosses/boss_wilderness_singles	configs/bosses.seq	medium	wilderness boss; bosses.npc home
+seq	9975	npc_vetion_defend_shield_01	bosses/boss_wilderness_singles	configs/bosses.seq	medium	wilderness boss; bosses.npc home
+seq	9976	npc_vetion_defend_shield_02	bosses/boss_wilderness_singles	configs/bosses.seq	medium	wilderness boss; bosses.npc home
+seq	9978	npc_vetion_enrage_01	bosses/boss_wilderness_singles	configs/bosses.seq	medium	wilderness boss; bosses.npc home
+seq	9979	npc_vetion_enrage_02	bosses/boss_wilderness_singles	configs/bosses.seq	medium	wilderness boss; bosses.npc home
+seq	7270	lore_wolf_readyextra	areas/area_varlamore	configs/varlamore.seq	medium	varlamore dog users
+seq	9977	npc_vetion_spawn_01	bosses/boss_wilderness_singles	configs/bosses.seq	medium	wilderness boss; bosses.npc home
+seq	12136	npc_voidflare_explode	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.seq	low	near chasm_of_fire
+seq	14037	npc_wyrd01_breakout01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises
+seq	14018	npc_wyrd01_punch_right	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises
+seq	14019	npc_wyrd01_punch_left	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises

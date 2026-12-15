@@ -1,0 +1,12 @@
+# Notes, batches 0584-0587 (least sure)
+- gargboss_debris_shadow_*: 90/120/150 used by many boss scripts -> general; rest of family -> minigame_grotesque. Alternative: all general or all grotesque.
+- venenatis effects (vfx_venenatis_*, fx_venenatis_*): boss_araxxor because sibling effects are homed there; alternative boss_wilderness_singles (with callisto, vetion, ursine, wbr_wakeup).
+- vulture_* seqs -> interface_diaries only because siblings sit there; alternative npc/configs/vulture.
+- break_zombie_*, zombie_head/torso_*: quest_thegreatbrainrobbery by near ids; break_zomb owner unknown.
+- wom_*, wall_crush_*: minigame_blastfurnace by near ids only; true owner unknown.
+- dark_lord_*, dark_seren_*, essyllt_shove: quest_songoftheelves by names; near ids say gauntlet/forthos.
+- xbows grapple seqs: area_godwars (siblings), really an agility shortcut; swimming anims skill_agility (low).
+- gryphon_* spits: minigame_dom from names_records only.
+- wild_zealot_*: minigame_deadman, low.
+- dragon breath/ranged generics: npc/configs/dragon; adamant/corrupting/venom variants quest_dragonslayer2.
+- Proposed boss_amoxliatl with one record here (neighbours already homed there) and minigame_trouble_brewing (6).

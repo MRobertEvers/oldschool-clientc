@@ -1413,7 +1413,8 @@ def validate(args):
                     problems.append("%s:%d: confidence %r" % (ans, n_line, conf))
                 if len(reason.split()) > 8:
                     problems.append("%s:%d: reason longer than eight words" % (ans, n_line))
-                if folder != "stay":
+                # (a `<type>_<id>` name is no family: unnamed records are not one)
+                if folder != "stay" and not (n.startswith(t + "_") and n[len(t) + 1:].isdigit()):
                     fam[(t, stem_of(n))].add(folder)
                 if (b, t, n) in key:
                     total += 1

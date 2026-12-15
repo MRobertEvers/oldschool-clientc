@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+varbit	6516	varbit_friends_panel	interface_chrome	configs/chrome.varbit	medium	chat filter/chrome varp
+varbit	13175	varbit_frozen_door	areas/area_godwars	configs/godwars.varbit	high	varp nex_perm; godwars users
+varbit	11697	varbit_fsw_active	seasonal	configs/seasonal.varbit	low	fresh start worlds; no home
+varbit	14580	varbit_fsw_opting_out	seasonal	configs/seasonal.varbit	low	fresh start worlds; no home
+varbit	14581	varbit_fsw_opting_out_final_points_calculated	seasonal	configs/seasonal.varbit	low	fresh start worlds; no home
+varbit	11170	varbit_vmq3_tower_trial_1_read_poem	quests/quest_heartofdarkness	configs/quest_heartofdarkness.varbit	high	vmq3 scripts heartofdarkness
+varbit	14855	varbit_fumus_vow_unlocked	quests/quest_deserttreasureii	configs/quest_deserttreasureii.varbit	high	dt2 rewards varp
+varbit	26	varbit_game_filter	interface_chrome	configs/chrome.varbit	medium	chat filter/chrome varp
+varbit	15344	varbit_gathering_event_woodcutting_leprechaun_total_rainbows	forestry	configs/forestry.varbit	medium	forestry gathering varp
+varbit	4284	varbit_ge_price_custom	interface_grandexchange	configs/grandexchange.varbit	medium	ge name stem
+varbit	4440	varbit_ge_pricelist_mode	interface_grandexchange	configs/grandexchange.varbit	medium	ge name stem
+varbit	13139	varbit_ge_transmit_taxrate	interface_grandexchange	configs/grandexchange.varbit	medium	ge name stem
+varbit	6287	varbit_ghorrock_teleport_warning	skill_magic	configs/magic.varbit	low	teleport spell warning
+varbit	606	varbit_giant_essence_pouch	skill_runecraft	configs/runecraft.varbit	high	pouch varp runecraft
+varbit	2091	varbit_giant_essence_pouch_type	skill_runecraft	configs/runecraft.varbit	high	pouch varp runecraft
+varbit	13060	varbit_gim_affinitystatus	player	configs/player.varbit	low	group ironman state; no folder
+varbit	13049	varbit_gim_groupsize	player	configs/player.varbit	low	group ironman state; no folder
+varbit	13058	varbit_gim_i_am_leader	player	configs/player.varbit	low	group ironman state; no folder
+varbit	13059	varbit_gim_i_am_member	player	configs/player.varbit	low	group ironman state; no folder
+varbit	13063	varbit_gim_invitationstatus	player	configs/player.varbit	low	group ironman state; no folder
+varbit	13126	varbit_gim_pending_leave	player	configs/player.varbit	low	group ironman state; no folder
+varbit	4602	varbit_gim_shared_bank_hasedited	interface_bank	configs/bank.varbit	low	shared bank; base deadman
+varbit	14860	varbit_glacies_vow_unlocked	quests/quest_deserttreasureii	configs/quest_deserttreasureii.varbit	high	dt2 rewards varp
+varbit	8387	varbit_gnomeball_score	minigames/game_gnomeball	configs/gnomeball.varbit	high	name gnomeball
+varbit	11294	varbit_goading_potion_timer	skill_herblore	configs/herblore.varbit	medium	herblore potion timer; alt mixology
+varbit	13113	varbit_gravestone_disable_warning	player	configs/player.varbit	low	gravestone options; no folder
+varbit	11893	varbit_gravestone_supplypiles_disabled	player	configs/player.varbit	low	gravestone options; no folder
+varbit	11623	varbit_grimstone_uncerter_status	sailing	configs/sailing.varbit	medium	base varp home
+varbit	14873	varbit_ground_items_despawn_time_enabled_desktop	interface_loottools	configs/loottools.varbit	medium	ground items settings
+varbit	14874	varbit_ground_items_despawn_time_enabled_mobile	interface_loottools	configs/loottools.varbit	medium	ground items settings
+varbit	14885	varbit_ground_items_display_price_disabled	interface_loottools	configs/loottools.varbit	medium	ground items settings
+varbit	14871	varbit_ground_items_edit_mode_enabled_desktop	interface_loottools	configs/loottools.varbit	medium	ground items settings
+varbit	14877	varbit_ground_items_modifier_key	interface_loottools	configs/loottools.varbit	medium	ground items settings
+varbit	14870	varbit_ground_items_price_type	interface_loottools	configs/loottools.varbit	medium	ground items settings
+varbit	9606	varbit_ground_items_untradeable_items_disabled	interface_loottools	configs/loottools.varbit	medium	ground items settings
+varbit	14875	varbit_ground_items_visibility_time_enabled_desktop	interface_loottools	configs/loottools.varbit	medium	ground items settings
+varbit	14876	varbit_ground_items_visibility_time_enabled_mobile	interface_loottools	configs/loottools.varbit	medium	ground items settings
+varbit	15348	varbit_group_gathering_buff_value	forestry	configs/forestry.varbit	medium	forestry gathering varp
+varbit	6713	varbit_has_bonds	interface_account	configs/account.varbit	medium	account/membership cs2
+varbit	2965	varbit_hunt_pitfall_state8	skill_hunter	configs/hunter.varbit	high	family pitfall hunter
+varbit	16690	varbit_hc_death_option	player	configs/player.varbit	low	hardcore death screen; deaths office absent
+varbit	16687	varbit_hc_died_date	player	configs/player.varbit	low	hardcore death screen; deaths office absent
+varbit	14740	varbit_sotn_clivet_vis	quests/quest_secretsofthenorth	configs/quest_secretsofthenorth.varbit	high	sotn varp
+varbit	16688	varbit_hc_primary_highlight	player	configs/player.varbit	low	hardcore death screen; deaths office absent
+varbit	16689	varbit_hc_secondary_highlight	player	configs/player.varbit	low	hardcore death screen; deaths office absent
+varbit	16733	varbit_hc_tracking_collection_log	player	configs/player.varbit	medium	hc tracking varp player
+varbit	16725	varbit_hc_tracking_diary_tasks	player	configs/player.varbit	medium	hc tracking varp player
+varbit	16739	varbit_hc_tracking_playtime_previous_life	player	configs/player.varbit	medium	hc tracking varp player
+varbit	16720	varbit_hc_tracking_totallevel	player	configs/player.varbit	medium	hc tracking varp player
+varbit	925	varbit_heal_group_timelimit	skill_magic	configs/magic.varbit	medium	heal group spell
+varbit	12633	varbit_helper_agility_current_course	skill_agility	configs/agility.varbit	high	agility helper
+varbit	14172	varbit_herbiboar_helper_disabled	skill_hunter	configs/hunter.varbit	medium	herbiboar hunter
+varbit	14973	varbit_hfs	quests	configs/quests.varbit	low	quest_progress only; quest unknown
+varbit	4089	varbit_hide_pm_alongside_chatbox	interface_chrome	configs/chrome.varbit	medium	chat filter/chrome varp
+varbit	12981	varbit_highlighting_tile_current_alwaysontop	interface_settings_side	configs/settings_side.varbit	high	settings varp and cs2
+varbit	12978	varbit_highlighting_tile_current_enabled	interface_settings_side	configs/settings_side.varbit	high	settings varp and cs2
+varbit	12982	varbit_highlighting_tile_destination_alwaysontop	interface_settings_side	configs/settings_side.varbit	high	settings varp and cs2
+varbit	12979	varbit_highlighting_tile_destination_enabled	interface_settings_side	configs/settings_side.varbit	high	settings varp and cs2
+varbit	12980	varbit_highlighting_tile_mouseover_alwaysontop	interface_settings_side	configs/settings_side.varbit	high	settings varp and cs2
+varbit	12977	varbit_highlighting_tile_mouseover_enabled	interface_settings_side	configs/settings_side.varbit	high	settings varp and cs2
+varbit	10309	varbit_hnt_hint_max_step	player	configs/player.varbit	low	highlight hint steps; unknown
+varbit	10308	varbit_hnt_hint_step	player	configs/player.varbit	low	highlight hint steps; unknown
+varbit	15262	varbit_holding_inventory_contains_teleport_crystal	areas/area_prifddinas	configs/prifddinas.varbit	low	teleport crystal guess
+varbit	13619	varbit_hopespear	quests	configs/quests.varbit	low	quest_progress only; quest unknown
+varbit	5370	varbit_hosidius_evilgrapes	areas/area_hosidius	configs/hosidius.varbit	high	name stem hosidius
+varbit	4893	varbit_hosidius_tithe_rewardpoints	areas/area_hosidius	configs/hosidius.varbit	high	name stem hosidius
+varbit	4900	varbit_hosidius_tithe_score	areas/area_hosidius	configs/hosidius.varbit	high	name stem hosidius
+varbit	4901	varbit_hosidius_tithe_type	areas/area_hosidius	configs/hosidius.varbit	high	name stem hosidius
+varbit	4611	varbit_hotkey_cannot_close_sidepanel	interface_chrome	configs/chrome.varbit	medium	chat filter/chrome varp
+varbit	6100	varbit_hpbar_hud_basehp	interface_combat	configs/combat.varbit	low	boss hp bar hud
+varbit	3478	varbit_dorgesh_light_bulb_19	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	family dorgeshkaan
+varbit	14707	varbit_hpbar_hud_boss_compact_enabled	interface_combat	configs/combat.varbit	low	boss hp bar hud
+varbit	14706	varbit_hpbar_hud_boss_name_disabled	interface_combat	configs/combat.varbit	low	boss hp bar hud
+varbit	14708	varbit_hpbar_hud_boss_percentage_enabled	interface_combat	configs/combat.varbit	low	boss hp bar hud
+varbit	6099	varbit_hpbar_hud_hp	interface_combat	configs/combat.varbit	low	boss hp bar hud
+varbit	10340	varbit_hpbar_hud_hp_1	interface_combat	configs/combat.varbit	low	boss hp bar hud
+varbit	10341	varbit_hpbar_hud_hp_2	interface_combat	configs/combat.varbit	low	boss hp bar hud
+varbit	10338	varbit_hpbar_hud_lower_threshold	interface_combat	configs/combat.varbit	low	boss hp bar hud
+varbit	12390	varbit_hpbar_hud_standard_disabled	interface_combat	configs/combat.varbit	low	boss hp bar hud
+varbit	5269	varbit_hh_constructed_elite_exp5	minigames/game_trail	configs/trail.varbit	high	family hh_constructed trail
+varbit	10339	varbit_hpbar_hud_upper_threshold	interface_combat	configs/combat.varbit	low	boss hp bar hud
+varbit	14165	varbit_hunter_trap_timers_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings toggle
+varbit	4803	varbit_hw07_skincols	seasonal	configs/seasonal.varbit	high	halloween stem
+varbit	4804	varbit_hw15_skincols	seasonal	configs/seasonal.varbit	high	halloween stem
+varbit	6007	varbit_hw17_skincols	seasonal	configs/seasonal.varbit	high	halloween stem
+varbit	15332	varbit_hw23_reward_received_4	seasonal	configs/seasonal.varbit	high	halloween stem
+varbit	15333	varbit_hw23_reward_received_5	seasonal	configs/seasonal.varbit	high	halloween stem
+varbit	15334	varbit_hw23_reward_received_6	seasonal	configs/seasonal.varbit	high	halloween stem
+varbit	15335	varbit_hw23_reward_received_7	seasonal	configs/seasonal.varbit	high	halloween stem
+varbit	16662	varbit_ic	quests	configs/quests.varbit	low	quest_progress only; quest unknown
+varbit	3729	varbit_ii_elnex	minigames/minigame_puropuro	configs/puropuro.varbit	high	ii varp puropuro
+varbit	5361	varbit_imbued_heart_timer	skill_magic	configs/magic.varbit	medium	imbued heart magic boost
+varbit	15498	varbit_in_castle_drakan_instance	areas/area_castle_drakan	configs/castle_drakan.varbit	high	name castle drakan
+varbit	15568	varbit_in_sangvesti_instance	areas/area_vampyrium	configs/vampyrium.varbit	medium	name vampyrium
+varbit	15482	varbit_in_vampyrium	areas/area_vampyrium	configs/vampyrium.varbit	medium	name vampyrium
+varbit	5963	varbit_inside_wilderness	areas/area_wilderness	configs/wilderness.varbit	medium	wilderness statistics
+varbit	14977	varbit_intensify_unlocked	quests/quest_deserttreasureii	configs/quest_deserttreasureii.varbit	high	dt2 rewards varp
+varbit	13666	varbit_interact_entity_highlights_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings ehc varp
+varbit	12132	varbit_inventory_noops_allowinteraction	minigames/minigame_cox	configs/cox.varbit	low	base cox temp varp
+varbit	13039	varbit_iron_noloot_icon_disabled	interface_settings_side	configs/settings_side.varbit	medium	options mobile settings
+varbit	13040	varbit_iron_noloot_message_disabled	interface_settings_side	configs/settings_side.varbit	medium	options mobile settings
+varbit	1776	varbit_ironman_downgradepermitted	interface_account	configs/account.varbit	medium	ironman downgrade account
+varbit	1775	varbit_ironman_downgradetype	interface_account	configs/account.varbit	medium	ironman downgrade account
+varbit	17803	varbit_itemsets_show_only_craftable	interface_grandexchange	configs/grandexchange.varbit	low	item sets ge interface
+varbit	4515	varbit_kandarin_easy_reward	interface_diaries	configs/diaries.varbit	high	diary reward family
+varbit	4143	varbit_kd_toggle	areas/area_wilderness	configs/wilderness.varbit	medium	wilderness statistics
+varbit	8375	varbit_kdr_transmit_deaths	areas/area_wilderness	configs/wilderness.varbit	medium	wilderness statistics
+varbit	8376	varbit_kdr_transmit_kills	areas/area_wilderness	configs/wilderness.varbit	medium	wilderness statistics
+varbit	18135	varbit_keep_sailing_boat_when_leaving_helm	sailing	configs/sailing.varbit	medium	base varp home
+varbit	8841	varbit_sote_light_0_c_3_to_0_c_4	quests/quest_songoftheelves	configs/quest_songoftheelves.varbit	medium	base varp home
+varbit	4690	varbit_keybinding_stone_selection	interface_settings_side	configs/settings_side.varbit	medium	base varp home
+varbit	14517	varbit_kingdomdivided_speedrun_trophies	quests/quest_kingdomdivided	configs/quest_kingdomdivided.varbit	medium	name quest
+varbit	14518	varbit_knightssword_speedrun_trophies	quests/quest_squire	configs/quest_squire.varbit	medium	knight's sword is squire
+varbit	7793	varbit_konar_spoken	skill_slayer	configs/slayer.varbit	high	slayer master
+varbit	6024	varbit_kots_playtime	general	configs/general.varbit	low	unknown kots; cs2 timer
+varbit	7929	varbit_kourend_easy_reward	interface_diaries	configs/diaries.varbit	high	diary reward family
+varbit	7932	varbit_kourend_elite_reward	interface_diaries	configs/diaries.varbit	high	diary reward family
+varbit	7931	varbit_kourend_hard_reward	interface_diaries	configs/diaries.varbit	high	diary reward family
+varbit	7940	varbit_kourend_slayer_helm_bonus	skill_slayer	configs/slayer.varbit	low	slayer helm bonus
+varbit	281	varbit_lamp_oil_still_state	quests/quest_losttribe	configs/quest_losttribe.varbit	medium	varp losttribe; loc lamp_oil_still
+varbit	605	varbit_large_essence_pouch	skill_runecraft	configs/runecraft.varbit	high	pouch varp runecraft
+varbit	2090	varbit_large_essence_pouch_type	skill_runecraft	configs/runecraft.varbit	high	pouch varp runecraft
+varbit	20162	varbit_levelup_list_agility	levelup	configs/levelup.varbit	high	levelup family
+varbit	20175	varbit_levelup_list_attack	levelup	configs/levelup.varbit	high	levelup family
+varbit	20174	varbit_levelup_list_construction	levelup	configs/levelup.varbit	high	levelup family
+varbit	20176	varbit_levelup_list_cooking	levelup	configs/levelup.varbit	high	levelup family
+varbit	20177	varbit_levelup_list_crafting	levelup	configs/levelup.varbit	high	levelup family
+varbit	20178	varbit_levelup_list_defence	levelup	configs/levelup.varbit	high	levelup family
+varbit	20179	varbit_levelup_list_farming	levelup	configs/levelup.varbit	high	levelup family
+varbit	20163	varbit_levelup_list_firemaking	levelup	configs/levelup.varbit	high	levelup family
+varbit	20164	varbit_levelup_list_fishing	levelup	configs/levelup.varbit	high	levelup family
+varbit	20180	varbit_levelup_list_fletching	levelup	configs/levelup.varbit	high	levelup family
+varbit	20181	varbit_levelup_list_herblore	levelup	configs/levelup.varbit	high	levelup family
+varbit	20165	varbit_levelup_list_hitpoints	levelup	configs/levelup.varbit	high	levelup family
+varbit	20182	varbit_levelup_list_hunter	levelup	configs/levelup.varbit	high	levelup family
+varbit	20171	varbit_levelup_list_magic	levelup	configs/levelup.varbit	high	levelup family
+varbit	20166	varbit_levelup_list_mining	levelup	configs/levelup.varbit	high	levelup family
+varbit	20170	varbit_levelup_list_prayer	levelup	configs/levelup.varbit	high	levelup family
+varbit	20183	varbit_levelup_list_ranged	levelup	configs/levelup.varbit	high	levelup family
+varbit	20167	varbit_levelup_list_runecraft	levelup	configs/levelup.varbit	high	levelup family
+varbit	20172	varbit_levelup_list_sailing	levelup	configs/levelup.varbit	high	levelup family
+varbit	20173	varbit_levelup_list_slayer	levelup	configs/levelup.varbit	high	levelup family
+varbit	20184	varbit_levelup_list_smithing	levelup	configs/levelup.varbit	high	levelup family
+varbit	20161	varbit_levelup_list_strength	levelup	configs/levelup.varbit	high	levelup family
+varbit	20168	varbit_levelup_list_thieving	levelup	configs/levelup.varbit	high	levelup family
+varbit	20169	varbit_levelup_list_woodcutting	levelup	configs/levelup.varbit	high	levelup family
+varbit	20396	varbit_lithic_sceptre_shatter_stacks	seasonal	configs/seasonal.varbit	medium	league varp
+varbit	1627	varbit_loginlogout_permanent	interface_chrome	configs/chrome.varbit	medium	chat filter/chrome varp
+varbit	12274	varbit_loginlogout_setting	interface_chrome	configs/chrome.varbit	medium	chat filter/chrome varp
+varbit	13083	varbit_logout_notification_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings ehc varp
+varbit	15310	varbit_lootingbag_ignore_food	interface_loottools	configs/loottools.varbit	medium	loot tools
+varbit	14883	varbit_loottools_category_current	interface_loottools	configs/loottools.varbit	medium	loot tools
+varbit	3290	varbit_lotr_instance_entered	areas/area_tarn_razorlor	configs/tarn_razorlor.varbit	low	lotr lair tarn razorlor guess
+varbit	10701	varbit_lovakengj_ore_adamantite_bigger	areas/area_lovakengj	configs/lovakengj.varbit	high	name lovakengj; varp
+varbit	10698	varbit_lovakengj_ore_coal_bigger	areas/area_lovakengj	configs/lovakengj.varbit	high	name lovakengj; varp
+varbit	10699	varbit_lovakengj_ore_gold_bigger	areas/area_lovakengj	configs/lovakengj.varbit	high	name lovakengj; varp
+varbit	10700	varbit_lovakengj_ore_mithril_bigger	areas/area_lovakengj	configs/lovakengj.varbit	high	name lovakengj; varp
+varbit	10702	varbit_lovakengj_ore_runite_bigger	areas/area_lovakengj	configs/lovakengj.varbit	high	name lovakengj; varp
+varbit	5398	varbit_lumbridge_alchemy_high	interface_diaries	configs/diaries.varbit	high	diary reward family
+varbit	4535	varbit_lumbridge_easy_reward	interface_diaries	configs/diaries.varbit	high	diary reward family
+varbit	4554	varbit_lumbridge_free_alchs	interface_diaries	configs/diaries.varbit	high	diary reward family
+varbit	4537	varbit_lumbridge_hard_reward	interface_diaries	configs/diaries.varbit	high	diary reward family
+varbit	4536	varbit_lumbridge_medium_reward	interface_diaries	configs/diaries.varbit	high	diary reward family
+varbit	13096	varbit_mac_simulate	macro_schedule	configs/macro_schedule.varbit	low	random event simulate
+varbit	5438	varbit_magic_imbue_active	skill_magic	configs/magic.varbit	medium	magic name stem
+varbit	6718	varbit_magic_spellbook_hidefilterbutton	skill_magic	configs/magic.varbit	medium	magic name stem
+varbit	5190	varbit_master_clue_progress	minigames/game_trail	configs/trail.varbit	high	clue trail
+varbit	4801	varbit_max_multi_log	general	configs/general.varbit	low	loc max_log only
+varbit	16779	varbit_mba	areas/lumbridge	configs/lumbridge.varbit	medium	varp home lumbridge; mba outlaws
+varbit	13672	varbit_mcannon_decayed	cannon	configs/cannon.varbit	high	cannon name
+varbit	13671	varbit_mcannon_last_balltype	cannon	configs/cannon.varbit	high	cannon name
+varbit	1968	varbit_mcannon_world	cannon	configs/cannon.varbit	high	cannon name
+varbit	604	varbit_medium_essence_pouch	skill_runecraft	configs/runecraft.varbit	high	pouch varp runecraft
+varbit	2089	varbit_medium_essence_pouch_type	skill_runecraft	configs/runecraft.varbit	high	pouch varp runecraft
+varbit	12983	varbit_minimap_zoom_lock_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings ehc varp
+varbit	135	varbit_misc_cooked	quests/quest_misc	configs/quest_misc.varbit	medium	throne of miscellania varp; alt kingdom
+varbit	2134	varbit_misc_herbs_or_flax	quests/quest_misc	configs/quest_misc.varbit	medium	throne of miscellania varp; alt kingdom
+varbit	2132	varbit_misc_points_farm	quests/quest_misc	configs/quest_misc.varbit	medium	throne of miscellania varp; alt kingdom
+varbit	83	varbit_misc_points_fish	quests/quest_misc	configs/quest_misc.varbit	medium	throne of miscellania varp; alt kingdom
+varbit	82	varbit_misc_points_herb	quests/quest_misc	configs/quest_misc.varbit	medium	throne of miscellania varp; alt kingdom
+varbit	84	varbit_misc_points_mine	quests/quest_misc	configs/quest_misc.varbit	medium	throne of miscellania varp; alt kingdom
+varbit	2131	varbit_misc_points_rarewood	quests/quest_misc	configs/quest_misc.varbit	medium	throne of miscellania varp; alt kingdom
+varbit	81	varbit_misc_points_wood	quests/quest_misc	configs/quest_misc.varbit	medium	throne of miscellania varp; alt kingdom
+varbit	2133	varbit_misc_rarewood_type	quests/quest_misc	configs/quest_misc.varbit	medium	throne of miscellania varp; alt kingdom
+varbit	11432	varbit_mm_available_aga	minigames/minigame_mastering_mixology	configs/mastering_mixology.varbit	high	mm stem mixology
+varbit	11433	varbit_mm_available_lye	minigames/minigame_mastering_mixology	configs/mastering_mixology.varbit	high	mm stem mixology
+varbit	11431	varbit_mm_available_mox	minigames/minigame_mastering_mixology	configs/mastering_mixology.varbit	high	mm stem mixology
+varbit	11316	varbit_mm_lab_order_1_modifier	minigames/minigame_mastering_mixology	configs/mastering_mixology.varbit	high	mm stem mixology
+varbit	11315	varbit_mm_lab_order_1_type	minigames/minigame_mastering_mixology	configs/mastering_mixology.varbit	high	mm stem mixology
+varbit	11318	varbit_mm_lab_order_2_modifier	minigames/minigame_mastering_mixology	configs/mastering_mixology.varbit	high	mm stem mixology
+varbit	11317	varbit_mm_lab_order_2_type	minigames/minigame_mastering_mixology	configs/mastering_mixology.varbit	high	mm stem mixology
+varbit	11320	varbit_mm_lab_order_3_modifier	minigames/minigame_mastering_mixology	configs/mastering_mixology.varbit	high	mm stem mixology
+varbit	11319	varbit_mm_lab_order_3_type	minigames/minigame_mastering_mixology	configs/mastering_mixology.varbit	high	mm stem mixology
+varbit	11295	varbit_mm_potion_storage_unlocked	minigames/minigame_mastering_mixology	configs/mastering_mixology.varbit	high	mm stem mixology
+varbit	10247	varbit_mobile_bonds_blocked	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	10029	varbit_moonlight_potion_time	skill_herblore	configs/herblore.varbit	medium	herblore potion
+varbit	15785	varbit_mortimer_introduction	skill_slayer	configs/slayer.varbit	high	slayer master
+varbit	4527	varbit_morytania_easy_reward	interface_diaries	configs/diaries.varbit	high	diary reward family
+varbit	4530	varbit_morytania_elite_reward	interface_diaries	configs/diaries.varbit	high	diary reward family
+varbit	4529	varbit_morytania_hard_reward	interface_diaries	configs/diaries.varbit	high	diary reward family
+varbit	4528	varbit_morytania_medium_reward	interface_diaries	configs/diaries.varbit	high	diary reward family
+varbit	9666	varbit_mourning_teleport_destination_toggle	quests/quest_mourningsendpartii	configs/quest_mourningsendpartii.varbit	low	mourning stem; base nightmare
+varbit	4134	varbit_mousecam_disabled	interface_chrome	configs/chrome.varbit	medium	chat filter/chrome varp
+varbit	13088	varbit_mouseover_entity_highlights_enabled	interface_settings_side	configs/settings_side.varbit	medium	settings ehc varp
+varbit	10035	varbit_mouseover_text_disabled	interface_settings_side	configs/settings_side.varbit	high	settings varp and cs2
+varbit	12344	varbit_mouseover_tooltips_disabled	interface_settings_side	configs/settings_side.varbit	high	settings varp and cs2
+varbit	13133	varbit_mouseover_tooltips_hide_opcount	interface_settings_side	configs/settings_side.varbit	high	settings varp and cs2
+varbit	4605	varbit_multiway_indicator	interface_chrome	configs/chrome.varbit	medium	chat filter/chrome varp
+varbit	15975	varbit_my2arm_herbpatch_compost_transmit	skill_farming	configs/farming.varbit	medium	herb patch compost
+varbit	15974	varbit_myarm_herbpatch_compost_transmit	skill_farming	configs/farming.varbit	medium	herb patch compost
+varbit	15490	varbit_myq6_hideout_defence_music	quests/quest_bloodmoonrises	configs/quest_bloodmoonrises.varbit	high	myq6 stem
+varbit	13182	varbit_nex_story_npc	areas/area_godwars	configs/godwars.varbit	medium	nex varp godwars
+varbit	3948	varbit_nzone_cash	minigames/minigame_nightmarezone	configs/nightmarezone.varbit	high	nzone stem
+varbit	3955	varbit_nzone_overload_potion_effects	minigames/minigame_nightmarezone	configs/nightmarezone.varbit	high	nzone stem
+varbit	16193	varbit_omnishop_hasitem	shop	configs/shop.varbit	medium	omnishop
+varbit	16110	varbit_option_camera_effect_atmospherics_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	14197	varbit_option_camera_effect_baba_yaga_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	14198	varbit_option_camera_effect_barrows_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	16106	varbit_option_camera_effect_combat_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	17776	varbit_option_camera_effect_dom_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	16109	varbit_option_camera_effect_monkey_madness_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	16108	varbit_option_camera_effect_olm_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	16107	varbit_option_camera_effect_shamans_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	16236	varbit_option_camera_effect_snow_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	17870	varbit_option_cannonballs_load_x	cannon	configs/cannon.varbit	medium	cannonball option
+varbit	13120	varbit_option_chatbox_mode_autoset	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	14182	varbit_option_cluehelper_enabled	minigames/game_trail	configs/trail.varbit	medium	clue helper options
+varbit	14187	varbit_option_cluehelper_infobox_enabled	minigames/game_trail	configs/trail.varbit	medium	clue helper options
+varbit	14188	varbit_option_cluehelper_infobox_show_clue_text	minigames/game_trail	configs/trail.varbit	medium	clue helper options
+varbit	14186	varbit_option_cluehelper_menu_highlight_enabled	minigames/game_trail	configs/trail.varbit	medium	clue helper options
+varbit	14189	varbit_option_cluehelper_overlay_enabled	minigames/game_trail	configs/trail.varbit	medium	clue helper options
+varbit	14184	varbit_option_cluehelper_target_highlight_enabled	minigames/game_trail	configs/trail.varbit	medium	clue helper options
+varbit	14185	varbit_option_cluehelper_target_world_arrow_enabled	minigames/game_trail	configs/trail.varbit	medium	clue helper options
+varbit	14183	varbit_option_cluehelper_worldmap_marker_enabled	minigames/game_trail	configs/trail.varbit	medium	clue helper options
+varbit	5368	varbit_option_content_recommender_hide	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	5411	varbit_option_dropwarning_on	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	5412	varbit_option_dropwarning_value	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	10971	varbit_option_fletch_dart_or_bolt_makex	skill_fletching	configs/fletching.varbit	medium	fletch make-x option
+varbit	14700	varbit_option_ge_price_buy_warning_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	14701	varbit_option_ge_price_sell_warning_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	13125	varbit_option_gim_ca_broadcasts_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	13123	varbit_option_gim_levelup_broadcasts_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	13121	varbit_option_gim_loot_broadcast_threshold	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	13122	varbit_option_gim_loot_broadcasts_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	13124	varbit_option_gim_quest_broadcasts_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	13832	varbit_option_haptic_on_drag_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	13834	varbit_option_haptic_on_minimenu_entry_hover_enabled	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	13833	varbit_option_haptic_on_minimenu_open_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	13831	varbit_option_haptic_on_op_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	12378	varbit_option_hide_rooftops	interface_settings_side	configs/settings_side.varbit	high	settings varp and cs2
+varbit	4181	varbit_option_hidexptolevel	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	11864	varbit_option_interface_scaling	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	14194	varbit_option_item_retrieval_warning_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	20158	varbit_option_level_up_chatbox_list	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	20159	varbit_option_level_up_guide_list_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings option stem
+varbit	20157	varbit_option_level_up_message_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings option stem

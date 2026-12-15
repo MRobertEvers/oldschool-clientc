@@ -1,0 +1,156 @@
+type	id	name	home_folder	home_file	confidence	reason
+param	2209	param_2209	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2210	param_2210	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2211	param_2211	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2212	param_2212	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2213	param_2213	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2214	param_2214	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2215	param_2215	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2216	param_2216	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2217	param_2217	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2218	param_2218	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2219	param_2219	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2220	param_2220	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2221	param_2221	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2222	param_2222	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2223	param_2223	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2224	param_2224	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2225	param_2225	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2230	param_2230	interface_collection	configs/collection.param	high	collection overview cs2 and structs
+param	2231	param_2231	interface_collection	configs/collection.param	high	collection overview cs2 and structs
+param	2232	param_2232	interface_collection	configs/collection.param	high	collection overview cs2 and structs
+param	2233	param_2233	interface_collection	configs/collection.param	high	collection overview cs2 and structs
+param	2234	param_2234	interface_collection	configs/collection.param	high	collection overview cs2 and structs
+param	2235	param_2235	interface_collection	configs/collection.param	high	collection overview cs2 and structs
+param	2279	param_2279	interface_settings_side	configs/settings_side.param	medium	settings_check_block clientscripts
+param	2292	param_2292	skill_agility	configs/agility.param	medium	agility shortcut highlight cs2
+param	2293	param_2293	skill_agility	configs/agility.param	medium	agility shortcut highlight cs2
+param	2314	param_2314	minigames/minigame_colosseum	configs/colosseum.param	high	colosseum structs read it
+param	2318	param_2318	general	configs/general.param	medium	torirs bingo clientscripts; no feature folder
+param	2319	param_2319	general	configs/general.param	medium	torirs bingo clientscripts; no feature folder
+param	2321	param_2321	general	configs/general.param	medium	torirs bingo clientscripts; no feature folder
+param	3	magicattack	skill_combat	configs/combat.param	high	lostcity combat.param; combat npcs
+param	2322	param_2322	general	configs/general.param	medium	torirs bingo clientscripts; no feature folder
+param	2323	param_2323	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2324	param_2324	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2325	param_2325	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2327	param_2327	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2328	param_2328	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2329	param_2329	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2330	param_2330	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2331	param_2331	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2332	param_2332	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2333	param_2333	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2334	param_2334	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2335	param_2335	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2336	param_2336	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2337	param_2337	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2338	param_2338	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2339	param_2339	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2340	param_2340	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2341	param_2341	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2342	param_2342	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2343	param_2343	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2344	param_2344	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2345	param_2345	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2347	param_2347	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2348	param_2348	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2349	param_2349	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2110	param_2110	player	configs/player.param	medium	skillcape_max_worn obj and param_451
+param	2350	param_2350	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2351	param_2351	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2352	param_2352	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2353	param_2353	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2354	param_2354	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2355	param_2355	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2356	param_2356	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2357	param_2357	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2358	param_2358	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2359	param_2359	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2360	param_2360	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2361	param_2361	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2362	param_2362	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2363	param_2363	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2364	param_2364	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	1078	param_1078	interface_settings_side	configs/settings_side.param	medium	settings_check_block clientscripts
+param	2365	param_2365	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2367	param_2367	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2368	param_2368	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2369	param_2369	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2370	param_2370	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2371	param_2371	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2372	param_2372	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2373	param_2373	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2374	param_2374	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2375	param_2375	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2376	param_2376	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2377	param_2377	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2378	param_2378	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2379	param_2379	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2380	param_2380	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2516	param_2516	general	configs/general.param	medium	struct button style; ui toolkit structs
+param	2523	param_2523	general	configs/general.param	low	if860 layout cs2 only
+param	456	param_456	general	configs/general.param	medium	objs of many folders read it
+param	2524	param_2524	interface_skill_guide	configs/skill_guide.param	medium	torirs skill guide clientscripts
+param	2525	param_2525	interface_skill_guide	configs/skill_guide.param	medium	torirs skill guide clientscripts
+param	2526	param_2526	interface_skill_guide	configs/skill_guide.param	medium	torirs skill guide clientscripts
+param	2527	param_2527	interface_skill_guide	configs/skill_guide.param	medium	torirs skill guide clientscripts
+param	2551	param_2551	seasonal	configs/seasonal.param	medium	torirs talent tree clientscripts; near seasonal
+param	2552	param_2552	seasonal	configs/seasonal.param	medium	torirs talent tree clientscripts; near seasonal
+param	2553	param_2553	seasonal	configs/seasonal.param	medium	torirs talent tree clientscripts; near seasonal
+param	2554	param_2554	seasonal	configs/seasonal.param	medium	torirs talent tree clientscripts; near seasonal
+param	2555	param_2555	seasonal	configs/seasonal.param	medium	torirs talent tree clientscripts; near seasonal
+param	2556	param_2556	seasonal	configs/seasonal.param	medium	torirs talent tree clientscripts; near seasonal
+param	2557	param_2557	seasonal	configs/seasonal.param	medium	torirs talent tree clientscripts; near seasonal
+param	2558	param_2558	seasonal	configs/seasonal.param	medium	torirs talent tree clientscripts; near seasonal
+param	2559	param_2559	seasonal	configs/seasonal.param	medium	torirs talent tree clientscripts; near seasonal
+param	2560	param_2560	seasonal	configs/seasonal.param	medium	torirs talent tree clientscripts; near seasonal
+param	2561	param_2561	seasonal	configs/seasonal.param	medium	torirs talent tree clientscripts; near seasonal
+param	2562	param_2562	seasonal	configs/seasonal.param	medium	torirs talent tree clientscripts; near seasonal
+param	2563	param_2563	seasonal	configs/seasonal.param	medium	torirs talent tree clientscripts; near seasonal
+param	2564	param_2564	seasonal	configs/seasonal.param	medium	torirs talent tree clientscripts; near seasonal
+param	2565	param_2565	seasonal	configs/seasonal.param	medium	torirs talent tree clientscripts; near seasonal
+param	2566	param_2566	seasonal	configs/seasonal.param	medium	torirs talent tree clientscripts; near seasonal
+param	1951	param_1951	minigames/minigame_mta	configs/mta.param	high	magictraining objs read it
+param	2567	param_2567	seasonal	configs/seasonal.param	medium	torirs talent tree clientscripts; near seasonal
+param	2568	param_2568	seasonal	configs/seasonal.param	medium	torirs talent tree clientscripts; near seasonal
+param	2569	param_2569	seasonal	configs/seasonal.param	medium	torirs talent tree clientscripts; near seasonal
+param	2570	param_2570	seasonal	configs/seasonal.param	medium	torirs talent tree clientscripts; near seasonal
+param	2571	param_2571	seasonal	configs/seasonal.param	medium	torirs talent tree clientscripts; near seasonal
+param	2572	param_2572	seasonal	configs/seasonal.param	medium	league structs and league task cs2
+param	2573	param_2573	seasonal	configs/seasonal.param	medium	league structs and league task cs2
+param	2575	param_2575	seasonal	configs/seasonal.param	medium	league structs and league task cs2
+param	2576	param_2576	seasonal	configs/seasonal.param	low	struct 4131 league tutorial; harmony dbrow
+param	2579	param_2579	seasonal	configs/seasonal.param	medium	league structs and league task cs2
+param	2580	param_2580	seasonal	configs/seasonal.param	medium	league structs and league task cs2
+param	2632	param_2632	general	configs/general.param	medium	cc resize clientscript only
+param	2633	param_2633	general	configs/general.param	medium	cc resize clientscript only
+param	2639	param_2639	interface_settings_side	configs/settings_side.param	medium	settings_check_block clientscripts
+param	2640	param_2640	interface_settings_side	configs/settings_side.param	medium	settings_check_block clientscripts
+param	2642	param_2642	shop	configs/shop.param	high	omnishop refresh hook cs2
+param	2643	param_2643	shop	configs/shop.param	high	omnishop refresh hook cs2
+param	2659	param_2659	general	configs/general.param	medium	tfa stats button graphics; cc border structs
+param	2660	param_2660	general	configs/general.param	medium	tfa stats button graphics; cc border structs
+param	2661	param_2661	general	configs/general.param	medium	tfa stats button graphics; cc border structs
+param	2662	param_2662	general	configs/general.param	medium	tfa stats button graphics; cc border structs
+param	2663	param_2663	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2664	param_2664	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	690	param_690	interface_collection	configs/collection.param	high	collection overview cs2 and structs
+param	2665	param_2665	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2666	param_2666	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2667	param_2667	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2668	param_2668	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2669	param_2669	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2670	param_2670	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2671	param_2671	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2672	param_2672	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2673	param_2673	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2674	param_2674	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2675	param_2675	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2676	param_2676	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2677	param_2677	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2678	param_2678	general	configs/general.param	medium	torirs ui toolkit: struct button, tooltip, poll, scrollbar
+param	2679	param_2679	general	configs/general.param	medium	objs of many folders read it
+param	2735	param_2735	areas/area_guthixian_archive	configs/guthixian_archive.param	medium	tfa_stats table cs2; tfa stem
+param	2770	param_2770	general	configs/general.param	low	hp bar hud cs2 only; neighbours archive
+param	2775	param_2775	skill_prayer	configs/prayer.param	medium	prayer_unlock_param_get cs2

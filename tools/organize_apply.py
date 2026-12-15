@@ -75,6 +75,8 @@ ASPECT_FILES = re.compile(r"^(attack_anims\w*|attack_sounds\w*|defend_anims\w*|t
 ROUNDS = ((1, 0, 40, "overrides.tsv"), (2, 41, 50, "overrides2.tsv"), (3, 51, 499, "overrides3.tsv"),
           (4, 500, 9999, "overrides4.tsv"))
 FOLLOW = re.compile(r"^=([a-z]+):(.+)$")
+RULE2_FILES = ("rules_unpack.tsv", "rules_lostcity_tables.tsv", "rules_unused.tsv")
+UNUSED = "=unused"
 UNPACK = "_unpack"
 HOME_FILE = re.compile(r"^configs/([\w.-]+/)*[\w-]+(\.[\w-]+)*\.[a-z]+$")
 
@@ -197,13 +199,26 @@ class Mapping:
                 self.problems.append("%s:%d: %d fields, want 6" % (p, n, len(r)))
                 continue
             self.rule[(r[0], r[2])] = (r[4], r[5], r[3])
-        p = os.path.join(path, "rules_unpack.tsv")
-        if os.path.isfile(p):
+        # In precedence order, each only for a record the ones before leave in
+        # `_unpack`: the evidence rules, LostCity's table files (floors, kits),
+        # and the records with no name and no user (`=unused`: unused_home.tsv
+        # says where, in one place, until the owner rules).
+        for name in RULE2_FILES:
+            p = os.path.join(path, name)
+            if not os.path.isfile(p):
+                continue
             for n, r in rows(p):
                 if len(r) < 6:
                     self.problems.append("%s:%d: %d fields, want 6" % (p, n, len(r)))
                     continue
-                self.rule2[(r[0], r[2])] = (r[4], r[5], r[3])
+                self.rule2.setdefault((r[0], r[2]), (r[4], r[5], r[3]))
+        self.unused = {}      # rule -> (folder, file with <type>)
+        p = os.path.join(path, "unused_home.tsv")
+        if os.path.isfile(p):
+            for n, r in rows(p):
+                if not r[0].startswith("#"):
+                    assert len(r) == 3, "%s:%d: want rule<TAB>folder<TAB>file" % (p, n)
+                    self.unused[r[0]] = (r[1], r[2])
         for p in sorted(glob.glob(os.path.join(path, "answers", "[0-9][0-9][0-9][0-9].tsv"))):
             batch = os.path.basename(p)[:4]
             for n, r in rows(p):
@@ -390,13 +405,22 @@ def resolve(rev, mp):
                 # 2026-12-15, "All files should have a home in the core
                 # folders"). `=<type>:<name>` follows that record's home.
                 r = mp.rule2[key]
+                if r[0] == UNUSED:
+                    if r[2] not in mp.unused:
+                        problems.append("%s [%s]: `=unused` by rule %s, which unused_home.tsv does not name"
+                                        % (t, name, r[2]))
+                        r = ("stay", "-", r[2])
+                    else:
+                        r = (mp.unused[r[2]][0], mp.unused[r[2]][1].replace("<type>", t), r[2])
                 m = FOLLOW.match(r[0])
                 if m:
                     follows[key] = (m.group(1), m.group(2), r[2])
-                elif valid(r[0], r[1], "rules_unpack %s [%s]" % (t, name)):
+                elif r[0] != "stay" and valid(r[0], r[1], "rules_unpack %s [%s]" % (t, name)):
                     folder, home = mapped_home(r[0], r[1])
                     source = "rule:" + r[2]
-            if home == UNPACK and key in mp.fallback:
+            if home == UNPACK and key in mp.fallback and key not in follows:
+                # (a follower takes its target's home first; the fallback
+                # only if the target stays: below)
                 fb = mp.fallback[key]
                 home, source = root + fb[0], "fallback:" + fb[1]
             elif home == UNPACK and name in rev.examined.get(t, ()):
@@ -426,6 +450,9 @@ def resolve(rev, mp):
         if not moved:
             break
     for key in follows:
+        if at[key][3] == UNPACK and key in mp.fallback:
+            fb = mp.fallback[key]
+            at[key][3], at[key][4] = root + fb[0], "fallback:" + fb[1]
         if at[key][3] == UNPACK:
             notes["follow rule whose target stays in _unpack (it follows once the target has a home)"] += 1
     out = [tuple(l) for l in out]
@@ -460,7 +487,11 @@ def resolve(rev, mp):
                                     % (t, name, folder, source))
             elif not source.startswith(("tree", "generated")):
                 problems.append("%s [%s]: home %s is not the revision's (%s)" % (t, name, home, source))
-        if feat and home not in feat and not source.startswith("override"):
+        if feat and home not in feat and key in follows:
+            # an override sent it to `stay` (round 3: a form whose item had no
+            # home); its item has one now and it follows it
+            notes["follow rule moves a tree record its override had sent to stay"] += 1
+        elif feat and home not in feat and not source.startswith("override"):
             problems.append("%s [%s]: the tree states it in %s but it goes to %s (%s)"
                             % (t, name, feat[0], home, source))
     for rnd, ov in mp.override.items():

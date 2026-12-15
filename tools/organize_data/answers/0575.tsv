@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	7	lore_bird_chathead_happy	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	8	lore_bird_chathead_idle	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	9	lore_bird_chathead_quizical	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	495	lavafire2	quests/quest_deserttreasureii	configs/deserttreasureii.seq	low	near ids dt2
+seq	635	karamja_sarim	skill_combat	configs/combat.seq	low	near ids combat
+seq	639	khazzard_trawler	skill_combat	configs/combat.seq	low	near ids combat
+seq	997	trail_sextant_arm49	minigames/game_trail	configs/trail.seq	high	trail stem
+seq	1175	kalphite_egg_close	areas/area_kalphite	configs/kalphite.seq	high	kalphite stem; near
+seq	1188	kalphite_hatching	areas/area_kalphite	configs/kalphite.seq	high	kalphite stem; near
+seq	1202	lion_death_hold_last_frame	quests/quest_tbwt	configs/tbwt.seq	low	near tbwt
+seq	1215	logswing	quests/quest_regicide	configs/regicide.seq	medium	near regicide
+seq	1217	logslam	quests/quest_regicide	configs/regicide.seq	medium	near regicide
+seq	1218	logslam_ready	quests/quest_regicide	configs/regicide.seq	medium	near regicide
+seq	1226	lightbarrel_catapult	quests/quest_regicide	configs/regicide.seq	medium	near regicide
+seq	1606	kick_skull_ball	quests/quest_ghostsahoy	configs/ghostsahoy.seq	medium	near ghostsahoy
+seq	2053	light_creature_shrink	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	medium	near wgs
+seq	2543	blast_furnace_temp_gauge92	minigames/minigame_blastfurnace	configs/blastfurnace.seq	high	blast furnace stem
+seq	2895	kitten_angel_goes_to_heaven	quests/quest_ratcatchers	configs/ratcatchers.seq	low	near ratcatchers
+seq	3159	killerwatt_ball_ready	skill_slayer	configs/slayer.seq	medium	killerwatt; near slayer
+seq	3164	killerwatt_biped_cast	skill_slayer	configs/slayer.seq	medium	killerwatt; near slayer
+seq	3166	lightning_flash	skill_slayer	configs/slayer.seq	low	near ids slayer
+seq	3396	100_sit_ready_chair	quests/quest_recipefordisaster	configs/recipefordisaster.seq	high	used by rfd
+seq	3592	jester_jumps_out	skill_construction	configs/construction.seq	medium	near construction
+seq	3824	lesspoisen	quests/quest_soulsbane	configs/soulsbane.seq	medium	near soulsbane
+seq	3853	lore_dust_devil_player_dust_cloud	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	6197	light_beam_butterfly_old	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	near anotherslice
+seq	6243	kalphite_queen_angry	areas/area_kalphite	configs/kalphite.seq	high	kalphite stem; near
+seq	6244	kalphite_queen_laugh	areas/area_kalphite	configs/kalphite.seq	high	kalphite stem; near
+seq	6245	kalphite_queen_happy	areas/area_kalphite	configs/kalphite.seq	high	kalphite stem; near
+seq	6246	kalphite_queen_idle	areas/area_kalphite	configs/kalphite.seq	high	kalphite stem; near
+seq	6258	small_scorpion_update_ready	general	configs/scorpion.seq	medium	scorpion used by several
+seq	6272	kaphite_egg_explosion_update	areas/area_kalphite	configs/kalphite.seq	high	kalphite stem; near
+seq	6273	kaphite_egg_regeneration_update	areas/area_kalphite	configs/kalphite.seq	high	kalphite stem; near
+seq	6805	jubbly_update_fly_down	quests/quest_recipefordisaster	configs/recipefordisaster.seq	high	near rfd; jubbly
+seq	6806	jubbly_update_fly_up	quests/quest_recipefordisaster	configs/recipefordisaster.seq	high	near rfd; jubbly
+seq	6823	jubster_update_death	areas/lumbridge	configs/lumbridge.seq	low	near ids lumbridge
+seq	6824	lore_bird_chathead_sad	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	7236	kruk_tortured_ape_defend	quests/quest_monkeymadnessii	configs/monkeymadnessii.seq	high	kruk stem; near
+seq	7237	kruk_tortured_ape_death	quests/quest_monkeymadnessii	configs/monkeymadnessii.seq	high	kruk stem; near
+seq	7238	kruk_tortured_ape_magic	quests/quest_monkeymadnessii	configs/monkeymadnessii.seq	high	kruk stem; near
+seq	7239	kruk_tortured_ape_punch	quests/quest_monkeymadnessii	configs/monkeymadnessii.seq	high	kruk stem; near
+seq	7240	kruk_tortured_ape_range	quests/quest_monkeymadnessii	configs/monkeymadnessii.seq	high	kruk stem; near
+seq	7241	kruk_tortured_ape_smash_chest	quests/quest_monkeymadnessii	configs/monkeymadnessii.seq	high	kruk stem; near
+seq	7372	olm_head_attack_left_enraged	minigames/minigame_cox	configs/cox.seq	high	used by cox scripts
+seq	7918	ds2_karamja_walltrap_fail	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	ds2 stem
+seq	8214	kahlith_chat_basic	areas/area_kebos	configs/kebos.seq	medium	near kebos
+seq	8215	kahlith_chat_disapproving	areas/area_kebos	configs/kebos.seq	medium	near kebos
+seq	8216	kahlith_chat_chanting	areas/area_kebos	configs/kebos.seq	medium	near kebos
+seq	8217	kahlith_chat_mute	areas/area_kebos	configs/kebos.seq	medium	near kebos
+seq	8220	konar_chathead_talk	interface_slayer	configs/interface_slayer.seq	medium	slayer master; near
+seq	8494	jormungand_entomb_impact	quests/quest_fremennikexiles	configs/fremennikexiles.seq	medium	jormungand; fremennik exiles
+seq	8495	jormungand_entomb_hold	quests/quest_fremennikexiles	configs/fremennikexiles.seq	medium	jormungand; fremennik exiles
+seq	8496	jormungand_entomb_break	quests/quest_fremennikexiles	configs/fremennikexiles.seq	medium	jormungand; fremennik exiles
+seq	8510	jormungand_melee	quests/quest_fremennikexiles	configs/fremennikexiles.seq	medium	jormungand; fremennik exiles
+seq	8513	jormungand_awakening	quests/quest_fremennikexiles	configs/fremennikexiles.seq	medium	jormungand; fremennik exiles
+seq	8514	jormungand_stun	quests/quest_fremennikexiles	configs/fremennikexiles.seq	medium	jormungand; fremennik exiles
+seq	8515	jormungand_gaze	quests/quest_fremennikexiles	configs/fremennikexiles.seq	medium	jormungand; fremennik exiles
+seq	8520	jormungand_chathead	quests/quest_fremennikexiles	configs/fremennikexiles.seq	medium	jormungand; fremennik exiles
+seq	8821	leagues_teleport_spotanim_fire	seasonal	configs/seasonal.seq	high	leagues stem
+seq	8822	leagues_teleport_spotanim_fire_scale	seasonal	configs/seasonal.seq	high	leagues stem
+seq	8823	leagues_teleport_spotanim_fire_scale_randomised	seasonal	configs/seasonal.seq	high	leagues stem
+seq	8824	leagues_teleport_spotanim_fire_local_rotate_z	seasonal	configs/seasonal.seq	high	leagues stem
+seq	8825	leagues_teleport_spotanim_fire_local_rotate_x	seasonal	configs/seasonal.seq	high	leagues stem
+seq	8826	leagues_teleport_spotanim_fire_rotate_x_z	seasonal	configs/seasonal.seq	high	leagues stem
+seq	8827	leagues_teleport_spotanim_fire_rotate_z_x	seasonal	configs/seasonal.seq	high	leagues stem
+seq	8828	leagues_teleport_spotanim_fire_rotate_x_z_x	seasonal	configs/seasonal.seq	high	leagues stem
+seq	8829	leagues_teleport_spotanim_fire_rotate_z_x_z	seasonal	configs/seasonal.seq	high	leagues stem
+seq	8830	leagues_teleport_spotanim_fire_rotate_mixed_centre	seasonal	configs/seasonal.seq	high	leagues stem
+seq	8831	leagues_teleport_spotanim_fire_rotate_mixed_oscillate	seasonal	configs/seasonal.seq	high	leagues stem
+seq	8832	leagues_teleport_spotanim_fire_rotate_mix_a	seasonal	configs/seasonal.seq	high	leagues stem
+seq	9037	loc_spelltrigger_darkmark_idle	skill_magic	configs/magic.seq	medium	spell trigger; near magic
+seq	9038	loc_spelltrigger_darkmark_spawn	skill_magic	configs/magic.seq	medium	spell trigger; near magic
+seq	9039	loc_spelltrigger_darkmark_despawn	skill_magic	configs/magic.seq	medium	spell trigger; near magic
+seq	9043	judgeofyama_attack	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.seq	high	yama stem; near
+seq	9208	league03_area_unlock_emote_player	seasonal	configs/seasonal.seq	high	leagues stem
+seq	9209	league03_home_teleport_human_1	seasonal	configs/seasonal.seq	high	leagues stem
+seq	9210	league03_home_teleport_human_2	seasonal	configs/seasonal.seq	high	leagues stem
+seq	9211	league03_home_teleport_human_3	seasonal	configs/seasonal.seq	high	leagues stem
+seq	9212	league03_home_teleport_human_4	seasonal	configs/seasonal.seq	high	leagues stem
+seq	9213	league03_home_teleport_human_5	seasonal	configs/seasonal.seq	high	leagues stem
+seq	9214	league03_home_teleport_human_6	seasonal	configs/seasonal.seq	high	leagues stem
+seq	9215	league03_home_teleport_spotanim_1	seasonal	configs/seasonal.seq	high	leagues stem
+seq	9216	league03_home_teleport_spotanim_2	seasonal	configs/seasonal.seq	high	leagues stem
+seq	9217	league03_home_teleport_spotanim_3	seasonal	configs/seasonal.seq	high	leagues stem
+seq	9218	league03_home_teleport_spotanim_4	seasonal	configs/seasonal.seq	high	leagues stem
+seq	9219	league03_home_teleport_spotanim_5	seasonal	configs/seasonal.seq	high	leagues stem
+seq	9220	league03_home_teleport_spotanim_6	seasonal	configs/seasonal.seq	high	leagues stem
+seq	9221	leagues03_cutscene01_fadein01	seasonal	configs/seasonal.seq	high	leagues stem
+seq	9222	leagues03_cutscene01_fadeout01	seasonal	configs/seasonal.seq	high	leagues stem
+seq	9225	kronis_chains_unlock	seasonal	configs/seasonal.seq	low	near seasonal
+seq	9226	kronis_chains_unlock_typeq	seasonal	configs/seasonal.seq	low	near seasonal
+seq	9248	leagues03_cutscene01_frame01	seasonal	configs/seasonal.seq	high	leagues stem
+seq	9249	leagues03_cutscene01_frame02	seasonal	configs/seasonal.seq	high	leagues stem
+seq	9250	leagues03_cutscene01_frame03	seasonal	configs/seasonal.seq	high	leagues stem
+seq	9251	leagues03_cutscene01_frame04	seasonal	configs/seasonal.seq	high	leagues stem
+seq	9252	leagues03_cutscene01_frame05	seasonal	configs/seasonal.seq	high	leagues stem
+seq	9253	leagues03_cutscene01_frame06	seasonal	configs/seasonal.seq	high	leagues stem
+seq	9254	leagues03_cutscene01_frame07	seasonal	configs/seasonal.seq	high	leagues stem
+seq	9257	league3_area_teleport_spotanim_reverse	seasonal	configs/seasonal.seq	high	leagues stem
+seq	10725	killerwatt_biped_spawn	skill_slayer	configs/slayer.seq	medium	killerwatt; near slayer
+seq	11813	kalphite_queen_ranged_attack_dupe	areas/area_kalphite	configs/kalphite.seq	high	kalphite stem; near
+seq	11854	lore_dust_devil_attack_special_01	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	11855	lore_dust_devil_attack_special_02	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	11913	leagues_5_godsword_special	seasonal	configs/seasonal.seq	high	leagues stem
+seq	11920	league05_guardian_attack_magic_01	seasonal	configs/seasonal.seq	high	leagues stem
+seq	11921	league05_guardian_attack_magic_spotanim_01	seasonal	configs/seasonal.seq	high	leagues stem
+seq	11922	league05_guardian_attack_magic_projanim_01	seasonal	configs/seasonal.seq	high	leagues stem
+seq	11923	league05_guardian_attack_magic_impactanim_01	seasonal	configs/seasonal.seq	high	leagues stem
+seq	12204	judgeofyama_attack_slow	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.seq	high	yama stem; near
+seq	12611	lore_abyss_leech_walk	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12612	lore_abyss_leech_ready	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12613	lore_abyss_leech_summon	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12614	lore_abyss_leech_defend	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12615	lore_abyss_leech_death	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12616	lore_abyss_leech_attack	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12617	lore_abyss_leech_abyssal_drain_spot	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12618	lore_abyss_leech_ready_timer	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12619	lore_abyssal_crane_ready	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12620	lore_abyssal_crane_walk	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12621	lore_abyssal_crane_ready_timer	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12622	lore_abyssal_crane_attack	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12623	lore_abyssal_crane_defend	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12624	lore_abyssal_crane_special	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12625	lore_abyssal_crane_summon	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12626	lore_abyssal_crane_death	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12627	lore_abyssal_titan_walk	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12628	lore_abyssal_titan_summon	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12629	lore_abyssal_titan_ready_timer	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12630	lore_abyssal_titan_ready	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12631	lore_abyssal_titan_defend	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12635	lore_abyssal_chaotic_rune	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12647	lore_bloat_leech_walk	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12648	lore_bloat_leech_summon	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12649	lore_bloat_leech_ready_timer	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12650	lore_bloat_leech_ready	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12651	lore_bloat_leech_defend	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12652	lore_bloat_leech_death	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12653	lore_bloat_leech_attack	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12654	lore_bloat_leech_drain	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12655	lore_bloat_leech_special	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12656	lore_bunyip_walk	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12657	lore_bunyip_summon	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12658	lore_bunyip_ready_timer	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12659	lore_bunyip_ready	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12660	lore_bunyip_defend	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12663	lore_bunyip_fishmute	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12664	lore_bunyip_special	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12665	lore_chinchompa_walk	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12666	lore_chinchompa_ready	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12667	lore_chinchompa_ready_timer	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12668	lore_chinchompa_defend	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12669	lore_chinchompa_summon	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12671	lore_chinchompa_death	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12672	lore_chinchompa_explosion	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12673	lore_cockatrice_walk	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12674	lore_cockatrice_ready	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12675	lore_cockatrice_defend	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12676	lore_cockatrice_attack	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12677	lore_cockatrice_death	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12678	lore_cockatrice_ready_timer	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12679	lore_cockatrice_summon	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12680	lore_cockatrice_petrify	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12681	lore_compost_mound_walk	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12682	lore_compost_mound_attack	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12683	lore_compost_mound_death	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12684	lore_compost_mound_defend	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12685	lore_compost_mound_ready	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12686	lore_compost_mound_summon	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12687	lore_compost_mound_give_compost	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12688	lore_cpst_mnd_gen_compost	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12689	lore_compost_mound_rdy_timer	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12691	lore_dagganoth_ready	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12692	lore_dagganoth_ready_timer	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12693	lore_dagganoth_summon	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12694	lore_dagganoth_walk	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12695	lore_dagganoth_defend	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12697	lore_dagganoth_spike_shot	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12698	lore_dagganoth_ferocious	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12709	lore_dreadfowl_summon	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12710	lore_chicken_walk_large	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12711	lore_chicken_ready_timer	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12713	lore_dreadfowl_death	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12718	lore_fire_titan_defend	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12750	lore_ant_ready_and_extra	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12751	lore_ant_summon	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12752	lore_ant_ready_timer	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12753	lore_ant_attack	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12754	lore_ant_death	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12755	lore_ant_walk_slow	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12756	lore_ant_walk	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12757	lore_ant_defend	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12758	lore_ant_unburden	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12812	lore_bird_summon	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12813	lore_bird_ranged_viewing	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12814	lore_bird_walk	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12815	lore_bird_ready	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12816	lore_bird_ready_timer	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12817	lore_bird_attack	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12818	lore_bird_defend	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12819	lore_bird_death	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12991	lore_chick_ready	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	12992	lore_chick_walk	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	13022	lore_chameleon_ready	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	13023	lore_chameleon_ready_timer	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	13024	lore_chameleon_walk	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	13064	lore_cockroach_attack_b	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	13068	lore_cockroach_ready_timer	general	configs/lore_familiar.seq	medium	lore familiar anim family
+seq	13630	large_shipwreck_full_to_depleted	sailing	configs/sailing.seq	high	shipwreck; near sailing
+seq	13631	large_shipwreck_depleted_to_full	sailing	configs/sailing.seq	high	shipwreck; near sailing
+seq	13764	leagues_6_home_teleport_player_01	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13765	leagues_6_home_teleport_spotanim_01	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13766	leagues_6_home_teleport_player_02	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13767	leagues_6_home_teleport_spotanim_02	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13768	leagues_6_home_teleport_player_03	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13769	leagues_6_home_teleport_spotanim_03	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13770	leagues_6_home_teleport_player_04	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13771	leagues_6_home_teleport_spotanim_04	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13772	leagues_6_home_teleport_player_05	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13773	leagues_6_home_teleport_spotanim_05	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13774	leagues_6_home_teleport_player_06	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13775	leagues_6_home_teleport_spotanim_06	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13776	leagues_6_home_teleport_player_07	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13777	leagues_6_home_teleport_spotanim_07	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13817	leagues_6_home_teleport_player_08	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13818	leagues_6_home_teleport_spotanim_08	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13819	leagues_6_home_teleport_player	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13820	leagues_6_home_teleport_spotanim	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13833	leagues_6_thrall_imp_magic_spawn	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13834	leagues_6_thrall_imp_magic_spawn_vfx_spotanim	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13835	leagues_6_thrall_imp_ranged_spawn	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13836	leagues_6_thrall_imp_ranged_spawn_vfx_spotanim	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13837	leagues_6_thrall_imp_melee_spawn	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13838	leagues_6_thrall_imp_melee_spawn_vfx_spotanim	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13849	leagues_6_thrall_imp_magic_attack_02	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13850	leagues_6_thrall_imp_ranged_attack	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13851	leagues_6_thrall_imp_melee_attack	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13852	leagues_6_thrall_imp_magic_despawn	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13853	leagues_6_thrall_imp_magic_despawn_vfx_spotanim	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13854	leagues_6_thrall_imp_ranged_despawn	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13855	leagues_6_thrall_imp_ranged_despawn_vfx_spotanim	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13856	leagues_6_thrall_imp_melee_despawn	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13858	leagues_6_thrall_imp_magic_transition_vfx_spotanim	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13859	leagues_6_thrall_imp_ranged_transition_vfx_spotanim	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13860	leagues_6_thrall_imp_melee_transition_vfx_spotanim	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13861	leagues_6_thrall_imp_magic_attack_vfx_projanim	seasonal	configs/seasonal.seq	high	leagues stem
+seq	13913	leech_fly	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises
+seq	14084	loc_drakan_bridge_barrier_despawn	areas/area_castle_drakan	configs/castle_drakan.seq	medium	drakan stem
+seq	14202	jovkai_door_single_rumble_a	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises
+seq	14203	jovkai_door_single_rumble_b	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises
+seq	14204	jovkai_door_open	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises
+seq	14205	jovkai_door_idle	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises
+seq	14274	letvek_boxtrap_failed	skill_hunter	configs/hunter.seq	medium	box trap; near hunter
+seq	14395	knockback_30	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises
+seq	14396	knockback_50	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises
+seq	15059	loc_testplatform_shake	areas/area_guthixian_archive	configs/guthixian_archive.seq	low	near ids archive
+seq	15060	loc_testplatform_idle	areas/area_guthixian_archive	configs/guthixian_archive.seq	low	near ids archive

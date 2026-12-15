@@ -1,0 +1,233 @@
+type	id	name	home_folder	home_file	confidence	reason
+varbit	10060	varbit_account_current_tab	interface_account	configs/account.varbit	medium	cs2 account_* users
+varbit	9341	varbit_adventurepath_combat	minigames/minigame_adventurepaths	configs/adventurepaths.varbit	high	base varp adventurepath; cs2 users
+varbit	9325	varbit_adventurepath_combat_task_focus	minigames/minigame_adventurepaths	configs/adventurepaths.varbit	high	base varp adventurepath; cs2 users
+varbit	9326	varbit_adventurepath_combat_task_recommended	minigames/minigame_adventurepaths	configs/adventurepaths.varbit	high	base varp adventurepath; cs2 users
+varbit	10160	varbit_adventurepath_disable_notification	minigames/minigame_adventurepaths	configs/adventurepaths.varbit	high	base varp adventurepath; cs2 users
+varbit	9332	varbit_adventurepath_disable_path_focus_message	minigames/minigame_adventurepaths	configs/adventurepaths.varbit	high	base varp adventurepath; cs2 users
+varbit	12158	varbit_slug2_piece2_show	quests/quest_theslugmenace	configs/theslugmenace.varbit	high	stem slug2; quest scripts
+varbit	9330	varbit_adventurepath_disable_path_message	minigames/minigame_adventurepaths	configs/adventurepaths.varbit	high	base varp adventurepath; cs2 users
+varbit	9331	varbit_adventurepath_disable_task_focus_message	minigames/minigame_adventurepaths	configs/adventurepaths.varbit	high	base varp adventurepath; cs2 users
+varbit	9329	varbit_adventurepath_disable_task_message	minigames/minigame_adventurepaths	configs/adventurepaths.varbit	high	base varp adventurepath; cs2 users
+varbit	10163	varbit_adventurepath_gatherer	minigames/minigame_adventurepaths	configs/adventurepaths.varbit	high	base varp adventurepath; cs2 users
+varbit	10158	varbit_adventurepath_gatherer_task_focus	minigames/minigame_adventurepaths	configs/adventurepaths.varbit	high	base varp adventurepath; cs2 users
+varbit	10159	varbit_adventurepath_gatherer_task_recommended	minigames/minigame_adventurepaths	configs/adventurepaths.varbit	high	base varp adventurepath; cs2 users
+varbit	9328	varbit_adventurepath_main_if_tab	minigames/minigame_adventurepaths	configs/adventurepaths.varbit	high	base varp adventurepath; cs2 users
+varbit	9324	varbit_adventurepath_path_in_focus	minigames/minigame_adventurepaths	configs/adventurepaths.varbit	high	base varp adventurepath; cs2 users
+varbit	10519	varbit_adventurepath_ranger	minigames/minigame_adventurepaths	configs/adventurepaths.varbit	high	base varp adventurepath; cs2 users
+varbit	10513	varbit_adventurepath_ranger_task_focus	minigames/minigame_adventurepaths	configs/adventurepaths.varbit	high	base varp adventurepath; cs2 users
+varbit	10514	varbit_adventurepath_ranger_task_recommended	minigames/minigame_adventurepaths	configs/adventurepaths.varbit	high	base varp adventurepath; cs2 users
+varbit	9327	varbit_adventurepath_settings_selected	minigames/minigame_adventurepaths	configs/adventurepaths.varbit	high	base varp adventurepath; cs2 users
+varbit	10517	varbit_adventurepath_warrior	minigames/minigame_adventurepaths	configs/adventurepaths.varbit	high	base varp adventurepath; cs2 users
+varbit	10509	varbit_adventurepath_warrior_task_focus	minigames/minigame_adventurepaths	configs/adventurepaths.varbit	high	base varp adventurepath; cs2 users
+varbit	10510	varbit_adventurepath_warrior_task_recommended	minigames/minigame_adventurepaths	configs/adventurepaths.varbit	high	base varp adventurepath; cs2 users
+varbit	10518	varbit_adventurepath_wizard	minigames/minigame_adventurepaths	configs/adventurepaths.varbit	high	base varp adventurepath; cs2 users
+varbit	10511	varbit_adventurepath_wizard_task_focus	minigames/minigame_adventurepaths	configs/adventurepaths.varbit	high	base varp adventurepath; cs2 users
+varbit	10512	varbit_adventurepath_wizard_task_recommended	minigames/minigame_adventurepaths	configs/adventurepaths.varbit	high	base varp adventurepath; cs2 users
+varbit	16661	varbit_aec	quests/quest_misc	configs/misc.varbit	low	quest_progress user only; unknown quest
+varbit	12379	varbit_agility_helper_disabled	skill_agility	configs/agility.varbit	medium	agility helper feature; settings base
+varbit	12380	varbit_agility_helper_highlight_obstacles_enabled	skill_agility	configs/agility.varbit	medium	agility helper feature; settings base
+varbit	13135	varbit_agility_helper_highlight_shortcuts	skill_agility	configs/agility.varbit	medium	agility helper feature; settings base
+varbit	13136	varbit_agility_helper_highlight_shortcuts_overlay_disabled	skill_agility	configs/agility.varbit	medium	agility helper feature; settings base
+varbit	5967	varbit_agilityarena_hadrecolouredgraceful	minigames/game_agilityarena	configs/agilityarena.varbit	high	stem; base varp
+varbit	5965	varbit_agilityarena_taggedlastpillar	minigames/game_agilityarena	configs/agilityarena.varbit	high	stem; base varp
+varbit	2179	varbit_alchemy_warning_forinventory_disabled	skill_magic	configs/magic.varbit	high	alchemy warning; base skill_magic
+varbit	6092	varbit_alchemy_warning_untradeables	skill_magic	configs/magic.varbit	high	alchemy warning; base skill_magic
+varbit	6091	varbit_alchemy_warning_valuethreshold	skill_magic	configs/magic.varbit	high	alchemy warning; base skill_magic
+varbit	12372	varbit_always_on_top	interface_settings_side	configs/settings_side.varbit	medium	settings varp base
+varbit	16857	varbit_anl	areas/area_kebos	configs/kebos.varbit	low	base varp anl_primary kebos
+varbit	6286	varbit_annakarl_teleport_warning	skill_magic	configs/magic.varbit	medium	teleport warning spell
+varbit	14853	varbit_annihilate_unlocked	quests/quest_deserttreasureii	configs/deserttreasureii.varbit	high	dt2 rewards varp; npc user
+varbit	13829	varbit_antidrag_disablekey	interface_settings_side	configs/settings_side.varbit	medium	settings varp base
+varbit	12345	varbit_antidrag_enabled	interface_settings_side	configs/settings_side.varbit	medium	settings varp base
+varbit	3981	varbit_antifire_potion	player	configs/player.varbit	medium	base varp dragonresist player
+varbit	9334	varbit_ap_guide_tutorial	minigames/minigame_adventurepaths	configs/adventurepaths.varbit	high	base varp adventurepath; cs2 users
+varbit	12136	varbit_arceuus_corruption	skill_magic	configs/magic.varbit	high	arceuus spell cooldowns; base magic
+varbit	12288	varbit_arceuus_corruption_cooldown	skill_magic	configs/magic.varbit	high	arceuus spell cooldowns; base magic
+varbit	12289	varbit_arceuus_dark_lure_cooldown	skill_magic	configs/magic.varbit	high	arceuus spell cooldowns; base magic
+varbit	12411	varbit_arceuus_death_charge_active	skill_magic	configs/magic.varbit	high	arceuus spell cooldowns; base magic
+varbit	12138	varbit_arceuus_death_charge_cooldown	skill_magic	configs/magic.varbit	high	arceuus spell cooldowns; base magic
+varbit	12423	varbit_arceuus_offering_cooldown	skill_magic	configs/magic.varbit	high	arceuus spell cooldowns; base magic
+varbit	12291	varbit_arceuus_shadow_veil_cooldown	skill_magic	configs/magic.varbit	high	arceuus spell cooldowns; base magic
+varbit	9631	varbit_arceuus_spellbook_unlocked	quests/quest_ascentofarceuus	configs/ascentofarceuus.varbit	high	base arcquest varp; quest stem
+varbit	12292	varbit_arceuus_vile_vigour_cooldown	skill_magic	configs/magic.varbit	high	arceuus spell cooldowns; base magic
+varbit	12293	varbit_arceuus_ward_cooldown	skill_magic	configs/magic.varbit	high	arceuus spell cooldowns; base magic
+varbit	4499	varbit_ardougne_easy_reward	interface_diaries	configs/diaries.varbit	high	diary reward varp; stem
+varbit	3577	varbit_atjun_easy_reward	interface_diaries	configs/diaries.varbit	high	diary reward varp; stem
+varbit	3610	varbit_atjun_hard_reward	interface_diaries	configs/diaries.varbit	high	diary reward varp; stem
+varbit	3576	varbit_atjun_started	interface_diaries	configs/diaries.varbit	high	diary reward varp; stem
+varbit	12352	varbit_attack_style_enabled	interface_settings_side	configs/settings_side.varbit	low	settings varp base only
+varbit	16125	varbit_bank_bankops_toggle_on	interface_bank	configs/bank.varbit	high	bank interface users; stem
+varbit	17871	varbit_bank_chugging_fill_open	interface_bank	configs/bank.varbit	high	bank interface users; stem
+varbit	15958	varbit_bank_depositbox_oplocu_askquantity	interface_bank	configs/bank.varbit	high	bank interface users; stem
+varbit	11437	varbit_bank_depositpotion	interface_bank	configs/bank.varbit	high	bank interface users; stem
+varbit	6281	varbit_bank_fillermode	interface_bank	configs/bank.varbit	high	bank interface users; stem
+varbit	10336	varbit_bank_hidebanktut	interface_bank	configs/bank.varbit	high	bank interface users; stem
+varbit	19721	varbit_bank_hidedepositcontainers	interface_bank	configs/bank.varbit	high	bank interface users; stem
+varbit	8352	varbit_bank_hidedepositinv	interface_bank	configs/bank.varbit	high	bank interface users; stem
+varbit	5364	varbit_bank_hidedepositworn	interface_bank	configs/bank.varbit	high	bank interface users; stem
+varbit	10079	varbit_bank_hidesideops	interface_bank	configs/bank.varbit	high	bank interface users; stem
+varbit	19722	varbit_bank_popuptab_open	interface_bank	configs/bank.varbit	high	bank interface users; stem
+varbit	19723	varbit_bank_setting_forget_popup	interface_bank	configs/bank.varbit	high	bank interface users; stem
+varbit	5102	varbit_bank_showincinerator	interface_bank	configs/bank.varbit	high	bank interface users; stem
+varbit	5450	varbit_bank_side_slot_ignoreinvlocks	interface_bank	configs/bank.varbit	high	bank interface users; stem
+varbit	5422	varbit_bank_side_slot_overview	interface_bank	configs/bank.varbit	high	bank interface users; stem
+varbit	15915	varbit_bank_side_slot_showop	interface_bank	configs/bank.varbit	high	bank interface users; stem
+varbit	4170	varbit_bank_tab_display	interface_bank	configs/bank.varbit	high	bank interface users; stem
+varbit	3923	varbit_barbassault_areaexit_pending	minigames/minigame_barbarianassault	configs/barbarianassault.varbit	high	stem; base varp barbarianassault
+varbit	3264	varbit_barbassault_arenanewb	minigames/minigame_barbarianassault	configs/barbarianassault.varbit	high	stem; base varp barbarianassault
+varbit	4759	varbit_barbassault_points_attacker_base	minigames/minigame_barbarianassault	configs/barbarianassault.varbit	high	stem; base varp barbarianassault
+varbit	4763	varbit_barbassault_points_attacker_extra	minigames/minigame_barbarianassault	configs/barbarianassault.varbit	high	stem; base varp barbarianassault
+varbit	4760	varbit_barbassault_points_collector_base	minigames/minigame_barbarianassault	configs/barbarianassault.varbit	high	stem; base varp barbarianassault
+varbit	4764	varbit_barbassault_points_collector_extra	minigames/minigame_barbarianassault	configs/barbarianassault.varbit	high	stem; base varp barbarianassault
+varbit	4762	varbit_barbassault_points_defender_base	minigames/minigame_barbarianassault	configs/barbarianassault.varbit	high	stem; base varp barbarianassault
+varbit	4766	varbit_barbassault_points_defender_extra	minigames/minigame_barbarianassault	configs/barbarianassault.varbit	high	stem; base varp barbarianassault
+varbit	4761	varbit_barbassault_points_healer_base	minigames/minigame_barbarianassault	configs/barbarianassault.varbit	high	stem; base varp barbarianassault
+varbit	4765	varbit_barbassault_points_healer_extra	minigames/minigame_barbarianassault	configs/barbarianassault.varbit	high	stem; base varp barbarianassault
+varbit	2460	varbit_barbassault_queenkills_extra_2	minigames/minigame_barbarianassault	configs/barbarianassault.varbit	high	stem; base varp barbarianassault
+varbit	4767	varbit_barbassault_queenkills_extra	minigames/minigame_barbarianassault	configs/barbarianassault.varbit	high	stem; base varp barbarianassault
+varbit	3251	varbit_barbassult_rolelevel_att	minigames/minigame_barbarianassault	configs/barbarianassault.varbit	high	stem; base varp barbarianassault
+varbit	3254	varbit_barbassult_rolelevel_col	minigames/minigame_barbarianassault	configs/barbarianassault.varbit	high	stem; base varp barbarianassault
+varbit	10569	varbit_daddyshome_carpet	quests/quest_daddyshome	configs/daddyshome.varbit	high	stem; quest scripts
+varbit	7816	varbit_lovaquest_power_grid_a6	quests/quest_forsakentower	configs/forsakentower.varbit	high	family lovaquest; quest scripts
+varbit	3253	varbit_barbassult_rolelevel_def	minigames/minigame_barbarianassault	configs/barbarianassault.varbit	high	stem; base varp barbarianassault
+varbit	3255	varbit_barbassult_rolelevel_heal	minigames/minigame_barbarianassault	configs/barbarianassault.varbit	high	stem; base varp barbarianassault
+varbit	10605	varbit_beekeeper_dest_1	macro_beekeeper	configs/macro_beekeeper.varbit	medium	beekeeper random event; proposed
+varbit	10606	varbit_beekeeper_dest_2	macro_beekeeper	configs/macro_beekeeper.varbit	medium	beekeeper random event; proposed
+varbit	10607	varbit_beekeeper_dest_3	macro_beekeeper	configs/macro_beekeeper.varbit	medium	beekeeper random event; proposed
+varbit	10608	varbit_beekeeper_dest_4	macro_beekeeper	configs/macro_beekeeper.varbit	medium	beekeeper random event; proposed
+varbit	10601	varbit_beekeeper_start_1	macro_beekeeper	configs/macro_beekeeper.varbit	medium	beekeeper random event; proposed
+varbit	10602	varbit_beekeeper_start_2	macro_beekeeper	configs/macro_beekeeper.varbit	medium	beekeeper random event; proposed
+varbit	10603	varbit_beekeeper_start_3	macro_beekeeper	configs/macro_beekeeper.varbit	medium	beekeeper random event; proposed
+varbit	18508	varbit_sailing_bt_objective60	sailing	configs/sailing.varbit	high	stem; family sailing
+varbit	10604	varbit_beekeeper_start_4	macro_beekeeper	configs/macro_beekeeper.varbit	medium	beekeeper random event; proposed
+varbit	14512	varbit_belowicemountain_speedrun_trophies	quests/quest_belowicemountain	configs/belowicemountain.varbit	medium	quest speedrun trophy
+varbit	14526	varbit_beneathcursedsands_speedrun_trophies	quests/quest_beneathcursedsands	configs/beneathcursedsands.varbit	medium	quest speedrun trophy
+varbit	14887	varbit_bh_in_bh	minigames/game_bountyhunter	configs/bountyhunter.varbit	medium	bh stem; bounty hunter
+varbit	14888	varbit_bh_in_lobby	minigames/game_bountyhunter	configs/bountyhunter.varbit	medium	bh stem; bounty hunter
+varbit	14890	varbit_bh_lobby_timer	minigames/game_bountyhunter	configs/bountyhunter.varbit	medium	bh stem; bounty hunter
+varbit	14886	varbit_bh_target_distance	minigames/game_bountyhunter	configs/bountyhunter.varbit	medium	bh stem; bounty hunter
+varbit	6715	varbit_bh_target_dock	minigames/game_bountyhunter	configs/bountyhunter.varbit	medium	bh stem; bounty hunter
+varbit	6704	varbit_bh_target_minimised	minigames/game_bountyhunter	configs/bountyhunter.varbit	medium	bh stem; bounty hunter
+varbit	9520	varbit_bh_unlocks_ags_spec	minigames/game_bountyhunter	configs/bountyhunter.varbit	medium	bh stem; bounty hunter
+varbit	9521	varbit_bh_unlocks_bgs_spec	minigames/game_bountyhunter	configs/bountyhunter.varbit	medium	bh stem; bounty hunter
+varbit	9522	varbit_bh_unlocks_sgs_spec	minigames/game_bountyhunter	configs/bountyhunter.varbit	medium	bh stem; bounty hunter
+varbit	9523	varbit_bh_unlocks_zgs_spec	minigames/game_bountyhunter	configs/bountyhunter.varbit	medium	bh stem; bounty hunter
+varbit	18037	varbit_bingo_challenge_progress_0	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18038	varbit_bingo_challenge_progress_1	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18039	varbit_bingo_challenge_progress_2	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18040	varbit_bingo_challenge_progress_3	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	15495	varbit_myq6_plinth_contents_friar	quests/quest_bloodmoonrises	configs/bloodmoonrises.varbit	high	stem myq6; quest scripts
+varbit	18041	varbit_bingo_challenge_progress_4	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18042	varbit_bingo_challenge_progress_5	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18043	varbit_bingo_challenge_progress_6	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18044	varbit_bingo_challenge_progress_7	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18045	varbit_bingo_challenge_progress_8	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18046	varbit_bingo_challenge_progress_9	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18047	varbit_bingo_challenge_progress_10	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18048	varbit_bingo_challenge_progress_11	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18049	varbit_bingo_challenge_progress_12	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18050	varbit_bingo_challenge_progress_13	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18051	varbit_bingo_challenge_progress_14	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18052	varbit_bingo_challenge_progress_15	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18053	varbit_bingo_challenge_progress_16	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18054	varbit_bingo_challenge_progress_17	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18055	varbit_bingo_challenge_progress_18	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18056	varbit_bingo_challenge_progress_19	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18057	varbit_bingo_challenge_progress_20	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18058	varbit_bingo_challenge_progress_21	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18059	varbit_bingo_challenge_progress_22	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18060	varbit_bingo_challenge_progress_23	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18061	varbit_bingo_challenge_progress_24	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18062	varbit_bingo_challenge_progress_25	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18063	varbit_bingo_challenge_progress_26	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18064	varbit_bingo_challenge_progress_27	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18065	varbit_bingo_challenge_progress_28	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18066	varbit_bingo_challenge_progress_29	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18067	varbit_bingo_challenge_progress_30	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18068	varbit_bingo_challenge_progress_31	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18069	varbit_bingo_challenge_progress_32	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18070	varbit_bingo_challenge_progress_33	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18071	varbit_bingo_challenge_progress_34	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18072	varbit_bingo_challenge_progress_35	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18073	varbit_bingo_challenge_progress_36	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18074	varbit_bingo_challenge_progress_37	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18075	varbit_bingo_challenge_progress_38	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18076	varbit_bingo_challenge_progress_39	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18077	varbit_bingo_challenge_progress_40	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18078	varbit_bingo_challenge_progress_41	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18079	varbit_bingo_challenge_progress_42	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18080	varbit_bingo_challenge_progress_43	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18081	varbit_bingo_challenge_progress_44	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18082	varbit_bingo_challenge_progress_45	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18083	varbit_bingo_challenge_progress_46	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18084	varbit_bingo_challenge_progress_47	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18085	varbit_bingo_challenge_progress_48	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18086	varbit_bingo_challenge_progress_49	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18087	varbit_bingo_challenge_progress_50	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18088	varbit_bingo_challenge_progress_51	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18035	varbit_bingo_icon_flash	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	18034	varbit_bingo_tutorial	minigames/minigame_bingo	configs/bingo.varbit	high	stem; base bingo varps
+varbit	13087	varbit_birdnest_notification_disabled	skill_woodcutting	configs/woodcutting.varbit	low	bird nest notification setting
+varbit	14513	varbit_blackknightsfortress_speedrun_trophies	quests/quest_blackknight	configs/blackknight.varbit	medium	quest speedrun trophy
+varbit	11028	varbit_blighted_items_allowed	general	configs/general.varbit	low	settings varp base general
+varbit	61	varbit_boardgames_game	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	50	varbit_boardgames_piece	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	68	varbit_boardgames_rankedgame	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1628	varbit_boardgames_runesquares_h0	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1629	varbit_boardgames_runesquares_h1	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1630	varbit_boardgames_runesquares_h2	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1631	varbit_boardgames_runesquares_h3	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1632	varbit_boardgames_runesquares_h4	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1633	varbit_boardgames_runesquares_h5	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1634	varbit_boardgames_runesquares_h6	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1635	varbit_boardgames_runesquares_h7	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1636	varbit_boardgames_runesquares_h8	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1637	varbit_boardgames_runesquares_h9	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1638	varbit_boardgames_runesquares_h10	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1639	varbit_boardgames_runesquares_h11	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1640	varbit_boardgames_runesquares_h12	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1641	varbit_boardgames_runesquares_h13	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1642	varbit_boardgames_runesquares_h14	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1643	varbit_boardgames_runesquares_h15	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1644	varbit_boardgames_runesquares_h16	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1645	varbit_boardgames_runesquares_h17	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1646	varbit_boardgames_runesquares_h18	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1647	varbit_boardgames_runesquares_h19	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1648	varbit_boardgames_runesquares_h20	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1649	varbit_boardgames_runesquares_h21	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1650	varbit_boardgames_runesquares_h22	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1651	varbit_boardgames_runesquares_h23	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1652	varbit_boardgames_runesquares_h24	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1653	varbit_boardgames_runesquares_h25	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1654	varbit_boardgames_runesquares_h26	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1655	varbit_boardgames_runesquares_h27	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1656	varbit_boardgames_runesquares_h28	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1657	varbit_boardgames_runesquares_h29	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1658	varbit_boardgames_runesquares_h30	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1659	varbit_boardgames_runesquares_h31	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1660	varbit_boardgames_runesquares_h32	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1661	varbit_boardgames_runesquares_h33	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1662	varbit_boardgames_runesquares_h34	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1663	varbit_boardgames_runesquares_h35	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	2314	varbit_rcu_essencespot_wizardstower	quests/quest_entertheabyss	configs/entertheabyss.varbit	medium	base abyssal_warp; quest user
+varbit	1664	varbit_boardgames_runesquares_h36	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1665	varbit_boardgames_runesquares_h37	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1666	varbit_boardgames_runesquares_h38	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1667	varbit_boardgames_runesquares_h39	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1668	varbit_boardgames_runesquares_h40	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1669	varbit_boardgames_runesquares_h41	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1670	varbit_boardgames_runesquares_h42	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1671	varbit_boardgames_runesquares_h43	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1672	varbit_boardgames_runesquares_h44	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1673	varbit_boardgames_runesquares_h45	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1674	varbit_boardgames_runesquares_h46	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1675	varbit_boardgames_runesquares_h47	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1676	varbit_boardgames_runesquares_h48	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1677	varbit_boardgames_runesquares_h49	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1678	varbit_boardgames_runesquares_h50	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1679	varbit_boardgames_runesquares_h51	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1680	varbit_boardgames_runesquares_h52	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1681	varbit_boardgames_runesquares_h53	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1682	varbit_boardgames_runesquares_h54	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1683	varbit_boardgames_runesquares_h55	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp

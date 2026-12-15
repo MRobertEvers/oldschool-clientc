@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	14023	npc_wyrd01_screech01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	wyrd stem; near bloodmoonrises
+seq	14024	npc_wyrd01_screech02	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	wyrd stem; near bloodmoonrises
+seq	14025	npc_wyrd01_screech03	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	wyrd stem; near bloodmoonrises
+seq	14021	npc_wyrd01_tantrum01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	wyrd stem; near bloodmoonrises
+seq	14022	npc_wyrd01_tantrum02	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	wyrd stem; near bloodmoonrises
+seq	14020	npc_wyrd02_melee01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	wyrd stem; near bloodmoonrises
+seq	14297	npc_wyrd_cutscene_transform_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	wyrd stem; near bloodmoonrises
+seq	14298	npc_wyrd_cutscene_transform_02	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	wyrd stem; near bloodmoonrises
+seq	9068	npc_xamphur_combat_pursuing_hands	quests/quest_kingdomdivided	configs/kingdomdivided.seq	high	near kingdomdivided; xamphur
+seq	9062	npc_xamphur_combat_transition_b	quests/quest_kingdomdivided	configs/kingdomdivided.seq	high	near kingdomdivided; xamphur
+seq	9069	npc_xamphur_demonbane	quests/quest_kingdomdivided	configs/kingdomdivided.seq	high	near kingdomdivided; xamphur
+seq	9803	npc_xamphur_demonbane_quick	quests/quest_kingdomdivided	configs/kingdomdivided.seq	medium	xamphur family; near toa/contact
+seq	9067	npc_xamphur_dismiss	quests/quest_kingdomdivided	configs/kingdomdivided.seq	high	near kingdomdivided; xamphur
+seq	9065	npc_xamphur_summon_a	quests/quest_kingdomdivided	configs/kingdomdivided.seq	high	near kingdomdivided; xamphur
+seq	9066	npc_xamphur_summon_b	quests/quest_kingdomdivided	configs/kingdomdivided.seq	high	near kingdomdivided; xamphur
+seq	12160	npc_yama01_portal02	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.seq	high	yama stem; near chasm_of_fire
+seq	12142	npc_yama01_walk02	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.seq	high	yama stem; near chasm_of_fire
+seq	12167	npc_yama_noncombat_click01	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.seq	high	yama stem; near chasm_of_fire
+seq	12163	npc_yama_noncombat_spawn01	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.seq	high	yama stem; near chasm_of_fire
+seq	9632	npc_zebak01_attack_special	minigames/minigame_toa	configs/toa.seq	high	zebak toa boss; near toa
+seq	9633	npc_zebak02_attack_special	minigames/minigame_toa	configs/toa.seq	high	zebak toa boss; near toa
+seq	2881	ntk_human_tele	quests/quest_shadowstorm	configs/shadowstorm.seq	low	near shadowstorm ids
+seq	4337	ntk_sarcophagi_anim_ready	minigames/minigame_pyramidplunder	configs/pyramidplunder.seq	medium	sarcophagi; near pyramidplunder
+seq	1825	oddskull_run	general	configs/oddskull.seq	low	near lumbridge/general mixed
+seq	1826	oddskull_turnonspot	general	configs/oddskull.seq	low	near lumbridge/general mixed
+seq	1827	oddskull_walk	general	configs/oddskull.seq	low	near lumbridge/general mixed
+seq	3013	oddskull_walkback	general	configs/oddskull.seq	low	near lumbridge/general mixed
+seq	3011	oddskull_walkleft	general	configs/oddskull.seq	low	near lumbridge/general mixed
+seq	3012	oddskull_walkright	general	configs/oddskull.seq	low	near lumbridge/general mixed
+seq	3476	ogre_boat_feldip_to_tai	quests/quest_recipefordisaster	configs/recipefordisaster.seq	medium	near recipefordisaster
+seq	3477	ogre_boat_tai_to_feldip	quests/quest_recipefordisaster	configs/recipefordisaster.seq	medium	near recipefordisaster
+seq	2101	ogre_breath	npc	configs/ogre.seq	low	generic ogre; near drop_tables/emote
+seq	2090	ogre_fake_death	quests/quest_zogreflesheaters	configs/zogreflesheaters.seq	medium	near zogreflesheaters, thefeud
+seq	2102	ogre_kick	npc	configs/ogre.seq	low	generic ogre; near drop_tables/emote
+seq	6124	olaf2_fall_off_barrel	quests/quest_olafsquest	configs/olafsquest.seq	high	olaf2 stem; near olafsquest
+seq	6122	olaf2_head_hit	quests/quest_olafsquest	configs/olafsquest.seq	high	olaf2 stem; near olafsquest
+seq	6130	olaf2_human_boulder_push_side	quests/quest_olafsquest	configs/olafsquest.seq	high	olaf2 stem; near olafsquest
+seq	6125	olaf2_skull_lever	quests/quest_olafsquest	configs/olafsquest.seq	high	olaf2 stem; near olafsquest
+seq	6121	olaf2_trap_wall_hit_head	quests/quest_olafsquest	configs/olafsquest.seq	high	olaf2 stem; near olafsquest
+seq	6129	olaf2_undead_sword_def	quests/quest_olafsquest	configs/olafsquest.seq	high	olaf2 stem; near olafsquest
+seq	6128	olaf2_undead_sword_lunge	quests/quest_olafsquest	configs/olafsquest.seq	high	olaf2 stem; near olafsquest
+seq	7968	osb5_human_5_slash	skill_combat	configs/skill_combat.seq	low	slash anims; near combat/mixed
+seq	7794	gg_dusk_defend	minigames/minigame_grotesque	configs/grotesque.seq	high	dusk pet and gargboss users
+seq	7972	osb5_human_rs_slash	skill_combat	configs/skill_combat.seq	low	slash anims; near combat/mixed
+seq	7969	osb5_spot_5_slash	skill_combat	configs/skill_combat.seq	low	slash anims; near combat/mixed
+seq	7973	osb5_spot_rs_slash	skill_combat	configs/skill_combat.seq	low	slash anims; near combat/mixed
+seq	8855	osb8_skillcape_banana_emote	interface_emote	configs/interface_emote.seq	medium	skillcape emote
+seq	8856	osb8_skillcape_banana_spotanim_sequence	interface_emote	configs/interface_emote.seq	medium	skillcape emote
+seq	5473	osman_limp_left	quests/quest_contact	configs/contact.seq	medium	near quest_contact
+seq	5474	osman_limp_right	quests/quest_contact	configs/contact.seq	medium	near quest_contact
+seq	5472	osman_limp_backward	quests/quest_contact	configs/contact.seq	medium	near quest_contact
+seq	5471	osman_limp_forward	quests/quest_contact	configs/contact.seq	medium	near quest_contact
+seq	5475	osman_ready_limp	quests/quest_contact	configs/contact.seq	medium	near quest_contact
+seq	2750	overlog	general	configs/overlog.seq	low	near mixed ids
+seq	2753	overnet	general	configs/overlog.seq	low	near mixed ids
+seq	7117	overseer_talk_1	bosses/boss_abyssal_sire	configs/abyssal_sire.seq	medium	near abyssal sire
+seq	2329	paint_frog_hit	general	configs/summoning_familiar.seq	low	toad_cannon spotanim users; lore toad
+seq	2328	paint_frog_travel	general	configs/summoning_familiar.seq	low	toad_cannon spotanim users; lore toad
+seq	3	paintball	general	configs/paintball.seq	low	goblin_rpg spotanim users; near general
+seq	5	paintball_travel	general	configs/paintball.seq	low	goblin_rpg spotanim users; near general
+seq	4	paintsplash	general	configs/paintball.seq	low	goblin_rpg spotanim users; near general
+seq	903	palmleaf_falling	general	configs/palmleaf.seq	low	near general ids
+seq	2669	panther_pounce	quests/quest_atailoftwocats	configs/atailoftwocats.seq	medium	near atailoftwocats
+seq	6854	pattern_rocking_horse_anim	quests/quest_itgronigen	configs/itgronigen.seq	low	loc user; near itgronigen
+seq	13050	pawya_approach_trap	general	configs/pawya.seq	low	near general/sailing ids
+seq	13049	pawya_burrowing	general	configs/pawya.seq	low	near general/sailing ids
+seq	13048	pawya_burrowing_out	general	configs/pawya.seq	low	near general/sailing ids
+seq	13047	pawya_death	general	configs/pawya.seq	low	near general/sailing ids
+seq	13045	pawya_defend	general	configs/pawya.seq	low	near general/sailing ids
+seq	13046	pawya_evade_trap	general	configs/pawya.seq	low	near general/sailing ids
+seq	13044	pawya_ready	general	configs/pawya.seq	low	near general/sailing ids
+seq	13043	pawya_walk	general	configs/pawya.seq	low	near general/sailing ids
+seq	238	penguin_block	general	configs/penguin.seq	low	near general/drop_tables
+seq	235	penguin_ready	general	configs/penguin.seq	low	near general/drop_tables
+seq	234	penguin_walk	general	configs/penguin.seq	low	near general/drop_tables
+seq	8918	pest_repair_imcando_hammer	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	pest repair stem
+seq	15169	pest_repair_quick_imcando_hammer	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	pest repair stem
+seq	12326	petegg_human_defend	quests/quest_scrambled	configs/scrambled.seq	medium	near scrambled and ent_totems
+seq	12324	petegg_human_kick	quests/quest_scrambled	configs/scrambled.seq	medium	near scrambled and ent_totems
+seq	12325	petegg_human_punch	quests/quest_scrambled	configs/scrambled.seq	medium	near scrambled and ent_totems
+seq	12317	petegg_human_ready	quests/quest_scrambled	configs/scrambled.seq	medium	near scrambled and ent_totems
+seq	12320	petegg_human_running	quests/quest_scrambled	configs/scrambled.seq	medium	near scrambled and ent_totems
+seq	12327	petegg_human_running_f	quests/quest_scrambled	configs/scrambled.seq	medium	near scrambled and ent_totems
+seq	12321	petegg_human_turnonspot	quests/quest_scrambled	configs/scrambled.seq	medium	near scrambled and ent_totems
+seq	12318	petegg_human_walk	quests/quest_scrambled	configs/scrambled.seq	medium	near scrambled and ent_totems
+seq	12319	petegg_human_walk_b	quests/quest_scrambled	configs/scrambled.seq	medium	near scrambled and ent_totems
+seq	12322	petegg_human_walk_l	quests/quest_scrambled	configs/scrambled.seq	medium	near scrambled and ent_totems
+seq	12323	petegg_human_walk_r	quests/quest_scrambled	configs/scrambled.seq	medium	near scrambled and ent_totems
+seq	10622	pheasant_despawn	forestry	configs/forestry.seq	medium	forestry pheasant event; near forestry
+seq	10621	pheasant_land	forestry	configs/forestry.seq	medium	forestry pheasant event; near forestry
+seq	10620	pheasant_launch	forestry	configs/forestry.seq	medium	forestry pheasant event; near forestry
+seq	10619	pheasant_spawn	forestry	configs/forestry.seq	medium	forestry pheasant event; near forestry
+seq	12177	pickaxe_power_swing	skill_mining	configs/skill_mining.seq	high	player pickaxe anims; mining
+seq	12190	pickaxe_power_swing_3a	skill_mining	configs/skill_mining.seq	high	player pickaxe anims; mining
+seq	12183	pickaxe_power_swing_adamant	skill_mining	configs/skill_mining.seq	high	player pickaxe anims; mining
+seq	3579	large_globe_rotate	skill_construction	configs/skill_construction.seq	low	poh_globe loc; also itgronigen loc
+seq	12181	pickaxe_power_swing_black	skill_mining	configs/skill_mining.seq	high	player pickaxe anims; mining
+seq	12178	pickaxe_power_swing_bronze	skill_mining	configs/skill_mining.seq	high	player pickaxe anims; mining
+seq	12191	pickaxe_power_swing_crystal	skill_mining	configs/skill_mining.seq	high	player pickaxe anims; mining
+seq	12186	pickaxe_power_swing_dragon	skill_mining	configs/skill_mining.seq	high	player pickaxe anims; mining
+seq	12185	pickaxe_power_swing_gilded	skill_mining	configs/skill_mining.seq	high	player pickaxe anims; mining
+seq	12189	pickaxe_power_swing_infernal	skill_mining	configs/skill_mining.seq	high	player pickaxe anims; mining
+seq	12179	pickaxe_power_swing_iron	skill_mining	configs/skill_mining.seq	high	player pickaxe anims; mining
+seq	12193	pickaxe_power_swing_league_trailblazer	skill_mining	configs/skill_mining.seq	high	player pickaxe anims; mining
+seq	12182	pickaxe_power_swing_mithril	skill_mining	configs/skill_mining.seq	high	player pickaxe anims; mining
+seq	12187	pickaxe_power_swing_pretty	skill_mining	configs/skill_mining.seq	high	player pickaxe anims; mining
+seq	12184	pickaxe_power_swing_rune	skill_mining	configs/skill_mining.seq	high	player pickaxe anims; mining
+seq	12180	pickaxe_power_swing_steel	skill_mining	configs/skill_mining.seq	high	player pickaxe anims; mining
+seq	12192	pickaxe_power_swing_trailblazer	skill_mining	configs/skill_mining.seq	high	player pickaxe anims; mining
+seq	12194	pickaxe_power_swing_trailblazer_no_infernal	skill_mining	configs/skill_mining.seq	high	player pickaxe anims; mining
+seq	12188	pickaxe_power_swing_zalcano	skill_mining	configs/skill_mining.seq	high	player pickaxe anims; mining
+seq	9353	picking_low_shorter	general	configs/picking.seq	low	near mixed
+seq	9417	picking_mid_short	general	configs/picking.seq	low	near mixed
+seq	11758	picking_mid_shorter	general	configs/picking.seq	low	near mixed
+seq	11691	pillar_zema01_prayer01_phase	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	family; near hueycoatl
+seq	11693	pillar_zema01_prayer01_phase_1	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	family; near hueycoatl
+seq	11694	pillar_zema01_prayer01_phase_2	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	family; near hueycoatl
+seq	11695	pillar_zema01_prayer01_phase_3	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	family; near hueycoatl
+seq	11696	pillar_zema01_prayer01_phase_4	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	family; near hueycoatl
+seq	11697	pillar_zema01_prayer01_phase_5	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	family; near hueycoatl
+seq	4134	pillory_flash	macro_pillory	configs/macro_pillory.seq	high	pillory interface user
+seq	4135	pillory_flash_first	macro_pillory	configs/macro_pillory.seq	high	pillory interface user
+seq	2767	pillory_key_rotate	macro_pillory	configs/macro_pillory.seq	high	pillory interface user
+seq	2765	pillory_lock_rotate	macro_pillory	configs/macro_pillory.seq	high	pillory interface user
+seq	4011	pinball_hammer_firing	macro_pinball	configs/macro_pinball.seq	high	pinball stem; near macro_pinball
+seq	4016	pinball_interface	macro_pinball	configs/macro_pinball.seq	high	pinball stem; near macro_pinball
+seq	4012	pinball_tunnel_entrance	macro_pinball	configs/macro_pinball.seq	high	pinball stem; near macro_pinball
+seq	3190	pipe_grill	quests/quest_elena	configs/elena.seq	medium	near quest_elena
+seq	13615	pirate_shipwreck_depleted_to_full	sailing	configs/sailing.seq	high	shipwreck family; near sailing
+seq	97	dryhad_death	npc	configs/dryhad.seq	medium	dryhad npc user; also fairytale2
+seq	13614	pirate_shipwreck_full_to_depleted	sailing	configs/sailing.seq	high	shipwreck family; near sailing
+seq	7199	pisc_repair_hammer	areas/area_piscarilius	configs/piscarilius.seq	low	pisc stem; near kourend
+seq	8951	pisc_repair_imcando_hammer	areas/area_piscarilius	configs/piscarilius.seq	low	pisc stem; near kourend
+seq	3806	player_jumphole	quests/quest_soulsbane	configs/soulsbane.seq	medium	near quest_soulsbane
+seq	2741	player_tickle	quests/quest_mourningsendpartii	configs/mourningsendpartii.seq	medium	near partii; mourning tickle
+seq	7268	player_town_crier_bell_ring	general	configs/town_crier.seq	low	near mixed
+seq	10554	poacher_arm_floor_trap	forestry	configs/forestry.seq	high	forestry poacher; near forestry
+seq	15259	por_human_land	quests/quest_graveyard	configs/graveyard.seq	medium	near quest_graveyard
+seq	15260	por_human_land_120	quests/quest_graveyard	configs/graveyard.seq	medium	near quest_graveyard
+seq	15261	por_human_land_150	quests/quest_graveyard	configs/graveyard.seq	medium	near quest_graveyard
+seq	15262	por_jump_to_sidewall	quests/quest_graveyard	configs/graveyard.seq	medium	near quest_graveyard
+seq	9372	portal_guardian_siphon	minigames/minigame_gotr	configs/gotr.seq	high	portal guardian gotr
+seq	9373	portal_guardian_sleep	minigames/minigame_gotr	configs/gotr.seq	high	portal guardian gotr
+seq	9374	portal_guardian_sleep_loop	minigames/minigame_gotr	configs/gotr.seq	high	portal guardian gotr
+seq	9376	portal_guardian_spawn	minigames/minigame_gotr	configs/gotr.seq	high	portal guardian gotr
+seq	9371	portal_guardian_surge	minigames/minigame_gotr	configs/gotr.seq	high	portal guardian gotr
+seq	9375	portal_guardian_wakeup	minigames/minigame_gotr	configs/gotr.seq	high	portal guardian gotr
+seq	6750	human_mining_adamant_pickaxe_noreachforward	skill_mining	configs/skill_mining.seq	high	adamant_pickaxe user in mining
+seq	14169	portal_vampyrium01_despawn01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises; vampyrium alt
+seq	14175	portal_vampyrium01_despawn02	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises; vampyrium alt
+seq	14167	portal_vampyrium01_spawn01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises; vampyrium alt
+seq	14173	portal_vampyrium01_spawn02	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises; vampyrium alt
+seq	14168	portal_vampyrium01_spawn01_fast	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises; vampyrium alt
+seq	14174	portal_vampyrium01_spawn02_fast	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises; vampyrium alt
+seq	14171	portal_vampyrium01_spawn_to_idle01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises; vampyrium alt
+seq	14177	portal_vampyrium01_spawn_to_idle02	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises; vampyrium alt
+seq	14287	portal_vampyrium_wyrd_enter	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises; vampyrium alt
+seq	787	poweringcrystal	general	configs/poweringcrystal.seq	low	near mixed
+seq	7751	premier_club_emote	interface_emote	configs/interface_emote.seq	medium	emote
+seq	7752	premier_club_emote_spotanim	interface_emote	configs/interface_emote.seq	medium	emote
+seq	2808	press_press	quests/quest_rumdeal	configs/rumdeal.seq	medium	near rumdeal
+seq	8457	prif_crystal_boi_idle	areas/area_prifddinas	configs/prifddinas.seq	high	prif stem; near prifddinas
+seq	8458	prif_crystal_boi_walk	areas/area_prifddinas	configs/prifddinas.seq	high	prif stem; near prifddinas
+seq	8459	prif_crystal_singing	areas/area_prifddinas	configs/prifddinas.seq	high	prif stem; near prifddinas
+seq	8453	prif_portal_shrink	areas/area_prifddinas	configs/prifddinas.seq	high	prif stem; near prifddinas
+seq	2708	prison_coals_bucket	quests/quest_biohazard	configs/biohazard.seq	low	loc user; near biohazard
+seq	6846	professor_fixing_scope_pull_lever	quests/quest_itgronigen	configs/itgronigen.seq	medium	near itgronigen
+seq	9058	proj_dagger_kualti	quests/quest_kingdomdivided	configs/kingdomdivided.seq	medium	kualti; near kingdomdivided
+seq	10310	projanim_brain_01	bosses/boss_dt2	configs/dt2.seq	medium	spotanim users; near boss_dt2
+seq	10311	projanim_brain_01_impact_01	bosses/boss_dt2	configs/dt2.seq	medium	spotanim users; near boss_dt2
+seq	10312	projanim_brain_01_impact_02	bosses/boss_dt2	configs/dt2.seq	medium	spotanim users; near boss_dt2
+seq	6981	godwars_armadyl_avatar_claw_attack	areas/area_godwars	configs/godwars.seq	high	godwars script user; near godwars
+seq	9643	projectile_zebak_pitcher01_enraged	minigames/minigame_toa	configs/toa.seq	high	zebak toa boss; near toa
+seq	9640	projectile_zebak_ranged01_enraged	minigames/minigame_toa	configs/toa.seq	high	zebak toa boss; near toa
+seq	2277	pruning_high	skill_farming	configs/skill_farming.seq	low	pruning anims; near mixed
+seq	3340	pruning_high_fairy	skill_farming	configs/skill_farming.seq	low	pruning anims; near mixed
+seq	2279	pruning_low	skill_farming	configs/skill_farming.seq	low	pruning anims; near mixed
+seq	3342	pruning_low_fairy	skill_farming	configs/skill_farming.seq	low	pruning anims; near mixed
+seq	3341	pruning_mid_fairy	skill_farming	configs/skill_farming.seq	low	pruning anims; near mixed
+seq	3338	pruning_mid_high_fairy	skill_farming	configs/skill_farming.seq	low	pruning anims; near mixed
+seq	3339	pruning_mid_low_fairy	skill_farming	configs/skill_farming.seq	low	pruning anims; near mixed
+seq	10505	pruning_mid_single	skill_farming	configs/skill_farming.seq	low	pruning anims; near mixed
+seq	2711	pull_magearena_lever	areas/area_mage_arena	configs/mage_arena.seq	medium	magearena stem; near biohazard
+seq	7189	pushup_short	macro_drill_demon	configs/macro_drill_demon.seq	low	pushups; drill demon; near mixed
+seq	2756	pushups	macro_drill_demon	configs/macro_drill_demon.seq	low	pushups; drill demon; near mixed
+seq	7820	pyrefiend_casting	npc	configs/pyrefiend.seq	low	near ids only
+seq	3951	qip_cook_chicken_lay_egg	quests/quest_cook	configs/cook.seq	medium	qip_cook stem; Cooks Assistant
+seq	3572	qip_cook_hopper_grain	quests/quest_cook	configs/cook.seq	medium	qip_cook stem; Cooks Assistant
+seq	3571	qip_cook_hopper_leaver	quests/quest_cook	configs/cook.seq	medium	qip_cook stem; Cooks Assistant
+seq	6695	qip_dragon_slayer_player_absorbing_fire	quests/quest_dragon	configs/dragon.seq	medium	spotanim users quest_dragon
+seq	6699	qip_dragon_slayer_player_impact	quests/quest_dragon	configs/dragon.seq	medium	spotanim users quest_dragon
+seq	6698	qip_dragon_slayer_player_projanim	quests/quest_dragon	configs/dragon.seq	medium	spotanim users quest_dragon
+seq	6700	qip_dragon_slayer_player_releasing_charge	quests/quest_dragon	configs/dragon.seq	medium	spotanim users quest_dragon
+seq	6696	qip_dragon_slayer_player_unleashing_fire	quests/quest_dragon	configs/dragon.seq	medium	spotanim users quest_dragon
+seq	10780	qip_dragon_slayer_player_unleashing_fire_short	quests/quest_dragon	configs/dragon.seq	medium	spotanim users quest_dragon
+seq	6701	qip_dragon_slayer_release_charge_spotanim	quests/quest_dragon	configs/dragon.seq	medium	spotanim users quest_dragon
+seq	6697	qip_dragon_slayer_shield_attack_spotanim	quests/quest_dragon	configs/dragon.seq	medium	spotanim users quest_dragon
+seq	6694	qip_dragon_slayer_shield_charge_five	quests/quest_dragon	configs/dragon.seq	medium	spotanim users quest_dragon
+seq	6693	qip_dragon_slayer_shield_charge_four	quests/quest_dragon	configs/dragon.seq	medium	spotanim users quest_dragon
+seq	6690	qip_dragon_slayer_shield_charge_one	quests/quest_dragon	configs/dragon.seq	medium	spotanim users quest_dragon
+seq	6692	qip_dragon_slayer_shield_charge_three	quests/quest_dragon	configs/dragon.seq	medium	spotanim users quest_dragon
+seq	6691	qip_dragon_slayer_shield_charge_two	quests/quest_dragon	configs/dragon.seq	medium	spotanim users quest_dragon
+seq	4288	qip_imp_catcher_chicken	quests/quest_imp	configs/imp.seq	high	qip_imp_catcher; near quest_imp
+seq	4287	qip_imp_catcher_laugh	quests/quest_imp	configs/imp.seq	high	qip_imp_catcher; near quest_imp
+seq	4289	qip_imp_catcher_scratch	quests/quest_imp	configs/imp.seq	high	qip_imp_catcher; near quest_imp
+seq	4379	quest_luna_cast_magic	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	quest_lunar stem; near lunardiplomacy
+seq	4373	quest_lunar_bucket_empty_walk	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	quest_lunar stem; near lunardiplomacy
+seq	4375	quest_lunar_bucket_filling	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	quest_lunar stem; near lunardiplomacy
+seq	6396	vm_natural_historian_dragon_flap	areas/varrock	configs/varrock.seq	high	vm_natural_historian script user
+seq	4376	quest_lunar_bucket_pouring	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	quest_lunar stem; near lunardiplomacy
+seq	4380	quest_lunar_dreamland_jump_hurdle	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	quest_lunar stem; near lunardiplomacy
+seq	4381	quest_lunar_dreamland_jump_hurdle_shock	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	quest_lunar stem; near lunardiplomacy
+seq	4365	quest_lunar_ejector_thrown	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	quest_lunar stem; near lunardiplomacy
+seq	4370	quest_lunar_floating_mirror_look	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	quest_lunar stem; near lunardiplomacy
+seq	4368	quest_lunar_look_high_lantern	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	quest_lunar stem; near lunardiplomacy
+seq	4369	quest_lunar_look_low_lantern	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	quest_lunar stem; near lunardiplomacy
+seq	4362	quest_lunar_puff_platform_ready	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	quest_lunar stem; near lunardiplomacy
+seq	4411	quest_lunar_pushing_magic_animation	skill_magic	configs/skill_magic.seq	low	lunar spell anims; near magic
+seq	4404	quest_lunar_set_sail_right	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	quest_lunar stem; near lunardiplomacy
+seq	4405	quest_lunar_set_sail_return	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	quest_lunar stem; near lunardiplomacy
+seq	4403	quest_lunar_set_sail_wrong	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	quest_lunar stem; near lunardiplomacy
+seq	4409	quest_lunar_spell_cast_spell_on_group	skill_magic	configs/skill_magic.seq	low	lunar spell anims; near magic
+seq	1391	quest_lunar_spell_energy_exchange_long	skill_magic	configs/skill_magic.seq	low	lunar spell anims; near magic
+seq	7119	quest_lunar_spellbook_geomancy	skill_magic	configs/skill_magic.seq	low	lunar spell anims; near magic
+seq	4406	quest_lunar_staff_ruins	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	quest_lunar stem; near lunardiplomacy
+seq	4191	quest_lunar_stand_from_face_down	general	configs/stand_up.seq	low	used by two quests
+seq	4371	quest_lunar_watering_plants	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	quest_lunar stem; near lunardiplomacy
+seq	6111	rabbit_emote	interface_emote	configs/interface_emote.seq	medium	emote
+seq	12057	rabbit_emote_loop	interface_emote	configs/interface_emote.seq	medium	emote
+seq	7317	raccoon_run	general	configs/raccoon.seq	low	near general/desert
+seq	15183	rag2_appear_spotanim	quests/quest_ragandboneman	configs/ragandboneman.seq	high	rag2 stem; near ragandboneman
+seq	15212	rag2_left_hand_crawl	quests/quest_ragandboneman	configs/ragandboneman.seq	high	rag2 stem; near ragandboneman
+seq	15213	rag2_left_hand_jump_down	quests/quest_ragandboneman	configs/ragandboneman.seq	high	rag2 stem; near ragandboneman
+seq	15214	rag2_left_hand_jump_up	quests/quest_ragandboneman	configs/ragandboneman.seq	high	rag2 stem; near ragandboneman
+seq	15215	rag2_left_hand_proj	quests/quest_ragandboneman	configs/ragandboneman.seq	high	rag2 stem; near ragandboneman
+seq	15211	rag2_left_hand_ready	quests/quest_ragandboneman	configs/ragandboneman.seq	high	rag2 stem; near ragandboneman
+seq	15182	rag2_player_appear	quests/quest_ragandboneman	configs/ragandboneman.seq	high	rag2 stem; near ragandboneman
+seq	15184	rag2_player_rubbing_salt	quests/quest_ragandboneman	configs/ragandboneman.seq	high	rag2 stem; near ragandboneman
+seq	15180	rag2_player_teleport	quests/quest_ragandboneman	configs/ragandboneman.seq	high	rag2 stem; near ragandboneman
+seq	15217	rag2_right_hand_crawl	quests/quest_ragandboneman	configs/ragandboneman.seq	high	rag2 stem; near ragandboneman
+seq	15218	rag2_right_hand_jump_down	quests/quest_ragandboneman	configs/ragandboneman.seq	high	rag2 stem; near ragandboneman
+seq	15219	rag2_right_hand_jump_up	quests/quest_ragandboneman	configs/ragandboneman.seq	high	rag2 stem; near ragandboneman
+seq	15220	rag2_right_hand_proj	quests/quest_ragandboneman	configs/ragandboneman.seq	high	rag2 stem; near ragandboneman
+seq	15216	rag2_right_hand_ready	quests/quest_ragandboneman	configs/ragandboneman.seq	high	rag2 stem; near ragandboneman
+seq	15185	rag2_skeletal_beast_attack_magic_a	quests/quest_ragandboneman	configs/ragandboneman.seq	high	rag2 stem; near ragandboneman
+seq	15186	rag2_skeletal_beast_attack_magic_b	quests/quest_ragandboneman	configs/ragandboneman.seq	high	rag2 stem; near ragandboneman
+seq	15187	rag2_skeletal_beast_attack_melee_a	quests/quest_ragandboneman	configs/ragandboneman.seq	high	rag2 stem; near ragandboneman
+seq	15188	rag2_skeletal_beast_attack_melee_b	quests/quest_ragandboneman	configs/ragandboneman.seq	high	rag2 stem; near ragandboneman
+seq	15189	rag2_skeletal_beast_attack_melee_c	quests/quest_ragandboneman	configs/ragandboneman.seq	high	rag2 stem; near ragandboneman
+seq	15190	rag2_skeletal_beast_attack_melee_d	quests/quest_ragandboneman	configs/ragandboneman.seq	high	rag2 stem; near ragandboneman
+seq	15227	rag2_skeletal_beast_breaking_free	quests/quest_ragandboneman	configs/ragandboneman.seq	high	rag2 stem; near ragandboneman
+seq	15226	rag2_skeletal_beast_breaking_free_ready	quests/quest_ragandboneman	configs/ragandboneman.seq	high	rag2 stem; near ragandboneman
+seq	15191	rag2_skeletal_beast_death_a	quests/quest_ragandboneman	configs/ragandboneman.seq	high	rag2 stem; near ragandboneman
+seq	15192	rag2_skeletal_beast_death_b	quests/quest_ragandboneman	configs/ragandboneman.seq	high	rag2 stem; near ragandboneman
+seq	15193	rag2_skeletal_beast_death_c	quests/quest_ragandboneman	configs/ragandboneman.seq	high	rag2 stem; near ragandboneman
+seq	15194	rag2_skeletal_beast_death_d	quests/quest_ragandboneman	configs/ragandboneman.seq	high	rag2 stem; near ragandboneman

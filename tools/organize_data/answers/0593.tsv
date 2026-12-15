@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+spotanim	2319	vfx_muspah_attack_magic_01	bosses/boss_muspah	configs/muspah.spotanim	high	Muspah family; near boss_muspah
+spotanim	2320	vfx_muspah_attack_melee_01	bosses/boss_muspah	configs/muspah.spotanim	high	Muspah family; near boss_muspah
+spotanim	2321	vfx_muspah_attack_summon_01	bosses/boss_muspah	configs/muspah.spotanim	high	Muspah family; near boss_muspah
+spotanim	2318	vfx_muspah_death_01	bosses/boss_muspah	configs/muspah.spotanim	high	Muspah family; near boss_muspah
+spotanim	2325	vfx_muspah_spike_despawn_01	bosses/boss_muspah	configs/muspah.spotanim	high	Muspah family; near boss_muspah
+spotanim	2324	vfx_muspah_spike_spawn_01	bosses/boss_muspah	configs/muspah.spotanim	high	Muspah family; near boss_muspah
+spotanim	2335	vfx_muspah_spike_warning_01	bosses/boss_muspah	configs/muspah.spotanim	high	Muspah family; near boss_muspah
+spotanim	2336	vfx_muspah_spike_warning_02	bosses/boss_muspah	configs/muspah.spotanim	high	Muspah family; near boss_muspah
+spotanim	2334	vfx_muspah_teleport_appear_01	bosses/boss_muspah	configs/muspah.spotanim	high	Muspah family; near boss_muspah
+spotanim	2333	vfx_muspah_teleport_attack_01	bosses/boss_muspah	configs/muspah.spotanim	high	Muspah family; near boss_muspah
+spotanim	2332	vfx_muspah_teleport_disappear_01	bosses/boss_muspah	configs/muspah.spotanim	high	Muspah family; near boss_muspah
+spotanim	3986	vfx_myq6_tob_maiden_pool_well_spawn_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	high	stem myq6; maiden pool
+spotanim	3348	vfx_nature_spirit_bison_despawn	quests/quest_finaldawn	configs/finaldawn.spotanim	low	near finaldawn
+spotanim	3347	vfx_nature_spirit_bison_spawn	quests/quest_finaldawn	configs/finaldawn.spotanim	low	near finaldawn
+spotanim	3352	vfx_nature_spirit_eagle_despawn	quests/quest_finaldawn	configs/finaldawn.spotanim	low	near finaldawn
+spotanim	3351	vfx_nature_spirit_eagle_spawn	quests/quest_finaldawn	configs/finaldawn.spotanim	low	near finaldawn
+spotanim	3350	vfx_nature_spirit_jaguar_despawn	quests/quest_finaldawn	configs/finaldawn.spotanim	low	near finaldawn
+spotanim	3349	vfx_nature_spirit_jaguar_spawn	quests/quest_finaldawn	configs/finaldawn.spotanim	low	near finaldawn
+spotanim	3358	vfx_nature_spirit_scorpion_despawn	quests/quest_finaldawn	configs/finaldawn.spotanim	low	near finaldawn
+spotanim	3357	vfx_nature_spirit_scorpion_spawn	quests/quest_finaldawn	configs/finaldawn.spotanim	low	near finaldawn
+spotanim	3354	vfx_nature_spirit_snake_despawn	quests/quest_finaldawn	configs/finaldawn.spotanim	low	near finaldawn
+spotanim	3353	vfx_nature_spirit_snake_spawn	quests/quest_finaldawn	configs/finaldawn.spotanim	low	near finaldawn
+spotanim	3356	vfx_nature_spirit_wolf_despawn	quests/quest_finaldawn	configs/finaldawn.spotanim	low	near finaldawn
+spotanim	3355	vfx_nature_spirit_wolf_spawn	quests/quest_finaldawn	configs/finaldawn.spotanim	low	near finaldawn
+spotanim	3753	vfx_natures_recurve_healing_projanim_01	skill_combat	configs/combat.spotanim	medium	player bow effect
+spotanim	3754	vfx_natures_recurve_spotanim_01	skill_combat	configs/combat.spotanim	medium	player bow effect
+spotanim	3249	vfx_npc_yama_fire_skull_spotanim01	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.spotanim	high	Yama; near chasm_of_fire
+spotanim	2121	vfx_pantheon_trapped01	minigames/minigame_toa	configs/toa.spotanim	medium	pantheon; near toa
+spotanim	2525	vfx_player_vardorvis_spores_despawn	bosses/boss_dt2	configs/dt2.spotanim	high	Vardorvis; near boss_dt2
+spotanim	2524	vfx_player_vardorvis_spores_idle	bosses/boss_dt2	configs/dt2.spotanim	high	Vardorvis; near boss_dt2
+spotanim	4272	vfx_ocellus_p2_safe_portal_idle	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	tfa_ocellus script
+spotanim	2523	vfx_player_vardorvis_spores_spawn	bosses/boss_dt2	configs/dt2.spotanim	high	Vardorvis; near boss_dt2
+spotanim	3262	vfx_player_yama_falling_rock_impact01	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.spotanim	high	Yama; near chasm_of_fire
+spotanim	4023	vfx_player_yama_magic_shadow_impact_start	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.spotanim	high	Yama; near chasm_of_fire
+spotanim	3250	vfx_proj_yama_fire_skull_01	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.spotanim	high	Yama; near chasm_of_fire
+spotanim	4470	vfx_raeun_chain_attack_hitanim_02	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	medium	near guthixian archive
+spotanim	4471	vfx_raeun_chain_attack_hitanim_03	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	medium	near guthixian archive
+spotanim	4478	vfx_raeun_death_wind	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	medium	near guthixian archive
+spotanim	4473	vfx_raeun_soul_prison_chain_despawn_01	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	medium	near guthixian archive
+spotanim	4476	vfx_raeun_soul_prison_chain_idle_01	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	medium	near guthixian archive
+spotanim	4474	vfx_raeun_soul_prison_chain_respawn_01	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	medium	near guthixian archive
+spotanim	4477	vfx_raeun_soul_prison_death_01	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	medium	near guthixian archive
+spotanim	4475	vfx_raeun_soul_prison_despawn_01	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	medium	near guthixian archive
+spotanim	4472	vfx_raeun_soul_prison_spawn_01	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	medium	near guthixian archive
+spotanim	4467	vfx_raeun_spawn	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	medium	near guthixian archive
+spotanim	4468	vfx_raeun_special_attack_magic	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	medium	near guthixian archive
+spotanim	4469	vfx_raeun_special_attack_magic_chain_hitanim_01	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	medium	near guthixian archive
+spotanim	2638	vfx_rat_boss_attack_magic_01	areas/varrock	configs/varrock.spotanim	low	Scurrius rat boss; no folder
+spotanim	2644	vfx_rat_boss_falling_debris_01	areas/varrock	configs/varrock.spotanim	low	Scurrius rat boss; no folder
+spotanim	2639	vfx_rat_boss_feeding_attack_magic_01	areas/varrock	configs/varrock.spotanim	low	Scurrius rat boss; no folder
+spotanim	2640	vfx_rat_boss_proj_magic_01	areas/varrock	configs/varrock.spotanim	low	Scurrius rat boss; no folder
+spotanim	2641	vfx_rat_boss_proj_magic_impact_01	areas/varrock	configs/varrock.spotanim	low	Scurrius rat boss; no folder
+spotanim	2642	vfx_rat_boss_proj_ranged_01	areas/varrock	configs/varrock.spotanim	low	Scurrius rat boss; no folder
+spotanim	2643	vfx_rat_boss_proj_ranged_impact_01	areas/varrock	configs/varrock.spotanim	low	Scurrius rat boss; no folder
+spotanim	3404	vfx_rock_projectile_impact	skill_combat	configs/combat.spotanim	low	generic combat projectile; near
+spotanim	3385	vfx_rock_projectile_launch_magic	skill_combat	configs/combat.spotanim	low	generic combat projectile; near
+spotanim	3384	vfx_rock_projectile_launch_range	skill_combat	configs/combat.spotanim	low	generic combat projectile; near
+spotanim	3388	vfx_rock_projectile_projectile01	skill_combat	configs/combat.spotanim	low	generic combat projectile; near
+spotanim	3389	vfx_rock_projectile_projectile02	skill_combat	configs/combat.spotanim	low	generic combat projectile; near
+spotanim	3390	vfx_rock_projectile_projectile03	skill_combat	configs/combat.spotanim	low	generic combat projectile; near
+spotanim	3391	vfx_rock_projectile_projectile04	skill_combat	configs/combat.spotanim	low	generic combat projectile; near
+spotanim	3392	vfx_rock_projectile_projectile05	skill_combat	configs/combat.spotanim	low	generic combat projectile; near
+spotanim	3393	vfx_rock_projectile_projectile06	skill_combat	configs/combat.spotanim	low	generic combat projectile; near
+spotanim	3394	vfx_rock_projectile_projectile07	skill_combat	configs/combat.spotanim	low	generic combat projectile; near
+spotanim	3395	vfx_rock_projectile_projectile08	skill_combat	configs/combat.spotanim	low	generic combat projectile; near
+spotanim	3396	vfx_rock_projectile_projectile_alt01	skill_combat	configs/combat.spotanim	low	generic combat projectile; near
+spotanim	3397	vfx_rock_projectile_projectile_alt02	skill_combat	configs/combat.spotanim	low	generic combat projectile; near
+spotanim	3398	vfx_rock_projectile_projectile_alt03	skill_combat	configs/combat.spotanim	low	generic combat projectile; near
+spotanim	3399	vfx_rock_projectile_projectile_alt04	skill_combat	configs/combat.spotanim	low	generic combat projectile; near
+spotanim	3400	vfx_rock_projectile_projectile_alt05	skill_combat	configs/combat.spotanim	low	generic combat projectile; near
+spotanim	3401	vfx_rock_projectile_projectile_alt06	skill_combat	configs/combat.spotanim	low	generic combat projectile; near
+spotanim	3402	vfx_rock_projectile_projectile_alt07	skill_combat	configs/combat.spotanim	low	generic combat projectile; near
+spotanim	3403	vfx_rock_projectile_projectile_alt08	skill_combat	configs/combat.spotanim	low	generic combat projectile; near
+spotanim	3387	vfx_rock_projectile_split_magic	skill_combat	configs/combat.spotanim	low	generic combat projectile; near
+spotanim	3386	vfx_rock_projectile_split_range	skill_combat	configs/combat.spotanim	low	generic combat projectile; near
+spotanim	2160	vfx_scarab_explosion05	minigames/minigame_toa	configs/toa.spotanim	high	scarab family; toa
+spotanim	2161	vfx_scarab_explosion06	minigames/minigame_toa	configs/toa.spotanim	high	scarab family; toa
+spotanim	2162	vfx_scarab_explosion07	minigames/minigame_toa	configs/toa.spotanim	high	scarab family; toa
+spotanim	2163	vfx_scarab_explosion08	minigames/minigame_toa	configs/toa.spotanim	high	scarab family; toa
+spotanim	2168	vfx_scarab_explosion01b	minigames/minigame_toa	configs/toa.spotanim	high	scarab family; toa
+spotanim	2169	vfx_scarab_explosion02b	minigames/minigame_toa	configs/toa.spotanim	high	scarab family; toa
+spotanim	2170	vfx_scarab_explosion03b	minigames/minigame_toa	configs/toa.spotanim	high	scarab family; toa
+spotanim	2171	vfx_scarab_explosion04b	minigames/minigame_toa	configs/toa.spotanim	high	scarab family; toa
+spotanim	2167	vfx_scarab_travel	minigames/minigame_toa	configs/toa.spotanim	high	scarab family; toa
+spotanim	2809	vfx_scorching_bow_end_spotanim	skill_combat	configs/combat.spotanim	medium	scorching bow varp in combat
+spotanim	3264	vfx_shadow_wall_01	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.spotanim	high	family shadow_wall
+spotanim	3263	vfx_shadow_wall_small	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.spotanim	high	family shadow_wall
+spotanim	3139	vfx_smoke_devil_pool_shield	minigames/minigame_thermy	configs/thermy.spotanim	low	smoke devil pool
+spotanim	3283	vfx_soulflame_horn_impact_spotanim01	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.spotanim	medium	Yama drop; near
+spotanim	3382	vfx_standard_impact_magic	skill_combat	configs/combat.spotanim	medium	standard combat hit effects
+spotanim	3381	vfx_standard_impact_melee	skill_combat	configs/combat.spotanim	medium	standard combat hit effects
+spotanim	3383	vfx_standard_impact_range	skill_combat	configs/combat.spotanim	medium	standard combat hit effects
+spotanim	3379	vfx_standard_projectile_magic	skill_combat	configs/combat.spotanim	medium	standard combat hit effects
+spotanim	3378	vfx_standard_projectile_melee	skill_combat	configs/combat.spotanim	medium	standard combat hit effects
+spotanim	3380	vfx_standard_projectile_range	skill_combat	configs/combat.spotanim	medium	standard combat hit effects
+spotanim	3556	vfx_strykewyrm_burrow_attack02	skill_slayer	configs/slayer.spotanim	medium	slayer monster family
+spotanim	2747	pmoon_boss_floor_symbol_idle_spot	quests/quest_perilousmoons	configs/perilousmoons.spotanim	high	stem pmoon_; names perilousmoons
+spotanim	3557	vfx_strykewyrm_burrow_attack01	skill_slayer	configs/slayer.spotanim	medium	slayer monster family
+spotanim	3553	vfx_strykewyrm_burrowed_movement	skill_slayer	configs/slayer.spotanim	medium	slayer monster family
+spotanim	3551	vfx_strykewyrm_death01	skill_slayer	configs/slayer.spotanim	medium	slayer monster family
+spotanim	3555	vfx_strykewyrm_flaming_rock_impact_01	skill_slayer	configs/slayer.spotanim	medium	slayer monster family
+spotanim	3554	vfx_strykewyrm_flaming_rock_projectile_01	skill_slayer	configs/slayer.spotanim	medium	slayer monster family
+spotanim	1216	godwars_goblin2_sonic_attk_spot	areas/area_godwars	configs/godwars.spotanim	high	godwars script; stem
+spotanim	3552	vfx_strykewyrm_superior_death01	skill_slayer	configs/slayer.spotanim	medium	slayer monster family
+spotanim	3559	vfx_strykewyrm_superior_walk_emerged	skill_slayer	configs/slayer.spotanim	medium	slayer monster family
+spotanim	3558	vfx_strykewyrm_walk_emerged	skill_slayer	configs/slayer.spotanim	medium	slayer monster family
+spotanim	3941	vfx_sunspear_special	skill_combat	configs/combat.spotanim	medium	player weapon special
+spotanim	3232	vfx_surge_potion_01	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.spotanim	low	Yama drop potion
+spotanim	4414	vfx_tfa_loot_crossbow_01	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	stem tfa_
+spotanim	4415	vfx_tfa_loot_crossbow_02	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	stem tfa_
+spotanim	4407	vfx_tfa_loot_light	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	stem tfa_
+spotanim	4410	vfx_tfa_loot_obligator_01	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	stem tfa_
+spotanim	4411	vfx_tfa_loot_obligator_02	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	stem tfa_
+spotanim	4416	vfx_tfa_loot_rondache_01	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	stem tfa_
+spotanim	4417	vfx_tfa_loot_rondache_02	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	stem tfa_
+spotanim	4408	vfx_tfa_loot_tome_01	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	stem tfa_
+spotanim	1569	tob_bloat_flies_small	minigames/minigame_tob	configs/tob.spotanim	high	tob_bloat script; stem tob_
+spotanim	4409	vfx_tfa_loot_tome_02	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	stem tfa_
+spotanim	4412	vfx_tfa_loot_zeal_01	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	stem tfa_
+spotanim	4413	vfx_tfa_loot_zeal_02	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	stem tfa_
+spotanim	4422	vfx_tfa_rondache_special	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	stem tfa_
+spotanim	4406	vfx_tfa_small_chest_sparkles	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	stem tfa_
+spotanim	4446	vfx_tfa_teleport_end	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	stem tfa_
+spotanim	4445	vfx_tfa_teleport_start	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	stem tfa_
+spotanim	2549	vfx_vardorvis_01_head_01_scream_magic_01	bosses/boss_dt2	configs/dt2.spotanim	high	Vardorvis; near boss_dt2
+spotanim	2550	vfx_vardorvis_01_head_01_scream_ranged_01	bosses/boss_dt2	configs/dt2.spotanim	high	Vardorvis; near boss_dt2
+spotanim	2551	vfx_vardorvis_head_projectile_impact_magic_01	bosses/boss_dt2	configs/dt2.spotanim	high	Vardorvis; near boss_dt2
+spotanim	2552	vfx_vardorvis_head_projectile_impact_ranged_01	bosses/boss_dt2	configs/dt2.spotanim	high	Vardorvis; near boss_dt2
+spotanim	2512	vfx_vardorvis_spike_combined	bosses/boss_dt2	configs/dt2.spotanim	high	Vardorvis; near boss_dt2
+spotanim	2509	vfx_vardorvis_spike_spawn_02	bosses/boss_dt2	configs/dt2.spotanim	high	Vardorvis; near boss_dt2
+spotanim	2510	vfx_vardorvis_spike_warning_01	bosses/boss_dt2	configs/dt2.spotanim	high	Vardorvis; near boss_dt2
+spotanim	2511	vfx_vardorvis_spike_warning_02	bosses/boss_dt2	configs/dt2.spotanim	high	Vardorvis; near boss_dt2
+spotanim	3841	vfx_veliaf_sick_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	high	names bloodmoonrises; Veliaf
+spotanim	3842	vfx_veliaf_sick_puddle_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	high	names bloodmoonrises; Veliaf
+spotanim	3850	vfx_venator_roar_01	areas/area_castle_drakan	configs/castle_drakan.spotanim	medium	names castle drakan venators
+spotanim	3851	vfx_venator_roar_sup_01	areas/area_castle_drakan	configs/castle_drakan.spotanim	medium	names castle drakan venators
+spotanim	3318	vfx_vmq4_cultist_ranged_fire_launch_01	quests/quest_finaldawn	configs/finaldawn.spotanim	high	family vmq4; finaldawn
+spotanim	3309	vfx_vmq4_ennius_cast	quests/quest_finaldawn	configs/finaldawn.spotanim	high	family vmq4; finaldawn
+spotanim	4030	vfx_vmq4_ennius_fire_explosion_smaller	quests/quest_finaldawn	configs/finaldawn.spotanim	high	family vmq4; finaldawn
+spotanim	3307	vfx_vmq4_ennius_fire_loc_marker_spawn	quests/quest_finaldawn	configs/finaldawn.spotanim	high	family vmq4; finaldawn
+spotanim	3306	vfx_vmq4_ennius_lines_special	quests/quest_finaldawn	configs/finaldawn.spotanim	high	family vmq4; finaldawn
+spotanim	3322	vfx_vmq4_metzli_cast	quests/quest_finaldawn	configs/finaldawn.spotanim	high	family vmq4; finaldawn
+spotanim	3323	vfx_vmq4_metzli_fire_wall_cast	quests/quest_finaldawn	configs/finaldawn.spotanim	high	family vmq4; finaldawn
+spotanim	3312	vfx_vmq4_metzli_magic_water_cast01	quests/quest_finaldawn	configs/finaldawn.spotanim	high	family vmq4; finaldawn
+spotanim	3320	vfx_vmq4_metzli_ranged_fire_launch_enraged_01	quests/quest_finaldawn	configs/finaldawn.spotanim	high	family vmq4; finaldawn
+spotanim	3321	vfx_vmq4_metzli_ranged_fire_projectile_enraged_01	quests/quest_finaldawn	configs/finaldawn.spotanim	high	family vmq4; finaldawn
+spotanim	3324	vfx_vmq4_metzli_water_wall_cast	quests/quest_finaldawn	configs/finaldawn.spotanim	high	family vmq4; finaldawn
+spotanim	3297	vfx_vmq4_projectile_magic_water_cast01	quests/quest_finaldawn	configs/finaldawn.spotanim	high	family vmq4; finaldawn
+spotanim	3315	vfx_vmq4_projectile_magic_water_cast04	quests/quest_finaldawn	configs/finaldawn.spotanim	high	family vmq4; finaldawn
+spotanim	3238	vfx_voidflare_explode_blue	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.spotanim	medium	Yama void flare
+spotanim	3237	vfx_voidflare_explode_red	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.spotanim	medium	Yama void flare
+spotanim	3240	vfx_voidflare_explode_yama_impact_blue	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.spotanim	medium	Yama void flare
+spotanim	3239	vfx_voidflare_explode_yama_impact_red	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.spotanim	medium	Yama void flare
+spotanim	3242	vfx_voidflare_human_impact_blue	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.spotanim	medium	Yama void flare
+spotanim	3241	vfx_voidflare_human_impact_red	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.spotanim	medium	Yama void flare
+spotanim	2470	vfx_whisperer_01_attack_screech_01_end	bosses/boss_dt2	configs/dt2.spotanim	high	Whisperer; near boss_dt2
+spotanim	3585	vfx_white_particles	quests/quest_perilousmoons	configs/perilousmoons.spotanim	low	names perilousmoons
+spotanim	3586	vfx_white_particles_reverse	quests/quest_perilousmoons	configs/perilousmoons.spotanim	low	names perilousmoons
+spotanim	3562	vfx_wind_sail_3x10_01	sailing	configs/sailing.spotanim	medium	sail wind effects; near sailing
+spotanim	3563	vfx_wind_sail_3x10_speedboost01	sailing	configs/sailing.spotanim	medium	sail wind effects; near sailing
+spotanim	3544	vfx_wind_sail_large01_full01	sailing	configs/sailing.spotanim	medium	sail wind effects; near sailing
+spotanim	3542	vfx_wind_sail_large01_down01	sailing	configs/sailing.spotanim	medium	sail wind effects; near sailing
+spotanim	3543	vfx_wind_sail_large01_half01	sailing	configs/sailing.spotanim	medium	sail wind effects; near sailing
+spotanim	3545	vfx_wind_sail_large01_speedboost01	sailing	configs/sailing.spotanim	medium	sail wind effects; near sailing
+spotanim	3529	vfx_wind_sail_raft01_full01	sailing	configs/sailing.spotanim	medium	sail wind effects; near sailing
+spotanim	3527	vfx_wind_sail_raft01_down01	sailing	configs/sailing.spotanim	medium	sail wind effects; near sailing
+spotanim	3528	vfx_wind_sail_raft01_half01	sailing	configs/sailing.spotanim	medium	sail wind effects; near sailing
+spotanim	3530	vfx_wind_sail_raft01_speedboost01	sailing	configs/sailing.spotanim	medium	sail wind effects; near sailing
+spotanim	3533	vfx_wind_sail_small01_full01	sailing	configs/sailing.spotanim	medium	sail wind effects; near sailing
+spotanim	3531	vfx_wind_sail_small01_down01	sailing	configs/sailing.spotanim	medium	sail wind effects; near sailing
+spotanim	3532	vfx_wind_sail_small01_half01	sailing	configs/sailing.spotanim	medium	sail wind effects; near sailing
+spotanim	3534	vfx_wind_sail_small01_speedboost01	sailing	configs/sailing.spotanim	medium	sail wind effects; near sailing
+spotanim	3535	vfx_wind_windcatcher_small01_active	sailing	configs/sailing.spotanim	medium	sail wind effects; near sailing
+spotanim	3536	vfx_wind_windcatcher_small01_release	sailing	configs/sailing.spotanim	medium	sail wind effects; near sailing
+spotanim	3859	vfx_wyrd_blood_pool_burst_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	vyre wyrd; near bloodmoonrises
+spotanim	3860	vfx_wyrd_blood_pool_despawn_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	vyre wyrd; near bloodmoonrises
+spotanim	3861	vfx_wyrd_blood_pool_lightning_strike_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	vyre wyrd; near bloodmoonrises
+spotanim	3856	vfx_wyrd_blood_pool_spawn_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	vyre wyrd; near bloodmoonrises
+spotanim	3858	vfx_wyrd_blood_pool_spawn	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	vyre wyrd; near bloodmoonrises
+spotanim	3862	vfx_wyrd_magic_shield_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	vyre wyrd; near bloodmoonrises
+spotanim	3863	vfx_wyrd_roar_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	vyre wyrd; near bloodmoonrises
+spotanim	3852	vfx_wyrd_tantrum_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	vyre wyrd; near bloodmoonrises
+spotanim	3854	vfx_wyrd_tantrum_02	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	vyre wyrd; near bloodmoonrises
+spotanim	3853	vfx_wyrd_tantrum_mirrored_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	vyre wyrd; near bloodmoonrises
+spotanim	3855	vfx_wyrd_tantrum_mirrored_02	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	vyre wyrd; near bloodmoonrises
+spotanim	4429	vfx_zorya_tome_impact	skill_combat	configs/combat.spotanim	medium	player tome effects
+spotanim	4427	vfx_zorya_tome_proj	skill_combat	configs/combat.spotanim	medium	player tome effects
+spotanim	4432	vfx_zorya_tome_spec_spotanim	skill_combat	configs/combat.spotanim	medium	player tome effects
+spotanim	4434	vfx_zorya_tome_spec_spotanim_female	skill_combat	configs/combat.spotanim	medium	player tome effects
+spotanim	4431	vfx_zorya_tome_special_follow_up_impact	skill_combat	configs/combat.spotanim	medium	player tome effects
+spotanim	4430	vfx_zorya_tome_special_impact	skill_combat	configs/combat.spotanim	medium	player tome effects
+spotanim	4428	vfx_zorya_tome_special_proj	skill_combat	configs/combat.spotanim	medium	player tome effects
+spotanim	4433	vfx_zorya_tome_standard_spotanim	skill_combat	configs/combat.spotanim	medium	player tome effects
+spotanim	4435	vfx_zorya_tome_standard_spotanim_female	skill_combat	configs/combat.spotanim	medium	player tome effects
+spotanim	1876	vile_vigour_cast_spotanim	skill_magic	configs/magic.spotanim	medium	arceuus spell cast
+spotanim	1076	vm_rockpick_dust_spotanim	areas/varrock	configs/varrock.spotanim	low	vm_ varrock museum stem
+spotanim	768	aluft_plant_pod_small	quests/quest_aluftaloft	configs/aluftaloft.spotanim	high	stem aluft_; names aluftaloft
+spotanim	1483	vorkath_acid_travel	minigames/minigame_vorkath	configs/vorkath.spotanim	high	Vorkath family
+spotanim	1482	vorkath_area_small_travel	minigames/minigame_vorkath	configs/vorkath.spotanim	high	Vorkath family
+spotanim	1480	vorkath_magic_impact	minigames/minigame_vorkath	configs/vorkath.spotanim	high	Vorkath family
+spotanim	1479	vorkath_magic_travel	minigames/minigame_vorkath	configs/vorkath.spotanim	high	Vorkath family
+spotanim	1478	vorkath_ranged_impact	minigames/minigame_vorkath	configs/vorkath.spotanim	high	Vorkath family
+spotanim	1477	vorkath_ranged_travel	minigames/minigame_vorkath	configs/vorkath.spotanim	high	Vorkath family
+spotanim	1484	vorkath_spawn_travel	minigames/minigame_vorkath	configs/vorkath.spotanim	high	Vorkath family
+spotanim	3792	vyrelord_trapped_large	quests/quest_sinsofthefather	configs/sinsofthefather.spotanim	medium	names sinsofthefather
+spotanim	338	waa_stick_travel	skill_combat	configs/combat.spotanim	low	names combat; no clear owner
+spotanim	1851	ward_of_arceuus_cast_spotanim	skill_magic	configs/magic.spotanim	medium	arceuus spell cast
+spotanim	2203	wardens_freeze_warn	minigames/minigame_toa	configs/toa.spotanim	high	toa wardens
+spotanim	4450	wasp_dart_launch	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	low	near guthixian archive
+spotanim	4448	wasp_dart_travel	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	low	near guthixian archive
+spotanim	2267	weapon_speedrunning01_stopwatch01_fx01	skill_combat	configs/combat.spotanim	low	weapon effect; near
+spotanim	1079	werewolf_transform_spotanim_werewolf_man1	areas/area_canifis	configs/canifis.spotanim	medium	names canifis
+spotanim	1080	werewolf_transform_spotanim_werewolf_man2	areas/area_canifis	configs/canifis.spotanim	medium	names canifis
+spotanim	1081	werewolf_transform_spotanim_werewolf_man3	areas/area_canifis	configs/canifis.spotanim	medium	names canifis
+spotanim	1082	werewolf_transform_spotanim_werewolf_man4	areas/area_canifis	configs/canifis.spotanim	medium	names canifis
+spotanim	1083	werewolf_transform_spotanim_werewolf_man5	areas/area_canifis	configs/canifis.spotanim	medium	names canifis
+spotanim	1084	werewolf_transform_spotanim_werewolf_man6	areas/area_canifis	configs/canifis.spotanim	medium	names canifis
+spotanim	1085	werewolf_transform_spotanim_werewolf_man7	areas/area_canifis	configs/canifis.spotanim	medium	names canifis
+spotanim	1086	werewolf_transform_spotanim_werewolf_man8	areas/area_canifis	configs/canifis.spotanim	medium	names canifis
+spotanim	1087	werewolf_transform_spotanim_werewolf_woman1	areas/area_canifis	configs/canifis.spotanim	medium	names canifis
+spotanim	1088	werewolf_transform_spotanim_werewolf_woman2	areas/area_canifis	configs/canifis.spotanim	medium	names canifis
+spotanim	1089	werewolf_transform_spotanim_werewolf_woman3	areas/area_canifis	configs/canifis.spotanim	medium	names canifis
+spotanim	1090	werewolf_transform_spotanim_werewolf_woman4	areas/area_canifis	configs/canifis.spotanim	medium	names canifis
+spotanim	1091	werewolf_transform_spotanim_werewolf_woman5	areas/area_canifis	configs/canifis.spotanim	medium	names canifis
+spotanim	1092	werewolf_transform_spotanim_werewolf_woman6	areas/area_canifis	configs/canifis.spotanim	medium	names canifis
+spotanim	1093	werewolf_transform_spotanim_werewolf_woman7	areas/area_canifis	configs/canifis.spotanim	medium	names canifis
+spotanim	1094	werewolf_transform_spotanim_werewolf_woman8	areas/area_canifis	configs/canifis.spotanim	medium	names canifis
+spotanim	1095	werewolf_transform_spotanim_werewolf_woman9	areas/area_canifis	configs/canifis.spotanim	medium	names canifis
+spotanim	1096	werewolf_transform_spotanim_werewolf_woman10	areas/area_canifis	configs/canifis.spotanim	medium	names canifis
+spotanim	1097	werewolf_transform_spotanim_werewolf_woman11	areas/area_canifis	configs/canifis.spotanim	medium	names canifis
+spotanim	1098	werewolf_transform_spotanim_werewolf_woman12	areas/area_canifis	configs/canifis.spotanim	medium	names canifis
+spotanim	2877	wgas_shattered_whip_spotanim	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.spotanim	medium	names whileguthixsleeps
+spotanim	2265	wild_falloff_meteor_blast_red	general	configs/wild_falloff.spotanim	medium	toa and colosseum scripts both
+spotanim	1518	wild_zealot_lightning	areas/area_wilderness	configs/wilderness.spotanim	low	wild_ stem; no clear owner
+spotanim	1515	wild_zealot_sword_proj	areas/area_wilderness	configs/wilderness.spotanim	low	wild_ stem; no clear owner
+spotanim	661	wilderness_portal	areas/area_wilderness	configs/wilderness.spotanim	medium	names area_wilderness
+spotanim	513	win05_marionette_bow_blue	seasonal	configs/seasonal.spotanim	medium	2005 winter event; names seasonal
+spotanim	517	win05_marionette_bow_green	seasonal	configs/seasonal.spotanim	medium	2005 winter event; names seasonal
+spotanim	509	win05_marionette_bow_red	seasonal	configs/seasonal.spotanim	medium	2005 winter event; names seasonal
+spotanim	514	win05_marionette_dance_blue	seasonal	configs/seasonal.spotanim	medium	2005 winter event; names seasonal
+spotanim	518	win05_marionette_dance_green	seasonal	configs/seasonal.spotanim	medium	2005 winter event; names seasonal
+spotanim	510	win05_marionette_dance_red	seasonal	configs/seasonal.spotanim	medium	2005 winter event; names seasonal
+spotanim	511	win05_marionette_jump_blue	seasonal	configs/seasonal.spotanim	medium	2005 winter event; names seasonal
+spotanim	515	win05_marionette_jump_green	seasonal	configs/seasonal.spotanim	medium	2005 winter event; names seasonal
+spotanim	507	win05_marionette_jump_red	seasonal	configs/seasonal.spotanim	medium	2005 winter event; names seasonal
+spotanim	512	win05_marionette_walk_blue	seasonal	configs/seasonal.spotanim	medium	2005 winter event; names seasonal
+spotanim	516	win05_marionette_walk_green	seasonal	configs/seasonal.spotanim	medium	2005 winter event; names seasonal
+spotanim	2237	spotanim_wardens_phase01_ball01	minigames/minigame_toa	configs/toa.spotanim	high	toa_wardens script
+spotanim	508	win05_marionette_walk_red	seasonal	configs/seasonal.spotanim	medium	2005 winter event; names seasonal
+spotanim	718	woadleaf_spotanim	skill_crafting	configs/crafting.spotanim	low	woad dye leaf
+spotanim	433	wom_wall_crush_casting	minigames/minigame_dom	configs/dom.spotanim	low	guess Mokhaiotl; wall crush
+spotanim	435	wom_wall_crush_impact	minigames/minigame_dom	configs/dom.spotanim	low	guess Mokhaiotl; wall crush
+spotanim	434	wom_wall_crush_travel	minigames/minigame_dom	configs/dom.spotanim	low	guess Mokhaiotl; wall crush
+spotanim	2967	wyrm_agility_termite_despawn	skill_agility	configs/agility.spotanim	medium	Colossal Wyrm agility course
+spotanim	1635	wyrm_range_impact	skill_slayer	configs/slayer.spotanim	low	wyrm monster; no owner
+spotanim	1634	wyrm_range_proj	skill_slayer	configs/slayer.spotanim	low	wyrm monster; no owner

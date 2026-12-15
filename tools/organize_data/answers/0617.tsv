@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+varp	3542	varp_option_npc_text_all_colour	interface_settings_side	configs/settings_side.varp	medium	option_ settings; settings cs2
+varp	3445	varp_pet_insurance_bitmask1	general	configs/general.varp	medium	near pet_insurance_perm_transmit
+varp	3446	varp_pet_insurance_bitmask2	general	configs/general.varp	medium	near pet_insurance_perm_transmit
+varp		varp_torirs_tob_split_nylocas	minigames/minigame_tob	configs/tob.varp	medium	stem tob
+varp	4652	varp_pet_insurance_bitmask3	general	configs/general.varp	medium	near pet_insurance_perm_transmit
+varp	3447	varp_pet_insurance_owned_bitmask1	general	configs/general.varp	medium	near pet_insurance_perm_transmit
+varp	3448	varp_pet_insurance_owned_bitmask2	general	configs/general.varp	medium	near pet_insurance_perm_transmit
+varp	4653	varp_pet_insurance_owned_bitmask3	general	configs/general.varp	medium	near pet_insurance_perm_transmit
+varp	4150	varp_pmoon_blood_kills	quests/quest_perilousmoons	configs/perilousmoons.varp	high	stem pmoon; near pmoon
+varp	4149	varp_pmoon_blue_kills	quests/quest_perilousmoons	configs/perilousmoons.varp	high	stem pmoon; near pmoon
+varp	4148	varp_pmoon_eclipse_kills	quests/quest_perilousmoons	configs/perilousmoons.varp	high	stem pmoon; near pmoon
+varp	3671	varp_princealirescue_speedrun_best	quests	configs/speedrun.varp	medium	speedrun panel family; near quests
+varp	3411	varp_questlist_colour_completed	interface_questjournal	configs/questjournal.varp	high	questlist family; near questlist
+varp	3409	varp_questlist_colour_in_progress	interface_questjournal	configs/questjournal.varp	high	questlist family; near questlist
+varp	3410	varp_questlist_colour_not_started	interface_questjournal	configs/questjournal.varp	high	questlist family; near questlist
+varp	3412	varp_questlist_colour_unavailable	interface_questjournal	configs/questjournal.varp	high	questlist family; near questlist
+varp	6266	varp_raeun_chain_damage_1	quests/quest_graveyard	configs/graveyard.varp	high	near raeun graveyard
+varp	6267	varp_raeun_chain_damage_2	quests/quest_graveyard	configs/graveyard.varp	high	near raeun graveyard
+varp	490	varp_rcu_pouch_degradation_giant	skill_runecraft	configs/runecraft.varp	high	pouch degradation; near pouches
+varp	489	varp_rcu_pouch_degradation_large	skill_runecraft	configs/runecraft.varp	high	pouch degradation; near pouches
+varp	488	varp_rcu_pouch_degradation_med	skill_runecraft	configs/runecraft.varp	high	pouch degradation; near pouches
+varp	5581	varp_resurrection_cosmetic_toggles	interface_settings_side	configs/settings_side.varp	medium	cosmetic toggle; near toggle_list
+varp	3348	varp_revenant_reward_time_remaining	minigames/minigame_revcaves	configs/revcaves.varp	medium	near revenant_general
+varp	3347	varp_revenant_reward_timed_buff_end	minigames/minigame_revcaves	configs/revcaves.varp	medium	near revenant_general
+varp	2926	varp_sa_energy_stored	minigames/minigame_tempoross	configs/tempoross.varp	low	near tempoross_temp; guess
+varp	5570	varp_sailing_boat_teleport_boat_to_me_last	sailing	configs/sailing.varp	medium	sailing stem; near sidepanel in combat
+varp	5571	varp_sailing_boat_teleport_me_to_boat_last	sailing	configs/sailing.varp	medium	sailing stem; near sidepanel in combat
+varp	5038	varp_sailing_charting_current_duck_reset	sailing	configs/sailing.varp	medium	sailing stem; near sidepanel in combat
+varp	5037	varp_sailing_charting_total_entries	sailing	configs/sailing.varp	medium	sailing stem; near sidepanel in combat
+varp	5149	varp_sailing_sidepanel_boat_armour_magic_air	sailing	configs/sailing.varp	medium	sailing stem; near sidepanel in combat
+varp	5150	varp_sailing_sidepanel_boat_armour_magic_earth	sailing	configs/sailing.varp	medium	sailing stem; near sidepanel in combat
+varp	5151	varp_sailing_sidepanel_boat_armour_magic_fire	sailing	configs/sailing.varp	medium	sailing stem; near sidepanel in combat
+varp	5152	varp_sailing_sidepanel_boat_armour_magic_water	sailing	configs/sailing.varp	medium	sailing stem; near sidepanel in combat
+varp	5158	varp_sailing_sidepanel_boat_armour_melee_crush	sailing	configs/sailing.varp	medium	sailing stem; near sidepanel in combat
+varp	5157	varp_sailing_sidepanel_boat_armour_melee_slash	sailing	configs/sailing.varp	medium	sailing stem; near sidepanel in combat
+varp	5156	varp_sailing_sidepanel_boat_armour_melee_stab	sailing	configs/sailing.varp	medium	sailing stem; near sidepanel in combat
+varp	5155	varp_sailing_sidepanel_boat_armour_ranged_heavy	sailing	configs/sailing.varp	medium	sailing stem; near sidepanel in combat
+varp	5153	varp_sailing_sidepanel_boat_armour_ranged_light	sailing	configs/sailing.varp	medium	sailing stem; near sidepanel in combat
+varp	5154	varp_sailing_sidepanel_boat_armour_ranged_standard	sailing	configs/sailing.varp	medium	sailing stem; near sidepanel in combat
+varp	5147	varp_sailing_sidepanel_boat_defence	sailing	configs/sailing.varp	medium	sailing stem; near sidepanel in combat
+varp	5161	varp_sailing_sidepanel_boatstat_total_crushdef	sailing	configs/sailing.varp	medium	sailing stem; near sidepanel in combat
+varp	5163	varp_sailing_sidepanel_boatstat_total_heavyrangeddef	sailing	configs/sailing.varp	medium	sailing stem; near sidepanel in combat
+varp	5165	varp_sailing_sidepanel_boatstat_total_lightrangeddef	sailing	configs/sailing.varp	medium	sailing stem; near sidepanel in combat
+varp	5162	varp_sailing_sidepanel_boatstat_total_magicdef	sailing	configs/sailing.varp	medium	sailing stem; near sidepanel in combat
+varp	5160	varp_sailing_sidepanel_boatstat_total_slashdef	sailing	configs/sailing.varp	medium	sailing stem; near sidepanel in combat
+varp	5159	varp_sailing_sidepanel_boatstat_total_stabdef	sailing	configs/sailing.varp	medium	sailing stem; near sidepanel in combat
+varp	5164	varp_sailing_sidepanel_boatstat_total_standardrangeddef	sailing	configs/sailing.varp	medium	sailing stem; near sidepanel in combat
+varp	4002	varp_scar_essencemine_coffer	skill_mining	configs/mining.varp	high	near scar_essencemine_general
+varp	3197	varp_seed_vault_requested_qty	interface_farming	configs/farming.varp	high	near seed_vault; seed vault cs2
+varp	2195	varp_seed_vault_selected_qty	interface_farming	configs/farming.varp	high	near seed_vault; seed vault cs2
+varp	4850	varp_settings_birdhouse_seed_warning_value	interface_settings_side	configs/settings_side.varp	medium	settings_ stem
+varp	3010	varp_settings_editing_0	interface_settings_side	configs/settings_side.varp	medium	settings_ stem
+varp	5745	varp_settings_farming_patch_overlay_colour	skill_farming	configs/farming.varp	medium	farming patch overlay cs2
+varp	3672	varp_sinsofthefather_speedrun_best	quests	configs/speedrun.varp	medium	speedrun panel family; near quests
+varp	2673	varp_skillmulti_previousselection	interface_skillmulti	configs/skillmulti.varp	high	skillmulti cs2
+varp	2096	varp_slayer_area	skill_slayer	configs/slayer.varp	medium	slayer stem
+varp	4258	varp_slayer_count_original	skill_slayer	configs/slayer.varp	medium	slayer stem
+varp	5720	varp_slayer_mortimer_tasks_completed	skill_slayer	configs/slayer.varp	medium	slayer stem
+varp	3918	varp_sliding_cipher	bosses/boss_dt2	configs/dt2.varp	low	near whisperer boss_dt2
+varp	3378	varp_songoftheelves_speedrun_best	quests	configs/speedrun.varp	medium	speedrun panel family; near quests
+varp	2864	varp_soul_wars_exit_time	minigames/minigame_soul_wars	configs/soul_wars.varp	high	stem soul_wars; near
+varp	2860	varp_soul_wars_idle	minigames/minigame_soul_wars	configs/soul_wars.varp	high	stem soul_wars; near
+varp	3426	varp_soul_wars_other_quantity	minigames/minigame_soul_wars	configs/soul_wars.varp	high	stem soul_wars; near
+varp	2873	varp_soul_wars_total_deaths	minigames/minigame_soul_wars	configs/soul_wars.varp	high	stem soul_wars; near
+varp	2874	varp_soul_wars_total_games	minigames/minigame_soul_wars	configs/soul_wars.varp	high	stem soul_wars; near
+varp	5997	varp_hw26_2	seasonal	configs/seasonal.varp	high	family hw seasonal
+varp	2872	varp_soul_wars_total_kills	minigames/minigame_soul_wars	configs/soul_wars.varp	high	stem soul_wars; near
+varp	2875	varp_soul_wars_total_wins	minigames/minigame_soul_wars	configs/soul_wars.varp	high	stem soul_wars; near
+varp	2971	varp_soul_wars_xp_quantity	minigames/minigame_soul_wars	configs/soul_wars.varp	high	stem soul_wars; near
+varp	2876	varp_soul_wars_zeal_tokens	minigames/minigame_soul_wars	configs/soul_wars.varp	high	stem soul_wars; near
+varp	3784	varp_soulreaper_stacks	quests/quest_deserttreasureii	configs/deserttreasureii.varp	low	dt2 reward axe; near dt2_rewards
+varp	1709	varp_spectator_mode	general	configs/general.varp	low	spectator varbits only
+varp	3366	varp_speedrun_attempts	quests	configs/speedrun.varp	medium	speedrun panel family; near quests
+varp	3365	varp_speedrun_points	quests	configs/speedrun.varp	medium	speedrun panel family; near quests
+varp	3660	varp_speedrun_points_currency	quests	configs/speedrun.varp	medium	speedrun panel family; near quests
+varp	3657	varp_speedrunning_rewards_1	quests	configs/speedrun.varp	medium	speedrun panel family; near quests
+varp	5487	varp_talent_active_temp_0	seasonal	configs/seasonal.varp	medium	leagues talent; near combat_mastery
+varp	5488	varp_talent_active_temp_1	seasonal	configs/seasonal.varp	medium	leagues talent; near combat_mastery
+varp	5489	varp_talent_active_temp_2	seasonal	configs/seasonal.varp	medium	leagues talent; near combat_mastery
+varp	5490	varp_talent_active_temp_3	seasonal	configs/seasonal.varp	medium	leagues talent; near combat_mastery
+varp	5491	varp_talent_active_temp_4	seasonal	configs/seasonal.varp	medium	leagues talent; near combat_mastery
+varp	5492	varp_talent_active_temp_5	seasonal	configs/seasonal.varp	medium	leagues talent; near combat_mastery
+varp	5493	varp_talent_active_temp_6	seasonal	configs/seasonal.varp	medium	leagues talent; near combat_mastery
+varp	5494	varp_talent_active_temp_7	seasonal	configs/seasonal.varp	medium	leagues talent; near combat_mastery
+varp	5495	varp_talent_active_temp_8	seasonal	configs/seasonal.varp	medium	leagues talent; near combat_mastery
+varp	5497	varp_talent_hotfix_latest	seasonal	configs/seasonal.varp	medium	leagues talent; near combat_mastery
+varp	5485	varp_talent_perm_1	seasonal	configs/seasonal.varp	medium	leagues talent; near combat_mastery
+varp	5484	varp_talent_points_earned	seasonal	configs/seasonal.varp	medium	leagues talent; near combat_mastery
+varp	5486	varp_talent_points_spent	seasonal	configs/seasonal.varp	medium	leagues talent; near combat_mastery
+varp	3673	varp_tasteofhope_speedrun_best	quests	configs/speedrun.varp	medium	speedrun panel family; near quests
+varp	5731	varp_teletab_last_crafted_amount	player	configs/player.varp	medium	near teletab_last_crafted
+varp	3676	varp_templeoftheeye_speedrun_best	quests	configs/speedrun.varp	medium	speedrun panel family; near quests
+varp	5408	varp_total_cowboss_hardmode_kills	interface_collection	configs/collection.varp	high	near total_cowboss_kills
+varp	6260	varp_total_por_completions	quests/quest_graveyard	configs/graveyard.varp	medium	near por_ graveyard
+varp	3367	varp_total_speedruns	quests	configs/speedrun.varp	medium	speedrun panel family; near quests
+varp	4510	varp_tracking_bosses_killed	player	configs/player.varp	medium	family near tracking_potions_sipped
+varp	4515	varp_tracking_clues_completed	player	configs/player.varp	medium	family near tracking_potions_sipped
+varp	4512	varp_tracking_coins_gained	player	configs/player.varp	medium	family near tracking_potions_sipped
+varp	4513	varp_tracking_coins_lost	player	configs/player.varp	medium	family near tracking_potions_sipped
+varp	4514	varp_tracking_damage_dealt_to_npcs	player	configs/player.varp	medium	family near tracking_potions_sipped
+varp	4516	varp_tracking_damage_taken_from_npcs	player	configs/player.varp	medium	family near tracking_potions_sipped
+varp	6003	varp_tracking_death_blow	player	configs/player.varp	low	tracking family; ids near hw26
+varp	4517	varp_tracking_deaths	player	configs/player.varp	medium	family near tracking_potions_sipped
+varp	4511	varp_tracking_echo_bosses_killed	player	configs/player.varp	medium	family near tracking_potions_sipped
+varp	4527	varp_tracking_fish_caught	player	configs/player.varp	medium	family near tracking_potions_sipped
+varp	4518	varp_tracking_food_eaten	player	configs/player.varp	medium	family near tracking_potions_sipped
+varp	4520	varp_tracking_highest_value_item_worn	player	configs/player.varp	medium	family near tracking_potions_sipped
+varp	6002	varp_tracking_max_damage_taken_in_4_ticks	player	configs/player.varp	low	tracking family; ids near hw26
+varp		varp_torirs_hazeelcult_settle	quests/quest_hazeelcult	configs/hazeelcult.varp	high	script hazeelcult
+varp	4509	varp_tracking_misc_1	player	configs/player.varp	medium	family near tracking_potions_sipped
+varp	4521	varp_tracking_monsters_killed	player	configs/player.varp	medium	family near tracking_potions_sipped
+varp	4526	varp_tracking_ore_mined	player	configs/player.varp	medium	family near tracking_potions_sipped
+varp	4522	varp_tracking_players_killed	player	configs/player.varp	medium	family near tracking_potions_sipped
+varp	4523	varp_tracking_playtime_leagues	seasonal	configs/seasonal.varp	low	leagues playtime tracker
+varp	5482	varp_tracking_playtime_leagues_last_login	seasonal	configs/seasonal.varp	low	leagues playtime tracker
+varp	4524	varp_tracking_special_attacks_used	player	configs/player.varp	medium	family near tracking_potions_sipped
+varp	1043	varp_traderemoved_other	skill_magic	configs/magic.varp	medium	near traderemoved
+varp	1356	varp_trail_lights	minigames/game_trail	configs/trail.varp	high	trail stem; clue cs2
+varp	292	varp_trail_status	minigames/game_trail	configs/trail.varp	high	trail stem; clue cs2
+varp	2690	varp_tut2_completed	tutorial	configs/tutorial.varp	high	tut2 stem; tutorial near
+varp	2687	varp_tut2_progress_overlay	tutorial	configs/tutorial.varp	high	tut2 stem; tutorial near
+varp	560	varp_tzhaar_fightpit_remaining	minigames/minigame_inferno	configs/inferno.varp	low	near tzhaar_temp inferno
+varp	5483	varp_unique_snelm_worn_count	seasonal	configs/seasonal.varp	low	near combat_mastery_temp
+varp	3674	varp_vampyreslayer_speedrun_best	quests	configs/speedrun.varp	medium	speedrun panel family; near quests
+varp	4797	varp_varlamore_ent_seed_lifetime	areas/area_varlamore	configs/varlamore.varp	medium	near gemstone_crab varlamore
+varp	4178	varp_varlamore_thieving_house_valuables_lifetime	skill_thieving	configs/thieving.varp	high	near varlamore_thieving_house
+varp	4562	varp_vengeance_anim_toggles	interface_settings_side	configs/settings_side.varp	medium	cosmetic toggle; near toggle_list
+varp	1012	varp_vm_nathis	areas/varrock	configs/varrock.varp	medium	near vm varrock museum
+varp	3759	varp_wbr_exit_cave_decay	minigames/minigame_wildy_bosses	configs/wildy_bosses.varp	high	near wbr_perm_int_1
+varp	4600	varp_weapon_of_sol_stacks	seasonal	configs/seasonal.varp	low	near leagues_5 relic
+varp	1182	varp_western_achievement_diary	interface_diaries	configs/diaries.varp	high	diary family
+varp	1183	varp_western_achievement_diary2	interface_diaries	configs/diaries.varp	high	diary family
+varp	4245	varp_wgs_smouldering_gland_buff_start	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varp	high	stem wgs; near wgs
+varp	4244	varp_wgs_smouldering_heart_buff_start	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varp	high	stem wgs; near wgs
+varp	1192	varp_wilderness_achievement_diary	interface_diaries	configs/diaries.varp	high	diary family
+varp	1193	varp_wilderness_achievement_diary2	interface_diaries	configs/diaries.varp	high	diary family
+varp	1603	varp_wildwars_team1_champion_hp_pl	minigames/game_wildyevents	configs/wildyevents.varp	medium	near wildwars_temptransmit2
+varp	1608	varp_wildwars_team1_champion_membercount_pl	minigames/game_wildyevents	configs/wildyevents.varp	medium	near wildwars_temptransmit2
+varp	1604	varp_wildwars_team2_champion_hp_pl	minigames/game_wildyevents	configs/wildyevents.varp	medium	near wildwars_temptransmit2
+varp	1609	varp_wildwars_team2_champion_membercount_pl	minigames/game_wildyevents	configs/wildyevents.varp	medium	near wildwars_temptransmit2
+varp	1605	varp_wildwars_team3_champion_hp_pl	minigames/game_wildyevents	configs/wildyevents.varp	medium	near wildwars_temptransmit2
+varp	1610	varp_wildwars_team3_champion_membercount_pl	minigames/game_wildyevents	configs/wildyevents.varp	medium	near wildwars_temptransmit2
+varp	1606	varp_wildwars_team4_champion_hp_pl	minigames/game_wildyevents	configs/wildyevents.varp	medium	near wildwars_temptransmit2
+varp	1611	varp_wildwars_team4_champion_membercount_pl	minigames/game_wildyevents	configs/wildyevents.varp	medium	near wildwars_temptransmit2
+varp	1607	varp_wildwars_team5_champion_hp_pl	minigames/game_wildyevents	configs/wildyevents.varp	medium	near wildwars_temptransmit2
+varp	1612	varp_wildwars_team5_champion_membercount_pl	minigames/game_wildyevents	configs/wildyevents.varp	medium	near wildwars_temptransmit2
+varp	1568	varp_worldmap_perm	general	configs/general.varp	low	worldmap varbit only
+varp	454	varp_worn_set	minigames/minigame_barrows	configs/barrows.varp	low	near barrows_kills; guess
+varp	4461	varp_prepot_device_loadout_0_slot_3_potion	skill_herblore	configs/herblore.varp	medium	siblings prepot herblore
+varp	6243	varp_wotw_secondary	quests/quest_writingsonthewall	configs/writingsonthewall.varp	high	stem wotw; varbits wotw
+varp	3675	varp_xmarksthespot_speedrun_best	quests	configs/speedrun.varp	medium	speedrun panel family; near quests
+varp	3736	varp_xmas22_temp	seasonal	configs/seasonal.varp	high	xmas stem; near
+varp	3737	varp_xmas22_temp_2	seasonal	configs/seasonal.varp	high	xmas stem; near
+varp	4068	varp_xmas23_beacons	seasonal	configs/seasonal.varp	high	xmas stem; near
+varp	4069	varp_xmas23_temp	seasonal	configs/seasonal.varp	high	xmas stem; near
+varp	3181	varp_xptracker_combat_multipliers_1	interface_chrome	configs/chrome.varp	medium	xp tracker; xpdrops
+varp	3182	varp_xptracker_combat_multipliers_2	interface_chrome	configs/chrome.varp	medium	xp tracker; xpdrops
+varp	3183	varp_xptracker_combat_multipliers_3	interface_chrome	configs/chrome.varp	medium	xp tracker; xpdrops
+varp	3389	varp_xptracker_misc	interface_chrome	configs/chrome.varp	medium	xp tracker; xpdrops
+varp	5607	varp_zarosian_medal_buff_bar	areas/area_vampyrium	configs/vampyrium.varp	low	near vampyrium_skilling
+varp	5605	varp_zarosian_medal_magic_timer_start	areas/area_vampyrium	configs/vampyrium.varp	low	near vampyrium_skilling
+varp	5606	varp_zarosian_medal_prayer_timer_start	areas/area_vampyrium	configs/vampyrium.varp	low	near vampyrium_skilling
+varp	5926	varp_zoryas_tome_stacks	areas/area_guthixian_archive	configs/guthixian_archive.varp	medium	near tfa_ records
+varp		varp_torirs_combat_achievement_tier	minigames/minigame_pestcontrol	configs/pestcontrol.varp	medium	script pest_activity
+varp	3494	varp_pvpa_loadouts_25	minigames/game_pvparena	configs/pvparena.varp	high	family pvpa_loadouts
+varp	56	varp_56	quests/quest_sheepherder	configs/sheepherder.varp	low	near ids only
+varp	66	varp_66	quests/quest_deserttreasure	configs/deserttreasure.varp	low	near ids only
+varp	73	varp_73	quests/quest_hunt	configs/hunt.varp	low	near ids only
+varp	79	varp_79	quests/quest_druid	configs/druid.varp	low	near ids only
+varp	87	varp_87	skill_prayer	configs/prayer.varp	medium	nearest ids both skill_prayer
+varp	88	varp_88	skill_prayer	configs/prayer.varp	low	near ids only
+varp	89	varp_89	minigames/game_clanwars	configs/clanwars.varp	medium	nearest ids both game_clanwars
+varp	106	varp_106	quests/quest_priest	configs/priest.varp	low	near ids only
+varp	117	varp_117	quests/quest_zombiequeen	configs/zombiequeen.varp	low	near ids only
+varp	129	varp_129	quests/quest_blackknight	configs/blackknight.varp	low	near ids only
+varp	141	varp_141	quests/quest_legends	configs/legends.varp	low	near ids only
+varp	142	varp_142	interface_collection	configs/collection.varp	low	near ids only
+varp	163	varp_163	general	configs/general.varp	low	near ids only
+varp	184	varp_184	quests/quest_fluffs	configs/fluffs.varp	low	near ids only
+varp	186	varp_186	quests/quest_hero	configs/hero.varp	low	near ids only
+varp	199	varp_199	quests/quest_totem	configs/totem.varp	low	near ids only
+varp	201	varp_201	quests/quest_totem	configs/totem.varp	low	near ids only
+varp	219	varp_219	quests/quest_demon	configs/demon.varp	low	near ids only
+varp	242	varp_242	player	configs/player.varp	low	near ids only
+varp	248	varp_248	player	configs/player.varp	low	near ids only
+varp	249	varp_249	player	configs/player.varp	low	near ids only
+varp	256	varp_256	cannon	configs/cannon.varp	low	near ids only
+varp	257	varp_257	cannon	configs/cannon.varp	low	near ids only
+varp	258	varp_258	cannon	configs/cannon.varp	low	near ids only
+varp	260	varp_260	cannon	configs/cannon.varp	low	near ids only
+varp	271	varp_271	areas/area_mage_arena	configs/mage_arena.varp	medium	ids between two area_mage_arena records
+varp	274	varp_274	quests/quest_prince	configs/prince.varp	low	near ids only
+varp	280	varp_280	quests/quest_tree	configs/tree.varp	low	near ids only
+varp	285	varp_285	minigames/game_duelarena	configs/duelarena.varp	medium	ids between two game_duelarena records
+varp	291	varp_291	quests/quest_zogreflesheaters	configs/zogreflesheaters.varp	low	near ids only
+varp	294	varp_294	quests/quest_zogreflesheaters	configs/zogreflesheaters.varp	low	near ids only
+varp	316	varp_316	quests/quest_deserttreasure	configs/deserttreasure.varp	low	near ids only
+varp	319	varp_319	quests/quest_troll	configs/troll.varp	low	near ids only
+varp	327	varp_327	quests/quest_regicide	configs/regicide.varp	medium	nearest ids both quest_regicide
+varp	336	varp_336	quests/quest_eadgar	configs/eadgar.varp	low	near ids only
+varp	348	varp_348	quests/quest_viking	configs/viking.varp	low	near ids only
+varp	349	varp_349	quests/quest_horror	configs/horror.varp	low	near ids only
+varp	357	varp_357	minigames/game_gamesroom/general	configs/general.varp	medium	nearest ids both general
+varp	396	varp_396	skill_slayer	configs/slayer.varp	medium	nearest ids both skill_slayer
+varp	409	varp_409	general	configs/general.varp	low	near ids only
+varp	412	varp_412	interface_music	configs/music.varp	low	near ids only
+varp	413	varp_413	quests/quest_ghostsahoy	configs/ghostsahoy.varp	medium	folder of its users
+varp	421	varp_421	general	configs/general.varp	medium	ids between two general records
+varp	422	varp_422	general	configs/general.varp	medium	ids between two general records
+varp	457	varp_457	skill_combat	configs/combat.varp	low	near ids only
+varp	458	varp_458	skill_combat	configs/combat.varp	low	near ids only
+varp	459	varp_459	skill_combat	configs/combat.varp	low	near ids only
+varp	460	varp_460	skill_combat	configs/combat.varp	low	near ids only
+varp	461	varp_461	interface_music	configs/music.varp	low	near ids only
+varp	462	varp_462	interface_music	configs/music.varp	low	near ids only
+varp	463	varp_463	interface_music	configs/music.varp	low	near ids only
+varp	467	varp_467	minigames/minigame_barbarianassault	configs/barbarianassault.varp	low	near ids only
+varp	468	varp_468	minigames/minigame_barbarianassault	configs/barbarianassault.varp	low	near ids only
+varp	471	varp_471	areas/area_keldagrim	configs/keldagrim.varp	medium	ids between two area_keldagrim records
+varp	472	varp_472	areas/area_keldagrim	configs/keldagrim.varp	medium	ids between two area_keldagrim records
+varp	474	varp_474	areas/area_keldagrim	configs/keldagrim.varp	medium	ids between two area_keldagrim records
+varp	475	varp_475	areas/area_keldagrim	configs/keldagrim.varp	medium	ids between two area_keldagrim records
+varp	483	varp_483	quests/quest_giantdwarf	configs/giantdwarf.varp	low	near ids only
+varp	495	varp_495	quests/quest_recruitmentdrive	configs/recruitmentdrive.varp	low	near ids only
+varp	513	varp_513	skill_farming	configs/farming.varp	medium	ids between two skill_farming records
+varp	514	varp_514	skill_farming	configs/farming.varp	medium	ids between two skill_farming records
+varp	528	varp_528	skill_farming	configs/farming.varp	low	near ids only
+varp	530	varp_530	skill_farming	configs/farming.varp	low	near ids only
+varp	536	varp_536	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.varp	low	near ids only
+varp	537	varp_537	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.varp	low	near ids only
+varp	542	varp_542	quests/quest_thefeud	configs/thefeud.varp	low	near ids only
+varp	552	varp_552	quests/quest_gardenoftranquility	configs/gardenoftranquility.varp	medium	nearest ids both quest_gardenoftranquility
+varp	555	varp_555	quests/quest_gardenoftranquility	configs/gardenoftranquility.varp	medium	nearest ids both quest_gardenoftranquility
+varp	556	varp_556	quests/quest_gardenoftranquility	configs/gardenoftranquility.varp	medium	nearest ids both quest_gardenoftranquility
+varp	557	varp_557	quests/quest_gardenoftranquility	configs/gardenoftranquility.varp	medium	nearest ids both quest_gardenoftranquility
+varp	562	varp_562	minigames/minigame_inferno	configs/inferno.varp	low	near ids only
+varp	566	varp_566	general	configs/general.varp	low	near ids only
+varp	567	varp_567	general	configs/general.varp	low	near ids only
+varp	569	varp_569	general	configs/general.varp	low	near ids only
+varp	570	varp_570	quests/quest_wanted	configs/wanted.varp	low	near ids only
+varp	575	varp_575	quests/quest_mourningsendpartii	configs/mourningsendpartii.varp	medium	ids between two mourningsendpartii records
+varp	576	varp_576	quests/quest_mourningsendpartii	configs/mourningsendpartii.varp	medium	ids between two mourningsendpartii records
+varp	577	varp_577	quests/quest_mourningsendpartii	configs/mourningsendpartii.varp	medium	ids between two mourningsendpartii records
+varp	578	varp_578	quests/quest_mourningsendpartii	configs/mourningsendpartii.varp	medium	ids between two mourningsendpartii records
+varp	593	varp_593	quests/quest_mourningsendpartii	configs/mourningsendpartii.varp	medium	ids between two mourningsendpartii records
+varp	595	varp_595	quests/quest_mourningsendpartii	configs/mourningsendpartii.varp	low	near ids only
+varp	596	varp_596	areas/rimmington	configs/rimmington.varp	low	near ids only
+varp	605	varp_605	quests/quest_makinghistory	configs/makinghistory.varp	low	near ids only
+varp	612	varp_612	quests/quest_ratcatchers	configs/ratcatchers.varp	medium	nearest ids both quest_ratcatchers
+varp	618	varp_618	quests/quest_championschallenge	configs/championschallenge.varp	low	near ids only
+varp	619	varp_619	quests/quest_championschallenge	configs/championschallenge.varp	low	near ids only
+varp	620	varp_620	general	configs/general.varp	low	near ids only
+varp	621	varp_621	general	configs/general.varp	low	near ids only
+varp	624	varp_624	seasonal	configs/seasonal.varp	low	near ids only
+varp	625	varp_625	seasonal	configs/seasonal.varp	low	near ids only
+varp	626	varp_626	minigames/minigame_mta	configs/mta.varp	low	near ids only

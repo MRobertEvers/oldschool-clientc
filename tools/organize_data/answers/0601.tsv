@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+varbit	1684	varbit_boardgames_runesquares_v0	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1685	varbit_boardgames_runesquares_v1	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1686	varbit_boardgames_runesquares_v2	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1687	varbit_boardgames_runesquares_v3	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1688	varbit_boardgames_runesquares_v4	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1689	varbit_boardgames_runesquares_v5	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1690	varbit_boardgames_runesquares_v6	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1691	varbit_boardgames_runesquares_v7	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1692	varbit_boardgames_runesquares_v8	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1693	varbit_boardgames_runesquares_v9	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1694	varbit_boardgames_runesquares_v10	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1695	varbit_boardgames_runesquares_v11	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1696	varbit_boardgames_runesquares_v12	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1697	varbit_boardgames_runesquares_v13	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1698	varbit_boardgames_runesquares_v14	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1699	varbit_boardgames_runesquares_v15	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1700	varbit_boardgames_runesquares_v16	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1701	varbit_boardgames_runesquares_v17	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1702	varbit_boardgames_runesquares_v18	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1703	varbit_boardgames_runesquares_v19	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1704	varbit_boardgames_runesquares_v20	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1705	varbit_boardgames_runesquares_v21	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1706	varbit_boardgames_runesquares_v22	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1707	varbit_boardgames_runesquares_v23	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1708	varbit_boardgames_runesquares_v24	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1709	varbit_boardgames_runesquares_v25	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1710	varbit_boardgames_runesquares_v26	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1711	varbit_boardgames_runesquares_v27	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1712	varbit_boardgames_runesquares_v28	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1713	varbit_boardgames_runesquares_v29	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1714	varbit_boardgames_runesquares_v30	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1715	varbit_boardgames_runesquares_v31	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1716	varbit_boardgames_runesquares_v32	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1717	varbit_boardgames_runesquares_v33	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1718	varbit_boardgames_runesquares_v34	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1719	varbit_boardgames_runesquares_v35	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1720	varbit_boardgames_runesquares_v36	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1721	varbit_boardgames_runesquares_v37	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	19956	varbit_music_playlist_3_track_19	interface_music	configs/music.varbit	high	music playlist varp base
+varbit	1722	varbit_boardgames_runesquares_v38	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1723	varbit_boardgames_runesquares_v39	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1724	varbit_boardgames_runesquares_v40	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1725	varbit_boardgames_runesquares_v41	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1726	varbit_boardgames_runesquares_v42	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1727	varbit_boardgames_runesquares_v43	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1728	varbit_boardgames_runesquares_v44	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1729	varbit_boardgames_runesquares_v45	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1730	varbit_boardgames_runesquares_v46	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1731	varbit_boardgames_runesquares_v47	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1732	varbit_boardgames_runesquares_v48	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1733	varbit_boardgames_runesquares_v49	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1734	varbit_boardgames_runesquares_v50	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1735	varbit_boardgames_runesquares_v51	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1736	varbit_boardgames_runesquares_v52	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1737	varbit_boardgames_runesquares_v53	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1738	varbit_boardgames_runesquares_v54	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	1739	varbit_boardgames_runesquares_v55	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	49	varbit_boardgames_timepermove	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	60	varbit_boardgames_viewing	minigames/game_gamesroom/general	configs/general.varbit	high	stem; base boardgames varp
+varbit	4930	varbit_boss_killcount_filtered	interface_settings_side	configs/settings_side.varbit	low	settings varp base; cs2 user
+varbit	2010	varbit_bounty_target_teleport	skill_magic	configs/magic.varbit	medium	bounty target teleport spell
+varbit	5604	varbit_bounty_teleport_quota	skill_magic	configs/magic.varbit	medium	bounty target teleport spell
+varbit	236	varbit_bounty_teleport_warning	skill_magic	configs/magic.varbit	medium	bounty target teleport spell
+varbit	17291	varbit_bowstring_spool_charges	skill_fletching	configs/fletching.varbit	high	bowstring spool; base fletching
+varbit	19342	varbit_sailing_boat_3_keel	sailing	configs/sailing.varbit	high	stem; sailing scripts
+varbit	13005	varbit_br_active_build_player	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	11798	varbit_br_active_map_player	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	11865	varbit_br_custom_fog_colour	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	5314	varbit_br_ingame	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9408	varbit_br_loadout_a_inv_00	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9409	varbit_br_loadout_a_inv_01	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9410	varbit_br_loadout_a_inv_02	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9411	varbit_br_loadout_a_inv_03	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9412	varbit_br_loadout_a_inv_04	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9413	varbit_br_loadout_a_inv_05	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9414	varbit_br_loadout_a_inv_06	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9415	varbit_br_loadout_a_inv_07	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9416	varbit_br_loadout_a_inv_08	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9417	varbit_br_loadout_a_inv_09	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9418	varbit_br_loadout_a_inv_10	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9419	varbit_br_loadout_a_inv_11	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9420	varbit_br_loadout_a_inv_12	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9421	varbit_br_loadout_a_inv_13	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9422	varbit_br_loadout_a_inv_14	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9423	varbit_br_loadout_a_inv_15	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9424	varbit_br_loadout_a_inv_16	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9425	varbit_br_loadout_a_inv_17	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9426	varbit_br_loadout_a_inv_18	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9427	varbit_br_loadout_a_inv_19	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9428	varbit_br_loadout_a_inv_20	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9429	varbit_br_loadout_a_inv_21	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9430	varbit_br_loadout_a_inv_22	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9431	varbit_br_loadout_a_inv_23	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9432	varbit_br_loadout_a_inv_24	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9433	varbit_br_loadout_a_inv_25	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9434	varbit_br_loadout_a_inv_26	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9435	varbit_br_loadout_a_inv_27	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14279	varbit_br_loadout_a_spellbook	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9437	varbit_br_loadout_a_worn_back	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9440	varbit_br_loadout_a_worn_feet	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9438	varbit_br_loadout_a_worn_front	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9373	varbit_br_loadout_a_worn_hands	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9436	varbit_br_loadout_a_worn_hat	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9405	varbit_br_loadout_a_worn_legs	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9404	varbit_br_loadout_a_worn_lhand	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9406	varbit_br_loadout_a_worn_quiver	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9439	varbit_br_loadout_a_worn_rhand	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9441	varbit_br_loadout_a_worn_ring	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9403	varbit_br_loadout_a_worn_torso	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14201	varbit_br_loadout_b_inv_00	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14202	varbit_br_loadout_b_inv_01	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14203	varbit_br_loadout_b_inv_02	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14204	varbit_br_loadout_b_inv_03	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14205	varbit_br_loadout_b_inv_04	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14206	varbit_br_loadout_b_inv_05	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14207	varbit_br_loadout_b_inv_06	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14208	varbit_br_loadout_b_inv_07	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14209	varbit_br_loadout_b_inv_08	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14210	varbit_br_loadout_b_inv_09	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14211	varbit_br_loadout_b_inv_10	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14212	varbit_br_loadout_b_inv_11	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14213	varbit_br_loadout_b_inv_12	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14214	varbit_br_loadout_b_inv_13	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14215	varbit_br_loadout_b_inv_14	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14216	varbit_br_loadout_b_inv_15	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14217	varbit_br_loadout_b_inv_16	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14218	varbit_br_loadout_b_inv_17	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14219	varbit_br_loadout_b_inv_18	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14220	varbit_br_loadout_b_inv_19	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14221	varbit_br_loadout_b_inv_20	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14222	varbit_br_loadout_b_inv_21	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14223	varbit_br_loadout_b_inv_22	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14224	varbit_br_loadout_b_inv_23	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14225	varbit_br_loadout_b_inv_24	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14226	varbit_br_loadout_b_inv_25	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14227	varbit_br_loadout_b_inv_26	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14228	varbit_br_loadout_b_inv_27	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	1861	varbit_100guidevisible	quests/quest_recipefordisaster	configs/recipefordisaster.varbit	high	stem 100; base 100council
+varbit	14280	varbit_br_loadout_b_spellbook	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14230	varbit_br_loadout_b_worn_back	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14237	varbit_br_loadout_b_worn_feet	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14231	varbit_br_loadout_b_worn_front	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14236	varbit_br_loadout_b_worn_hands	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14229	varbit_br_loadout_b_worn_hat	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14235	varbit_br_loadout_b_worn_legs	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14234	varbit_br_loadout_b_worn_lhand	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14239	varbit_br_loadout_b_worn_quiver	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14232	varbit_br_loadout_b_worn_rhand	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14238	varbit_br_loadout_b_worn_ring	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14233	varbit_br_loadout_b_worn_torso	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14240	varbit_br_loadout_c_inv_00	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14241	varbit_br_loadout_c_inv_01	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14242	varbit_br_loadout_c_inv_02	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14243	varbit_br_loadout_c_inv_03	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14244	varbit_br_loadout_c_inv_04	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14245	varbit_br_loadout_c_inv_05	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14246	varbit_br_loadout_c_inv_06	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14247	varbit_br_loadout_c_inv_07	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14248	varbit_br_loadout_c_inv_08	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14249	varbit_br_loadout_c_inv_09	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14250	varbit_br_loadout_c_inv_10	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14251	varbit_br_loadout_c_inv_11	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14252	varbit_br_loadout_c_inv_12	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14253	varbit_br_loadout_c_inv_13	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14254	varbit_br_loadout_c_inv_14	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14255	varbit_br_loadout_c_inv_15	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14256	varbit_br_loadout_c_inv_16	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14257	varbit_br_loadout_c_inv_17	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14258	varbit_br_loadout_c_inv_18	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14259	varbit_br_loadout_c_inv_19	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14260	varbit_br_loadout_c_inv_20	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	5736	varbit_pet_menagerie_herbiboar	skill_construction	configs/construction.varbit	high	menagerie varp; construction
+varbit	14261	varbit_br_loadout_c_inv_21	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14262	varbit_br_loadout_c_inv_22	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14263	varbit_br_loadout_c_inv_23	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14264	varbit_br_loadout_c_inv_24	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14265	varbit_br_loadout_c_inv_25	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14266	varbit_br_loadout_c_inv_26	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14267	varbit_br_loadout_c_inv_27	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14281	varbit_br_loadout_c_spellbook	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14269	varbit_br_loadout_c_worn_back	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14276	varbit_br_loadout_c_worn_feet	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14270	varbit_br_loadout_c_worn_front	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14275	varbit_br_loadout_c_worn_hands	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14268	varbit_br_loadout_c_worn_hat	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14274	varbit_br_loadout_c_worn_legs	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14273	varbit_br_loadout_c_worn_lhand	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14278	varbit_br_loadout_c_worn_quiver	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14271	varbit_br_loadout_c_worn_rhand	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14277	varbit_br_loadout_c_worn_ring	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14272	varbit_br_loadout_c_worn_torso	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	14200	varbit_br_preferred_build	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	5320	varbit_br_safecoord_x	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	5316	varbit_br_safecoord_z	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	5317	varbit_br_saferadius	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	9407	varbit_br_timedisplay	areas/area_last_man_standing	configs/last_man_standing.varbit	high	br_ stem; base lms varps
+varbit	2286	varbit_brew_dan_bottle_1	areas/area_keldagrim	configs/keldagrim.varbit	low	brewery conveyor locs; guess
+varbit	2287	varbit_brew_san_bottle_1	areas/area_keldagrim	configs/keldagrim.varbit	low	brewery conveyor locs; guess
+varbit	9610	varbit_brut_farming_smashing	general	configs/general.varbit	low	settings varp brut; family only
+varbit	3761	varbit_brut_herb_potion	general	configs/general.varbit	low	settings varp brut; family only
+varbit	9613	varbit_brut_miniquest	general	configs/general.varbit	low	settings varp brut; family only
+varbit	9614	varbit_brut_smash_pots_automatically	general	configs/general.varbit	low	settings varp brut; family only
+varbit	15451	varbit_bucket_aranei_met	areas/area_darkmeyer	configs/darkmeyer.varbit	medium	base vampyrium varp; npc user
+varbit	14289	varbit_buff_akkha_burn_duration_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	14290	varbit_buff_akkha_darkness_duration_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	14295	varbit_buff_akkha_freeze_duration_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	12985	varbit_buff_ammo_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	12370	varbit_buff_antifire_duration_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	12371	varbit_buff_antipoison_duration_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	13860	varbit_bcs_urn_2	quests/quest_beneathcursedsands	configs/beneathcursedsands.varbit	high	stem bcs; quest scripts
+varbit	14288	varbit_buff_apmekens_sight_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	13137	varbit_buff_bar_desert_heat_timer_iteration	interface_chrome	configs/chrome.varbit	medium	buff bar varp base chrome
+varbit	9528	varbit_buff_bar_hidden	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	9530	varbit_buff_bar_location	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	9529	varbit_buff_bar_tooltips_hidden	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	17773	varbit_buff_bowstring_spool_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	13667	varbit_buff_cannon_ammo_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	14173	varbit_buff_cannon_decay_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	12356	varbit_buff_charge_spell_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	12405	varbit_buff_corruption_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	10946	varbit_buff_deadman_overload_potion	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	12408	varbit_buff_death_charge_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	13134	varbit_buff_desert_damage_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	12369	varbit_buff_divine_potion_duration_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	12358	varbit_buff_dragonfire_shield_cooldown_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	17774	varbit_buff_ent_totems_bonus_xp_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	12367	varbit_buff_freeze_duration_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	10068	varbit_buff_goading_potion_duration_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	12357	varbit_buff_godwars_altar_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	15349	varbit_buff_group_gathering_woodcutting_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	12353	varbit_buff_home_teleport_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	12359	varbit_buff_imbued_heart_cooldown_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	11562	varbit_buff_league_masteries_hidden	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	12383	varbit_buff_league_relics_hidden	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	12365	varbit_buff_magic_imbue_duration_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	12406	varbit_buff_mark_of_darkness_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	12354	varbit_buff_minigame_teleport_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	12364	varbit_buff_overload_duration_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	13084	varbit_buff_poison_damage_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	12363	varbit_buff_prayer_enhance_duration_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	11032	varbit_buff_prayer_regeneration_potion_duration_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	12410	varbit_buff_resurrection_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	13591	varbit_buff_revenant_reward_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	4139	varbit_buff_scurrius_food_pile	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	12407	varbit_buff_shadow_veil_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	12366	varbit_buff_sire_stun_duration_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	12368	varbit_buff_sotd_duration_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	12362	varbit_buff_stamina_duration_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	14287	varbit_buff_statrenewal_duration_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	16239	varbit_buff_surge_potion_cooldown_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	12355	varbit_buff_teleblock_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	14294	varbit_buff_toa_midraidloot_energy_duration_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	14292	varbit_buff_toa_midraidloot_healing_duration_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	11731	varbit_xmas20_time	minigames/game_sledracing	configs/sledracing.varbit	high	stem; sled racing scripts
+varbit	14293	varbit_buff_toa_midraidloot_prayer_duration_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings
+varbit	14296	varbit_buff_toa_midraidloot_stats_duration_disabled	interface_settings_side	configs/settings_side.varbit	medium	buff bar disable settings

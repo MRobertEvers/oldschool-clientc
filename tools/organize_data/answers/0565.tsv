@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+param	1431	param_1431	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1432	param_1432	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1433	param_1433	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1434	param_1434	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1435	param_1435	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1436	param_1436	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1437	param_1437	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1438	param_1438	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1439	param_1439	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1440	param_1440	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1441	param_1441	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1442	param_1442	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	2264	param_2264	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.param	high	yama contract objs read it
+param	1443	param_1443	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1444	param_1444	seasonal	configs/seasonal.param	medium	league unlock quest list structs
+param	1446	param_1446	seasonal	configs/seasonal.param	medium	league unlock quest list structs
+param	1447	param_1447	seasonal	configs/seasonal.param	medium	league unlock quest list structs
+param	1448	param_1448	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1449	param_1449	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1450	param_1450	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1451	param_1451	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1452	param_1452	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1453	param_1453	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1454	param_1454	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1455	param_1455	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1456	param_1456	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1457	param_1457	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1458	param_1458	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1459	param_1459	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1460	param_1460	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1461	param_1461	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1462	param_1462	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1463	param_1463	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1464	param_1464	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1465	param_1465	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1466	param_1466	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1467	param_1467	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1468	param_1468	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1469	param_1469	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1470	param_1470	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1471	param_1471	seasonal	configs/seasonal.param	low	league struct group; mixed users
+param	1473	param_1473	general	configs/general.param	low	struct users only; neighbours general
+param	1474	param_1474	general	configs/general.param	medium	cc border box drawing; shared widget
+param	1475	param_1475	general	configs/general.param	medium	cc border box drawing; shared widget
+param	1476	param_1476	general	configs/general.param	medium	cc border box drawing; shared widget
+param	1477	param_1477	general	configs/general.param	medium	cc border box drawing; shared widget
+param	1478	param_1478	general	configs/general.param	medium	cc border box drawing; shared widget
+param	1479	param_1479	general	configs/general.param	medium	buff bar clientscripts and structs
+param	1480	param_1480	general	configs/general.param	medium	buff bar clientscripts and structs
+param	1481	param_1481	general	configs/general.param	medium	buff bar clientscripts and structs
+param	1482	param_1482	general	configs/general.param	medium	buff bar clientscripts and structs
+param	1483	param_1483	general	configs/general.param	medium	buff bar clientscripts and structs
+param	1484	param_1484	general	configs/general.param	medium	buff bar clientscripts and structs
+param	1525	param_1525	minigames/minigame_toa	configs/toa.param	medium	toa_raid_summary cs2 and structs
+param	1526	param_1526	minigames/minigame_toa	configs/toa.param	medium	toa_raid_summary cs2 and structs
+param	1527	param_1527	minigames/minigame_toa	configs/toa.param	medium	toa_raid_summary cs2 and structs
+param	1528	param_1528	minigames/minigame_toa	configs/toa.param	medium	toa_raid_summary cs2 and structs
+param	1529	param_1529	minigames/minigame_toa	configs/toa.param	medium	toa_raid_summary cs2 and structs
+param	1536	param_1536	general	configs/general.param	medium	gim and fmt progress clientscripts; shared
+param	1537	param_1537	general	configs/general.param	medium	gim and fmt progress clientscripts; shared
+param	1538	param_1538	general	configs/general.param	medium	buff bar clientscripts and structs
+param	1539	param_1539	general	configs/general.param	medium	buff bar clientscripts and structs
+param	1540	param_1540	general	configs/general.param	medium	buff bar clientscripts and structs
+param	1541	param_1541	general	configs/general.param	medium	buff bar clientscripts and structs
+param	1546	param_1546	general	configs/general.param	medium	gim and fmt progress clientscripts; shared
+param	1547	param_1547	general	configs/general.param	medium	gim and fmt progress clientscripts; shared
+param	1548	param_1548	general	configs/general.param	medium	gim and fmt progress clientscripts; shared
+param	1549	param_1549	general	configs/general.param	medium	buff bar clientscripts and structs
+param	1550	param_1550	general	configs/general.param	medium	buff bar clientscripts and structs
+param	1551	param_1551	areas/area_clan_hall	configs/clan_hall.param	medium	clan_permission_init cs2
+param	1552	param_1552	areas/area_clan_hall	configs/clan_hall.param	medium	clan_permission_init cs2
+param	1553	param_1553	general	configs/general.param	medium	buff bar clientscripts and structs
+param	1554	param_1554	general	configs/general.param	medium	gim and fmt progress clientscripts; shared
+param	1555	param_1555	general	configs/general.param	medium	gim and fmt progress clientscripts; shared
+param	1556	param_1556	general	configs/general.param	medium	gim and fmt progress clientscripts; shared
+param	350	trail_is_elite	minigames/game_trail	configs/trail.param	high	trail clue objs; family trail_is_*
+param	1565	param_1565	interface_settings_side	configs/settings_side.param	medium	settings_check_block clientscripts
+param	1608	param_1608	interface_settings_side	configs/settings_side.param	medium	settings_check_block clientscripts
+param	1613	param_1613	general	configs/general.param	low	gim raffle struct_4288; neighbours general
+param	1614	param_1614	general	configs/general.param	low	gim raffle struct_4288; neighbours general
+param	1615	param_1615	general	configs/general.param	low	gim raffle struct_4288; neighbours general
+param	1616	param_1616	general	configs/general.param	low	gim raffle struct_4288; neighbours general
+param	2764	param_2764	areas/area_guthixian_archive	configs/guthixian_archive.param	high	tfa npcs read it
+param	1617	param_1617	general	configs/general.param	low	gim raffle struct_4288; neighbours general
+param	1618	param_1618	general	configs/general.param	low	gim raffle struct_4288; neighbours general
+param	1636	param_1636	quests/quest_sleepinggiants	configs/sleepinggiants.param	medium	giants foundry shop cs2; near ids
+param	1637	param_1637	quests/quest_sleepinggiants	configs/sleepinggiants.param	medium	giants foundry shop cs2; near ids
+param	1638	param_1638	quests/quest_sleepinggiants	configs/sleepinggiants.param	medium	giants foundry shop cs2; near ids
+param	1639	param_1639	quests/quest_sleepinggiants	configs/sleepinggiants.param	medium	giants foundry shop cs2; near ids
+param	1643	param_1643	seasonal	configs/seasonal.param	medium	league unlock quest list structs
+param	1644	param_1644	seasonal	configs/seasonal.param	medium	league unlock quest list structs
+param	1645	param_1645	seasonal	configs/seasonal.param	medium	league unlock quest list structs
+param	1646	param_1646	seasonal	configs/seasonal.param	medium	league unlock quest list structs
+param	1647	param_1647	seasonal	configs/seasonal.param	medium	league unlock quest list structs
+param	1704	param_1704	general	configs/general.param	low	struct users only; neighbours general
+param	1723	param_1723	general	configs/general.param	low	struct users only; neighbours general
+param	1724	param_1724	general	configs/general.param	low	struct users only; neighbours general
+param	1725	param_1725	general	configs/general.param	low	struct users only; neighbours general
+param	1726	param_1726	general	configs/general.param	low	struct users only; neighbours general
+param	1727	param_1727	general	configs/general.param	low	struct users only; neighbours general
+param	1728	param_1728	general	configs/general.param	low	struct users only; neighbours general
+param	1729	param_1729	general	configs/general.param	low	struct users only; neighbours general
+param	1751	param_1751	general	configs/general.param	medium	prayer bonus hover; objs of many folders
+param	1752	param_1752	general	configs/general.param	medium	prayer bonus hover; objs of many folders
+param	1753	param_1753	general	configs/general.param	medium	prayer bonus hover; objs of many folders
+param	1754	param_1754	general	configs/general.param	medium	prayer bonus hover; objs of many folders
+param	1755	param_1755	general	configs/general.param	medium	prayer bonus hover; objs of many folders
+param	1756	param_1756	general	configs/general.param	medium	prayer bonus hover; objs of many folders
+param	1757	param_1757	general	configs/general.param	medium	prayer bonus hover; objs of many folders
+param	1787	param_1787	general	configs/general.param	medium	world switcher filter clientscripts
+param	1788	param_1788	general	configs/general.param	medium	world switcher filter clientscripts
+param	1789	param_1789	general	configs/general.param	medium	world switcher filter clientscripts
+param	1820	param_1820	interface_settings_side	configs/settings_side.param	medium	settings_check_block clientscripts
+param	1848	param_1848	interface_bank	configs/bank.param	medium	banktags drop clientscripts
+param	1849	param_1849	interface_bank	configs/bank.param	medium	banktags drop clientscripts
+param	1850	param_1850	interface_bank	configs/bank.param	medium	banktags drop clientscripts
+param	1851	param_1851	interface_bank	configs/bank.param	medium	banktags drop clientscripts
+param	1856	param_1856	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1857	param_1857	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1868	param_1868	interface_settings_side	configs/settings_side.param	medium	settings_check_block clientscripts
+param	1871	param_1871	general	configs/general.param	medium	crm overlay clientscripts
+param	1872	param_1872	general	configs/general.param	medium	crm overlay clientscripts
+param	1873	param_1873	general	configs/general.param	medium	crm overlay clientscripts
+param	1874	param_1874	general	configs/general.param	medium	crm overlay clientscripts
+param	1875	param_1875	general	configs/general.param	medium	crm overlay clientscripts
+param	1876	param_1876	general	configs/general.param	medium	crm overlay clientscripts
+param	1877	param_1877	general	configs/general.param	medium	crm overlay clientscripts
+param	1878	param_1878	general	configs/general.param	medium	crm overlay clientscripts
+param	1879	param_1879	general	configs/general.param	medium	crm overlay clientscripts
+param	1880	param_1880	general	configs/general.param	medium	crm overlay clientscripts
+param	1881	param_1881	general	configs/general.param	medium	crm overlay clientscripts
+param	1882	param_1882	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	1883	param_1883	skill_magic	configs/magic.param	low	spellbook_blighted cs2 and obj
+param	1926	param_1926	interface_settings_side	configs/settings_side.param	medium	settings_check_block clientscripts
+param	1982	param_1982	seasonal	configs/seasonal.param	medium	hw24 halloween event locs read it
+param	1994	param_1994	player	configs/player.param	medium	osm hotkey cs2 / skillcape obj
+param	1996	param_1996	interface_settings_side	configs/settings_side.param	medium	settings_check_block clientscripts
+param	1997	param_1997	general	configs/general.param	medium	buff bar clientscripts and structs
+param	1998	param_1998	general	configs/general.param	medium	buff bar clientscripts and structs
+param	2018	param_2018	general	configs/general.param	medium	gim and fmt progress clientscripts; shared
+param	2020	param_2020	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	2021	param_2021	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	2022	param_2022	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	2023	param_2023	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	2025	param_2025	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	2026	param_2026	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	2027	param_2027	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	2028	param_2028	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	2029	param_2029	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	2031	param_2031	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	2032	param_2032	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	2033	param_2033	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	2034	param_2034	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	2035	param_2035	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	2036	param_2036	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	2041	param_2041	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	2045	param_2045	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	2046	param_2046	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	2047	param_2047	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	2048	param_2048	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	2050	param_2050	seasonal	configs/seasonal.param	low	league struct group; mixed users
+param	2051	param_2051	seasonal	configs/seasonal.param	low	league struct group; mixed users
+param	2052	param_2052	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	2053	param_2053	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	2054	param_2054	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	2055	param_2055	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	2058	param_2058	seasonal	configs/seasonal.param	medium	league cs2 and structs read it
+param	2068	param_2068	general	configs/general.param	low	struct users only; neighbours general
+param	2073	param_2073	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2081	param_2081	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2089	param_2089	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2097	param_2097	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2105	param_2105	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2108	param_2108	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2111	param_2111	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2113	param_2113	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2116	param_2116	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2117	param_2117	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2119	param_2119	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2120	param_2120	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2121	param_2121	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2124	param_2124	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2125	param_2125	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2127	param_2127	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2128	param_2128	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2129	param_2129	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2132	param_2132	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2133	param_2133	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2135	param_2135	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2092	param_2092	player	configs/player.param	medium	osm hotkey cs2 / skillcape obj
+param	2136	param_2136	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2137	param_2137	general	configs/general.param	medium	param_451 value family; one clientscript
+param		next_loc_stage	doors	configs/doors.param	medium	next_loc_stage; 880 door users
+param	2140	param_2140	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2141	param_2141	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2143	param_2143	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2144	param_2144	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2145	param_2145	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2146	param_2146	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2148	param_2148	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2149	param_2149	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2150	param_2150	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2151	param_2151	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2152	param_2152	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2153	param_2153	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2154	param_2154	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2156	param_2156	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2157	param_2157	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2158	param_2158	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2159	param_2159	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2160	param_2160	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2161	param_2161	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2162	param_2162	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2164	param_2164	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2165	param_2165	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2166	param_2166	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2167	param_2167	general	configs/general.param	medium	param_451 value family; one clientscript
+param		shades_high_key_chance	quests/quest_mortton	configs/mortton.param	high	lostcity quest_mortton.param; shades npcs
+param	2168	param_2168	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2169	param_2169	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2170	param_2170	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2172	param_2172	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2173	param_2173	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2174	param_2174	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2175	param_2175	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2176	param_2176	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2177	param_2177	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2178	param_2178	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2180	param_2180	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2181	param_2181	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2182	param_2182	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2183	param_2183	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2184	param_2184	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2185	param_2185	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2186	param_2186	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2188	param_2188	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2189	param_2189	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2190	param_2190	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2191	param_2191	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2192	param_2192	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2193	param_2193	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2194	param_2194	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2195	param_2195	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2196	param_2196	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2197	param_2197	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2198	param_2198	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2199	param_2199	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2200	param_2200	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2201	param_2201	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2202	param_2202	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2203	param_2203	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2204	param_2204	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2205	param_2205	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2206	param_2206	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2207	param_2207	general	configs/general.param	medium	param_451 value family; one clientscript
+param	2208	param_2208	general	configs/general.param	medium	param_451 value family; one clientscript

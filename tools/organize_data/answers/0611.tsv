@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+varc	1594	varc_displayname_menu_kickouttime	interface_account	configs/account.varc	medium	display name menu cs
+varc	1590	varc_displayname_menu_lookuptime	interface_account	configs/account.varc	medium	display name menu cs
+varc	1592	varc_displayname_menu_remainingchecks	interface_account	configs/account.varc	medium	display name menu cs
+varc	490	varc_dodger_hud_to_dodge	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	525	varc_dodger_hud_to_dodge_align	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	491	varc_dodger_tracker	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1509	varc_dog_selection_current_colour	quests/quest_ruffsituation	configs/ruffsituation.varc	medium	dog selection quest ui
+varc	1508	varc_dog_selection_current_selection	quests/quest_ruffsituation	configs/ruffsituation.varc	medium	dog selection quest ui
+varc	1510	varc_dog_selection_scroll_pos	quests/quest_ruffsituation	configs/ruffsituation.varc	medium	dog selection quest ui
+varc	1511	varc_dog_selection_zoom	quests/quest_ruffsituation	configs/ruffsituation.varc	medium	dog selection quest ui
+varc	0	varc_fairyrings_scrollpos	general	configs/general.varc	high	fairy rings in general
+varc	54	varc_fairyrings_sort	general	configs/general.varc	high	fairy rings in general
+varc	77	varc_farming_view_scrollpos	interface_farming	configs/farming.varc	medium	farming view cs
+varc	198	varc_fossil_oxygen_warning	areas/area_fossil_island	configs/fossil_island.varc	medium	fossil stem
+npc	10115	gravestone_angel_003	player	configs/gravestone_angel.npc	high	family gravestone_angel in player
+varc	197	varc_fossilquest_voyage_current_bearing	areas/area_fossil_island	configs/fossil_island.varc	medium	fossil stem
+varc	204	varc_freecam_speed	interface_settings_side	configs/settings_side.varc	low	camera/oculus controls cs
+varc	9	varc_friends_lastscrollpos	interface_friends	configs/friends.varc	high	friends clientscripts
+varc	205	varc_friends_previoussort	interface_friends	configs/friends.varc	high	friends clientscripts
+varc	183	varc_friends_sort	interface_friends	configs/friends.varc	high	friends clientscripts
+varc	439	varc_friendschat_cleared_time	interface_chat	configs/chat.varc	medium	chat clear time cs
+varc	50	varc_godwars_darkness	areas/area_godwars	configs/godwars.varc	high	godwars cs
+varc	396	varc_gravestone_height	player	configs/player.varc	high	gravestone cs reach player
+varc	400	varc_gravestone_transmit_coffer	player	configs/player.varc	high	gravestone cs reach player
+varc	399	varc_gravestone_transmit_fee	player	configs/player.varc	high	gravestone cs reach player
+varc	395	varc_gravestone_width	player	configs/player.varc	high	gravestone cs reach player
+varc	397	varc_gravestone_x	player	configs/player.varc	high	gravestone cs reach player
+varc	398	varc_gravestone_y	player	configs/player.varc	high	gravestone cs reach player
+varc	1156	varc_ground_items_show_filter_list_comma_separated	general	configs/general.varc	medium	ground items settings in general
+varc	1155	varc_ground_items_show_highlight_list_comma_separated	general	configs/general.varc	medium	ground items settings in general
+varc	1154	varc_ground_items_string_vectors_last_updated	general	configs/general.varc	medium	ground items settings in general
+varc	946	varc_group_chat_cleared_time	interface_chat	configs/chat.varc	medium	chat clear time cs
+varc	64	varc_grouping_gameid	interface_friends	configs/friends.varc	high	friends clientscripts
+varc	203	varc_has_displayname	interface_account	configs/account.varc	medium	display name menu cs
+varc	537	varc_helper_agility_course_drawn	skill_agility	configs/agility.varc	medium	agility helper
+varc	532	varc_helper_agility_course_start_time	skill_agility	configs/agility.varc	medium	agility helper
+varc	539	varc_helper_agility_lap_xp	skill_agility	configs/agility.varc	medium	agility helper
+varc	533	varc_helper_agility_laps_completed	skill_agility	configs/agility.varc	medium	agility helper
+varc	535	varc_helper_agility_laps_per_hour	skill_agility	configs/agility.varc	medium	agility helper
+varc	534	varc_helper_agility_laps_until_level	skill_agility	configs/agility.varc	medium	agility helper
+varc	538	varc_helper_agility_next_level	skill_agility	configs/agility.varc	medium	agility helper
+varc	536	varc_helper_agility_xp_gained	skill_agility	configs/agility.varc	medium	agility helper
+varc	493	varc_helper_generic_current_height	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	494	varc_helper_generic_current_id	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	492	varc_helper_generic_current_width	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	560	varc_helper_generic_mask	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	495	varc_helper_generic_type_1	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	497	varc_helper_generic_type_2	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	499	varc_helper_generic_type_3	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	501	varc_helper_generic_type_4	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	503	varc_helper_generic_type_5	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	505	varc_helper_generic_type_6	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	507	varc_helper_generic_type_7	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	509	varc_helper_generic_type_8	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	511	varc_helper_generic_type_9	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	513	varc_helper_generic_type_10	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	540	varc_helper_generic_type_11	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	542	varc_helper_generic_type_12	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	544	varc_helper_generic_type_13	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	546	varc_helper_generic_type_14	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	548	varc_helper_generic_type_15	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1018	varc_helper_generic_type_16	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1020	varc_helper_generic_type_17	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1022	varc_helper_generic_type_18	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1024	varc_helper_generic_type_19	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1026	varc_helper_generic_type_20	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1028	varc_helper_generic_type_21	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1030	varc_helper_generic_type_22	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1032	varc_helper_generic_type_23	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1034	varc_helper_generic_type_24	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1036	varc_helper_generic_type_25	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1038	varc_helper_generic_type_26	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1040	varc_helper_generic_type_27	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1042	varc_helper_generic_type_28	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1044	varc_helper_generic_type_29	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1046	varc_helper_generic_type_30	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1048	varc_helper_generic_type_31	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varp	4695	varp_easter25_main	seasonal	configs/seasonal.varp	medium	easter25 near seasonal
+varc	1050	varc_helper_generic_type_32	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1052	varc_helper_generic_type_33	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1054	varc_helper_generic_type_34	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1056	varc_helper_generic_type_35	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1058	varc_helper_generic_type_36	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1060	varc_helper_generic_type_37	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1062	varc_helper_generic_type_38	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1064	varc_helper_generic_type_39	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1066	varc_helper_generic_type_40	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1068	varc_helper_generic_type_41	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1070	varc_helper_generic_type_42	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1072	varc_helper_generic_type_43	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1074	varc_helper_generic_type_44	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1076	varc_helper_generic_type_45	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1079	varc_highlighting_npc_force_update	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1234	varc_hiscores_gim_group_found	interface_hiscores	configs/hiscores.varc	high	hiscores cs
+varc	1229	varc_hiscores_tab_activities_closed	interface_hiscores	configs/hiscores.varc	high	hiscores cs
+varc	1230	varc_hiscores_tab_bosses_closed	interface_hiscores	configs/hiscores.varc	high	hiscores cs
+varc	1237	varc_hiscores_tab_gim_group_members_closed	interface_hiscores	configs/hiscores.varc	high	hiscores cs
+varc	1235	varc_hiscores_tab_gim_group_skills_closed	interface_hiscores	configs/hiscores.varc	high	hiscores cs
+varc	1236	varc_hiscores_tab_gim_group_xp_closed	interface_hiscores	configs/hiscores.varc	high	hiscores cs
+varc	1228	varc_hiscores_tab_skills_closed	interface_hiscores	configs/hiscores.varc	high	hiscores cs
+varc	1231	varc_hiscores_tooltip_component	interface_hiscores	configs/hiscores.varc	high	hiscores cs
+varc	1232	varc_hiscores_tooltip_id	interface_hiscores	configs/hiscores.varc	high	hiscores cs
+varc	1227	varc_hiscores_type	interface_hiscores	configs/hiscores.varc	high	hiscores cs
+varc	394	varc_hpbar_fade_status	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1259	varc_hpbar_hud_last_npc	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	984	varc_hpbar_sliding	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1111	varc_hw22_communitygoal_current_state_idx	seasonal	configs/seasonal.varc	low	halloween 2022 goal
+varc	184	varc_ignore_sort	interface_friends	configs/friends.varc	high	friends clientscripts
+varc	976	varc_interact_loc_coord	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	975	varc_interact_loc_type	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	974	varc_interact_npc_creationcycle	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	973	varc_interact_npc_uid	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	978	varc_interact_obj_coord	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	977	varc_interact_obj_type	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1276	varc_inv_highlight_events_comid	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1277	varc_inv_highlight_item_1	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1280	varc_inv_highlight_item_2	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1283	varc_inv_highlight_item_3	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1286	varc_inv_highlight_item_4	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1289	varc_inv_highlight_item_5	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1279	varc_inv_highlight_item_1_duration	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1278	varc_inv_highlight_item_1_style	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1282	varc_inv_highlight_item_2_duration	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1281	varc_inv_highlight_item_2_style	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1285	varc_inv_highlight_item_3_duration	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1284	varc_inv_highlight_item_3_style	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1288	varc_inv_highlight_item_4_duration	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1287	varc_inv_highlight_item_4_style	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1291	varc_inv_highlight_item_5_duration	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1290	varc_inv_highlight_item_5_style	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1110	varc_item_transmog_clicked_transmog_id	player	configs/player.varc	low	transmog cs
+varc	187	varc_keyboard_timeout	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	40	varc_kr_display_riddle	minigames/game_trail	configs/trail.varc	low	riddle display
+varc	473	varc_last_health_regen_synch	interface_orbs	configs/orbs.varc	medium	regen timer orbs
+varc	986	varc_last_hitpoints_cape_regen_synch	interface_orbs	configs/orbs.varc	medium	regen timer orbs
+varc	371	varc_last_macro_name	macro_schedule	configs/macro_schedule.varc	low	last macro name
+varc	987	varc_last_regen_rate	interface_orbs	configs/orbs.varc	medium	regen timer orbs
+varp		varp_torirs_toa_room_handle	minigames/minigame_toa	configs/toa.varp	high	toa scripts
+varc	474	varc_last_spec_regen_synch	interface_orbs	configs/orbs.varc	medium	regen timer orbs
+varc	968	varc_league_3_fragment_filter_category	seasonal	configs/seasonal.varc	medium	league interface
+varc	969	varc_league_3_fragment_filter_effect	seasonal	configs/seasonal.varc	medium	league interface
+varc	970	varc_league_3_fragment_filter_level	seasonal	configs/seasonal.varc	medium	league interface
+varc	971	varc_league_3_fragment_filter_lock	seasonal	configs/seasonal.varc	medium	league interface
+varc	1362	varc_league_3_points_varc	seasonal	configs/seasonal.varc	medium	league interface
+varc	1364	varc_league_5_points_varc	seasonal	configs/seasonal.varc	medium	league interface
+varc	1365	varc_league_6_points_varc	seasonal	configs/seasonal.varc	medium	league interface
+varc	1240	varc_league_area_details_current_subtab	seasonal	configs/seasonal.varc	medium	league interface
+varc	1239	varc_league_area_details_current_tab	seasonal	configs/seasonal.varc	medium	league interface
+varc	1238	varc_league_combat_mastery_scroll_pos	seasonal	configs/seasonal.varc	medium	league interface
+varc	385	varc_league_progress_bar_tooltip	seasonal	configs/seasonal.varc	medium	league interface
+varc	1182	varc_league_relics_scroll_pos	seasonal	configs/seasonal.varc	medium	league interface
+varc	1374	varc_league_task_menu_build_is_active	seasonal	configs/seasonal.varc	medium	league interface
+varc	1372	varc_league_task_menu_completed_count	seasonal	configs/seasonal.varc	medium	league interface
+varc	1370	varc_league_task_menu_component_id	seasonal	configs/seasonal.varc	medium	league interface
+varc	1369	varc_league_task_menu_entry_id	seasonal	configs/seasonal.varc	medium	league interface
+varc	1366	varc_league_task_menu_selected_task	seasonal	configs/seasonal.varc	medium	league interface
+varc	1368	varc_league_task_menu_selected_task_cc_id	seasonal	configs/seasonal.varc	medium	league interface
+varc	1367	varc_league_task_menu_selected_task_id	seasonal	configs/seasonal.varc	medium	league interface
+varc	1373	varc_league_task_menu_total_count	seasonal	configs/seasonal.varc	medium	league interface
+varc	1371	varc_league_task_menu_ypos	seasonal	configs/seasonal.varc	medium	league interface
+varc	1181	varc_league_tasks_has_been_moved	seasonal	configs/seasonal.varc	medium	league interface
+varc	1176	varc_league_tasks_height	seasonal	configs/seasonal.varc	medium	league interface
+varc	1179	varc_league_tasks_scroll_pos	seasonal	configs/seasonal.varc	medium	league interface
+varc	1175	varc_league_tasks_width	seasonal	configs/seasonal.varc	medium	league interface
+varc	1177	varc_league_tasks_x	seasonal	configs/seasonal.varc	medium	league interface
+varc	1178	varc_league_tasks_y	seasonal	configs/seasonal.varc	medium	league interface
+varc	1361	varc_league_trailblazer_points_varc	seasonal	configs/seasonal.varc	medium	league interface
+npc	85	ghost	skill_combat	configs/combat.npc	low	family ghost in skill_combat
+varc	1363	varc_league_trailblazer_reloaded_points_varc	seasonal	configs/seasonal.varc	medium	league interface
+varc	1360	varc_league_twisted_points_varc	seasonal	configs/seasonal.varc	medium	league interface
+varc	1128	varc_lockpicking_hint_1	skill_thieving	configs/thieving.varc	low	lockpick; thieving guess
+varc	1130	varc_lockpicking_hint_2	skill_thieving	configs/thieving.varc	low	lockpick; thieving guess
+varc	1132	varc_lockpicking_hint_3	skill_thieving	configs/thieving.varc	low	lockpick; thieving guess
+varc	1134	varc_lockpicking_hint_4	skill_thieving	configs/thieving.varc	low	lockpick; thieving guess
+varc	1136	varc_lockpicking_hint_5	skill_thieving	configs/thieving.varc	low	lockpick; thieving guess
+varc	1138	varc_lockpicking_hint_6	skill_thieving	configs/thieving.varc	low	lockpick; thieving guess
+varc	1140	varc_lockpicking_hint_7	skill_thieving	configs/thieving.varc	low	lockpick; thieving guess
+varc	1142	varc_lockpicking_hint_8	skill_thieving	configs/thieving.varc	low	lockpick; thieving guess
+varc	1127	varc_lockpicking_input_1	skill_thieving	configs/thieving.varc	low	lockpick; thieving guess
+varc	1129	varc_lockpicking_input_2	skill_thieving	configs/thieving.varc	low	lockpick; thieving guess
+varc	1131	varc_lockpicking_input_3	skill_thieving	configs/thieving.varc	low	lockpick; thieving guess
+varc	1133	varc_lockpicking_input_4	skill_thieving	configs/thieving.varc	low	lockpick; thieving guess
+varc	1135	varc_lockpicking_input_5	skill_thieving	configs/thieving.varc	low	lockpick; thieving guess
+varc	1137	varc_lockpicking_input_6	skill_thieving	configs/thieving.varc	low	lockpick; thieving guess
+varc	1139	varc_lockpicking_input_7	skill_thieving	configs/thieving.varc	low	lockpick; thieving guess
+npc	15051	poh_skillpet_mining_lead	skill_construction	configs/construction.npc	high	near poh_skillpet in construction
+varc	1141	varc_lockpicking_input_8	skill_thieving	configs/thieving.varc	low	lockpick; thieving guess
+varc	1121	varc_lockpicking_pin_0	skill_thieving	configs/thieving.varc	low	lockpick; thieving guess
+varc	1122	varc_lockpicking_pin_1	skill_thieving	configs/thieving.varc	low	lockpick; thieving guess
+varc	1123	varc_lockpicking_pin_2	skill_thieving	configs/thieving.varc	low	lockpick; thieving guess
+varc	1124	varc_lockpicking_pin_3	skill_thieving	configs/thieving.varc	low	lockpick; thieving guess
+varc	1125	varc_lockpicking_pin_4	skill_thieving	configs/thieving.varc	low	lockpick; thieving guess
+varc	1126	varc_lockpicking_pin_5	skill_thieving	configs/thieving.varc	low	lockpick; thieving guess
+npc	10720	skeleton_armed4_shortrange	npc	configs/skeleton.npc	medium	near skeleton_armed in npc
+varc	552	varc_logout_notification_sent	interface_logout	configs/logout.varc	medium	logout warning
+varc	80	varc_lunar_contactnpc_scrollpos	skill_magic	configs/magic.varc	medium	magic cs
+varc	225	varc_magic_spellbook_tooltip	skill_magic	configs/magic.varc	medium	magic cs
+varc	1149	varc_makeover_current_colour	player	configs/player.varc	medium	makeover/design interface
+varc	1148	varc_makeover_current_selection	player	configs/player.varc	medium	makeover/design interface
+varc	1152	varc_makeover_model_spin_direction	player	configs/player.varc	medium	makeover/design interface
+varc	1151	varc_makeover_model_spin_pause	player	configs/player.varc	medium	makeover/design interface
+varc	1150	varc_makeover_model_spin_position	player	configs/player.varc	medium	makeover/design interface
+varc	1153	varc_makeover_scroll_pos	player	configs/player.varc	medium	makeover/design interface
+varc	1198	varc_makeover_zoom	player	configs/player.varc	medium	makeover/design interface
+varc	56	varc_meslayer_initlastnames	interface_chat	configs/chat.varc	medium	chat clientscripts
+varc	5	varc_meslayermode	interface_chat	configs/chat.varc	medium	chat clientscripts
+varc	1146	varc_minimap_zoom_level_desktop	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1145	varc_minimap_zoom_level_mobile	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	981	varc_mobile_analytics_initialized	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	556	varc_mouseover_loc_coord	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	555	varc_mouseover_loc_type	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	554	varc_mouseover_npc_creationcycle	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	553	varc_mouseover_npc_uid	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	558	varc_mouseover_obj_coord	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	557	varc_mouseover_obj_type	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1218	varc_mouseover_tooltip_progress_bar_max	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1217	varc_mouseover_tooltip_progress_bar_value	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1108	varc_mouseover_tooltip_source_id_override	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1107	varc_mouseover_tooltip_source_override	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1109	varc_mouseover_tooltip_tooltip_override	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1016	varc_mouseover_tooltip_x_override	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1017	varc_mouseover_tooltip_y_override	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1503	varc_music_client_sync_timer_last_interval	interface_music	configs/music.varc	medium	music sync
+varc	1504	varc_music_client_sync_timer_time_per_interval	interface_music	configs/music.varc	medium	music sync
+varc	1143	varc_muspah_overlay_fade	bosses/boss_muspah	configs/muspah.varc	medium	muspah overlay
+varc	550	varc_nex_overlay_fade	areas/area_godwars	configs/godwars.varc	high	godwars cs
+varc	415	varc_notification_col	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	392	varc_notification_delay	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	389	varc_notification_height	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	391	varc_notification_stage	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	390	varc_notification_width	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1202	varc_number_pad_value_0	quests/quest_meatandgreet	configs/meatandgreet.varc	high	meat and greet cs
+varc	1203	varc_number_pad_value_1	quests/quest_meatandgreet	configs/meatandgreet.varc	high	meat and greet cs
+varc	1204	varc_number_pad_value_2	quests/quest_meatandgreet	configs/meatandgreet.varc	high	meat and greet cs
+varc	1205	varc_number_pad_value_3	quests/quest_meatandgreet	configs/meatandgreet.varc	high	meat and greet cs
+varc	138	varc_nzone_listscroll	minigames/minigame_nightmarezone	configs/nightmarezone.varc	medium	nzone cs
+varc	66	varc_objdialog_updatedelay	interface_chat	configs/chat.varc	medium	chat clientscripts
+varc	214	varc_oculus_hidehint	interface_settings_side	configs/settings_side.varc	low	camera/oculus controls cs
+varc	1199	varc_omnishop_scroll_pos	shop	configs/shop.varc	low	shop interface
+varc	967	varc_option_audio_override	interface_settings_side	configs/settings_side.varc	low	settings option
+varc	1165	varc_option_loottracker_ignorelist_sources_has_text	interface_loottools	configs/loottools.varc	medium	loot tracker option
+varc	182	varc_osb4_roofsetting	interface_settings_side	configs/settings_side.varc	low	settings option
+varc	1226	varc_osm_chat_keyboard	interface_chat	configs/chat.varc	medium	chat clientscripts
+varc	1220	varc_osm_chatbox_disabled	interface_chat	configs/chat.varc	medium	chat clientscripts
+varc	1221	varc_osm_chatbox_filters_disabled	interface_chat	configs/chat.varc	medium	chat clientscripts
+varc	381	varc_osm_deadsides	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1219	varc_osm_deadsides_slider	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1211	varc_osm_entity_interaction_hidden	player	configs/player.varc	medium	osm hotkeys in player
+varc	1213	varc_osm_entity_interaction_hidden_state	player	configs/player.varc	medium	osm hotkeys in player
+varc	1208	varc_osm_hotkey_settings_info_expand_index	player	configs/player.varc	medium	osm hotkeys in player
+varc	1207	varc_osm_hotkey_settings_loadout_list_current	player	configs/player.varc	medium	osm hotkeys in player
+varc	1224	varc_osm_hotkeys_dropdown	player	configs/player.varc	medium	osm hotkeys in player
+varc	215	varc_osm_last_keyboard	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	216	varc_osm_last_keyboard_limit	interface_chrome	configs/chrome.varc	low	client overlay/hud cs
+varc	1257	varc_osm_popout_scrollpos_grounditems	general	configs/general.varc	medium	ground items settings in general
+varc	1254	varc_osm_popout_scrollpos_hiscores	interface_hiscores	configs/hiscores.varc	high	hiscores cs
