@@ -66,7 +66,14 @@ def main():
                                             "%sareas/town/configs/shared.npc\n" % (s, s))
         write(c, "pack/rv/script.packsources", "// scripts\n%sareas/area_town/scripts/town.rs2\n"
                                                "%sareas/town/scripts/town.rs2\n" % (s, s))
+        # world w's copy of the official town.rs2, with Make copy's note above its line
+        write(c, "server/scripts/w/replaces/areas/town/scripts/town.rs2", "[opnpc1,a_npc]\n// w's\n")
+        write(c, "pack/w/script.packsources", "// w's scripts\nserver/scripts/w/replaces/areas/b/scripts/b.rs2\n"
+                                             "// official-hash 0123456789abcdef\n"
+                                             "server/scripts/w/replaces/areas/town/scripts/town.rs2\n")
         write(c, s + "quests/q/scripts/notes.rs2", "// see areas/town/scripts/town.rs2\n")
+        write(c, s + "quests/q/scripts/staged.rs2", "// /tmp/w/scripts/areas/town/scripts/town.rs2\n")
+        write(c, s + "quests/q/scripts/quoted.rs2", "// copy_tree(\"server/scripts/rv/areas/town\")\n")
         write(c, s + "areas/town/configs/town.spawn", "==== NPC ====\n")
         write(c, s + "z/configs/z.spawn", "==== NPC ====\n")
         write(c, s + "a/configs/a.spawn", "==== NPC ====\n")
@@ -90,8 +97,13 @@ def main():
               in moves, "a records file the new folder has too is merged")
         check("%sareas/town/scripts/town.rs2\t%sareas/area_town/scripts/town_town.rs2\tscript\tmove" % (s, s)
               in moves, "a script of the same name is renamed for the folder it came from")
-        check(read(plan, "lists.tsv").count("\n") == 5, "four list lines are rewritten")
+        check(read(plan, "lists.tsv").count("\n") == 6, "five list lines are rewritten")
+        check("server/scripts/w/replaces/areas/town/scripts/town.rs2\t"
+              "server/scripts/w/replaces/areas/area_town/scripts/town_town.rs2\tscript\tmove" in moves,
+              "a world's copy goes where its official file goes, renamed with it")
         check("quests/q/scripts/notes.rs2" in read(plan, "refs.tsv"), "another mention is reported")
+        check("quests/q/scripts/staged.rs2" in read(plan, "refs.tsv"), "a staged path's mention is reported")
+        check("quests/q/scripts/quoted.rs2" in read(plan, "refs.tsv"), "a path that stops at the folder is reported")
         check("trail" not in moves, "--spelling-only leaves a folder merge out")
         check("town.constant\tconstants\tmerge" in moves, "two constants files with no clash are merged")
         rc, out = tool("apply", "--content", c, "--plan", plan)
@@ -115,6 +127,13 @@ def main():
         check(read(c, "pack/rv/spawn.packsources") == "// spawns, in load order\n%sz/configs/z.spawn\n"
               "%sareas/area_town/configs/town.spawn\n%sa/configs/a.spawn\n" % (s, s, s),
               "the spawn list keeps its load order: the renamed file in its line's place")
+        check(read(c, "pack/w/script.packsources") == "// w's scripts\n// official-hash 0123456789abcdef\n"
+              "server/scripts/w/replaces/areas/area_town/scripts/town_town.rs2\n"
+              "server/scripts/w/replaces/areas/b/scripts/b.rs2\n",
+              "a list re-sorted: the note above a path stays above it")
+        check(os.path.isdir(os.path.join(c, "server/scripts/w/replaces"))
+              and not os.path.exists(os.path.join(c, "server/scripts/w/replaces/areas/town")),
+              "the copy's old folder goes, the world's replaces/ stays")
         check(read(c, "pack/rv/npc.packsources") == "// npcs\n%sareas/area_town/configs/shared.npc\n" % s,
               "a merged file's line goes, its target's stays")
         check(read(c, "pack/rv/script.packsources") == "// scripts\n%sareas/area_town/scripts/town.rs2\n"
