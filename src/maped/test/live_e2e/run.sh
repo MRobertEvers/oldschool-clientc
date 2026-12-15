@@ -532,8 +532,9 @@ if part fail; then
     $ctl undo > /dev/null 2>&1
     # 2. A world record broken in the file itself (the mirror's link replaced
     #    by a copy first: the checkout is only read): the pack build fails.
-    enum_file="$dir/content/configs/$world/torirslive.enum"
-    if [ -e "$enum_file" ]; then
+    #    The world's enum_3504 is in its whole copy of the revision's file.
+    enum_file="$dir/content/server/scripts/$world/replaces/minigames/minigame_colosseum/configs/colosseum.enum"
+    if [ "$world" = torirs ]; then
         cp "$enum_file" "$dir/enum.orig" && rm "$enum_file" && cp "$dir/enum.orig" "$enum_file"
         printf '\n[enum_3504]\ninputtype=int\noutputtype=string\nval=0,stated twice\n' >> "$enum_file"
         g2=$(next_gen)
@@ -588,14 +589,12 @@ if part loc; then
     check "the recoloured floor was taken live: no restart, the players owed a REBUILD" \
         $(ok $(grep -q "reload: config: kind 1 (underlay) replaced: the server keeps no floor table; 1 player(s) owed a REBUILD" "$dir/live/scriptrun.log"; echo $?)) \
         "$(grep 'kind 1 (underlay)' "$dir/live/scriptrun.log" | tail -1)"
-    # Where the world's copy goes depends on where the revision states the
-    # record (editor_host_local.c cfg_base_files): a record of the dump gets the
-    # world's own configs/<world>/underlay_63.underlay, laid over the revision's
-    # block (the pack's except()); a record in a revision home file (an
-    # organized tree: floors/configs/underlay.underlay) gets the world's whole
-    # copy of that file under server/scripts/<world>/replaces/, in place of it.
+    # A world's change to a revision record is its whole copy of the
+    # revision file that holds it (editor_host_local.c cfg_base_files:
+    # floors/configs/underlay.underlay), under server/scripts/<world>/
+    # replaces/, named in place of it; a record is stated once.
     floor_copy=""
-    for f in $(grep -x "configs/$world/underlay_63\.underlay\|server/scripts/$world/replaces/.*\.underlay" \
+    for f in $(grep -x "server/scripts/$world/replaces/.*\.underlay" \
                    "$dir/content/pack/$world/underlay.packsources"); do
         grep -q '^\[underlay_63\]' "$dir/content/$f" && floor_copy=$f && break
     done
@@ -604,8 +603,6 @@ if part loc; then
         "$dir/content/$floor_copy")
     floor_rc=1
     case $floor_copy in
-        configs/*)
-            grep -q 'except("underlay_63")' "$dir/content/pack/$world/2_configs.client.pack" && floor_rc=0;;
         server/*)
             # the copy takes the revision file's line
             grep -qx "server/scripts/[a-z0-9]*/${floor_copy#server/scripts/$world/replaces/}" \
@@ -757,8 +754,9 @@ if part restart; then
     $ctl cfg-set enum:enum_3504 default "Unlimited (editor)" > "$dir/edit_enum.log" 2>&1
     check "a field of the world's own enum_3504 is set (an enum reloads live now)" $(ok $?) "$(tail -1 "$dir/edit_enum.log")"
     # The boot-only change: a field of the world's own varp_hw26 (players'
-    # varps are laid out by the varp records at boot).
-    $ctl cfg-set "varp:varp_hw26@$world/halloween2026/halloween2026.varp" protect yes > "$dir/edit_varp.log" 2>&1
+    # varps are laid out by the varp records at boot), in its copy of the
+    # revision's halloween.varp.
+    $ctl cfg-set varp:varp_hw26 protect yes > "$dir/edit_varp.log" 2>&1
     check "a field of the world's own varp_hw26 is set (a restart by nature)" $(ok $?) "$(tail -1 "$dir/edit_varp.log")"
     $ctl spawn-add npc thistle_elder 3211 3235 0 > "$dir/edit_spawn2.log" 2>&1
     check "and a spawn beside it" $(ok $?) "$(tail -1 "$dir/edit_spawn2.log")"

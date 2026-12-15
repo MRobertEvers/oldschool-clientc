@@ -1667,21 +1667,22 @@ record_layer_writable(
 int
 Editor_CfgLayerRank(const char* overlay)
 {
-    const char* base;
-
     /* NULL is a sentinel with its own meaning, not a missing argument: the
      * record's base block, in whatever file the lists say (the header says
      * so, and Editor_CfgRecordAddLayer passes it for that layer). */
     if( !overlay || !overlay[0] )
         return 0;
-    /* A world's own record (configs/<world>/, editor_alloc.h): its client
-     * section, a generated layer's rank. */
+    /* A world's own record (configs/<world>/, editor_alloc.h), or a file a
+     * tool writes (`.generated.`: the editor keeps its own hands off it). */
     if( strncmp(overlay, "world:", 6) == 0 )
         return 1;
-    base = strrchr(overlay, '/');
-    base = base ? base + 1 : overlay;
-    if( strstr(base, ".generated.") )
-        return 1;
+    {
+        const char* base = strrchr(overlay, '/');
+
+        base = base ? base + 1 : overlay;
+        if( strstr(base, ".generated.") )
+            return 1;
+    }
     return 2;
 }
 
