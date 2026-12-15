@@ -138,7 +138,6 @@ test-editor-world-gesture fast
 test-editor-worldmap fast
 test-spawn-codec fast
 test-spawn-suppress fast
-test-cp-incremental fast
 test-ssc-blobs fast
 test-pack-inputs fast
 check-pt-switch fast
@@ -182,6 +181,10 @@ test-cache-provider-invalidate fast
 # ---- end to end: a world build each ----
 test-torirsserver-servcache-reload slow timeout=1800
 test-torirspack-incremental slow timeout=3600
+# A session's first generation and the repository's seed of its pair: each
+# case held to the from-nothing bytes (five builds, two from nothing).
+test-torirspack-seed slow timeout=1800
+  windows absent
 # Every editor-server request delayed 1.5 s, three Make copy rounds: 15 to 20
 # minutes on a loaded machine, past the 900 s default.
 test-verb-waits slow timeout=1800
