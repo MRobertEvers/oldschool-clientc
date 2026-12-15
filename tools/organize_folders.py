@@ -29,6 +29,9 @@ import os
 import re
 import sys
 
+# The lists whose order is behaviour (tools/revconfig_lists.py ORDERED): kept
+# line for line, never re-sorted.
+ORDERED = ("spawn.packsources",)
 RECORD_EXT = {"loc", "npc", "obj", "seq", "spotanim", "varp", "varbit", "varc", "enum", "struct", "param", "inv",
               "dbrow", "dbtable", "idk", "overlay", "underlay", "mapelement", "hitsplat", "healthbar"}
 TEXT_EXT = (".rs2", ".constant", ".packsources", ".ini", ".md", ".txt", ".tsv", ".py", ".mk", ".c", ".h", ".sh",
@@ -215,7 +218,12 @@ def apply(args):
         head = []
         while lines and (lines[0].startswith("//") or not lines[0].strip()):
             head.append(lines.pop(0))
-        paths = sorted({sub.get(l.strip(), l.strip()) for l in lines if l.strip()})
+        if os.path.basename(lst) in ORDERED:
+            # The load order: each renamed path in its line's place; a merged
+            # file's line goes (the file it joined keeps its own place).
+            paths = list(dict.fromkeys(sub.get(l.strip(), l.strip()) for l in lines if l.strip()))
+        else:
+            paths = sorted({sub.get(l.strip(), l.strip()) for l in lines if l.strip()})
         with open(p, "w", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(head + paths) + "\n")
     # the old folders, emptied, go (deepest first; never above server/scripts/<rev>)

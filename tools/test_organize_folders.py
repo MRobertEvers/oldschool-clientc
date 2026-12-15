@@ -67,6 +67,11 @@ def main():
         write(c, "pack/rv/script.packsources", "// scripts\n%sareas/area_town/scripts/town.rs2\n"
                                                "%sareas/town/scripts/town.rs2\n" % (s, s))
         write(c, s + "quests/q/scripts/notes.rs2", "// see areas/town/scripts/town.rs2\n")
+        write(c, s + "areas/town/configs/town.spawn", "==== NPC ====\n")
+        write(c, s + "z/configs/z.spawn", "==== NPC ====\n")
+        write(c, s + "a/configs/a.spawn", "==== NPC ====\n")
+        write(c, "pack/rv/spawn.packsources", "// spawns, in load order\n%sz/configs/z.spawn\n"
+                                              "%sareas/town/configs/town.spawn\n%sa/configs/a.spawn\n" % (s, s, s))
         write(c, s + "areas/town/configs/town.constant", "// the town's\n^town_a = 1\n")
         write(c, s + "areas/area_town/configs/town.constant", "// the area's\n^town_b = 2\n")
         sp = os.path.join(work, "spellings.tsv")
@@ -82,7 +87,7 @@ def main():
               in moves, "a records file the new folder has too is merged")
         check("%sareas/town/scripts/town.rs2\t%sareas/area_town/scripts/town_town.rs2\tscript\tmove" % (s, s)
               in moves, "a script of the same name is renamed for the folder it came from")
-        check(read(plan, "lists.tsv").count("\n") == 4, "three list lines are rewritten")
+        check(read(plan, "lists.tsv").count("\n") == 5, "four list lines are rewritten")
         check("quests/q/scripts/notes.rs2" in read(plan, "refs.tsv"), "another mention is reported")
         check("trail" not in moves, "--spelling-only leaves a folder merge out")
         check("town.constant\tconstants\tmerge" in moves, "two constants files with no clash are merged")
@@ -102,6 +107,9 @@ def main():
         check(rc == 1 and "both define k differently" in out, "a constant both files define differently: refused")
         check(read(c, "pack/rv/loc.packsources") == "// locs\n%sareas/area_town/configs/town.loc\n%sz/configs/z.loc\n"
               % (s, s), "a list line is rewritten and the list stays sorted")
+        check(read(c, "pack/rv/spawn.packsources") == "// spawns, in load order\n%sz/configs/z.spawn\n"
+              "%sareas/area_town/configs/town.spawn\n%sa/configs/a.spawn\n" % (s, s, s),
+              "the spawn list keeps its load order: the renamed file in its line's place")
         check(read(c, "pack/rv/npc.packsources") == "// npcs\n%sareas/area_town/configs/shared.npc\n" % s,
               "a merged file's line goes, its target's stays")
         check(read(c, "pack/rv/script.packsources") == "// scripts\n%sareas/area_town/scripts/town.rs2\n"

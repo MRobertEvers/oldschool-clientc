@@ -140,6 +140,17 @@ class ListsTest(unittest.TestCase):
         self.assertIn("pack/rev/script.packsources:4: server/scripts/rev/gone.rs2 does not exist", text)
         self.assertIn('pack/rev/script.packsources:5: "server/scripts/rev/notes.txt" is not a', text)
 
+    def test_spawn_list_keeps_its_load_order(self):
+        self.convert()
+        put(self.tree, "pack/rev/spawn.packsources",
+            "// load order\nserver/scripts/rev/z/m51_50.spawn\nserver/scripts/rev/b/m50_50.spawn\n")
+        text = "\n".join(self.check(["rev"]))
+        self.assertNotIn("out of order", text)
+        out = os.path.join(self.tree, "pack/rev/spawn.packsources")
+        revconfig_lists.write_list(out, "rev", ["z.spawn", "b.spawn", "z.spawn"])
+        self.assertEqual(lines(self.tree, "pack/rev/spawn.packsources"), ["z.spawn", "b.spawn"])
+        self.assertIn("in load order", open(out, encoding="utf-8").read())
+
     def test_a_file_no_list_names(self):
         self.convert()
         put(self.tree, "server/scripts/wld/new.rs2")

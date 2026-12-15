@@ -140,7 +140,8 @@ remove_rel(
 }
 
 static int
-edit_is(
+edit_in(
+    int ordered,
     const char* text,
     const char* add,
     const char* note,
@@ -149,7 +150,7 @@ edit_is(
 {
     char* out = NULL;
     size_t length = 0;
-    int changed = Editor_HostListTextEdit(text, strlen(text), add, note, remove, &out, &length);
+    int changed = Editor_HostListTextEdit(text, strlen(text), add, note, remove, ordered, &out, &length);
     int ok;
 
     if( !want )
@@ -159,6 +160,17 @@ edit_is(
         fprintf(stderr, "  got: [%.*s]\n  want: [%s]\n", (int)length, out ? out : "", want);
     ToriMem_Free(ToriMem_Editor(), out);
     return ok;
+}
+
+static int
+edit_is(
+    const char* text,
+    const char* add,
+    const char* note,
+    const char* remove,
+    const char* want)
+{
+    return edit_in(0, text, add, note, remove, want);
 }
 
 static void
@@ -185,6 +197,17 @@ test_text_edit(void)
 
     check(edit_is(list, "c/c.rs2", NULL, NULL, "// header\n// two\na/a.rs2\nb/b.rs2\nc/c.rs2\nd/d.rs2\n"),
           "a line goes in its sorted place");
+    /* spawn.packsources: its order is the load order, never re-sorted */
+    check(edit_in(1, "// h\nz.spawn\nb.spawn\n", "a.spawn", NULL, NULL, "// h\nz.spawn\nb.spawn\na.spawn\n"),
+          "ordered: a new line goes after the last, the list is not sorted");
+    check(edit_in(1, "// h\nz.spawn\nb.spawn\ny.spawn\n", "c.spawn", "// official-hash 1 of b.spawn", "b.spawn",
+                  "// h\nz.spawn\n// official-hash 1 of b.spawn\nc.spawn\ny.spawn\n"),
+          "ordered: a copy takes its original's place, its note above it");
+    check(edit_in(1, "// h\nz.spawn\n// official-hash 1 of b.spawn\nc.spawn\ny.spawn\n", "b.spawn", NULL, "c.spawn",
+                  "// h\nz.spawn\nb.spawn\ny.spawn\n"),
+          "ordered: the original comes back in the removed copy's place");
+    check(edit_in(1, "// h\nz.spawn\nb.spawn\n", NULL, NULL, "z.spawn", "// h\nb.spawn\n"),
+          "ordered: a line comes out, the rest keep their order");
     check(edit_is(list, "0/0.rs2", NULL, NULL, "// header\n// two\n0/0.rs2\na/a.rs2\nb/b.rs2\nd/d.rs2\n"),
           "a first line goes under the header, not above it");
     check(edit_is("// h\na.rs2", "z.rs2", NULL, NULL, "// h\na.rs2\nz.rs2\n"),

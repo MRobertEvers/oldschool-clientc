@@ -170,8 +170,11 @@ def list_paths(content, world, name):
     return out
 
 
-def list_text(header, paths):
-    return (header + "".join(p + "\n" for p in sorted(set(paths)))).encode()
+def list_text(header, paths, ordered=False):
+    """A list's text: sorted, or (spawn.packsources: its order is the load
+    order) in the given order, each path once."""
+    paths = list(dict.fromkeys(paths)) if ordered else sorted(set(paths))
+    return (header + "".join(p + "\n" for p in paths)).encode()
 
 
 def world_layout(content, world):
@@ -360,7 +363,8 @@ def plan_new(content, repo, name, revision, wide="none", base=None):
             "// The files the %s world builds (%s): %s's, named one per line when the\n"
             "// world was made (tools/revconfig_new.py new). A file is in no revconfig until\n"
             "// a list names it; the editor adds the line when it makes the file.\n"
-            % (name, lst, rev), list_paths(content, rev, lst)), "new: %s's list" % rev)
+            % (name, lst, rev), list_paths(content, rev, lst), ordered=lst == "spawn.packsources"),
+                 "new: %s's list" % rev)
     plan.add(content, "configs/%s/.revision" % name, _marker(name), "new")
     for ns in NEW_TABLES:
         plan.add(content, "configs/%s/%s.names" % (name, ns), _empty_table(name, ns), "new")
@@ -459,7 +463,8 @@ def plan_new_from(content, repo, name, src, base=None):
             "// The files the %s world builds (%s): a copy of pack/%s/%s made by\n"
             "// tools/revconfig_new.py new-from %s. A file is in no revconfig until a\n"
             "// list names it; the editor adds the line when it makes the file.\n"
-            % (name, lst, src, lst, src), list_paths(content, src, lst)), "copy of pack/%s/%s" % (src, lst))
+            % (name, lst, src, lst, src), list_paths(content, src, lst), ordered=lst == "spawn.packsources"),
+                 "copy of pack/%s/%s" % (src, lst))
     for f in sorted(os.listdir(src_pack)):
         if f.endswith(".md"):
             plan.add(content, "pack/%s/%s" % (name, f), _read_bytes(os.path.join(src_pack, f)),
