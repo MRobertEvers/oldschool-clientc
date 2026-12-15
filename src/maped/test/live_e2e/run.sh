@@ -590,7 +590,10 @@ if part lists; then
     gen_before=$(built); gen_next=$(next_gen)
     run lists
     check "RUN (lists) finishes every step" $(ok $run_rc) "$run_done"
-    budget lists
+    # A .constant line of script.packsources feeds the records (the constants
+    # a record may name): the configs index is asked again and takes every
+    # type from the previous generation; no other index moves.
+    budget_records lists
     switched lists "$gen_next" "$gen_before"
     lines=$(grep -v '^//' "$dir/content/pack/$world/script.packsources")
     check "the world's script.packsources names both new files, in sorted place" \
