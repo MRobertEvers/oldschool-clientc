@@ -10,7 +10,10 @@
 #      refused; the square and the record stay the tree's.
 #   3. A spawn row and a script line are saved, under server/scripts/osrs243/.
 #   4. Check compiles the tree's walk (no world list).
-#   5. Every path changed in the mirror is under server/scripts/osrs243/.
+#   5. Every path changed in the mirror is under server/scripts/osrs243/, or
+#      is one of the revision's own lists: the spawn file the save made is
+#      named by pack/osrs243/spawn.packsources (the revision's session is the
+#      open revconfig; every pack names its sources).
 #
 # Writes only under src/<obj>/tmp/live_revision/ (removed when it passes
 # unless LIVE_E2E_KEEP=1); OSRS-Content is only read.
@@ -97,8 +100,10 @@ check "Check on $rev compiles the tree's walk" \
     find . -type f ! -path './pack/*' | sed 's#^\./##'
     find ./pack -type f | sed 's#^\./##' | while read -r f; do cmp -s "$f" "$content_src/$f" || echo "$f"; done
 ) | sort > "$dir/changed.txt"
-bad=$(grep -v -e "^server/scripts/$rev/" -e "^\.editor-session\.lock$" "$dir/changed.txt")
-check "every changed path is under server/scripts/$rev/" $(ok $([ -z "$bad" ]; echo $?)) \
+bad=$(grep -v -e "^server/scripts/$rev/" -e "^pack/$rev/[a-z]*\.packsources$" -e "^\.editor-session\.lock$" "$dir/changed.txt")
+check "the new spawn file is named by the revision's own spawn.packsources" \
+    $(ok $(grep -qx "server/scripts/$rev/areas/edited/configs/m50_50.spawn" "$dir/content/pack/$rev/spawn.packsources"; echo $?)) ""
+check "every changed path is under server/scripts/$rev/ or one of its lists" $(ok $([ -z "$bad" ]; echo $?)) \
     "$(wc -l < "$dir/changed.txt") changed; outside: $(echo "$bad" | head -5 | tr '\n' ' ')"
 
 kill $maped_pid 2>/dev/null
