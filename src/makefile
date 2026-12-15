@@ -11387,6 +11387,14 @@ test-organize-folders:
 test-organize-worlds:
 	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_organize_worlds.py
 
+# `server_param=<name>,<value>` (docs/ORGANIZE.md, "The server's own params"):
+# never in a client body, the server's record as a `param` line, a name stated
+# both ways refused; on test_organize's small world.
+.PHONY: test-server-param
+test-server-param:
+	$(if $(CHECK_MAPED_PREBUILT),,$(SUBMAKE) --no-print-directory -C $(RSCACHE_DIR)/tools cachepack > /dev/null)
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_server_param.py --cachepack $(CACHEPACK_BIN)
+
 # `cachepack organize` (docs/ORGANIZE.md) on a small world the test writes: a
 # revision's inv records in every shape (an authored section with comments, a
 # generated layer, a record the export alone states, a parked contradiction, a

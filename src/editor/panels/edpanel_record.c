@@ -1122,7 +1122,10 @@ record_select_row(
     }
     snprintf(head, sizeof(head), "%s   %s%s%s", name,
         Editor_CfgFieldKindName(row->kind == EDITOR_CFG_FIELD_PARAM ? row->value_kind : row->kind),
-        row->kind == EDITOR_CFG_FIELD_PARAM ? " param" : "", field ? "" : "   (not in the register)");
+        row->kind != EDITOR_CFG_FIELD_PARAM ? ""
+        : strcmp(row->key, "server_param") == 0 ? " param, server only (not in the client)"
+                                                : " param (client and server)",
+        field || strcmp(row->key, "server_param") == 0 ? "" : "   (not in the register)");
     ToriRSChrome_SetText(ui->chrome, self->label_field, head);
     record_hint_row(ui, self, r, name);
     record_layout(ui, self);
@@ -1151,6 +1154,15 @@ record_parse_field(
             return 0;
         snprintf(key, EDITOR_CMD_NAME_MAX, "param");
         snprintf(sub, EDITOR_CMD_NAME_MAX, "%s", text + 6);
+        return 1;
+    }
+    /* The server's own param (docs/ORGANIZE.md, "The server's own params"). */
+    if( strncmp(text, "server_param:", 13) == 0 )
+    {
+        if( !text[13] )
+            return 0;
+        snprintf(key, EDITOR_CMD_NAME_MAX, "server_param");
+        snprintf(sub, EDITOR_CMD_NAME_MAX, "%s", text + 13);
         return 1;
     }
     hash = strchr(text, '#');
@@ -1457,10 +1469,10 @@ record_set_from_editor(
     }
     if( !record_parse_field(typed, key, sub, &occurrence) )
     {
-        Editor_UiStatus(ui, "%s refused: Field is `key`, `key#N` or `param:<name>`", verb);
+        Editor_UiStatus(ui, "%s refused: Field is `key`, `key#N`, `param:<name>` or `server_param:<name>`", verb);
         return 0;
     }
-    if( self->editor_kind == EDITOR_CFG_FIELD_PARAM && strcmp(key, "param") == 0 )
+    if( self->editor_kind == EDITOR_CFG_FIELD_PARAM && (strcmp(key, "param") == 0 || strcmp(key, "server_param") == 0) )
     {
         /* The two-column row: the name column names the param. */
         const char* param = ToriRSChrome_Text(ui->chrome, self->input_param);
@@ -2451,7 +2463,7 @@ Editor_Record_Register(struct EditorUi* ui)
     ToriRSChrome_SetTooltip(chrome, self->list, "Pick a field to edit it; ! an issue (in Problems), * changed");
     self->label_field = ToriRSChrome_Label(chrome, self->panel, "");
     self->input_field = ToriRSChrome_TextInput(chrome, self->panel, "Field", "");
-    ToriRSChrome_SetTooltip(chrome, self->input_field, "key, key#N, or param:<name>; a new key adds a field");
+    ToriRSChrome_SetTooltip(chrome, self->input_field, "key, key#N, param:<name>, or server_param:<name> (server)");
     self->input_param = ToriRSChrome_TextInput(chrome, self->panel, "Param", "");
     ToriRSChrome_SetTooltip(chrome, self->input_param, "The param's name: typing filters the catalog's params");
     self->input_value = ToriRSChrome_TextInput(chrome, self->panel, "Value", "");

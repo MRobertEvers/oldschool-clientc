@@ -406,6 +406,31 @@ test_check_lines(void)
 
 /* What a labelled revision may save of its own record block: only fields the
  * server reads may differ (Editor_CfgClientDiff). */
+/* A block stating both kinds of param: two kinds of row, named apart. */
+static void
+test_server_param_rows(void)
+{
+    static const char k_block[] = "[goblin]\nname=Goblin\nparam=attackrate,4\nserver_param=stabattack,7\n";
+    struct Editor_CfgRecord record;
+    char name[160];
+    int row;
+
+    Editor_CfgRecordInit(&record, "npc", "goblin");
+    CHECK(Editor_CfgRecordAddLayer(&record, NULL, k_block, strlen(k_block)), "the block reads");
+    Editor_CfgRecordResolve(&record, g_fields, g_field_count);
+    row = Editor_CfgRecordFindRow(&record, "server_param", "stabattack", 0);
+    CHECK(row >= 0 && strcmp(record.rows[row].value, "7") == 0, "a server_param row, keyed by its param's name");
+    if( row >= 0 )
+    {
+        Editor_CfgRecordRowName(&record.rows[row], name, sizeof(name));
+        CHECK(strcmp(name, "server_param:stabattack") == 0, "named server_param:<p> (%s)", name);
+    }
+    CHECK(Editor_CfgRecordFindRow(&record, "param", "attackrate", 0) >= 0
+              && Editor_CfgRecordFindRow(&record, "param", "stabattack", 0) < 0,
+        "the cache's param row is its own kind");
+    Editor_CfgRecordFree(&record);
+}
+
 static void
 test_client_diff(void)
 {
@@ -439,6 +464,14 @@ test_client_diff(void)
             "a cache key the register does not name is the client's: name differs (%s)", key);
     }
     {
+        /* server_param=<name>,<value> is the server's alone (docs/ORGANIZE.md,
+         * "The server's own params"): added or changed, the client is the same. */
+        static const char k_after[] = "[goblin]\nname=Goblin\nvislevel=2\nwanderrange=4\nparam=huntrange,3\n"
+                                      "server_param=stabattack,7\n";
+        CHECK(!Editor_CfgClientDiff(fields, count, k_before, strlen(k_before), k_after, strlen(k_after), key, sizeof(key)),
+            "a server_param added is not a client change (%s)", key);
+    }
+    {
         static const char k_after[] = "[goblin]\nname=Goblin\nvislevel=2\nwanderrange=4\nparam=huntrange,3\nop6=Look\n";
         CHECK(Editor_CfgClientDiff(fields, count, k_before, strlen(k_before), k_after, strlen(k_after), key, sizeof(key))
                   && strcmp(key, "op6") == 0,
@@ -458,6 +491,7 @@ main(void)
     test_changed();
     test_check_lines();
     test_client_diff();
+    test_server_param_rows();
     printf("editor_records_test: %d checks, %d failed\n", g_checks, g_failed);
     return g_failed ? 1 : 0;
 }

@@ -174,11 +174,11 @@ cp_merge_seed(
         remember_multi(set, multi[i]);
 }
 
-/** `param=<name>,<value>` addresses one entry of a map; the name selects it. */
+/** `param=<name>,<value>` (and `server_param=`) addresses one entry of a map; the name selects it. */
 static int
 key_is_map(const char* key)
 {
-    return strcmp(key, "param") == 0;
+    return strcmp(key, "param") == 0 || strcmp(key, "server_param") == 0;
 }
 
 /** The map key a `param=<name>,<value>` line addresses, into `out`. */

@@ -1470,7 +1470,7 @@ Editor_CfgRecordRowName(
     assert(out);
     assert(out_size > 0);
     if( row->sub[0] )
-        snprintf(out, out_size, "param:%s", row->sub);
+        snprintf(out, out_size, "%s:%s", row->key, row->sub);
     else if( row->occurrence > 0 )
         snprintf(out, out_size, "%s#%d", row->key, row->occurrence);
     else
@@ -1764,7 +1764,9 @@ record_line_parts(
         }
     trim_span(&vb, &ve);
     sub[0] = '\0';
-    if( strcmp(key, "param") == 0 )
+    /* `server_param=<name>,<value>`: the same param for the server pack only
+     * (docs/ORGANIZE.md, "The server's own params"), its own kind of row. */
+    if( strcmp(key, "param") == 0 || strcmp(key, "server_param") == 0 )
     {
         const char* comma = memchr(vb, ',', (size_t)(ve - vb));
         if( comma && (size_t)(comma - vb) < EDITOR_CMD_NAME_MAX )
@@ -2063,7 +2065,7 @@ Editor_CfgRecordFieldCommands(
     }
     if( layer >= record->layer_count || !key[0] || strchr(value, '\n') || strchr(value, '\r') )
         return -1;
-    if( strcmp(key, "param") == 0 && !sub[0] )
+    if( (strcmp(key, "param") == 0 || strcmp(key, "server_param") == 0) && !sub[0] )
         return -1;
     target = &record->layers[layer];
 
@@ -2176,6 +2178,9 @@ cfg_client_next(
             || (size_t)(eq - (text + start)) >= key_size )
             continue;
         snprintf(key, key_size, "%.*s", (int)(eq - (text + start)), text + start);
+        /* A server_param line is the server's alone: never a client key. */
+        if( strcmp(key, "server_param") == 0 )
+            continue;
         if( strcmp(key, "param") == 0 )
         {
             const char* comma = memchr(eq + 1, ',', (size_t)(text + end - (eq + 1)));
