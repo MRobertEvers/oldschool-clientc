@@ -53,7 +53,9 @@ MAPED_PACK_UNMADE := $(if $(MAPED_PACK_REVCONFIG),$(if $(MAPED_WORLD),,$(MAPED_P
 .PHONY: maped-client-cache maped-live-packs maped-run-build
 maped-client-cache maped-live-packs maped-run-build: maped-world-pair
 
-# The refusal of a name the tree builds no pair of, before the tools build.
+# The refusal of a name the tree builds no pair of (maped-world-pair's first
+# prerequisite; the tools target alone, which the build service runs, names no
+# pair).
 .PHONY: maped-world-named
 maped-world-named:
 	@test -n "$(MAPED_PACK_REVCONFIG)" || { echo "maped-world-pair: MAPED_PACK_REVCONFIG (the pair's name: a world, or a labelled revision such as osrs243) is required" >&2; exit 2; }
@@ -101,7 +103,7 @@ MAPED_SESSION_DIR ?= $(if $(MAPED_PAIR_OUT),$(abspath $(MAPED_PAIR_OUT)/../..),$
 # nothing. A lock older than ten minutes was left by a build that died.
 MAPED_TOOLS_LOCK = $(REPO_ROOT)/build/tools.lock
 .PHONY: maped-world-tools
-maped-world-tools: maped-world-named
+maped-world-tools:
 	@mkdir -p $(REPO_ROOT)/build; \
 	n=0; until mkdir "$(MAPED_TOOLS_LOCK)" 2>/dev/null; do \
 		if [ -n "$$(find "$(MAPED_TOOLS_LOCK)" -maxdepth 0 -mmin +10 2>/dev/null)" ]; then rmdir "$(MAPED_TOOLS_LOCK)"; continue; fi; \
@@ -134,7 +136,7 @@ maped-world-tools-stamp:
 # follows the one before it and asks no seed.
 MAPED_SEED ?= $(abspath $(REPO_ROOT))/build/servcache/$(MAPED_WORLD)
 .PHONY: maped-world-pair
-maped-world-pair: maped-world-tools
+maped-world-pair: maped-world-named maped-world-tools
 	@test -n "$(MAPED_PAIR_OUT)" || { echo "maped-world-pair: MAPED_PAIR_OUT (the new pair's folder) is required" >&2; exit 2; }
 	$(abspath $(TORIRSPACK_BIN)) submit --content $(abspath $(TORIRSSERVER_CONTENT_DIR)) \
 		--world $(MAPED_WORLD) --pair-out $(abspath $(MAPED_PAIR_OUT)) \
