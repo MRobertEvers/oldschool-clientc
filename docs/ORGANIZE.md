@@ -408,6 +408,10 @@ after 5, each droppable.**
 All use `tools/organize_folders.py` (plan touches nothing; apply performs the
 plan; `make`-free, tested by tools/test_organize_folders.py). Run the plan on the
 tree AFTER step 5 (organize adds homes to these folders), read `refs.tsv`, then:
+change every mention it lists in the move's commit, except this part 3 (it names
+the old folders on purpose) and the recorded history under `test/**/backup/`; a
+fixture half rewritten fails its test (a staged path `/tmp/work/scripts/areas/x/`
+and its expected `areas/area_x/` must change together).
 
 (a) Tourist Trap under LostCity's name (`quest_touristtrap` -> `quest_desertrescue`):
 ```sh
