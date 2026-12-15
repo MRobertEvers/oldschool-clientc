@@ -180,6 +180,9 @@ disk_master_crc(
 /* --scripts-dir: where sscompile wrote, read instead of the layout's own
  * `[sources] scripts` (NULL: as stated). */
 static const char* g_scripts_dir;
+/* The layout's script.packsources, whose whole read leaves the session (its
+ * .constant lines stay, as a pseudo-read); "" when there is none. */
+static char g_script_list[1400];
 
 static void
 usage(void)
@@ -2355,6 +2358,7 @@ torirspack_command(
          * in effect (the state this build will write), not the file it read.
          * A first build reads none and a second reads what the first wrote,
          * and both have the same ids. */
+        g_script_list[0] = '\0';
         /* The compiled scripts (the layout's [sources] scripts, or
          * --scripts-dir) feed the server output only, which reuses a script
          * group by the input manifest's hash of its blob: no unit's reuse
@@ -2387,13 +2391,16 @@ torirspack_command(
                     cp_prevbuild_layout_table(&prevbuild, type->tables[k].path,
                                               (int32_t)type->index);
             }
-            /* And each type's list beside the layout (<type>.packsources, and
-             * script.packsources for the .constant files the records read):
-             * a line added or taken out (a record file the editor made, a
-             * cache record's world copy) moves the configs index and the
-             * types whose files changed, not the session. As reads of the
-             * session, a world copy of one floor packed every index again
-             * (2026-12-14, maped-live-e2e "RUN (loc)"). */
+            /* And each type's list beside the layout (<type>.packsources): a
+             * line added or taken out (a record file the editor made, a cache
+             * record's world copy) moves the configs index and the types
+             * whose files changed, not the session. As reads of the session,
+             * a world copy of one floor packed every index again (2026-12-14,
+             * maped-live-e2e "RUN (loc)"). script.packsources is read by the
+             * packer only for its .constant lines (the constants records may
+             * name): the session keeps those lines' bytes (a pseudo-read), and
+             * its read of the whole list is forgotten below, so a new script
+             * moves nothing here. */
             if( S->config.type_count > 0 )
             {
                 const char* slash = strrchr(S->config.path, '/');
@@ -2409,7 +2416,36 @@ torirspack_command(
                     cp_prevbuild_layout_table(&prevbuild, list, (int32_t)S->config.types[t]->index);
                 }
                 snprintf(list, sizeof(list), "%.*s/script.packsources", dir_length, S->config.path);
-                cp_prevbuild_layout_table(&prevbuild, list, (int32_t)S->config.types[0]->index);
+                snprintf(g_script_list, sizeof(g_script_list), "%s", list);
+                {
+                    static const char* const tails[] = { ".rs2", ".constant" };
+                    struct RSCache_PackSources listed;
+                    char why[512];
+                    char* constants = NULL;
+                    size_t length = 0;
+
+                    if( RSCache_PackSourcesRead(list, tails, 2, &listed, why, sizeof(why)) )
+                    {
+                        for( int i = 0; i < listed.count; i++ )
+                        {
+                            size_t const n = strlen(listed.paths[i]);
+
+                            if( listed.kinds[i] != 1 )
+                                continue;
+                            constants = realloc(constants, length + n + 1);
+                            assert(constants);
+                            memcpy(constants + length, listed.paths[i], n);
+                            constants[length + n] = '\n';
+                            length += n + 1;
+                        }
+                        RSCache_PackSourcesFree(&listed);
+                        cp_prevbuild_note_bytes(&prevbuild, "@script.packsources constants", constants ? constants : "",
+                                                length);
+                        free(constants);
+                    }
+                    else
+                        g_script_list[0] = '\0'; /* the packer's own read says why */
+                }
             }
             /* And every folder of the records: a record file made there (Copy
              * to new), or a name table probed and then made (a world's first
@@ -2627,6 +2663,10 @@ torirspack_command(
         if( tracking && S->loaded && (g_scripts_dir || S->carried.sources.scripts[0]) )
             cp_prevbuild_forget_under(&prevbuild, g_scripts_dir ? g_scripts_dir
                                                                 : S->carried.sources.scripts);
+        /* The script list's whole read (cp_walk.c, for its .constant lines):
+         * those lines are the session's pseudo-read above. */
+        if( tracking && g_script_list[0] )
+            cp_prevbuild_forget_under(&prevbuild, g_script_list);
         if( tracking )
             cp_prevbuild_session_end(&prevbuild);
         if( ok && (is_client || is_build) )
