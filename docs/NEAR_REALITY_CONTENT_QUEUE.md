@@ -430,7 +430,7 @@ with and without, and what was explicitly deferred with its reason.
 
 ---
 
-- 2026-08-19 — **A2 done.** `trail/scripts/trail_emote.rs2` (+ constants, varps,
+- 2026-08-19 — **A2 done.** `minigames/game_trail/scripts/trail_emote.rs2` (+ constants, varps,
   two selftests), one hook line in `interface_emote/scripts/emote.rs2`.
 
   Near-Reality's `EmoteClue.java` is 1,699 lines — the largest single file in
@@ -468,7 +468,7 @@ with and without, and what was explicitly deferred with its reason.
   Not in A2, by design: hidey-holes/STASH (119 emote rows carry one) are A6, and
   the two emote rows with a `requirements` column are A3's requirement model.
 
-- 2026-08-19 — **A3a done.** `trail/scripts/trail_target.rs2` +
+- 2026-08-19 — **A3a done.** `minigames/game_trail/scripts/trail_target.rs2` +
   `trail_dig.rs2`, two more selftests, one link added to
   `general_use/scripts/spade.rs2`'s `~*_try_dig` chain.
 
@@ -527,7 +527,7 @@ with and without, and what was explicitly deferred with its reason.
   the 218 npcs a clue can point at already own an `[opnpc1,…]`. The same seam is
   what a Slayer-task hook and an achievement-diary task hook (A7) will want.
 
-  Content: `trail/scripts/trail_solve.rs2` — 222 npc targets and 105 loc
+  Content: `minigames/game_trail/scripts/trail_solve.rs2` — 222 npc targets and 105 loc
   targets, with `fallback_npc`/`fallback_loc` honoured, and the anagram/cipher
   challenge posed (83 + 17 rows carry one). Claims only op 1, so a clue in the
   backpack cannot change what Attack or Pickpocket do on the same npc.
@@ -544,8 +544,8 @@ with and without, and what was explicitly deferred with its reason.
   from the lane running alongside this one.
 
 - 2026-08-19 — **A5 done.** `tools/gen_trail_rewards.py` +
-  `trail_reward_aliases.tsv` + `trail/configs/trail_rewards.dbrow` (1,083
-  entries over six tiers) + `trail/scripts/trail_casket.rs2`.
+  `trail_reward_aliases.tsv` + `minigames/game_trail/configs/trail_rewards.dbrow` (1,083
+  entries over six tiers) + `minigames/game_trail/scripts/trail_casket.rs2`.
 
   Near-Reality's five reward tables are 1,347 lines of hand-typed Java. The
   wiki carries the same tables as 1,238 structured `{{DropsLineReward}}`
@@ -621,7 +621,7 @@ with and without, and what was explicitly deferred with its reason.
   selftests green; all three generators `--check` clean; 9 unique suite
   failures, all CoX/ToB/pathing from the neighbouring lane.
 
-- 2026-08-19 — **A4a done.** `trail/scripts/trail_hotcold.rs2`.
+- 2026-08-19 — **A4a done.** `minigames/game_trail/scripts/trail_hotcold.rs2`.
 
   All 142 `cluehelper_clue_hotcold` rows carry a coord target, so the dig that
   *ends* a hot/cold clue was already the ordinary dig path from A3a. What was
@@ -640,7 +640,7 @@ with and without, and what was explicitly deferred with its reason.
   Suite: **0 unique failures** — the neighbouring lane's CoX/ToB reds cleared —
   and all twelve trail selftests green. `ToriRSServer_Pack` 0 errors.
 
-- 2026-08-19 — **A6a done.** `trail/scripts/trail_milestone.rs2`.
+- 2026-08-19 — **A6a done.** `minigames/game_trail/scripts/trail_milestone.rs2`.
 
   Milestone rewards fire from `~trail_reward`, on the tick a casket is counted —
   the wiki's own trigger, and what `%trail_done_<tier>` has been counting since

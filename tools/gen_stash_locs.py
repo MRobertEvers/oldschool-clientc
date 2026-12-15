@@ -2,7 +2,7 @@
 """Generate the STASH-unit loc categories.
 
 Reads   OSRS-Content/osrs-content/configs/osrs243/all.loc
-Writes  OSRS-Content/osrs-content/server/scripts/osrs243/trail/configs/trail_stash.loc
+Writes  OSRS-Content/osrs-content/server/scripts/osrs243/minigames/game_trail/configs/trail_stash.loc
 
 The hidey-hole locs carry `op1=Build` / `op2=Search` and no category, so a
 handler would have to bind 44 names twice over. They divide by their own naming
@@ -28,10 +28,10 @@ import config_text
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
 OUT = os.path.join(
-    CONTENT, "server", "scripts", "osrs243", "trail", "configs", "trail_stash.loc"
+    CONTENT, "server", "scripts", "osrs243", "minigames", "game_trail", "configs", "trail_stash.loc"
 )
 OUT_ENUM = os.path.join(
-    CONTENT, "server", "scripts", "osrs243", "trail", "configs", "trail_stash.enum"
+    CONTENT, "server", "scripts", "osrs243", "minigames", "game_trail", "configs", "trail_stash.enum"
 )
 
 TIERS = ["beginner", "easy", "medium", "hard", "elite", "master"]
