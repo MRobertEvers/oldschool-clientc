@@ -157,27 +157,40 @@ records() {
 	local f
 	cp -p "$TREE/configs/$WORLD/npc.names" "$S/saved_npc.names"
 	block "$TREE/$npc" thistle_elder | sed 's/^\[thistle_elder\]$/[thistle_elder_p5]/' > "$TREE/$cnew"
-	mkdir -p "$(dirname "$TREE/$snew")"
-	block "$TREE/$snpc" thistle_elder | sed 's/^\[thistle_elder\]$/[thistle_elder_p5]/' > "$TREE/$snew"
 	pin "$TREE/configs/$WORLD/npc.names" thistle_elder_p5
-	list_add "$cnew"; list_add "$snew"
+	list_add "$cnew"
+	# Its server section a file of its own while the record is split; a whole
+	# record (tools/organize_worlds.py) is copied whole into the one file.
+	if [ -f "$TREE/$snpc" ] && grep -q '^\[thistle_elder\]' "$TREE/$snpc"; then
+		mkdir -p "$(dirname "$TREE/$snew")"
+		block "$TREE/$snpc" thistle_elder | sed 's/^\[thistle_elder\]$/[thistle_elder_p5]/' > "$TREE/$snew"
+		list_add "$snew"
+	else
+		snew=""
+	fi
 	regen; pair "Copy to new of an npc (a new name, new files)"
-	sed -i 's/^\[thistle_elder_p5\]$/[thistle_elder_p6]/' "$TREE/$cnew" "$TREE/$snew"
+	sed -i 's/^\[thistle_elder_p5\]$/[thistle_elder_p6]/' "$TREE/$cnew" ${snew:+"$TREE/$snew"}
 	sed -i 's/=thistle_elder_p5$/=thistle_elder_p6/' "$TREE/configs/$WORLD/npc.names"
 	regen; pair "a record renamed"
 	rm -rf "$TREE/$cnew" "$TREE/server/scripts/$WORLD/edited/thistle_elder_p5"
-	list_del "$cnew"; list_del "$snew"
+	list_del "$cnew"; [ -z "$snew" ] || list_del "$snew"
 	rmdir "$TREE/server/scripts/$WORLD/edited" 2>/dev/null
 	cp -p --remove-destination "$S/saved_npc.names" "$TREE/configs/$WORLD/npc.names"
 	regen; pair "a record deleted"
-	# Copy to new of a loc, deleted by the next case's put-back.
-	for f in "$loc" "$sloc" "configs/$WORLD/loc.names"; do cp -p "$TREE/$f" "$S/saved_$(basename "$f")"; done
+	# Copy to new of a loc, deleted by the next case's put-back: the block in
+	# every file that states it (one whole block once the world's records are
+	# organized, tools/organize_worlds.py; a client and a server section before).
+	local holds=()
 	for f in "$loc" "$sloc"; do
+		[ -f "$TREE/$f" ] && grep -q '^\[thistle_cellar_door\]' "$TREE/$f" && holds+=("$f")
+	done
+	for f in "${holds[@]}" "configs/$WORLD/loc.names"; do cp -p "$TREE/$f" "$S/saved_$(basename "$f")"; done
+	for f in "${holds[@]}"; do
 		append "$TREE/$f" "$(echo; block "$TREE/$f" thistle_cellar_door | sed 's/^\[thistle_cellar_door\]$/[thistle_cellar_door_p5]/')"
 	done
 	pin "$TREE/configs/$WORLD/loc.names" thistle_cellar_door_p5
 	regen; pair "Copy to new of a loc (a new name)"
-	for f in "$loc" "$sloc" "configs/$WORLD/loc.names"; do
+	for f in "${holds[@]}" "configs/$WORLD/loc.names"; do
 		cp -p --remove-destination "$S/saved_$(basename "$f")" "$TREE/$f"
 	done
 	# A floor recoloured: the world's own copy of the revision's underlay_63.
