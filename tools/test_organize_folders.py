@@ -72,6 +72,9 @@ def main():
         write(c, s + "a/configs/a.spawn", "==== NPC ====\n")
         write(c, "pack/rv/spawn.packsources", "// spawns, in load order\n%sz/configs/z.spawn\n"
                                               "%sareas/town/configs/town.spawn\n%sa/configs/a.spawn\n" % (s, s, s))
+        # the organizer's own form (a block, then a blank line), as the unpack writes it
+        write(c, s + "areas/town/configs/shared.obj", "[a_obj]\nweight=1\n\n")
+        write(c, s + "areas/area_town/configs/shared.obj", "[b_obj]\nweight=2\n\n")
         write(c, s + "areas/town/configs/town.constant", "// the town's\n^town_a = 1\n")
         write(c, s + "areas/area_town/configs/town.constant", "// the area's\n^town_b = 2\n")
         sp = os.path.join(work, "spellings.tsv")
@@ -96,6 +99,8 @@ def main():
         check(rc == 0 and not os.path.exists(os.path.join(c, s, "areas/town")), "apply: the old folder is gone")
         check(read(c, s + "areas/area_town/configs/shared.npc") == "// npcs\n\n[b_npc]\nsize=2\n\n[a_npc]\nsize=1\n",
               "the merged file holds both blocks, once")
+        check(read(c, s + "areas/area_town/configs/shared.obj") == "[b_obj]\nweight=2\n\n[a_obj]\nweight=1\n\n",
+              "a merged file in the organizer's form stays in it (one blank line between, one at the end)")
         check(read(c, s + "areas/area_town/configs/town.constant") ==
               "// the area's\n^town_b = 2\n\n// the town's\n^town_a = 1\n", "the merged constants keep both")
         clash = os.path.join(work, "clash")

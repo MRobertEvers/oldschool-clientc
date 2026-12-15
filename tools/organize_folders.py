@@ -197,13 +197,21 @@ def apply(args):
         s = os.path.join(args.content, src)
         d = os.path.join(args.content, dst)
         if action == "merge":
-            with open(s, encoding="utf-8") as fs, open(d, "a", encoding="utf-8", newline="\n") as fd:
-                body = [l for l in fs.read().split("\n")]
-                # a records file's own header comment is dropped (its blocks are
-                # kept); a constants file's comments say what its values are: kept
-                while kind == "records" and body and (body[0].startswith("//") or not body[0].strip()):
-                    body.pop(0)
-                fd.write("\n" + "\n".join(body).rstrip("\n") + "\n")
+            with open(s, encoding="utf-8") as fs:
+                text = fs.read()
+            with open(d, encoding="utf-8") as fd:
+                into = fd.read()
+            body = text.split("\n")
+            # a records file's own header comment is dropped (its blocks are
+            # kept); a constants file's comments say what its values are: kept
+            while kind == "records" and body and (body[0].startswith("//") or not body[0].strip()):
+                body.pop(0)
+            # one blank line between the two, and the file ends as the moved one
+            # did (the organizer's own form: a block, then a blank line), so a
+            # later organize run finds nothing to rewrite
+            ending = "\n" * max(1, len(text) - len(text.rstrip("\n")))
+            with open(d, "w", encoding="utf-8", newline="\n") as fd:
+                fd.write(into.rstrip("\n") + "\n\n" + "\n".join(body).rstrip("\n") + ending)
             os.remove(s)
         else:
             os.makedirs(os.path.dirname(d), exist_ok=True)
