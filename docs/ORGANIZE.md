@@ -213,6 +213,25 @@ write the same files again (nothing changes: they follow the revision); osrs1
 writes 16 and deletes 14. Read `W/report_*/organize.lines.tsv`: every line not
 written is there with its reason.
 
+**5b. The worlds' own records** (`tools/organize_worlds.py`): a world's record
+of its own written in layers (its client keys in `configs/<world>/`, a
+generated layer, its server fields in a feature file) becomes ONE block in its
+`configs/<world>/` file, exactly what the packer merged; emptied server and
+generated files are deleted and taken out of every list. A record whose server
+layers state what a client can hold and its client body does not (an npc's
+cache bonuses, `attackrate`) would change the world's client: it stays split,
+said, and its generated layer is folded under its authored server block, so no
+generated file is left:
+
+```sh
+python3 tools/organize_worlds.py --content $T --world torirs
+python3 tools/organize_worlds.py --content $T --world torirs_extras
+```
+
+On content 9f87b8d9d1: torirs 37 made whole, 6 files deleted, 3 left split;
+torirs_extras 19 made whole, 3 deleted, 94 left split, 85 generated layers
+folded. A second run changes nothing.
+
 **6. Regenerate the dump from the cache** (it writes `client.crcs` and checks
 every home block's client keys against the cache):
 
@@ -241,9 +260,16 @@ into the rows below and names any other UNEXPECTED). Expected:
   obj, varp: the bands now state every field), 32/4 and 255/2, 255/32;
 - the checker: exactly the list below.
 
+Every world's from-nothing build and a session's first build (`maped-run-build`
+on osrs243, `maped-world-pair` on torirs) open no `configs/<rev>/all.<type>` and
+no `*.generated.<type>` file (an LD_PRELOAD open trace: scratch
+`impl/wp_pk5/opentrace.c`, `seed.sh`). The `.compack` and `.order` files beside
+the export stay until step 5 of the content plan.
+
 **8. Commit, in this order, on the content branch:** step 2's changes; then the
 organized tree (homes, deleted files, rewritten `.packsources`, `_unpack`,
-`client.crcs`) as ONE commit naming this runbook. Then the code repository's
+`client.crcs`, the worlds' whole records of step 5b) as ONE commit naming this
+runbook. Then the code repository's
 pointer, with resolved.tsv if it changed. Never a half-organized tree: a world
 whose list names no export but whose homes are missing does not build.
 
