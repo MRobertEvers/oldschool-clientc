@@ -38,6 +38,8 @@ import os
 import re
 import sys
 
+import home_blocks
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import wiki_fetch  # noqa: E402
 import wiki_infobox as wi  # noqa: E402
@@ -617,6 +619,7 @@ def write_ledger(gameval: str, npc_id: int, display: str, combat_level: int,
         for n in notes:
             out.append("// " + n)
         out.append("")
+    home_blocks.layer_writable(CONTENT, "osrs243", "npc", path, "gen_npc_stats")
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(out).rstrip() + "\n")
 

@@ -21,6 +21,8 @@ import os
 import re
 import sys
 
+import home_blocks
+
 CLANS = ["amlodd", "cadarn", "crwys", "hefin", "iorwerth", "ithell", "meilyr",
          "trahaearn"]
 
@@ -142,22 +144,16 @@ def main():
                         "area_prifddinas", "configs", "clan_crystal.enum")
     dest = from_cwd(dest)
     text = render(rows, crowns, keys)
-    if args.check:
-        if not os.path.exists(dest):
-            print("gen_clan_crystals: %s is missing" % dest, file=sys.stderr)
-            return 1
-        with io.open(dest, encoding="utf-8") as fh:
-            if fh.read() != text:
-                print("gen_clan_crystals: %s is stale -- re-run without --check"
-                      % dest, file=sys.stderr)
-                return 1
-        print("gen_clan_crystals: %s is up to date" % dest)
-        return 0
-    os.makedirs(os.path.dirname(dest), exist_ok=True)
-    with io.open(dest, "w", encoding="utf-8") as fh:
-        fh.write(text)
-    print("gen_clan_crystals: wrote %s (%d row(s))"
-          % (dest, len(rows) + len(crowns) + len(keys)))
+    # The records live in their homes (docs/ORGANIZE.md): this generator owns
+    # the keys its rendered blocks state and updates exactly those, in place
+    # (tools/home_blocks.py), wherever pack/osrs243/enum.packsources says the
+    # record is.
+    problems = home_blocks.sync(args.content, "osrs243", "enum", text, args.check, "gen_clan_crystals")
+    if problems:
+        print("gen_clan_crystals: %d record(s) %s" % (problems, "stale -- re-run without --check"
+                                         if args.check else "not written"), file=sys.stderr)
+        return 1
+    print("gen_clan_crystals: %s" % ("up to date" if args.check else "its records are current in their homes"))
     return 0
 
 

@@ -95,6 +95,8 @@ import csv
 import os
 import re
 import sys
+
+import home_blocks
 from collections import defaultdict, Counter
 
 import config_text
@@ -1372,6 +1374,8 @@ def main():
 
     out_path = os.path.join(args.content, "server", "scripts", "osrs243", "npc", "configs",
                             "npc_anims.generated.npc")
+    # Retired as a writer once organize folded its layer (it reads the export too).
+    home_blocks.layer_writable(args.content, "osrs243", "npc", out_path, "gen_npc_combat")
 
     (seqs_by_framemap, seq_framemaps, seq_name_by_id,
      npc_rigs, npc_gameval) = load_catalog(args.catalog)

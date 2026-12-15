@@ -37,6 +37,8 @@ import os
 import re
 import sys
 
+import home_blocks
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
 COMPACK = os.path.join(CONTENT, "configs", "osrs243", "all.npc.compack")
@@ -164,6 +166,7 @@ def main() -> None:
         if venom:
             out.append("param=venom_immune,yes // %s (npc %d)" % (title, npc_id))
         out.append("")
+    home_blocks.layer_writable(CONTENT, "osrs243", "npc", OUT, "gen_npc_immunity")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         f.write("\n".join(out).rstrip() + "\n")
