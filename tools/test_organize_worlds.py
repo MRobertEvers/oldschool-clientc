@@ -2,10 +2,12 @@
 """tools/organize_worlds.py on a small tree it writes: a world's two-file
 record made whole in its configs/<world>/ file (comments kept, a marker never
 replacing a value, the emptied server file deleted and taken out of every
-list naming it, its header comment kept), a record whose server layer states
-a client param its client body lacks left split with its generated layer
-folded into its authored server block, a second run changing nothing, and
---check. No cache, no content tree."""
+list naming it, its header comment kept); a param only a server or generated
+layer states written `server_param` (the client packs only what the client
+block stated), one both state alike kept `param`, `param=default` kept beside
+server params; a disagreement (a param with two values) stops the run with
+nothing written; a second run changes nothing; --check. No cache, no content
+tree."""
 
 import os
 import shutil
@@ -44,27 +46,27 @@ def run(root, *extra):
     return p.returncode, p.stdout + p.stderr
 
 
-def tree(root):
+def tree(root, bull_client_param="param=stabattack,4"):
     write(root, "pack/osrs243/param.names", "// ours\nhuntrange\n12=pinned_ours\n")
     write(root, "fields/npc.ini", "[npc.hitpoints]\nscope = server\n\n[npc.name]\nscope = client\nclient = native\n")
     write(root, "configs/w/.revision", "w\n")
     write(root, "configs/w/farm.npc",
-          "// The farm's npcs.\n\n[cow]\nname=Cow\nparam=param_7,1\n\n[bull]\nname=Bull\n")
+          "// The farm's npcs.\n\n[cow]\nname=Cow\nparam=param_7,1\n\n[bull]\nname=Bull\n%s\n" % bull_client_param)
+    write(root, "configs/w/pig.npc", "[pig]\nname=Pig\nparam=default\n")
+    write(root, "configs/w/hen.npc", "[hen]\nname=Hen\n")
+    write(root, "server/scripts/w/farm/configs/hen.npc", "[hen]\nhitpoints=1\nparam=attackrate,4\n")
     write(root, "server/scripts/w/farm/configs/cow.npc",
           "// RSProx 12: the cow's fields.\n\n// Its hit points.\n[cow]\nhitpoints=8\nname=default\n"
-          "param=huntrange,3 // ours\n")
-    write(root, "server/scripts/w/farm/configs/bull.npc", "[bull]\nhitpoints=20\nparam=stabattack,4\n\n"
-          "[goat]\nhitpoints=5\nparam=stabattack,2\n")
-    write(root, "configs/w/goat.npc", "[goat]\nname=Goat\n")
-    write(root, "configs/w/pig.npc", "[pig]\nname=Pig\nparam=default\n")
+          "param=huntrange,3 // ours\nparam=param_7,1\n")
+    write(root, "server/scripts/w/farm/configs/bull.npc", "[bull]\nhitpoints=20\nparam=stabattack,4\n"
+          "param=attackrate,5\n")
     write(root, "server/scripts/w/farm/configs/pig.npc", "[pig]\nhitpoints=3\nparam=stabattack,1\n")
-    write(root, "configs/osrs243/all.npc.compack", "7=goat\n")
     write(root, "server/scripts/w/farm/configs/server_fields.generated.npc",
           "[bull]\nhitpoints=1\nparam=huntrange,2\n\n[cow]\nparam=huntrange,9\n")
     for t in TYPES:
-        files = {"npc": ["configs/w/farm.npc", "configs/w/goat.npc", "configs/w/pig.npc",
-                         "server/scripts/w/farm/configs/bull.npc", "server/scripts/w/farm/configs/pig.npc",
-                         "server/scripts/w/farm/configs/cow.npc",
+        files = {"npc": ["configs/w/farm.npc", "configs/w/hen.npc", "configs/w/pig.npc",
+                         "server/scripts/w/farm/configs/hen.npc", "server/scripts/w/farm/configs/bull.npc",
+                         "server/scripts/w/farm/configs/cow.npc", "server/scripts/w/farm/configs/pig.npc",
                          "server/scripts/w/farm/configs/server_fields.generated.npc"]}.get(t, [])
         for world in ("w", "w2"):
             write(root, "pack/%s/%s.packsources" % (world, t), "".join(f + "\n" for f in files) or "// none\n")
@@ -73,47 +75,52 @@ def tree(root):
 def main():
     work = tempfile.mkdtemp(prefix="organize_worlds_")
     try:
+        # A param the client and the server state with two values: nothing written.
+        root = os.path.join(work, "disagree")
+        tree(root, bull_client_param="param=stabattack,9")
+        before = read(root, "configs/w/farm.npc")
+        rc, out = run(root)
+        check(rc == 1 and "param stabattack: the client states 9" in out, "a disagreement is listed and stops the run")
+        check(read(root, "configs/w/farm.npc") == before
+              and os.path.exists(os.path.join(root, "server/scripts/w/farm/configs/cow.npc")),
+              "and nothing is written")
+
         root = os.path.join(work, "content")
         tree(root)
         rc, out = run(root, "--check")
         check(rc == 1 and "[cow] is split" in out, "--check names a split record and exits 1")
-        rc, out = run(root, "--same-client")
-        check(rc == 0, "the run succeeds (--same-client: the apply's mode)")
+        rc, out = run(root)
+        check(rc == 0, "the run succeeds")
         farm = read(root, "configs/w/farm.npc")
         cow = farm[farm.index("[cow]"):farm.index("[bull]")]
-        check("hitpoints=8" in cow and "param=huntrange,3 // ours" in cow, "the cow's server fields are in its block")
+        bull = farm[farm.index("[bull]"):]
+        check("hitpoints=8" in cow and "server_param=huntrange,3 // ours" in cow,
+              "a param only the server states is server_param in the whole block")
+        check("param=param_7,1" in cow and "server_param=param_7" not in cow,
+              "a param both state alike stays param")
         check("name=Cow" in cow and "name=default" not in cow, "a marker never replaces a value")
-        check("param=huntrange,9" not in cow, "the authored layer is over the generated one")
+        check("huntrange,9" not in cow, "the authored layer is over the generated one")
         check("// Its hit points." in cow and "// RSProx 12: the cow's fields." in farm,
               "the block's lead comment and the deleted file's header comment are kept")
-        check(not os.path.exists(os.path.join(root, "server/scripts/w/farm/configs/cow.npc")),
-              "the emptied server file is deleted")
-        check(all("cow.npc" not in read(root, "pack/%s/npc.packsources" % x) for x in ("w", "w2")),
-              "and taken out of every list naming it")
-        check("stays split" in out and "param=stabattack,4" in out,
-              "a server layer stating a client param the client body lacks stays split, said")
-        bull = read(root, "server/scripts/w/farm/configs/bull.npc")
-        check("hitpoints=20" in bull and "param=huntrange,2" in bull and "hitpoints=1" not in bull,
-              "its generated layer is folded under its authored block")
-        check(not os.path.exists(os.path.join(root, "server/scripts/w/farm/configs/server_fields.generated.npc")),
-              "and the generated file is gone")
-        before = {r: read(root, r) for r in ("configs/w/farm.npc", "server/scripts/w/farm/configs/bull.npc")}
-        rc, out = run(root, "--same-client")
-        check(rc == 0 and all(read(root, r) == t for r, t in before.items()), "a second run changes nothing")
-        # The owner's rule (the client and server never disagree): a world's
-        # own record is made whole and its client gains the params; a world's
-        # copy of a revision record (the revision's id table names it) stays.
-        rc, out = run(root)
-        farm = read(root, "configs/w/farm.npc")
-        check(rc == 0 and "param=stabattack,4" in farm[farm.index("[bull]"):] and "hitpoints=20" in farm,
-              "without --same-client a world's own record is whole")
-        check("[bull] whole: its client gains param=stabattack,4" in out, "and what its client gains is said")
-        check("[goat] stays split" in out and "copy of a revision record" in out
-              and "[goat]" in read(root, "server/scripts/w/farm/configs/bull.npc"),
-              "a world's copy of a revision record stays split, said")
+        check("param=stabattack,4" in bull and "server_param=stabattack" not in bull
+              and "server_param=attackrate,5" in bull and "server_param=huntrange,2" in bull and "hitpoints=20" in bull,
+              "the bull: its client's param stays, the server's own are server_param, generated folded under")
         pig = read(root, "configs/w/pig.npc")
-        check("param=stabattack,1" in pig and "param=default" not in pig,
-              "a client block's `param=default` goes when a layer brings a real param")
+        check("param=default" in pig and "server_param=stabattack,1" in pig,
+              "`param=default` stays beside server params (the client has none)")
+        hen = read(root, "configs/w/hen.npc")
+        check("param=default\nserver_param=attackrate,4" in hen,
+              "a client block with no param line states `param=default` before its server params")
+        check(not any(os.path.exists(os.path.join(root, "server/scripts/w/farm/configs", f))
+                      for f in ("cow.npc", "bull.npc", "pig.npc", "server_fields.generated.npc")),
+              "the emptied server and generated files are deleted")
+        check(all("farm/configs" not in read(root, "pack/%s/npc.packsources" % x) for x in ("w", "w2")),
+              "and taken out of every list naming them")
+        rc, out = run(root, "--check")
+        check(rc == 0, "--check: nothing split")
+        before = {r: read(root, r) for r in ("configs/w/farm.npc", "configs/w/pig.npc")}
+        rc, out = run(root)
+        check(rc == 0 and all(read(root, r) == t for r, t in before.items()), "a second run changes nothing")
     finally:
         shutil.rmtree(work, ignore_errors=True)
     print("organize_worlds tests: %s" % ("all checks passed" if not failures else "%d failed" % len(failures)))

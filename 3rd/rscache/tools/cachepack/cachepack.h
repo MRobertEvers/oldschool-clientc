@@ -1286,6 +1286,10 @@ cp_entry_kinds(struct CP_Ctx* ctx);
 int
 cp_walk_content(struct CP_Ctx* ctx);
 
+/** `server_param=<name>,<value>`: a param for the SERVER pack only (docs/ORGANIZE.md,
+ *  "The server's own params"); the client pack never carries it. */
+#define CP_KEY_SERVER_PARAM "server_param"
+
 /**
  * Print the run's defaults count (`CP_Ctx.defaults_used`) and decide on it:
  * 0 when `--defaults=error` and any remain, else 1.

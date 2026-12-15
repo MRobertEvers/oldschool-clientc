@@ -74,9 +74,12 @@ def blocks(text):
 
 
 def _line_id(key, value):
-    """What a line states: its key, or for a param / an enum row the key and its name."""
-    if key in ("param", "val") and "," in value:
-        return (key, value.split(",", 1)[0])
+    """What a line states: its key, or for a param / an enum row the key and its name.
+    `server_param=<name>,...` is the same param as `param=<name>,...` for the server
+    (docs/ORGANIZE.md, "The server's own params"): one identity, so a record's
+    params read alike whichever way they are stated."""
+    if key in ("param", "server_param", "val") and "," in value:
+        return ("param" if key == "server_param" else key, value.split(",", 1)[0])
     return (key,)
 
 
@@ -87,7 +90,9 @@ def records(content, world, kind):
         with io.open(os.path.join(content, rel), encoding="utf-8", errors="replace") as f:
             for name, lines in blocks(f.read()):
                 have = merged.setdefault(name, [])
-                lines = [(k, packer_value(v)) for k, v in lines if not _is_marker(v)]
+                # The server's record: a `server_param` line is a param like any other.
+                lines = [("param" if k == "server_param" else k, packer_value(v)) for k, v in lines
+                         if not _is_marker(v)]
                 stated = {_line_id(k, v) for k, v in lines}
                 if stated:
                     have[:] = [(k, v) for k, v in have if _line_id(k, v) not in stated]

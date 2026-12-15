@@ -235,6 +235,7 @@ test-organize fast
 
 # ---- the apply: a world's own records whole (tools/organize_worlds.py; package pk5, append-only) ----
 test-organize-worlds fast
+test-server-param fast
 
 # ---- the editor finds records through the lists (editor/editor_records.h; package er, append-only) ----
 test-editor-records-lookup fast

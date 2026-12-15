@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A world's own records made WHOLE: one block per record, in its world file.
 
-    python3 tools/organize_worlds.py --content <tree> --world <world> [--same-client] [--check]
+    python3 tools/organize_worlds.py --content <tree> --world <world> [--check]
 
 `cachepack organize` writes a revision's records whole into their homes
 (docs/ORGANIZE.md) and leaves a world's own files alone. A world's record of
@@ -24,23 +24,21 @@ taken out of every list that names it (`pack/*/<type>.packsources`). The
 packer projects a world's whole block to its client keys for the client cache
 (the register's server fields and the server-only params are left out).
 
-A server layer may state more of what a client can hold than the client block
-does (an npc's cache bonuses, `attackrate`). The client and server never
-disagree (the owner's rule), so a world's OWN record is made whole and its
-client gains those lines (each is printed); a world's copy of a revision
-record (the revision's id table, configs/<rev>/all.<type>.compack, names it)
-stays split: its client is Jagex's. `--same-client` leaves every such record
-split (the apply's proof, docs/ORGANIZE.md step 5b: clients byte-identical),
-with its generated layer folded under its authored server block so that no
-generated file is left.
+The client packs what the client block stated and nothing more ("The client
+and server should never disagree. The server may have additional fields."): a
+param only a server or generated layer stated is written `server_param=<name>,
+<value>`, which the packer gives the server's record exactly as a `param` line
+and never the client (docs/ORGANIZE.md, "The server's own params"); a param both
+stated with the same value stays `param`. Where they disagree today (a param
+with another value, a client field a server layer states otherwise, a record in
+two client files or none) nothing is written: every disagreement is listed and
+the tool exits 1, to be settled by hand (it does not pick).
 
 Comments go with the record: the comment lines directly above a moved block
 (its lead) and those inside it are written before the lines that layer adds.
 Nothing is dropped silently: a deleted file's own header comment is printed.
 
-A record of the world's own that is in two `configs/<world>/` files, or in a
-server layer with no client block, is reported and left as it is. `--check`
-writes nothing and exits 1 when a record is still split.
+`--check` writes nothing and exits 1 when a record is still split.
 """
 
 import argparse
@@ -74,7 +72,7 @@ def line_id(line):
     if not m:
         return None
     key, value = m.group(1), m.group(2)
-    if key in ("param", "val") and "," in value:
+    if key in ("param", "server_param", "val") and "," in value:
         return (key, value.split(",", 1)[0].strip())
     return (key,)
 
@@ -217,25 +215,30 @@ def merge(client_body, layers):
     return merged
 
 
-_REVISION_NAMES = {}
+def param_name(line):
+    """The param a real `param=<name>,<value>` line states, else None."""
+    i = line_id(line)
+    if i and i[0] == "param" and len(i) == 2 and not is_marker(line):
+        return i[1]
+    return None
 
 
-def revision_names(content, rev, kind):
-    """The revision's cache records of `kind` (configs/<rev>/all.<kind>.compack, `id=name`)."""
-    if (rev, kind) not in _REVISION_NAMES:
-        names = set()
-        path = os.path.join(content, "configs", rev, "all.%s.compack" % kind)
-        if os.path.isfile(path):
-            with io.open(path, encoding="utf-8", errors="replace") as f:
-                for line in f:
-                    s = line.split("//", 1)[0].strip()
-                    if "=" in s:
-                        names.add(s.split("=", 1)[1].strip())
-        _REVISION_NAMES[(rev, kind)] = names
-    return _REVISION_NAMES[(rev, kind)]
+def value_of(line):
+    """A line's value as the packer reads it: cut at `//`, trimmed."""
+    return KEY_LINE.match(line.rstrip()).group(2).split("//", 1)[0].strip()
 
 
-def organize_world(content, world, check, rev, same_client=False):
+def server_side(line, client_params):
+    """A server layer's line as the whole block states it: a param the client
+    block does not state is the server's own, `server_param` (docs/ORGANIZE.md,
+    "The server's own params"); every other line as it is."""
+    name = param_name(line)
+    if name is None or name in client_params:
+        return line
+    return "server_param=" + line.split("=", 1)[1]
+
+
+def organize_world(content, world, check, rev):
     params = server_params(content, rev)
     lists = {}
     for d in sorted(os.listdir(os.path.join(content, "pack"))):
@@ -245,119 +248,91 @@ def organize_world(content, world, check, rev, same_client=False):
                 lists[(d, t)] = read_list(p)
     own = ("configs/%s/" % world, "server/scripts/%s/" % world)
     keys_of = {t: server_keys(content, t) for t in TYPES}
-    kept_split = []
-    client_gains = []
-    folded = 0
-    split = merged_count = 0
-    deleted = []
+    # Pass 1: what the client and the server state differently today. A whole
+    # block cannot say both, and the tool does not pick: it stops, listing them.
+    disagree = []
+    plan = {}
     for t in TYPES:
         if (world, t) not in lists:
             continue
         rels = sorted((r for r in listed(lists[(world, t)]) if r.startswith(own)), key=lambda r: (rank(world, r), r))
         files = {r: RecordFile(content, r) for r in rels}
-        first_target = {}
         where = {}
         for r in rels:
             for name in files[r].blocks():
                 where.setdefault(name, []).append(r)
+        todo = []
         for name, rs in sorted(where.items()):
             clients = [r for r in rs if rank(world, r) == 1]
             others = [r for r in rs if rank(world, r) != 1]
             if not others or (not clients and len(others) == 1):
                 continue
             if len(clients) != 1:
-                print("organize_worlds: %s [%s]: %s -- %s; left as it is" % (
+                disagree.append("%s [%s]: %s -- %s" % (
                     t, name, ", ".join(rs), "no client block in configs/%s/" % world if not clients
                     else "in %d files of configs/%s/" % (len(clients), world)))
-                split += 1
                 continue
-            # What reaches the client whole that the client block does not
-            # state, as it states it: a server layer stating more of what a
-            # client can hold (an npc's cache bonuses, `attackrate`). The
-            # client and server never disagree (the owner's rule), so a world's
-            # OWN record is made whole and its client gains them; a world's
-            # copy of a revision record stays split (its client is Jagex's:
-            # whole would contradict the cache), and so does every such record
-            # under --same-client (the apply's proof: clients byte-identical).
             c = files[clients[0]]
-            lead, h, end = c.blocks()[name]
-            client_lines = {l.rstrip() for l in c.lines[h + 1:end]}
-            leaks = []
+            _lead, h, end = c.blocks()[name]
+            client_body = c.lines[h + 1:end]
+            client_lines = {l.rstrip() for l in client_body}
+            client_params = {param_name(l): value_of(l) for l in client_body if param_name(l)}
             for r in others:
                 f = files[r]
-                _lead, fh, fend = f.blocks()[name]
+                _l, fh, fend = f.blocks()[name]
                 for l in f.lines[fh + 1:fend]:
-                    if reaches_client(l, keys_of[t], params) and l.rstrip() not in client_lines:
-                        leaks.append(l.strip())
-            if leaks and not same_client and name not in revision_names(content, rev, t):
-                client_gains.append((t, name, leaks))
-                leaks = []
-            if leaks:
-                kept_split.append((t, name, leaks))
-                # Its generated layer (rank 2) is folded into its authored
-                # server block (rank 3), which the packer merged over it: the
-                # same server record, and no generated file is left to read.
-                gens = [r for r in others if rank(world, r) == 2]
-                authored = [r for r in others if rank(world, r) == 3]
-                if gens and not authored and not check:
-                    # No authored server block: the generated one moves into
-                    # the first authored file beside it, as it is.
-                    folder = os.path.dirname(gens[0]) + "/"
-                    beside = [r for r in rels if rank(world, r) == 3 and r.startswith(folder)
-                              and "/" not in r[len(folder):]]
-                    if len(gens) != 1 or not beside:
-                        print("organize_worlds: %s [%s]: a generated layer and no authored server file beside it; "
-                              "left as it is" % (t, name))
-                        continue
-                    g = files[gens[0]]
-                    a = files[beside[0]]
-                    glead, gh, gend = g.blocks()[name]
-                    moved = g.lines[glead:gend]
-                    del g.lines[glead:gend]
-                    g.dirty = True
-                    first_target.setdefault(gens[0], (a, name))
-                    while a.lines and not a.lines[-1].strip():
-                        a.lines.pop()
-                    a.lines.extend([""] + moved)
-                    a.dirty = True
-                    folded += 1
-                elif gens and not check:
-                    a = files[authored[0]]
-                    _alead, ah, aend = a.blocks()[name]
-                    layers = []
-                    for r in gens:
-                        g = files[r]
-                        first_target.setdefault(r, (a, name))
-                        glead, gh, gend = g.blocks()[name]
-                        layers.append(g.lines[glead:gh] + g.lines[gh + 1:gend])
-                        del g.lines[glead:gend]
-                        g.dirty = True
-                    # Rank 3 over rank 2: the generated lines first, the
-                    # authored block's over them.
-                    body = merge([], layers)
-                    body = merge(body, [a.lines[ah + 1:aend]])
-                    a.lines[ah + 1:aend] = body
-                    a.dirty = True
-                    folded += 1
-                continue
-            split += 1
-            if check:
-                print("organize_worlds: %s [%s] is split: %s" % (t, name, ", ".join(rs)))
-                continue
+                    pname = param_name(l)
+                    if pname is not None:
+                        if pname in client_params and client_params[pname] != value_of(l):
+                            disagree.append("%s [%s]: param %s: the client states %s, %s states %s" % (
+                                t, name, pname, client_params[pname].split(",", 1)[-1], r,
+                                value_of(l).split(",", 1)[-1]))
+                    elif reaches_client(l, keys_of[t], params) and l.rstrip() not in client_lines:
+                        disagree.append("%s [%s]: %s states `%s`, a client field the client block does not "
+                                        "state so" % (t, name, r, l.strip()))
+            todo.append((name, clients[0], others, client_params))
+        plan[t] = (rels, files, todo)
+    if disagree:
+        for d in disagree:
+            print("organize_worlds: the client and the server disagree: %s" % d)
+        print("organize_worlds: %s: %d disagreement(s): nothing written (state each once, then run again)"
+              % (world, len(disagree)))
+        return 1
+    split = sum(len(todo) for _rels, _files, todo in plan.values())
+    if check:
+        for t, (_rels, _files, todo) in plan.items():
+            for name, client, others, _cp in todo:
+                print("organize_worlds: %s [%s] is split: %s" % (t, name, ", ".join([client] + others)))
+        print("organize_worlds: %s: %d record(s) split" % (world, split))
+        return 1 if split else 0
+    # Pass 2: each record one block in its configs/<world>/ file.
+    merged_count = 0
+    deleted = []
+    for t, (rels, files, todo) in plan.items():
+        first_target = {}
+        for name, client, others, client_params in todo:
+            c = files[client]
             layers = []
             for r in others:
                 f = files[r]
                 first_target.setdefault(r, (c, name))
                 lead, h, end = f.blocks()[name]
-                layers.append(f.lines[lead:h] + f.lines[h + 1:end])
+                layers.append([server_side(l, client_params) for l in f.lines[lead:h] + f.lines[h + 1:end]])
                 del f.lines[lead:end]
                 # No run of blank lines left where the block was.
                 while lead < len(f.lines) and lead > 0 and not f.lines[lead].strip() and not f.lines[lead - 1].strip():
                     del f.lines[lead]
                 f.dirty = True
-            c = files[clients[0]]
-            lead, h, end = c.blocks()[name]
-            c.lines[h + 1:end] = merge(c.lines[h + 1:end], layers)
+            _lead, h, end = c.blocks()[name]
+            body = merge(c.lines[h + 1:end], layers)
+            # Every key stated: a client block with no param line had none
+            # (the packer read it `param=default`); its params from the
+            # server layers are server_param now, so the block says so.
+            if any(line_id(l) and line_id(l)[0] == "server_param" for l in body) and \
+                    not any(line_id(l) and line_id(l)[0] == "param" for l in body):
+                at = next((i for i, l in enumerate(body) if line_id(l) and line_id(l)[0] == "server_param"))
+                body[at:at] = ["param=default"]
+            c.lines[h + 1:end] = body
             c.dirty = True
             merged_count += 1
         # A file left with no record goes; what else it held (its header
@@ -395,18 +370,8 @@ def organize_world(content, world, check, rev, same_client=False):
                          newline="") as f:
                 f.write(text)
             print("organize_worlds: pack/%s/%s.packsources: %s taken out (deleted)" % (d, lt, r))
-    for t, name, leaks in kept_split:
-        print("organize_worlds: %s [%s] stays split: its server layers state what a client can hold and its "
-              "client body does not%s: %s" % (t, name, "" if same_client else
-                                               " (a world's copy of a revision record: its client is Jagex's)",
-                                               "; ".join(leaks)))
-    for t, name, gains in client_gains:
-        print("organize_worlds: %s [%s] whole: its client gains %s" % (t, name, "; ".join(gains)))
-    print("organize_worlds: %s: %d record(s) %s, %d file(s) deleted, %d left split (above), %d generated "
-          "layer(s) folded into their server block" % (
-        world, merged_count if not check else split, "made whole" if not check else "split", len(deleted),
-        len(kept_split), folded))
-    return 1 if check and split else 0
+    print("organize_worlds: %s: %d record(s) made whole, %d file(s) deleted" % (world, merged_count, len(deleted)))
+    return 0
 
 
 def main(argv):
@@ -415,10 +380,8 @@ def main(argv):
     ap.add_argument("--world", required=True)
     ap.add_argument("--rev", default="osrs243", help="the world's revision (its param.names)")
     ap.add_argument("--check", action="store_true")
-    ap.add_argument("--same-client", action="store_true",
-                    help="leave split every record whose client would change (the apply's proof)")
     args = ap.parse_args(argv)
-    return organize_world(args.content, args.world, args.check, args.rev, args.same_client)
+    return organize_world(args.content, args.world, args.check, args.rev)
 
 
 if __name__ == "__main__":
