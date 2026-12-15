@@ -56,11 +56,14 @@ def tree(root):
     write(root, "server/scripts/w/farm/configs/bull.npc", "[bull]\nhitpoints=20\nparam=stabattack,4\n\n"
           "[goat]\nhitpoints=5\nparam=stabattack,2\n")
     write(root, "configs/w/goat.npc", "[goat]\nname=Goat\n")
+    write(root, "configs/w/pig.npc", "[pig]\nname=Pig\nparam=default\n")
+    write(root, "server/scripts/w/farm/configs/pig.npc", "[pig]\nhitpoints=3\nparam=stabattack,1\n")
     write(root, "configs/osrs243/all.npc.compack", "7=goat\n")
     write(root, "server/scripts/w/farm/configs/server_fields.generated.npc",
           "[bull]\nhitpoints=1\nparam=huntrange,2\n\n[cow]\nparam=huntrange,9\n")
     for t in TYPES:
-        files = {"npc": ["configs/w/farm.npc", "configs/w/goat.npc", "server/scripts/w/farm/configs/bull.npc",
+        files = {"npc": ["configs/w/farm.npc", "configs/w/goat.npc", "configs/w/pig.npc",
+                         "server/scripts/w/farm/configs/bull.npc", "server/scripts/w/farm/configs/pig.npc",
                          "server/scripts/w/farm/configs/cow.npc",
                          "server/scripts/w/farm/configs/server_fields.generated.npc"]}.get(t, [])
         for world in ("w", "w2"):
@@ -108,6 +111,9 @@ def main():
         check("[goat] stays split" in out and "copy of a revision record" in out
               and "[goat]" in read(root, "server/scripts/w/farm/configs/bull.npc"),
               "a world's copy of a revision record stays split, said")
+        pig = read(root, "configs/w/pig.npc")
+        check("param=stabattack,1" in pig and "param=default" not in pig,
+              "a client block's `param=default` goes when a layer brings a real param")
     finally:
         shutil.rmtree(work, ignore_errors=True)
     print("organize_worlds tests: %s" % ("all checks passed" if not failures else "%d failed" % len(failures)))

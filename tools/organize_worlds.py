@@ -208,6 +208,12 @@ def merge(client_body, layers):
                 merged.extend(pending + [line])
             pending = []
         merged.extend(pending)
+    # `param=default` / `val=default` say the record has none: once a layer
+    # states a real `param=<name>,...` line the marker is not true any more
+    # (the packer refuses a marker beside real lines of its key).
+    for key in ("param", "val"):
+        if any(line_id(l) and line_id(l)[0] == key and len(line_id(l)) == 2 for l in merged):
+            merged = [l for l in merged if not (line_id(l) == (key,) and is_marker(l))]
     return merged
 
 
