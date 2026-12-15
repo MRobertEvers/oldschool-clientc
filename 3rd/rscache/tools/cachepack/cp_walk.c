@@ -135,15 +135,38 @@ listed_push(
     const char* const tails[1] = { tail };
     struct RSCache_PackSources listed;
     size_t root_length = strlen(rank0_root);
+    const char* rev = strrchr(rank0_root, '/');
+    char export_path[CP_WALK_PATH];
+    char revision_root[CP_WALK_PATH];
+    size_t revision_length;
+    int organized = 1;
 
     if( !RSCache_PackSourcesRead(list, tails, 1, &listed, why, why_size) )
         return 0;
+    /* Organized (docs/PACK_REVCONFIG.md, "Organized records"): the list names
+     * no export (`<rank0_root>/all.<type>`), so the revision's records are
+     * whole in its own folder, server/scripts/<rev>/, which then sorts first,
+     * as the export did. */
+    snprintf(export_path, sizeof(export_path), "%s/all%s", rank0_root, tail);
+    snprintf(revision_root, sizeof(revision_root), "server/scripts/%s/", rev ? rev + 1 : rank0_root);
+    revision_length = strlen(revision_root);
+    for( int i = 0; i < listed.count && organized; i++ )
+        organized = strcmp(listed.paths[i], export_path) != 0;
+    if( organized )
+    {
+        int type = cp_type_by_name(tail + 1);
+
+        assert(type >= 0);
+        walk->organized_mask |= 1u << type;
+    }
     for( int i = 0; i < listed.count; i++ )
     {
         char path[CP_WALK_PATH];
         const char* rel = listed.paths[i];
         int rank = strncmp(rel, rank0_root, root_length) == 0 && rel[root_length] == '/' ? 0 : 1;
 
+        if( organized && strncmp(rel, revision_root, revision_length) == 0 )
+            rank = 0;
         snprintf(path, sizeof(path), "%s/%s", srcdir, rel);
         if( !push(walk, path, rank) )
             assert(0 && "the walk's list does not grow");

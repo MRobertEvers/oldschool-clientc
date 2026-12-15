@@ -793,6 +793,10 @@ struct CP_Ctx
      *  that revision's pack_revconfig_<rev>.ini goes; a pack revconfig's own
      *  directory otherwise (cp_rev_open). Read it through cp_state_path. */
     char statedir[1024];
+    /** The open world's folder (the pack revconfig's, pack/<world>/): its
+     *  lists. A labelled revision is the world whose folder is named for its
+     *  revision (pack/osrs243 builds osrs243). */
+    char world_dir[1100];
     /** The revision's map key file when it is stated somewhere else (a pack
      *  revconfig's `[sources] keys`). Empty: `5_maps.xteas.json` in statedir. */
     char keys_file[1024];

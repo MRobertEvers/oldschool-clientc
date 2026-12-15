@@ -48,6 +48,18 @@ cp_exact_keys_unpack(struct CP_Ctx* ctx);
 int
 cp_exact_keys_pack(struct CP_Ctx* ctx);
 
+/** The crc32 of each group's STORED bytes (its container as the dat2 holds
+ *  it) of index `table` in the cache at `dir`: groups 0..n-1, `present[g]` 0
+ *  where the index has no entry. n (at most `capacity`), or -1 when the cache
+ *  does not open. The labelled revision's checksum check (client.crcs). */
+int
+cp_exact_stored_crcs(
+    const char* dir,
+    int table,
+    uint32_t* crcs,
+    uint8_t* present,
+    int capacity);
+
 /** Does the tree state its tables (any pack/<rev>/<stem>.groups)? */
 int
 cp_exact_tree_states(const struct CP_Ctx* ctx);

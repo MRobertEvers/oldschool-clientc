@@ -53,6 +53,9 @@ struct CP_Walk
     /** `files` indices in (rank, path) order, built by the first cp_walk_find. */
     int* order;
     int ordered;
+    /** cp_walk_listed: the config types whose list names no export (one bit
+     *  per CP_TypeId): their revision folder is rank 0 (cp_merge_organized_set). */
+    unsigned organized_mask;
 };
 
 /**

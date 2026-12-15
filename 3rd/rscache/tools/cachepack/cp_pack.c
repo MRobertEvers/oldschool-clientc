@@ -6,6 +6,7 @@
 #include "cp_fields.h"
 #include "cp_membership.h"
 #include "cp_merge.h"
+#include "cp_organize.h"
 #include "cp_prevbuild.h"
 #include "cp_records.h"
 #include "cp_register.h"
@@ -3477,6 +3478,27 @@ pack_again:
              * `[default]` block (the server's), and not one a world replaces. */
             if( rec->origin_rank != 0 )
                 continue;
+            /* An organized type: the revision's homes hold the server's own
+             * records beside the cache's, every one at rank 0; the cache's
+             * are the ones its client.crcs says it holds. */
+            if( cp_merge_organized(type_id) )
+            {
+                int cache_id = cp_name_find(ctx, type_id, rec->debugname);
+                int held = cache_id >= 0 ? cp_client_crcs_has(ctx, type_id, cache_id) : 0;
+
+                if( held < 0 )
+                {
+                    fprintf(stderr,
+                            "cachepack: %s is organized (no export in its list) and pack/%s/client.crcs "
+                            "does not say which records the cache holds: run `cachepack unpack %s "
+                            "<cache> --src <tree> --organized ...`\n",
+                            type->name, ctx->rev_name, ctx->rev_name);
+                    stats->failed++;
+                    continue;
+                }
+                if( !held )
+                    continue;
+            }
             if( cp_merge_find(&pure, rec->debugname) )
             {
                 stats->world_replaced++;
