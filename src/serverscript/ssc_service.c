@@ -47,7 +47,9 @@ struct SymbolSources
     /* `--sources`: the world's pack folder lists the files; nothing is
      * walked. `.constant` files from script.packsources, `.dbtable` files
      * from dbtable.packsources (their columns), `.varp` files from
-     * varp.packsources (their `wholewrite=` / `wholeread=` declarations). */
+     * varp.packsources (their `wholewrite=` / `wholeread=` declarations),
+     * `.varbit` files from varbit.packsources (which varp each varbit lives
+     * in, and its bits: the carrier rule). */
     int listed;
     const char* const* constant_files;
     int constant_file_count;
@@ -55,6 +57,8 @@ struct SymbolSources
     int dbtable_file_count;
     const char* const* varp_files;
     int varp_file_count;
+    const char* const* varbit_files;
+    int varbit_file_count;
 };
 
 struct SSC_BuildConfig
@@ -85,10 +89,13 @@ struct SSC_BuildConfig
     int dbtable_file_count;
     char** varp_files;
     int varp_file_count;
-    /* The two record lists beside the script list (their paths: an edit of
-     * either moves the configuration like the script list's own). */
+    char** varbit_files;
+    int varbit_file_count;
+    /* The three record lists beside the script list (their paths: an edit of
+     * any moves the configuration like the script list's own). */
     char dbtable_list[SSC_CONFIG_PATH];
     char varp_list[SSC_CONFIG_PATH];
+    char varbit_list[SSC_CONFIG_PATH];
 };
 
 static void
@@ -241,8 +248,21 @@ load_symbols(
      * resolves `basevar=<name>` through the varp symbols and the second resolves
      * the `[section]` headers of a `.varp` the same way.
      */
-    for( i = 0; i < sources->pack_count; i++ )
+    /* A listed world: exactly the `.varbit` files its varbit.packsources
+     * names (the revision's homes and `_unpack/all.varbit`, the world's own);
+     * no folder's `all.varbit` is read. `--src`: each pack folder's. */
+    for( i = 0; !sources->listed && i < sources->pack_count; i++ )
         SSC_SymbolsLoadVarbitBases(symbols, sources->packs[i]);
+    for( i = 0; i < sources->varbit_file_count; i++ )
+    {
+        if( SSC_SymbolsLoadVarbitFile(symbols, sources->varbit_files[i]) < 0 )
+        {
+            snprintf(line, sizeof(line), "sscompile: varbit.packsources names %s, which does not open\n",
+                     sources->varbit_files[i]);
+            say(say_context, 1, line);
+            return 0;
+        }
+    }
     if( sources->src )
         SSC_SymbolsLoadVarpDecls(symbols, sources->src);
     /* A listed world: every `.varp` its varp.packsources names, its own
@@ -327,6 +347,9 @@ SSC_BuildConfigFree(struct SSC_BuildConfig* config)
     for( int i = 0; i < config->varp_file_count; i++ )
         free(config->varp_files[i]);
     free(config->varp_files);
+    for( int i = 0; i < config->varbit_file_count; i++ )
+        free(config->varbit_files[i]);
+    free(config->varbit_files);
     for( int i = 0; i < config->given_string_count; i++ )
         free(config->given_strings[i]);
     free(config);
@@ -440,9 +463,10 @@ SSC_BuildConfigParse(
 
     /* The lists (docs/PACK_REVCONFIG.md, "A pack's sources"): the script
      * list names the `.rs2` files and the `.constant` files they read; the
-     * two record lists beside it, dbtable.packsources and varp.packsources,
-     * name the `.dbtable` files whose columns scripts query and the `.varp`
-     * files whose `wholewrite=` / `wholeread=` the carrier rule reads.
+     * record lists beside it, dbtable.packsources, varp.packsources and
+     * varbit.packsources, name the `.dbtable` files whose columns scripts
+     * query, the `.varp` files whose `wholewrite=` / `wholeread=` the carrier
+     * rule reads and the `.varbit` files that say which varps carry bits.
      * Nothing is walked. */
     if( sources_list )
     {
@@ -455,6 +479,9 @@ SSC_BuildConfigParse(
         int* const dbtable_counts[] = { &config->dbtable_file_count };
         char*** const varp_files[] = { &config->varp_files };
         int* const varp_counts[] = { &config->varp_file_count };
+        static const char* const varbit_tails[] = { ".varbit" };
+        char*** const varbit_files[] = { &config->varbit_files };
+        int* const varbit_counts[] = { &config->varbit_file_count };
         const char* slash = strrchr(sources_list, '/');
         int dir_length = slash ? (int)(slash - sources_list) : 1;
         const char* dir = slash ? sources_list : ".";
@@ -468,12 +495,16 @@ SSC_BuildConfigParse(
         snprintf(config->dbtable_list, sizeof(config->dbtable_list), "%.*s/dbtable.packsources", dir_length,
                  dir);
         snprintf(config->varp_list, sizeof(config->varp_list), "%.*s/varp.packsources", dir_length, dir);
+        snprintf(config->varbit_list, sizeof(config->varbit_list), "%.*s/varbit.packsources", dir_length,
+                 dir);
         if( !read_packsources(sources_list, content_root, script_tails, script_files, script_counts, 2, why,
                               why_size) ||
             !read_packsources(config->dbtable_list, content_root, dbtable_tails, dbtable_files, dbtable_counts, 1,
                               why, why_size) ||
             !read_packsources(config->varp_list, content_root, varp_tails, varp_files, varp_counts, 1, why,
-                              why_size) )
+                              why_size) ||
+            !read_packsources(config->varbit_list, content_root, varbit_tails, varbit_files, varbit_counts, 1,
+                              why, why_size) )
         {
             SSC_BuildConfigFree(config);
             return NULL;
@@ -503,6 +534,8 @@ SSC_BuildConfigParse(
     config->sources.dbtable_file_count = config->dbtable_file_count;
     config->sources.varp_files = (const char* const*)config->varp_files;
     config->sources.varp_file_count = config->varp_file_count;
+    config->sources.varbit_files = (const char* const*)config->varbit_files;
+    config->sources.varbit_file_count = config->varbit_file_count;
 
     /*
      * Everything that decides what a unit compiles to without being a file the

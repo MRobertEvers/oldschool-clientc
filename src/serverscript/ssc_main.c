@@ -21,8 +21,9 @@
  *              holding meta.ini: server/scripts/<rev>/ is three levels down)
  * --sources    a world's script list (pack/<world>/script.packsources): compile
  *              exactly the .rs2 files it names, with the .constant files it
- *              names, the .dbtable files of dbtable.packsources and the .varp
- *              declarations of varp.packsources beside it; nothing is walked
+ *              names, the .dbtable files of dbtable.packsources, the .varp
+ *              declarations of varp.packsources and the .varbit records of
+ *              varbit.packsources beside it; nothing is walked
  *              (docs/PACK_REVCONFIG.md, "A pack's sources")
  * --full       recompile every unit (the incremental build keeps the ids)
  * --verify-content  trust no size and mtime: hash every source and input,
@@ -78,7 +79,8 @@ usage(void)
             "                 [--sources FILE]  (a world's script.packsources: compile exactly the\n"
             "                                    .rs2 and .constant files it names, one path from\n"
             "                                    the content root per line, with the files of\n"
-            "                                    dbtable.packsources and varp.packsources beside it)\n"
+            "                                    dbtable.packsources, varp.packsources and\n"
+            "                                    varbit.packsources beside it)\n"
             "                 [--full] [--verify-content] [--renumber] [--verbose] [--dry-run]\n"
             "                 [--explain FILE]\n");
 }
