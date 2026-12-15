@@ -180,7 +180,11 @@ struct RSCache_Register
 /**
  * Parse a register from memory. `type` is the config type the file describes;
  * rows for other types' sections are ignored. Diagnostics go to stderr, prefixed
- * `fields/<type>.ini`. Returns the field count.
+ * `fields/<type>.ini`. A key's sections are one declaration read in file order
+ * (the files group them by aspect: its scope, its band opcode, its spelling,
+ * its words), but each ROW of a key is stated once: a second `scope`,
+ * `client`, ... for the same key is refused, naming both lines (which one won
+ * depended on the order). Returns the field count.
  */
 int
 RSCache_RegisterParse(

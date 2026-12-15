@@ -477,6 +477,27 @@ test_client_diff(void)
                   && strcmp(key, "op6") == 0,
             "a client-scoped field added is a client change (%s)", key);
     }
+    {
+        /* `server_section = own` (loc and npc desc in 243): the revision's
+         * client does not read it from the record, so it is the server's,
+         * as the build has it (cp_pack.c); `adds` (category) stays a client
+         * key here. */
+        static const char k_own[] = "[npc.desc]\nscope = client\nclient = native\nserver_section = own\n\n"
+                                    "[npc.category]\nscope = client\nclient = native\nserver_section = adds\n";
+        static const char k_was[] = "[goblin]\nname=Goblin\ndesc=default\ncategory=default\n";
+        static const char k_desc[] = "[goblin]\nname=Goblin\ndesc=An ugly green creature.\ncategory=default\n";
+        static const char k_cat[] = "[goblin]\nname=Goblin\ndesc=default\ncategory=7\n";
+        struct Editor_CfgRegisterField own[4];
+        int const n = Editor_CfgRegisterParse("npc", k_own, strlen(k_own), own, 4);
+        CHECK(n == 2 && strcmp(own[0].server_section, "own") == 0 && !Editor_CfgRegisterClientSide(&own[0])
+                  && Editor_CfgRegisterClientSide(&own[1]),
+            "server_section = own is not a client key; adds is");
+        CHECK(!Editor_CfgClientDiff(own, n, k_was, strlen(k_was), k_desc, strlen(k_desc), key, sizeof(key)),
+            "a desc changed (server_section = own) is not a client change (%s)", key);
+        CHECK(Editor_CfgClientDiff(own, n, k_was, strlen(k_was), k_cat, strlen(k_cat), key, sizeof(key))
+                  && strcmp(key, "category") == 0,
+            "a category changed (server_section = adds) is (%s)", key);
+    }
 }
 
 int

@@ -444,6 +444,12 @@ struct Editor_CfgRegisterField
     char server[48];
     /** `param = <p>`: its runtime param binding. */
     char param[48];
+    /** `server_section = own | adds` ("" when none): `own`, the revision's
+     *  client does not read the key from the record (loc and npc `desc` in
+     *  243), so it is the server's own and never a client key; `adds`, a
+     *  server section may add it where the cache states none (loc and obj
+     *  `category`). cachepack's rule (cp_pack.c, docs/PACK_REVCONFIG.md). */
+    char server_section[16];
 };
 
 /**
@@ -515,7 +521,12 @@ Editor_CfgRegisterWords(
 
 /** 1 when changing the field changes what the CLIENT reads: `scope =
  *  client`, `client = native` or `client = param:<p>` (cachepack writes it
- *  into the client cache), so a RUN needs a client pack. */
+ *  into the client cache), so a RUN needs a client pack -- except a field
+ *  the register marks `server_section = own`, which the revision's client
+ *  does not read from the record (the pure client leaves it out). A field
+ *  marked `adds` stays a client key here: whether the cache states it is the
+ *  cache's to say, so a change to it is refused on a labelled revision even
+ *  where the build would take it into the server half alone. */
 int
 Editor_CfgRegisterClientSide(const struct Editor_CfgRegisterField* field);
 
