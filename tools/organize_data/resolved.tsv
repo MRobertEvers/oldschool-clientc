@@ -102621,7 +102621,7 @@ npc	4561	upass_little_spider	server/scripts/osrs243/quests/quest_upass/configs/q
 npc	4562	non_combat_bat	server/scripts/osrs243/quests/quest_upass/configs/upass.npc	rule:lostcity_name
 npc	4563	devious_monk_hooded_visable	server/scripts/osrs243/quests/quest_deviousminds/configs/deviousminds.npc	answer:0028
 npc	4564	devious_monk_dead_visable	server/scripts/osrs243/quests/quest_deviousminds/configs/deviousminds.npc	answer:0028
-npc	4565	devious_cutscene_highpriest	_unpack	stay
+npc	4565	devious_cutscene_highpriest	server/scripts/osrs243/npc/configs/devious_cutscene_highpriest.npc	fallback:examine
 npc	4566	devious_cutscene_monk	server/scripts/osrs243/quests/quest_deviousminds/configs/deviousminds.npc	rule:single_script_folder
 npc	4567	devious_cutscene_monk_relic	server/scripts/osrs243/quests/quest_deviousminds/configs/deviousminds.npc	rule:single_script_folder
 npc	4568	devious_cutscene_assassin	server/scripts/osrs243/quests/quest_deviousminds/configs/deviousminds.npc	rule:single_script_folder
@@ -102974,7 +102974,7 @@ npc	4914	gnome_brimstail_cutscene	server/scripts/osrs243/quests/quest_theeyesofg
 npc	4915	garv	server/scripts/osrs243/quests/quest_hero/configs/quest_hero.npc	answer:0007
 npc	4916	grubor	server/scripts/osrs243/quests/quest_hero/configs/quest_hero.npc	answer:0008
 npc	4917	trobert	server/scripts/osrs243/quests/quest_hero/configs/quest_hero.npc	answer:0022
-npc	4918	seth	_unpack	stay
+npc	4918	seth	server/scripts/osrs243/npc/configs/seth.npc	fallback:examine
 npc	4919	grip	server/scripts/osrs243/quests/quest_hero/configs/quest_hero.npc	tree
 npc	4920	alfonse_the_waiter	server/scripts/osrs243/areas/area_brimhaven/configs/brimhaven.npc	answer:0000
 npc	4921	charlie_the_cook	server/scripts/osrs243/quests/quest_hero/configs/quest_hero.npc	answer:0002
@@ -103420,7 +103420,7 @@ npc	5360	shiloshiptickets	server/scripts/osrs243/areas/area_shilo/configs/shilo.
 npc	5361	shiloantiques	server/scripts/osrs243/areas/area_shilo/configs/shilo.npc	rule:lostcity_name
 npc	5362	shilogeneralstore	server/scripts/osrs243/areas/area_shilo/configs/shilo.npc	answer:0019
 npc	5363	shilofishowner	server/scripts/osrs243/areas/area_shilo/configs/shilo.npc	answer:0019
-npc	5364	captain_shanks	_unpack	stay
+npc	5364	captain_shanks	server/scripts/osrs243/npc/configs/captain_shanks.npc	fallback:examine
 npc	5365	qip_obs_proffesors_assistant	server/scripts/osrs243/quests/quest_itgronigen/configs/quest_itgronigen.npc	rule:single_script_folder
 npc	5366	observatory_professor	server/scripts/osrs243/quests/quest_itgronigen/configs/quest_itgronigen.npc	answer:0015
 npc	5367	observatory_professor_cutscene	server/scripts/osrs243/quests/quest_itgronigen/configs/quest_itgronigen.npc	rule:single_script_folder
@@ -106734,7 +106734,7 @@ npc	8674	fossil_puffer_fish_7	server/scripts/osrs243/areas/area_fossil_island/co
 npc	8675	roving_islwyn_2ops	server/scripts/osrs243/quests/quest_rovingelves/configs/rovingelves.npc	rule:single_script_folder
 npc	8676	roving_ilfeen_1op	server/scripts/osrs243/quests/quest_rovingelves/configs/rovingelves.npc	answer:0035
 npc	8677	cave_slave1	server/scripts/osrs243/quests/quest_upass/configs/upass.npc	rule:lostcity_name
-npc	8678	morytania_boot_vampyre	_unpack	stay
+npc	8678	morytania_boot_vampyre	server/scripts/osrs243/npc/configs/morytania_boot_vampyre.npc	fallback:examine
 npc	8679	morytania_boot_samaritan	_unpack	stay
 npc	8680	davon	server/scripts/osrs243/areas/area_brimhaven/configs/brimhaven.npc	answer:0003
 npc	8681	zenesha	server/scripts/osrs243/areas/area_ardougne_east/configs/ardougne_east.npc	answer:0026
@@ -108560,8 +108560,8 @@ npc	10500	ga_gordon	server/scripts/osrs243/quests/quest_gettingahead/configs/get
 npc	10501	ga_gordon_cutscene	_unpack	stay
 npc	10502	ga_mary_1op	server/scripts/osrs243/quests/quest_gettingahead/configs/gettingahead.npc	rule:single_script_folder
 npc	10503	ga_mary_2op	server/scripts/osrs243/quests/quest_gettingahead/configs/gettingahead.npc	rule:single_script_folder
-npc	10504	ga_mary_cutscene	_unpack	stay
-npc	10505	ga_sergeant	_unpack	stay
+npc	10504	ga_mary_cutscene	server/scripts/osrs243/npc/configs/ga_mary_cutscene.npc	fallback:examine
+npc	10505	ga_sergeant	server/scripts/osrs243/npc/configs/ga_sergeant.npc	fallback:examine
 npc	10506	ga_beast	server/scripts/osrs243/quests/quest_gettingahead/configs/gettingahead.npc	tree
 npc	10507	poh_combat_dummy_upgraded_undeadslayer_npc	server/scripts/osrs243/skill_construction/configs/poh_guards.npc	rule:ruling
 npc	10508	poh_combat_dummy_upgraded_ether_npc	server/scripts/osrs243/skill_construction/configs/construction.npc	answer:0016
@@ -109529,7 +109529,7 @@ npc	11469	giants_foundry_kovac_quest_cutscene	server/scripts/osrs243/quests/ques
 npc	11470	giants_foundry_kovac_1op	server/scripts/osrs243/skill_smithing/configs/smithing.npc	answer:0030
 npc	11471	easter22_reward_crate_npc	server/scripts/osrs243/npc/configs/easter22_reward_crate_npc.npc	fallback:deviates
 npc	11472	giants_foundry_kovac	server/scripts/osrs243/skill_smithing/configs/smithing.npc	answer:0030
-npc	11473	ntk_tarik_nospots	_unpack	stay
+npc	11473	ntk_tarik_nospots	server/scripts/osrs243/npc/configs/ntk_tarik_nospots.npc	fallback:examine
 npc	11474	bcs_maisa_vis	server/scripts/osrs243/quests/quest_beneathcursedsands/configs/beneathcursedsands.npc	rule:stem_table
 npc	11475	bcs_maisa_cutscene	server/scripts/osrs243/quests/quest_beneathcursedsands/configs/beneathcursedsands.npc	answer:0027
 npc	11476	bcs_maisa_cutscene_armed	server/scripts/osrs243/quests/quest_beneathcursedsands/configs/beneathcursedsands.npc	answer:0027
