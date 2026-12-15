@@ -1304,9 +1304,15 @@ rv_config_type(
                 continue;
             if( !bsearch(&id, g->file_ids, (size_t)g->file_count, sizeof(id), rv_id_cmp) )
             {
+                /* A pack holds every record its id tables name: one with
+                 * no statement in any file the lists name is a record the
+                 * build would silently leave out of a cache. */
                 if( b->listed_absent++ < 20 )
-                    printf("  note: %s %s (%u) is listed for %s but has no record\n", type->name,
-                           record->name, id, b->config->outputs[b->output].name);
+                    fprintf(stderr,
+                            "cachepack: %s [%s] (%u): %s line %d names it for %s, and no file "
+                            "pack/<world>/%s.packsources names states it\n",
+                            type->name, record->name, id, type->tables[record->table].path,
+                            record->line, b->config->outputs[b->output].name, type->name);
             }
         }
     }
@@ -2889,9 +2895,12 @@ cp_rev_build(
         printf("  %d group(s) inherited from the previous generation\n", b.groups_inherited);
     if( !b.ok && !err->message[0] )
         *err = b.pending;
-    if( b.listed_absent )
-        printf("Layout: %d record(s) listed for %s with no record in the tree or the base "
-               "(left out, as today's pack leaves them)\n",
-               b.listed_absent, output);
+    if( b.listed_absent && ok && b.ok )
+    {
+        ok = 0;
+        snprintf(err->message, sizeof(err->message),
+                 "%d record(s) the id tables name for %s have no statement in a listed file (above)",
+                 b.listed_absent, output);
+    }
     return ok && b.ok;
 }
