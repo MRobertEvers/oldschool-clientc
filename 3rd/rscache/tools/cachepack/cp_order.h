@@ -78,9 +78,9 @@ cp_order_unpack_record(
  * order `configs/<rev>/all.<type>.order` gives it. Returns the new size (unchanged
  * when the file names no order for `id`, or names pack's own order).
  *
- * `stated_only` 1: `id` is a labelled revision's record on its pure client, so
- * the client is Jagex's: an opcode the row does not name is a key the cache did
- * not state, the server's alone, and is left out. A type with full rows
+ * `stated_only` 1: `id` is a labelled revision's record on its own build, whose
+ * client is Jagex's: an opcode the row does not name is refused (the caller
+ * says the key first, cp_order_unnamed). A type with full rows
  * (cp_order_full_rows) only; for another type the flag does nothing. Returns 0
  * (reported) when the record has no row or the row does not apply.
  */
@@ -119,6 +119,28 @@ cp_order_params(
     enum CP_TypeId type_id,
     int id,
     int* out,
+    int max);
+
+/** 1 when record `id`'s full row names opcode `code` (the cache stated it), 0
+ *  when it does not, -1 when the type keeps no full rows or the record none. */
+int
+cp_order_row_has(
+    struct CP_Ctx* ctx,
+    enum CP_TypeId type_id,
+    int id,
+    int code);
+
+/** The opcodes of an encoded record its full row does not name, once each, up
+ *  to `max` into `codes`. Returns how many (0 with no full row), or -1 when
+ *  `size` is 0 or the bytes do not parse. */
+int
+cp_order_unnamed(
+    struct CP_Ctx* ctx,
+    enum CP_TypeId type_id,
+    int id,
+    const uint8_t* buffer,
+    uint32_t size,
+    int* codes,
     int max);
 
 /** Release what cp_order_apply loaded. */

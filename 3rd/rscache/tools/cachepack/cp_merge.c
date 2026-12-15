@@ -149,24 +149,6 @@ push_line(struct CP_MergedRecord* rec, const char* key, const char* value, const
     slot->line_no = line_no;
 }
 
-/* The organized types of the open world (cp_merge_organized_set): one bit per
- * config type. */
-static unsigned g_organized_mask;
-
-void
-cp_merge_organized_set(unsigned type_mask)
-{
-    g_organized_mask = type_mask;
-}
-
-int
-cp_merge_organized(int type_id)
-{
-    assert(type_id >= 0);
-    assert(type_id < CP_TYPE_COUNT);
-    return (g_organized_mask >> type_id) & 1u;
-}
-
 /* A client key is one the type's key table encodes, or a register field the
  * client reads (`client = native`, a `text = param` entry). */
 int
@@ -194,7 +176,6 @@ int
 cp_merge_add(
     struct CP_MergeSet* set,
     const struct CP_ConfigFile* file,
-    int revision,
     const char* origin)
 {
     assert(set);
@@ -209,9 +190,9 @@ cp_merge_add(
 
         /* A record is stated once, whole, in one file a list names
          * (docs/PACK_REVCONFIG.md, "A pack's sources"): a second block is
-         * never an overlay of the first, whatever folder either is in. A world
-         * that changes a revision's record names the world's file that states
-         * it in place of the revision's file. */
+         * never an overlay of the first. A world that changes a record names
+         * the world's file that states it, not the file that stated it
+         * before. */
         if( at >= 0 )
         {
             const struct CP_MergedRecord* first = &set->records[at];
@@ -219,14 +200,13 @@ cp_merge_add(
             fprintf(stderr,
                     "cachepack: %s:%d: [%s] is stated twice: %s:%d states it too. A record is "
                     "stated once, whole, in one file of the pack's list (a world changing a "
-                    "revision's record names the world's file in place of the revision's)\n",
+                    "record names its own file that states it, not the one that did)\n",
                     origin, block->line_no, block->debugname, first->origin, first->line_no);
             return 0;
         }
         rec = record_add(set, block->debugname, hash);
         rec->origin = origin;
         rec->line_no = block->line_no;
-        rec->revision = revision;
         for( int l = 0; l < block->count; l++ )
             push_line(rec, block->lines[l].key, block->lines[l].value, origin,
                       block->lines[l].line_no);

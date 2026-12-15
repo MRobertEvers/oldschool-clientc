@@ -73,9 +73,7 @@ int
 cp_walk_content(struct CP_Ctx* ctx)
 {
     char listdir[1200];
-    char configs[1200];
     char why[1400];
-    size_t root_length;
 
     assert(ctx);
     /* The tree's revision's lists (pack/<rev>/<type>.packsources and the
@@ -83,15 +81,11 @@ cp_walk_content(struct CP_Ctx* ctx)
      * revision reads (cp_rev_open's cp_walk_listed). Nothing is walked: a
      * folder or extension scan never decides what is packed. */
     cp_tree_dir(listdir, sizeof(listdir), ctx->srcdir, "pack");
-    cp_tree_dir(configs, sizeof(configs), ctx->srcdir, "configs");
-    root_length = strlen(ctx->srcdir);
-    assert(strncmp(configs, ctx->srcdir, root_length) == 0 && configs[root_length] == '/');
-    if( !cp_walk_listed(&ctx->walk, ctx->srcdir, listdir, configs + root_length + 1, why, sizeof(why)) )
+    if( !cp_walk_listed(&ctx->walk, ctx->srcdir, listdir, why, sizeof(why)) )
     {
         fprintf(stderr, "cachepack: the tree's lists (%s): %s\n", listdir, why);
         return 0;
     }
-    cp_merge_organized_set(ctx->walk.organized_mask);
     return 1;
 }
 
@@ -203,24 +197,7 @@ struct CP_PackStats
     /** Client encodings written into the server pack (`pack_server_records`). */
     int server_client_records;
     int server_client_bytes;
-    /** `client = pure <root>...`: the world's own records on the pure client. */
-    int world_records;
 };
-
-/* The real path of the folder holding `path`. */
-static int
-dir_real(
-    const char* path,
-    char* out)
-{
-    char dir[PATH_MAX];
-    const char* slash = strrchr(path, '/');
-
-    if( !slash )
-        return 0;
-    snprintf(dir, sizeof(dir), "%.*s", (int)(slash - path), path);
-    return realpath(dir, out) != NULL;
-}
 
 /* ---- the server pack ----------------------------------------------------- */
 
@@ -1082,29 +1059,6 @@ server_band_build(
  */
 
 /**
- * The gate the packer used before membership existed, now the **default** for a
- * record no membership file names.
- *
- * A record no cache layer states is *new*, and new records are opt-in.
- * `records = client` in the type's register is the opt-in. Without it a block
- * that exists only under `server/scripts` is taken for a server table wearing a
- * config type's grammar, which is what the authored enums are: `bank_tabs` and
- * `worn_slots` are read by `ToriRSServer_ContentEnum` and no client script has ever
- * heard of them. Writing them would add records with no reader.
- *
- * It reads `origin_rank`, so it is provenance — which is exactly why it is no
- * longer the answer. It survives as the fallback because a tree whose membership
- * has not been seeded must still pack the way it packed yesterday.
- */
-static int
-record_is_client(
-    const struct CP_MergedRecord* rec,
-    const struct RSCache_Register* fields)
-{
-    return !(!rec->revision && !fields->records_client);
-}
-
-/**
  * One namespace's routing evidence: the two files, and the base cache's id set.
  *
  * Built once per type and handed to both halves of the pack, so the client loop
@@ -1122,7 +1076,6 @@ struct CP_Routing
     /* client-side populations */
     int client_by_name;
     int client_by_substrate;
-    int client_by_rank0;
     int client_by_default;
     int cell_b;      /**< server-only entities that state a client field */
     int server_only; /**< records the client side refused, cell (b) or not */
@@ -1134,10 +1087,6 @@ struct CP_Routing
     /* errors */
     int cell_a;
     int cell_c;
-    /* the substrate clause held against provenance — §8.2 asks for both */
-    int rank0_not_in_cache;
-    int rank0_nameless;
-    int rank1_in_cache;
 };
 
 static void
@@ -1175,36 +1124,6 @@ routing_free(struct CP_Routing* routing)
         cp_group_free(&routing->base);
     cp_membership_free(&routing->client);
     cp_membership_free(&routing->server);
-}
-
-/**
- * Does the base cache already hold this record? -1 when nothing looked.
- *
- * The clause is *(config kind, id)*, so a name the pack gives no id is answered
- * **no** rather than "unknown": a record without an id cannot be a record the
- * cache holds. `*out_id` carries which of the two it was, because the two are
- * different findings and only one of them is about the cache.
- *
- * The id is resolved silently (`cp_name_find`, not `resolve_id`): a record the
- * gate is about to route away from the client must not produce the "has no id"
- * diagnostic the client path owns, or asking the question would change the
- * report.
- */
-static int
-record_in_base_cache(
-    struct CP_Ctx* ctx,
-    enum CP_TypeId type_id,
-    const struct CP_Routing* routing,
-    const struct CP_MergedRecord* rec,
-    int* out_id)
-{
-    *out_id = -1;
-    if( !routing->base_open )
-        return -1;
-    *out_id = cp_name_find(ctx, type_id, rec->debugname);
-    if( *out_id < 0 )
-        return 0;
-    return cp_group_find_id(&routing->base, *out_id) >= 0;
 }
 
 /**
@@ -1252,12 +1171,44 @@ record_states_client_field(
 }
 
 /**
- * Does this entity belong in the client cache?
- *
- * Named, substrate, then the default — and the order is the rule. `<ns>.server`
- * naming a record does not take it off the client, because the files overlap;
- * what takes it off the client is that nothing puts it on, which for a record the
- * cache does not hold means no `<ns>.client` line.
+ * Is `rec` a record of the client cache? The ONE answer, from id tables and
+ * the cache, never from where the record's file lives:
+ *   - the world's id table pins it (`names.client_ours`: our own client
+ *     records);
+ *   - the revision's cache holds its id: the base cache when one is open, else
+ *     pack/<rev>/client.crcs, the ids `cachepack unpack` found in it.
+ * A tree that says neither (no base cache, no client.crcs: a fixture packed
+ * from text) packs every record it has an id for. The type's `[default]`
+ * block is no record. `*out_id` is the record's id, -1 for a name the tables
+ * do not have.
+ */
+static int
+client_member(
+    struct CP_Ctx* ctx,
+    enum CP_TypeId type_id,
+    const struct CP_Routing* routing,
+    const struct CP_MergedRecord* rec,
+    int* out_id)
+{
+    int held;
+
+    *out_id = cp_name_find(ctx, type_id, rec->debugname);
+    if( record_is_defaults_block(rec) )
+        return 0;
+    if( lc_pack_find(&ctx->names.client_ours[type_id], rec->debugname) >= 0 )
+        return 1;
+    if( *out_id < 0 )
+        return 0;
+    if( routing->base_open )
+        return cp_group_find_id(&routing->base, *out_id) >= 0;
+    held = cp_client_crcs_has(ctx, type_id, *out_id);
+    return held != 0;
+}
+
+/**
+ * Does this entity belong in the client cache (client_member), or is it a
+ * server record of ours -- which the name ledger or the server's membership
+ * must then claim?
  */
 static int
 routing_client_member(
@@ -1269,72 +1220,16 @@ routing_client_member(
     int* errors)
 {
     const struct CP_Type* type = cp_type(type_id);
-    int in_cache;
     int id = -1;
 
-    /* Not an entity, so no membership file names it and none should — see
-     * `record_is_defaults_block`. The third of the three places that must agree
-     * about it. */
     if( record_is_defaults_block(rec) )
-        return record_is_client(rec, fields);
-
-    in_cache = record_in_base_cache(ctx, type_id, routing, rec, &id);
-    if( in_cache == 1 && !rec->revision )
-        routing->rank1_in_cache++;
-    if( in_cache == 0 && rec->revision )
+        return 0;
+    if( client_member(ctx, type_id, routing, rec, &id) )
     {
-        if( id < 0 )
-            routing->rank0_nameless++;
+        if( lc_pack_find(&ctx->names.client_ours[type_id], rec->debugname) >= 0 )
+            routing->client_by_name++;
         else
-            routing->rank0_not_in_cache++;
-    }
-
-    if( lc_pack_find(&ctx->names.client_ours[type_id], rec->debugname) >= 0 )
-    {
-        routing->client_by_name++;
-        return 1;
-    }
-    if( in_cache == 1 )
-    {
-        routing->client_by_substrate++;
-        return 1;
-    }
-    /* An organized type (its list names no export): the revision's homes
-     * hold the server's own records beside the cache's, every one at rank 0,
-     * so rank 0 says nothing; the cache's are the ones pack/<rev>/client.crcs
-     * says it holds (as the pure client asks, cp_pack.c). */
-    if( cp_merge_organized(type_id) )
-    {
-        if( id >= 0 && cp_client_crcs_has(ctx, type_id, id) == 1 )
-        {
             routing->client_by_substrate++;
-            return 1;
-        }
-    }
-    else if( rec->revision )
-    {
-        /*
-         * A rank-0 block is a cache record by construction.
-         *
-         * `configs/<rev>/all.<type>` is the machine export *of the cache*, so a record
-         * the tree did not add is the client's whether or not it also has a
-         * server half — which is exactly what pack/<rev>/<type>.server's own header
-         * says: "the two files overlap rather than partition ... 'in the server
-         * pack' means 'has a server half', not 'is exclusively ours'".
-         *
-         * The substrate clause above is the same statement asked of a base cache,
-         * and it is the only one that used to be made. That works while `--base`
-         * is given and silently inverts without it: `in_cache` can never be 1, so
-         * every record named in <type>.server fell through to cell (b) and was
-         * dropped from the client cache. On this tree that was 776 locs — the
-         * doors among them, which is how it was found: castledoubledoorl loaded
-         * as `pos -1`, absent from a group holding 61,418 of the namespace's
-         * 62,194 records.
-         *
-         * Provenance, not the cache, is the authority here, so this answers the
-         * same in both modes rather than depending on what was opened.
-         */
-        routing->client_by_rank0++;
         return 1;
     }
     if( cp_membership_has(&routing->server, rec->debugname) )
@@ -1349,20 +1244,13 @@ routing_client_member(
     }
     if( cp_name_find_alloc(ctx, type_id, rec->debugname) >= 0 )
     {
-        /* The allocation ledger claims it. A `pack/<rev>/<ns>.alloc` id is one
-         * `ss_allocate.py` handed out past the cache's high-water mark, so the
-         * record cannot be the cache's — and restating every allocated name in
-         * `pack/<rev>/<ns>.server` would be a roster that has to agree with the
-         * ledger by hand, which is the drift cell (c) kept finding (560 varps,
-         * enums, params and structs allocated after the 2026-08-02 seeding,
-         * plus every dbrow). The allocation is the membership; `<ns>.client`
-         * can still put one on the client explicitly, which is why this clause
-         * sits below the two files and the substrate. */
+        /* The allocation ledger claims it: an id past the cache's, the
+         * server's. The allocation is the membership. */
         routing->server_by_alloc++;
         routing->server_only++;
         return 0;
     }
-    if( in_cache == 0 )
+    if( routing->base_open )
     {
         /* §2 cell (c): nothing claims it. The default still routes it, so the
          * cache does not move while the tree is being corrected — but the tree is
@@ -1379,7 +1267,7 @@ routing_client_member(
                     type->name, rec->debugname, type->name, type->name, type->name, id);
         (*errors)++;
     }
-    if( record_is_client(rec, fields) )
+    if( fields->records_client )
     {
         routing->client_by_default++;
         return 1;
@@ -1477,11 +1365,9 @@ routing_report(
     const struct RSCache_Register* fields,
     const struct CP_Routing* routing)
 {
-    if( routing->client_by_name || routing->client_by_substrate || routing->client_by_rank0 )
-        printf("  %-11s   client: %d pinned in %s.names, %d because the base cache holds "
-               "them, %d because rank 0 states them\n",
-               type->name, routing->client_by_name, type->name, routing->client_by_substrate,
-               routing->client_by_rank0);
+    if( routing->client_by_name || routing->client_by_substrate )
+        printf("  %-11s   client: %d pinned in %s.names, %d because the cache holds them\n",
+               type->name, routing->client_by_name, type->name, routing->client_by_substrate);
     routing_report_server(type, routing);
     if( routing->server_only )
         printf("  %-11s   %d record(s) are not the client's: %d of them state a field "
@@ -1493,8 +1379,7 @@ routing_report(
                type->name, routing->server_by_alloc, type->name);
     if( routing->client_by_default )
         printf("  %-11s   %d record(s) no file names and the base cache does not hold "
-               "reached the client through the gate membership replaced (rank 0, or "
-               "`records = %s`%s)\n",
+               "reached the client through the gate membership replaced (`records = %s`%s)\n",
                type->name, routing->client_by_default,
                fields->records_client ? "client" : "server",
                fields->from_file ? "" : " — undeclared, so the default");
@@ -1502,17 +1387,6 @@ routing_report(
         printf("  %-11s   no base cache group: the substrate clause could not be asked, so "
                "every record fell back to the gate membership replaced\n",
                type->name);
-    if( routing->rank0_not_in_cache )
-        printf("  %-11s   %d record(s) configs/<rev>/all.%s states sit on an id the base cache "
-               "does not hold\n",
-               type->name, routing->rank0_not_in_cache, type->name);
-    if( routing->rank0_nameless )
-        printf("  %-11s   %d record(s) configs/<rev>/all.%s states have no id in "
-               "configs/<rev>/all.%s.compack\n",
-               type->name, routing->rank0_nameless, type->name, type->name);
-    if( routing->rank1_in_cache )
-        printf("  %-11s   %d record(s) only server/scripts states are in the base cache\n",
-               type->name, routing->rank1_in_cache);
 }
 
 /* ---- defaults ------------------------------------------------------------ */
@@ -1720,8 +1594,13 @@ params_defaults_check(
         const char* raw;
         char value[512];
 
-        if( rec->revision )
-            continue;
+        {
+            /* A param the cache holds is the cache's data, not the tree's. */
+            int id = cp_name_find(ctx, CP_TYPE_PARAM, rec->debugname);
+
+            if( id >= 0 && cp_client_crcs_has(ctx, CP_TYPE_PARAM, id) == 1 )
+                continue;
+        }
         raw = key_line_value(rec, "default");
         if( !raw )
             continue;
@@ -1884,7 +1763,7 @@ pack_server_type(
          * default for every one of them. A tree block whose name it has no id
          * for is not a record here. */
         if( stated >= 0 &&
-            (rec->revision || record_is_defaults_block(rec) ||
+            (record_is_defaults_block(rec) ||
              cp_name_find(ctx, type_id, rec->debugname) >= 0) )
         {
             defaults_note(defaults, &fields, rec, &record, stated);
@@ -2192,12 +2071,6 @@ param_is_server_only(
 
 /* Whether the type a register describes (its `type` is the config type's
  * name) has full order rows (cp_order_full_rows). */
-static int
-register_full_rows(const struct RSCache_Register* fields)
-{
-    return cp_order_full_rows_named(fields->type);
-}
-
 /* Which record a client view is built from (client_view_build `project`). */
 enum
 {
@@ -2206,11 +2079,6 @@ enum
     CP_VIEW_AS_WRITTEN = 0,
     /* A server record: register fields projected into the param map. */
     CP_VIEW_PROJECTED = 1,
-    /* A labelled revision's record on its pure client: as the cache stated it
-     * (pure_revision_view finishes it). Params pass as written for a type with
-     * full order rows (the row says which the cache stored); for another type a
-     * server-only param or a dropped register field is left out. */
-    CP_VIEW_REVISION = 2,
 };
 
 /*
@@ -2320,9 +2188,7 @@ client_view_build(
          * stays, whatever the register says the tree's value of it is for
          * (`[npc.attackrate] client = drop` is param 14, which Jagex's npcs
          * state). */
-        if( !field && strcmp(line.key, "param") == 0 &&
-            (project == CP_VIEW_AS_WRITTEN ||
-             (project == CP_VIEW_REVISION && register_full_rows(fields))) )
+        if( !field && strcmp(line.key, "param") == 0 && project == CP_VIEW_AS_WRITTEN )
         {
             /* A world's own record is written WHOLE (its client keys and its
              * server fields in one block, as the editor writes it): a client
@@ -2478,65 +2344,98 @@ client_view_build(
     return 1;
 }
 
-/*
- * A labelled revision's record on its pure client, finished: the block states
- * what the server uses and the client is Jagex's, so a `param=` line whose
- * param the cache did not store (its full order row's `249[...]`,
- * cp_order_params) is refused (the server's alone is `server_param`), and a
- * `param=default` stands for none (a type with full rows; the rest of the keys
- * the cache did not state are left out by cp_order_apply's `stated_only`).
- *
- * Returns 0 (reported) for a type with full rows whose record has no row.
- */
-/** The `param=<name>,...` line of `rec` for `name`, for a message's file:line. */
-static const struct CP_MergedLine*
-merged_param_line(
-    const struct CP_MergedRecord* rec,
-    const char* name)
+/* 1 on the labelled revision's own build (its world is the revision itself):
+ * its client is Jagex's cache, so a record states only what the cache does. */
+static int
+ctx_labelled(const struct CP_Ctx* ctx)
 {
-    size_t n = strlen(name);
+    const char* slash = strrchr(ctx->world_dir, '/');
+
+    return strcmp(slash ? slash + 1 : ctx->world_dir, ctx->rev_name) == 0;
+}
+
+/** The line of `rec` stating `key` (`param:<name>`'s by its name), for a
+ *  message's file:line. */
+static const struct CP_MergedLine*
+merged_line(
+    const struct CP_MergedRecord* rec,
+    const char* key,
+    const char* param)
+{
+    size_t n = param ? strlen(param) : 0;
 
     for( int i = 0; i < rec->count; i++ )
     {
-        if( strcmp(rec->lines[i].key, "param") == 0 && strncmp(rec->lines[i].value, name, n) == 0
-            && rec->lines[i].value[n] == ',' )
+        if( strcmp(rec->lines[i].key, key) != 0 )
+            continue;
+        if( !param || (strncmp(rec->lines[i].value, param, n) == 0 && rec->lines[i].value[n] == ',') )
             return &rec->lines[i];
     }
     return NULL;
 }
 
+/* The opcode a server-routed key (`server_section = own|adds`: loc and npc
+ * `desc`, loc and obj `category`) encodes to, or -1: each is one plain value,
+ * so a record of that line alone encodes. No other key is asked this way: the
+ * loc encoder holds a record's sound and ground keys to each other. */
 static int
-pure_revision_view(
+server_key_opcode(
     struct CP_Ctx* ctx,
+    const struct CP_Type* type,
+    int id,
+    const struct CP_ConfigLine* line)
+{
+    uint8_t probe[4096];
+    struct CP_Config one;
+    uint32_t n;
+
+    memset(&one, 0, sizeof(one));
+    one.debugname = (char*)"probe";
+    one.lines = (struct CP_ConfigLine*)line;
+    one.count = 1;
+    one.capacity = 1;
+    n = type->pack(ctx, id, &one, probe, sizeof(probe));
+    return n >= 2 ? probe[0] : -1;
+}
+
+/*
+ * A pure client record's view, finished. Where the record's id has a stored
+ * row (loc, npc, obj: cp_order_full_rows), a server-routed key the row does not
+ * name is the server's alone and leaves the view. A type with params states
+ * `param=default` when no param line is left. On the labelled revision's build
+ * (`labelled`) a param the row does not list is refused: Jagex's cache does not
+ * state it on this record. Returns 0 (said) when refused.
+ */
+static int
+client_view_finish(
+    struct CP_Ctx* ctx,
+    const struct CP_Type* type,
     enum CP_TypeId type_id,
     int id,
+    const struct RSCache_Register* fields,
     const struct CP_MergedRecord* rec,
-    struct CP_ClientView* view)
+    struct CP_ClientView* view,
+    int labelled)
 {
-    const struct CP_Type* type = cp_type(type_id);
+    int stored[512];
+    int count = cp_order_params(ctx, type_id, id, stored, 512);
+    int params = 0;
+    int marker = 0;
+    int w = 0;
 
-    if( cp_order_full_rows(type_id) )
+    assert(count <= 512);
+    for( int l = 0; l < view->config.count; l++ )
     {
-        int stored[512];
-        int count = cp_order_params(ctx, type_id, id, stored, 512);
-        int w = 0;
-        int params = 0;
+        struct CP_ConfigLine line = view->config.lines[l];
 
-        if( count < 0 )
+        if( strcmp(line.key, "param") == 0 )
         {
-            fprintf(stderr,
-                    "cachepack: %s [%s]: no row in %s's order file, so which keys the cache "
-                    "states is unknown: re-run `cachepack unpack %s <cache>`\n",
-                    type->name, rec->debugname, ctx->rev_name, ctx->rev_name);
-            return 0;
-        }
-        assert(count <= 512);
-        for( int l = 0; l < view->config.count; l++ )
-        {
-            struct CP_ConfigLine line = view->config.lines[l];
-            int keep = 1;
-
-            if( strcmp(line.key, "param") == 0 && !cp_value_is_default(line.value) )
+            if( cp_value_is_default(line.value) )
+            {
+                marker = 1;
+                continue;
+            }
+            if( labelled && count >= 0 )
             {
                 char subkey[128];
                 int param;
@@ -2546,12 +2445,9 @@ pure_revision_view(
                 param = cp_name_find(ctx, CP_TYPE_PARAM, subkey);
                 for( int k = 0; k < count && !listed; k++ )
                     listed = stored[k] == param;
-                /* Every `param` line is in the client (the owner's rule): a
-                 * Jagex param this record's row does not list is the
-                 * server's, `server_param` (docs/ORGANIZE.md). */
                 if( !listed )
                 {
-                    const struct CP_MergedLine* at = merged_param_line(rec, subkey);
+                    const struct CP_MergedLine* at = merged_line(rec, "param", subkey);
 
                     fprintf(stderr,
                             "cachepack: %s [%s]: %s:%d: param `%s`: Jagex's cache does not state it on "
@@ -2560,18 +2456,90 @@ pure_revision_view(
                             at ? at->line_no : 0, subkey);
                     return 0;
                 }
-                params++;
             }
-            else if( strcmp(line.key, "param") == 0 )
-                keep = 0;
-            if( keep )
-                view->config.lines[w++] = line;
+            params++;
         }
-        view->config.count = w;
-        if( !params && !view_push(view, (char*)"param", (char*)CP_VALUE_DEFAULT, 0) )
-            return 0;
+        else if( cp_order_full_rows(type_id) && !cp_value_is_default(line.value) )
+        {
+            const struct RSCache_RegisterField* field = cp_register_find_line(fields, line.key);
+
+            if( field && (field->server_section == RSCACHE_REGISTER_SERVER_SECTION_OWN ||
+                          field->server_section == RSCACHE_REGISTER_SERVER_SECTION_ADDS) )
+            {
+                int code = server_key_opcode(ctx, type, id, &line);
+
+                assert(code > 0);
+                if( cp_order_row_has(ctx, type_id, id, code) == 0 )
+                    continue;
+            }
+        }
+        view->config.lines[w++] = line;
     }
+    view->config.count = w;
+    if( !params && (marker || (type->keys && cp_key_spec_in(type->keys, "param"))) )
+        return view_push(view, (char*)"param", (char*)CP_VALUE_DEFAULT, 0);
     return 1;
+}
+
+/*
+ * On the labelled revision's build: every opcode the encoded record holds is
+ * one its row names (order_rearrange's test, asked first so the key can be
+ * said: the view line whose removal takes the opcode away). Returns 0 (each
+ * refusal said with its file and line) when one is not.
+ */
+static int
+unstated_refused(
+    struct CP_Ctx* ctx,
+    const struct CP_Type* type,
+    enum CP_TypeId type_id,
+    int id,
+    const struct CP_MergedRecord* rec,
+    struct CP_ClientView* view,
+    const uint8_t* buffer,
+    uint32_t size)
+{
+    int codes[64];
+    int count = cp_order_unnamed(ctx, type_id, id, buffer, size, codes, 64);
+
+    for( int c = 0; c < count; c++ )
+    {
+        const char* key = NULL;
+
+        for( int l = 0; l < view->config.count && !key; l++ )
+        {
+            uint8_t* probe = malloc(64 * 1024);
+            struct CP_Config less = view->config;
+            int left[64];
+            int n;
+
+            assert(probe);
+            less.lines = malloc((size_t)view->config.count * sizeof(*less.lines));
+            assert(less.lines);
+            less.count = 0;
+            for( int k = 0; k < view->config.count; k++ )
+                if( k != l )
+                    less.lines[less.count++] = view->config.lines[k];
+            n = cp_order_unnamed(ctx, type_id, id, probe,
+                                 type->pack(ctx, id, &less, probe, 64 * 1024), left, 64);
+            for( int k = 0; k < n; k++ )
+                if( left[k] == codes[c] )
+                    n = -1;
+            if( n >= 0 )
+                key = view->config.lines[l].key;
+            free(less.lines);
+            free(probe);
+        }
+        {
+            const struct CP_MergedLine* at = key ? merged_line(rec, key, NULL) : NULL;
+
+            fprintf(stderr,
+                    "cachepack: %s:%d: %s [%s]: Jagex's cache does not state `%s` (opcode %d) on this "
+                    "record: a labelled revision's client is Jagex's cache; make this change in a world\n",
+                    at && at->origin ? at->origin : rec->origin, at ? at->line_no : rec->line_no,
+                    type->name, rec->debugname, key ? key : "?", codes[c]);
+        }
+    }
+    return count == 0;
 }
 
 /**
@@ -3153,7 +3121,6 @@ pack_type(
     for( int i = 0; i < found_count && ok; i++ )
     {
         struct CP_ConfigFile layer;
-        int revision = cp_walk_revision(&ctx->walk, found[i]);
 
         /* A file that does not load is every statement in it gone; the pack
          * that skipped it was green while 16,383 npcs lost their fields. */
@@ -3164,19 +3131,20 @@ pack_type(
             ok = 0;
             break;
         }
-        /* The revision's records are the cache's, written whole: every block
-         * states every key, so nothing can hide a dropped field. */
-        if( revision )
+        /* A record the revision's cache holds is written whole: its block states
+         * every key, so nothing can hide a dropped field. */
+        for( int b = 0; b < layer.count; b++ )
         {
-            for( int b = 0; b < layer.count; b++ )
-            {
-                if( !cp_keys_check_config_full(ctx, type, cp_ctx_fields(ctx, type_id),
-                                               &layer.configs[b], layer.configs[b].debugname) )
-                    ok = 0;
-            }
+            int id = cp_name_find(ctx, type_id, layer.configs[b].debugname);
+
+            if( id < 0 || cp_client_crcs_has(ctx, type_id, id) != 1 )
+                continue;
+            if( !cp_keys_check_config_full(ctx, type, cp_ctx_fields(ctx, type_id),
+                                           &layer.configs[b], layer.configs[b].debugname) )
+                ok = 0;
         }
         if( ok )
-            ok = cp_merge_add(&merged, &layer, revision, found[i]);
+            ok = cp_merge_add(&merged, &layer, found[i]);
         cp_config_file_free(&layer);
     }
     if( !ok )
@@ -3212,106 +3180,14 @@ pack_type(
     RSCache_RegisterLoad(&fields, ctx->srcdir, type->name);
 
     /*
-     * A pure client (`[sources] client = pure`, CP_Ctx.client_pure), two kinds
-     * of record:
-     *
-     *   - the labelled revision's own (`merged`'s records a file of the
-     *     revision states: its own folder, or a world's file under replaces/,
-     *     the temporary path rule of cp_walk.c): the block states what
-     *     the SERVER uses, and the client is Jagex's, so each is encoded as the
-     *     cache stated it (pure_revision_view): a client key the cache did not
-     *     state is the server's alone (the full `.order` row,
-     *     cp_order_full_rows), and a param line the cache did not store
-     *     likewise;
-     *   - the world's own (a `*.<type>` file in a folder of the type's client
-     *     tables, cp_revconfig.c): encoded as written.
+     * A pure client (`[sources] client = pure`, CP_Ctx.client_pure): every
+     * record the listed files state that the client holds (client_member),
+     * each encoded from what its block states (client_view_finish), whatever
+     * file states it. A record of the revision keeps the cache's order and, on
+     * the labelled revision's own build, only what the cache states.
      */
-    struct CP_MergeSet pure;
+    int labelled = ctx->client_pure && ctx_labelled(ctx);
     int pure_skipped = 0;
-    int revision_count = 0;
-
-    memset(&pure, 0, sizeof(pure));
-    if( ctx->client_pure )
-    {
-        assert(!server_dir);
-        pure.keys = type->keys;
-        pure.fields = cp_ctx_fields(ctx, type_id);
-        /* The type's other client tables (cp_revconfig.c sets their folders):
-         * a record such a table names has its body in a `*.<type>` file of the
-         * same folder. Only files directly in a table's folder count, and never
-         * a file of the revision's. */
-        {
-            /* On the heap: CP_PACK_MAX_SOURCES of them is too big a frame. */
-            struct CP_ConfigFile* world = calloc(CP_PACK_MAX_SOURCES, sizeof(*world));
-            const char** world_path = calloc(CP_PACK_MAX_SOURCES, sizeof(*world_path));
-            int world_count = 0;
-
-            assert(world);
-            assert(world_path);
-
-            for( int i = 0; i < found_count && ok; i++ )
-            {
-                int under = 0;
-                char dir[PATH_MAX];
-
-                if( cp_walk_revision(&ctx->walk, found[i]) || !dir_real(found[i], dir) )
-                    continue;
-                for( int r = 0; r < ctx->client_root_count && !under; r++ )
-                {
-                    char root[PATH_MAX];
-
-                    under = realpath(ctx->client_roots[r], root) && strcmp(root, dir) == 0;
-                }
-                if( !under )
-                    continue;
-                if( !cp_records_load(type_id, delta, i, found[i], &world[world_count]) )
-                {
-                    fprintf(stderr, "cachepack: %s did not load (see above); refusing the pack\n",
-                            found[i]);
-                    ok = 0;
-                    break;
-                }
-                world_path[world_count++] = found[i];
-            }
-            for( int w = 0; w < world_count; w++ )
-            {
-                /* A world record is its client section; its server params (if
-                 * any) are in its server file. One that states no `param` line
-                 * has no client params: `param=default`, as the export writes. */
-                for( int k = 0; ok && k < world[w].count; k++ )
-                {
-                    struct CP_Config* c = &world[w].configs[k];
-
-                    if( cp_config_get(c, "param") )
-                        continue;
-                    c->lines = realloc(c->lines, (size_t)(c->count + 1) * sizeof(c->lines[0]));
-                    assert(c->lines);
-                    c->lines[c->count].key = strdup("param");
-                    c->lines[c->count].value = strdup("default");
-                    assert(c->lines[c->count].key);
-                    assert(c->lines[c->count].value);
-                    c->lines[c->count].line_no = 0;
-                    c->count++;
-                    c->capacity = c->count;
-                }
-                if( ok )
-                {
-                    ok = cp_merge_add(&pure, &world[w], 0, world_path[w]);
-                    stats->world_records += world[w].count;
-                }
-                cp_config_file_free(&world[w]);
-            }
-            free(world);
-            free(world_path);
-        }
-        if( !ok )
-        {
-            routing_free(&routing);
-            cp_merge_free(&pure);
-            cp_merge_free(&merged);
-            return 0;
-        }
-    }
 
     /* One buffer for every record. 64 KB is comfortably past the largest config
      * record in any cache measured (the widest loc is under 2 KB); an encoder that
@@ -3319,61 +3195,26 @@ pack_type(
     uint8_t* buffer = malloc(64 * 1024);
     int* client_ids = NULL;
     int client_id_count = 0;
-    /* A pure client: the revision's records (from `merged`) first, in their
-     * order, then the world's (from `pure`). Otherwise `merged` alone. */
-    int total = ctx->client_pure ? merged.count + pure.count : merged.count;
-
     assert(buffer);
 
-    for( int i = 0; i < total; i++ )
+    for( int i = 0; i < merged.count; i++ )
     {
-        const struct CP_MergedRecord* rec =
-            i < merged.count ? &merged.records[i] : &pure.records[i - merged.count];
-        int revision = ctx->client_pure && i < merged.count;
+        const struct CP_MergedRecord* rec = &merged.records[i];
         struct CP_ClientView view;
         int id = 0;
         uint32_t size;
 
         /* Its lookups of its own type's names are noted against it. */
         cp_records_current(type_id, rec->debugname);
-        if( revision )
+        if( ctx->client_pure )
         {
-            /* The revision's records: what a file of the revision states (a
-             * world's own record is `pure`'s), not its `[default]` block (the
-             * server's). */
-            if( !rec->revision )
-                continue;
-            /* An organized type: the revision's homes hold the server's own
-             * records beside the cache's; the cache's are the ones its
-             * client.crcs says it holds. */
-            if( cp_merge_organized(type_id) )
-            {
-                int cache_id = cp_name_find(ctx, type_id, rec->debugname);
-                int held = cache_id >= 0 ? cp_client_crcs_has(ctx, type_id, cache_id) : 0;
-
-                if( held < 0 )
-                {
-                    fprintf(stderr,
-                            "cachepack: %s is organized (no export in its list) and pack/%s/client.crcs "
-                            "does not say which records the cache holds: run `cachepack unpack %s "
-                            "<cache> --src <tree> --organized ...`\n",
-                            type->name, ctx->rev_name, ctx->rev_name);
-                    stats->failed++;
-                    continue;
-                }
-                if( !held )
-                    continue;
-            }
             if( record_is_defaults_block(rec) )
             {
                 pure_skipped++;
                 continue;
             }
-        }
-        else if( ctx->client_pure && record_is_defaults_block(rec) )
-        {
-            pure_skipped++;
-            continue;
+            if( !client_member(ctx, type_id, &routing, rec, &id) )
+                continue;
         }
         else if( !routing_client_member(ctx, type_id, &fields, &routing, rec,
                                         &stats->membership_errors) )
@@ -3384,23 +3225,22 @@ pack_type(
             continue;
         }
         if( !client_view_build(ctx, &fields, rec,
-                               revision ? CP_VIEW_REVISION : ctx->client_pure ? CP_VIEW_AS_WRITTEN
-                                                                             : CP_VIEW_PROJECTED,
+                               ctx->client_pure ? CP_VIEW_AS_WRITTEN : CP_VIEW_PROJECTED,
                                &view, &projected, &view_errors, 1, &withheld) )
         {
             client_view_free(&view);
             stats->failed++;
             continue;
         }
-        if( revision && !pure_revision_view(ctx, type_id, id, rec, &view) )
+        if( ctx->client_pure &&
+            !client_view_finish(ctx, type, type_id, id, &fields, rec, &view, labelled) )
         {
             client_view_free(&view);
             stats->failed++;
             continue;
         }
-        /* Every key the client record has is stated, from whichever layer. A new
-         * record (rank 1 only) has no rank 0 to inherit from, so this is where
-         * one that left a key out is refused. */
+        /* Every key the client record has is stated: one that left a key out is
+         * refused here. */
         if( !cp_keys_check_config(ctx, type, &view.config, rec->debugname) )
         {
             client_view_free(&view);
@@ -3408,16 +3248,23 @@ pack_type(
             continue;
         }
         size = type->pack(ctx, id, &view.config, buffer, 64 * 1024);
-        client_view_free(&view);
         if( size == 0 )
         {
             fprintf(stderr, "cachepack: %s [%s] failed to encode\n", type->name, rec->debugname);
+            client_view_free(&view);
             stats->failed++;
             continue;
         }
-        /* In the order the cache it was unpacked from stored it (cp_order.h),
-         * and for a revision's record only what the cache stated. */
-        size = cp_order_apply(ctx, type_id, id, buffer, size, 64 * 1024, revision);
+        if( labelled && !unstated_refused(ctx, type, type_id, id, rec, &view, buffer, size) )
+        {
+            client_view_free(&view);
+            stats->failed++;
+            continue;
+        }
+        client_view_free(&view);
+        /* In the order the cache it was unpacked from stored it (cp_order.h);
+         * a key its row does not name (a world's change) after the others. */
+        size = cp_order_apply(ctx, type_id, id, buffer, size, 64 * 1024, labelled);
         if( size == 0 )
         {
             fprintf(stderr, "cachepack: %s [%s]: not as the cache stated it (above)\n", type->name,
@@ -3435,8 +3282,6 @@ pack_type(
         }
         stats->records++;
         stats->bytes += (int)size;
-        if( revision )
-            revision_count++;
         client_ids = realloc(client_ids, (size_t)(client_id_count + 1) * sizeof(int));
         assert(client_ids);
         client_ids[client_id_count++] = id;
@@ -3444,13 +3289,9 @@ pack_type(
 
     cp_records_current(type_id, NULL);
     free(buffer);
-    cp_merge_free(&pure);
     if( pure_skipped )
         printf("  %-11s   pure client: the export's [default] block left to the server\n",
                type->name);
-    if( stats->world_records )
-        printf("  %-11s   pure client: %d of the world's own record(s)\n", type->name,
-               stats->world_records);
     /* The server half of every record, now that the client set is known. */
     if( server_dir && !pack_server_records(ctx, type_id, &merged, server_dir, stats, &routing,
                                            client_ids, client_id_count) )
@@ -3820,7 +3661,7 @@ cp_missing_run(
 
             if( !cp_config_file_load(&layer, found[f]) )
                 continue;
-            ok = cp_merge_add(&merged, &layer, cp_walk_revision(&ctx->walk, found[f]), found[f]);
+            ok = cp_merge_add(&merged, &layer, found[f]);
             cp_config_file_free(&layer);
         }
         for( int r = 0; r < merged.count && ok; r++ )
@@ -3926,7 +3767,7 @@ cp_server_pack_type(
             ok = 0;
             break;
         }
-        ok = cp_merge_add(&merged, &layer, cp_walk_revision(&ctx->walk, found[f]), found[f]);
+        ok = cp_merge_add(&merged, &layer, found[f]);
         cp_config_file_free(&layer);
     }
     /* The records not gathered again that leave a field to a default. */

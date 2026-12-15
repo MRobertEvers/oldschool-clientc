@@ -39,17 +39,6 @@ struct CP_MergedRecord
      *  line there: the other place a second statement is refused with. */
     const char* origin;
     int line_no;
-    /**
-     * 1 when that file is one of the revision's records (cp_walk_revision: its
-     * own folder, its export, or a world's file under replaces/: the temporary
-     * path rule of cp_walk.c): the
-     * record is the revision's, which only its cache can say is a client
-     * record (client.crcs); 0 for a world's own record or a server-only one.
-     *
-     * Not derivable from the lines: 3,280 of this cache's enums decode to a
-     * `[enum_0]` with **no keys at all**.
-     */
-    int revision;
 };
 
 /** One open-addressing slot: the name's hash, and its index in `records` + 1
@@ -87,19 +76,6 @@ struct CP_MergeSet
     int index_capacity;
 };
 
-/**
- * The open world's ORGANIZED types (cp_walk_listed found no export in their
- * list): the revision's records of such a type are whole in its own folder,
- * and the cache says which of them it holds (client.crcs). `type_mask` 0 when
- * no world is open.
- */
-void
-cp_merge_organized_set(unsigned type_mask);
-
-/** 1 when `type_id` is organized in the open world. */
-int
-cp_merge_organized(int type_id);
-
 /** 1 when `key` is one the client reads: the type's key table encodes it, or
  *  a register field the client reads (`client = native`, `text = param`). */
 int
@@ -108,8 +84,8 @@ cp_merge_client_key(
     const char* key);
 
 /**
- * Add every block of `file` to `set`, each as a whole record. `revision` says
- * whether `file` is one of the revision's (cp_walk_revision); `origin` names it.
+ * Add every block of `file` to `set`, each as a whole record. `origin` names
+ * the file. Nothing about a record is decided by where its file lives.
  *
  * Returns 0, having said so naming both files and lines, when a block's name
  * is one the set already holds: a record is stated once, in one listed file.
@@ -118,7 +94,6 @@ int
 cp_merge_add(
     struct CP_MergeSet* set,
     const struct CP_ConfigFile* file,
-    int revision,
     const char* origin);
 
 /** The merged record named `debugname`, or NULL. */

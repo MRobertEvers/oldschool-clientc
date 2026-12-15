@@ -768,7 +768,7 @@ db_schemas_build(struct CP_Ctx* ctx)
 
             if( !cp_config_file_load(&layer, found[i]) )
                 continue;
-            cp_merge_add(&merged, &layer, cp_walk_revision(&ctx->walk, found[i]), found[i]);
+            cp_merge_add(&merged, &layer, found[i]);
             cp_config_file_free(&layer);
         }
         for( int r = 0; r < merged.count; r++ )

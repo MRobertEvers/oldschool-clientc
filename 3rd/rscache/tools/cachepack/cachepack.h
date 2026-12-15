@@ -704,12 +704,6 @@ struct CP_Ctx
      * server's half and never the client's. The server half is unchanged.
      */
     int client_pure;
-    /** The folders of the current type's client tables (cp_revconfig.c, per
-     *  type): the body of a record a table there names is that folder's
-     *  `*.<type>` file. The export's own folder is one of them and is skipped
-     *  as a source of world records (its body is found[0]). */
-    char client_roots[16][1024];
-    int client_root_count;
     struct RSCache profile;
     struct Tool_Dat2Cache cache; /* open only for unpack/verify */
     bool cache_open;

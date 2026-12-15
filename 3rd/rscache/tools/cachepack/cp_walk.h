@@ -13,13 +13,10 @@
  * that matter here are tiny by comparison: `configs/` is 40 files and
  * `server/scripts/` is 64.
  *
- * **The revision's files first, then by path.** A record is stated once, in
- * one file (cp_merge.h), so no file overrides another; the order is only the
- * order records are met in, and it is fixed: never `readdir` order, which is the
- * lesson `cp_assets.h` already records for archive members. A world's file
- * under server/scripts/<world>/replaces/<path> is taken as the revision's file
- * and sorts where the revision's file of that path would: a TEMPORARY path rule
- * (cp_walk.c listed_push), which package PK12 removes.
+ * **The lists decide, and nothing else.** The files are exactly those the
+ * world's lists name, in list order; where a file lives says nothing about its
+ * records (the owner: "The packer takes a list of packsource files. ... They
+ * each spell out all the files they need. No exceptions").
  *
  * **Matching is last-dot equality, not a suffix test.** `all.npc` is a `.npc` file;
  * `all.npc.compack` is a `.compack` file and not a `.npc` one. A suffix test
@@ -43,15 +40,6 @@ struct CP_WalkFile
     char path[CP_WALK_PATH];
     /** Extension after the final `.`, without the dot. Empty when there is none. */
     char ext[32];
-    /** 1 when it is a file of the revision's records: under the export's
-     *  folder (`<rank0_root>/`), the revision's own folder of an organized type
-     *  (server/scripts/<rev>/), or a world's file under server/scripts/<world>/
-     *  replaces/ (the temporary path rule, cp_walk.c listed_push).
-     *  cp_walk_revision. */
-    int revision;
-    /** A replaces/ file's offset of `<path>` after `replaces/` (0 for any
-     *  other file): it sorts as server/scripts/<rev>/<path>. */
-    int copy_tail;
 };
 
 struct CP_Walk
@@ -59,16 +47,6 @@ struct CP_Walk
     struct CP_WalkFile* files;
     int count;
     int capacity;
-    /** `files` indices in order (the revision's first, then path), built by the
-     *  first cp_walk_find. */
-    int* order;
-    int ordered;
-    /** cp_walk_listed: the config types whose list names no export (one bit
-     *  per CP_TypeId): their records are in the revision's own folder
-     *  (cp_merge_organized_set). */
-    unsigned organized_mask;
-    /** `<srcdir>/server/scripts/<rev>/`: where a copy sorts. */
-    char revision_root[CP_WALK_PATH];
 };
 
 
@@ -76,25 +54,21 @@ struct CP_Walk
  * The record files a world's lists name (docs/PACK_REVCONFIG.md, "A pack's
  * sources"): `<listdir>/<type>.packsources` for every config type, and the
  * `.constant` lines of `<listdir>/script.packsources` (the `^constants`
- * records read). Nothing is walked. A file under `<srcdir>/<rank0_root>/` (the
- * revision's export folder, the first `[sources] configs` root), and, for an
- * organized type, one under server/scripts/<rev>/ or a world's file under
- * server/scripts/<world>/replaces/ (temporary), is the revision's (CP_WalkFile.revision): cp_walk_find answers with the
- * revision's files first, then by path. Read by rscache_packsources.h's one
- * reader; 1, or 0 with one sentence in `why` (a list missing, a retired line, a
- * file named twice).
+ * records read). Nothing is walked: cp_walk_find answers the files of one
+ * extension in list order. Read by rscache_packsources.h's one reader; 1, or 0
+ * with one sentence in `why` (a list missing, a retired line, a file named
+ * twice).
  */
 int
 cp_walk_listed(
     struct CP_Walk* walk,
     const char* srcdir,
     const char* listdir,
-    const char* rank0_root,
     char* why,
     size_t why_size);
 
 /**
- * Paths whose extension equals `ext`: the revision's files first, then by path.
+ * Paths whose extension equals `ext`, in list order.
  *
  * `out_paths` is filled with borrowed pointers into `walk`; the caller does not
  * free them. Returns how many matched.
@@ -109,13 +83,6 @@ cp_walk_find(
 /** Every cp_walk_find answer is handed to `observer` while one is set (NULL:
  *  none): torirspack's following build notes which files of a kind a config
  *  type found, so a file made for another type does not move it. */
-/** 1 when `path`, a pointer cp_walk_find answered, is a file of the revision's
- *  records (CP_WalkFile.revision). */
-int
-cp_walk_revision(
-    const struct CP_Walk* walk,
-    const char* path);
-
 void
 cp_walk_observe(
     void (*observer)(void* user, const char* ext, const char* const* paths, int count),

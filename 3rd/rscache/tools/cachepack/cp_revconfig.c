@@ -505,9 +505,8 @@ cp_rev_open(
             slash = back;
         snprintf(listdir, sizeof(listdir), "%.*s", slash ? (int)(slash - config->path) : 1,
                  slash ? config->path : ".");
-        if( !cp_walk_listed(&ctx->walk, ctx->srcdir, listdir, g_rv.roots[0], why, sizeof(why)) )
+        if( !cp_walk_listed(&ctx->walk, ctx->srcdir, listdir, why, sizeof(why)) )
             return rv_fail(err, config->path, 0, "%s", why);
-        cp_merge_organized_set(ctx->walk.organized_mask);
         snprintf(ctx->world_dir, sizeof(ctx->world_dir), "%s", listdir);
     }
 
@@ -527,7 +526,6 @@ cp_rev_close(struct CP_Ctx* ctx)
         tool_dat2_close(&ctx->cache);
     ctx->cache_open = false;
     cp_walk_free(&ctx->walk);
-    cp_merge_organized_set(0);
     cp_client_crcs_drop();
     ctx->world_dir[0] = '\0';
     cp_names_free(&ctx->names);
@@ -947,116 +945,6 @@ rv_widen_base(
 }
 
 /*
- * ctx->client_roots for one type (pack_type reads them; the server's gathering
- * after the client output reads the last type's, so a following build that
- * takes that type sets them all the same).
- */
-static int
-rv_client_roots(
-    struct rv_build* b,
-    const struct RSCache_PackRevGroup* group)
-{
-    struct CP_Ctx* ctx = b->ctx;
-    const struct RSCache_PackRevType* type = group->type;
-
-    /* The type's client tables beyond the export's: each one's folder holds
-     * the bodies of the records it names (configs/torirs/<type>.names beside
-     * configs/torirs/*.<type>). */
-    ctx->client_root_count = 0;
-    for( int i = 0; i < type->table_count; i++ )
-    {
-        const struct RSCache_PackRevTable* table = &type->tables[i];
-        const char* slash = strrchr(table->path, '/');
-        char dir[1024];
-        int dup = 0;
-
-        if( !(table->outputs & (1u << b->output)) || !slash )
-            continue;
-        snprintf(dir, sizeof(dir), "%.*s", (int)(slash - table->path), table->path);
-        for( int r = 0; r < ctx->client_root_count && !dup; r++ )
-            dup = strcmp(ctx->client_roots[r], dir) == 0;
-        if( dup )
-            continue;
-        if( ctx->client_root_count >= (int)(sizeof(ctx->client_roots) / sizeof(ctx->client_roots[0])) )
-            return rv_fail(&b->pending, group->pack, group->line,
-                           "%s: more than %d folders of client tables", type->name,
-                           (int)(sizeof(ctx->client_roots) / sizeof(ctx->client_roots[0])));
-        snprintf(ctx->client_roots[ctx->client_root_count++], sizeof(ctx->client_roots[0]), "%s",
-                 dir);
-    }
-    /* A world built on another world (torirs_extras on torirs) lists both
-     * world folders as [sources] configs roots but states ONE table per type,
-     * its own, which restates the other's names. The other folder's records
-     * are still the world's records: when this output already reads a world
-     * folder's records, every `.revision` configs root holding a table of the
-     * type is one too (configs/torirs/torirslive.enum in torirs_extras). */
-    {
-        int world_output = 0;
-
-        for( int r = 0; r < ctx->client_root_count && !world_output; r++ )
-        {
-            char marker[1100];
-            struct stat st;
-
-            snprintf(marker, sizeof(marker), "%s/.revision", ctx->client_roots[r]);
-            world_output = stat(marker, &st) == 0;
-        }
-        /* A world table that also names server-only records is split by
-         * tools/pack_revconfig_init.py: its pins become the generated
-         * `tables/<world>.<type>.client.names` in pack/<world>/, a folder
-         * that holds no record bodies. That table is the world's client
-         * table all the same (torirs_extras's varp and dbrow pins), so the
-         * world folders below hold its records. */
-        for( int i = 0; i < type->table_count && !world_output; i++ )
-        {
-            const struct RSCache_PackRevTable* table = &type->tables[i];
-            const char* slash = strrchr(table->path, '/');
-            size_t len = strlen(table->path);
-            static const char k_split[] = ".client.names";
-
-            if( !(table->outputs & (1u << b->output)) || !slash )
-                continue;
-            world_output = slash - table->path >= 6 && strncmp(slash - 6, "tables", 6) == 0 &&
-                           (slash - table->path == 6 || slash[-7] == '/') &&
-                           len > sizeof(k_split) - 1 &&
-                           strcmp(table->path + len - (sizeof(k_split) - 1), k_split) == 0;
-        }
-        for( int r = 0; world_output && r < g_rv.root_count; r++ )
-        {
-            char dir[1100];
-            char probe[1200];
-            char real[PATH_MAX];
-            struct stat st;
-            int dup = 0;
-
-            snprintf(dir, sizeof(dir), "%s/%s", ctx->srcdir, g_rv.roots[r]);
-            snprintf(probe, sizeof(probe), "%s/.revision", dir);
-            if( stat(probe, &st) != 0 )
-                continue;
-            snprintf(probe, sizeof(probe), "%s/%s.names", dir, type->name);
-            if( stat(probe, &st) != 0 || !realpath(dir, real) )
-                continue;
-            for( int c = 0; c < ctx->client_root_count && !dup; c++ )
-            {
-                char other[PATH_MAX];
-
-                dup = realpath(ctx->client_roots[c], other) && strcmp(other, real) == 0;
-            }
-            if( dup )
-                continue;
-            if( ctx->client_root_count >=
-                (int)(sizeof(ctx->client_roots) / sizeof(ctx->client_roots[0])) )
-                return rv_fail(&b->pending, group->pack, group->line,
-                               "%s: more than %d folders of world records", type->name,
-                               (int)(sizeof(ctx->client_roots) / sizeof(ctx->client_roots[0])));
-            snprintf(ctx->client_roots[ctx->client_root_count++], sizeof(ctx->client_roots[0]),
-                     "%s", real);
-        }
-    }
-    return 1;
-}
-
-/*
  * One config type: what RSCache_Dat2EditCommit writes for it in today's pack.
  * The records `cp_client_pack_type` stages, over the base group's records;
  * untouched when it stages none. The layout's record set for this output is
@@ -1092,8 +980,6 @@ rv_config_type(
                        "%s is config group %d in this cachepack, not %u", type->name,
                        cp_type(t)->config_kind, group->id);
 
-    if( !rv_client_roots(b, group) )
-        return 0;
     /* A kept stand-in's group of this type is the last build's: absent from
      * its table, the puts below make it afresh (a record removed since is
      * not merged back in). */
@@ -1533,18 +1419,6 @@ rv_prepare_configs(struct rv_build* b)
             ok = rv_config_type(b, group, edit, &any_put);
         types_packed++;
     }
-    /* The roots the last type leaves are the ones the server's gathering
-     * reads: set them for a taken last type as its pack would have. */
-    for( int i = n - 1; ok && i >= 0; i-- )
-    {
-        const struct RSCache_PackRevGroup* group = &b->index->groups[b->index->by_id[i]];
-
-        if( !(group->outputs & b->bit) || !group->type )
-            continue;
-        if( taken[i] )
-            ok = rv_client_roots(b, group);
-        break;
-    }
     if( ok && ctx->rev_empty_base[0] && !RSCache_Dat2EditCommit(edit, g_rv.base) )
         ok = rv_fail(&b->pending, g_rv.base, 0, "the config records did not write into the "
                                                 "empty stand-in cache");
@@ -1950,17 +1824,6 @@ rv_reuse_configs(struct rv_build* b)
         return rv_fail(&b->pending, b->config->path, 0,
                        "the previous build's configs index does not read back as its memo says");
     b->configs_reused = 1;
-    /* The last type's roots, as its pack leaves them for the gathering. */
-    for( int i = n - 1; i >= 0; i-- )
-    {
-        const struct RSCache_PackRevGroup* group = &b->index->groups[b->index->by_id[i]];
-
-        if( !(group->outputs & b->bit) || !group->type )
-            continue;
-        if( !rv_client_roots(b, group) )
-            return 0;
-        break;
-    }
     printf("  index %-3u %6d config group(s) taken from the previous build\n", b->index->id,
            b->groups_whole);
     return 1;
@@ -2576,16 +2439,6 @@ rv_index_format(
         if( b->table_id == configs )
         {
             b->configs_reused = 1;
-            for( int i = index->group_count - 1; i >= 0; i-- )
-            {
-                const struct RSCache_PackRevGroup* group = &index->groups[index->by_id[i]];
-
-                if( !(group->outputs & b->bit) || !group->type )
-                    continue;
-                if( !rv_client_roots(b, group) )
-                    b->ok = 0;
-                break;
-            }
         }
         format->skip = 1;
         printf("  index %-3u left to the previous generation: nothing it reads changed\n", index->id);

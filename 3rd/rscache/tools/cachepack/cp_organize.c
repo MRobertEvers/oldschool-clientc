@@ -1578,7 +1578,7 @@ organize_type(
             ok = 0;
             break;
         }
-        if( !cp_merge_add(&T.merged, &f->parsed, cp_walk_revision(&ctx->walk, f->path), f->path) )
+        if( !cp_merge_add(&T.merged, &f->parsed, f->path) )
         {
             org_error("%s: refused (above), as the build would refuse it", f->rel);
             ok = 0;
