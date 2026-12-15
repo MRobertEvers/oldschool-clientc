@@ -149,3 +149,20 @@ How to file each kind (answer with a folder of taxonomy.md; the file as the rule
 - A record with nothing but its type and id and a weak `near`: its `near` folder, confidence
   `low`, reason `near ids only`.
 
+
+## BATCHES 0700 ON: osrs1 (the 2013 cache)
+
+These are records of the OTHER revision, osrs1. Every one of its records whose internal name
+osrs243 also has already takes osrs243's home (same folder, same file name, under osrs1's own
+tree): what reaches you is what osrs1 knows only by type and id (`loc_6512`, `npc_2960`): the
+osrs1 cache has no internal names, and osrs1's ids are NOT osrs243's (osrs1 npc 6 is a Woman,
+osrs243 npc 6 an aberrant spectre), so never read an osrs243 record's home from the id.
+Answer with the folders of taxonomy.md exactly as for osrs243 (the home will be made under
+`server/scripts/osrs1/<folder>/`). Your evidence is what the record SHOWS and where it STANDS:
+`text`/`desc`/`ops` (its display name, examine text and options), `placed`/`placed_areas` (the
+squares of osrs1's own maps, same world coordinates as osrs243, the square table's area),
+`used_by` (osrs1 records and scripts naming it), `names_records_of`, and `near` (osrs1 records
+by id that already have a home through their osrs243 namesake). A generic thing (a door, a
+crate, a tree, a man) standing in many areas goes to `general/configs/<family>.<type>` (npcs:
+`npc/configs/<family>.npc`); one placed in one area to that area; a skill resource to the skill.
+`stay` is no answer; unsure is confidence `low` with the reason.

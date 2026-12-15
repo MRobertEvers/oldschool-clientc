@@ -1399,6 +1399,52 @@ def write_batches(args, tree, g, plan, squares, res, descs):
                ", ".join("%s %d" % kv for kv in sorted(per.items())))]
 
 
+def taxonomy(args):
+    """taxonomy.md from a resolved table (the folders as they will be, not as
+    an old tree had them): the preface of the previous taxonomy, then one row
+    per folder: records by type and its biggest files."""
+    root = "server/scripts/%s/" % args.rev
+    folders = collections.defaultdict(collections.Counter)
+    files = collections.defaultdict(collections.Counter)
+    with open(args.resolved, encoding="utf-8") as f:
+        next(f)
+        for line in f:
+            t, _, n, h, src = line.rstrip("\n").split("\t")
+            if not h.startswith(root) or "/configs/" not in h[len(root):]:
+                continue
+            folder, rel = h[len(root):].split("/configs/", 1)
+            folders[folder][t] += 1
+            files[folder]["configs/" + rel] += 1
+    for p in glob.glob(os.path.join(args.mapping, "reconcile", "folders*.tsv")):
+        with open(p, encoding="utf-8") as f:
+            next(f)
+            for line in f:
+                r = line.rstrip("\n").split("\t")
+                if r and r[0] and (len(r) < 5 or r[4] in ("new", "exists")):
+                    folders[r[0]]
+    preface = []
+    if args.previous and os.path.isfile(args.previous):
+        with open(args.previous, encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("| folder |"):
+                    break
+                preface.append(line.rstrip("\n"))
+    out = preface + ["", "(Rebuilt by tools/organize_unpack.py taxonomy from %s: every folder records go to, "
+                         "with the records it will hold.)" % os.path.basename(args.resolved), "",
+                     "| folder | what belongs there | records by type | files (records) |", "|---|---|---|---|"]
+    for folder in sorted(folders):
+        c = folders[folder]
+        leaf = folder.split("/")[-1]
+        what = re.sub(r"^(area|quest|minigame|game|skill|boss|interface)_", "", leaf).replace("_", " ")
+        out.append("| %s | %s | %s | %s |" % (folder, what, ", ".join("%s %d" % kv for kv in c.most_common())
+                                              or "(declared)", "; ".join("%s (%d)" % kv for kv in
+                                                                         files[folder].most_common(4))))
+    with open(args.out, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(out) + "\n")
+    print("organize_unpack: taxonomy: %d folders -> %s" % (len(folders), args.out))
+    return 0
+
+
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1416,8 +1462,14 @@ def main(argv):
     p.add_argument("--namesake", help="another revision's resolved.tsv: a record of the same type and name "
                                       "takes that home under this revision")
     p.add_argument("--namesake-rev", default="osrs243")
+    p = sub.add_parser("taxonomy", help="taxonomy.md from a resolved table")
+    p.add_argument("--resolved", required=True)
+    p.add_argument("--mapping", required=True)
+    p.add_argument("--out", required=True)
+    p.add_argument("--previous", help="the previous taxonomy.md (its preface is kept)")
+    p.add_argument("--rev", default=REV)
     args = ap.parse_args(argv)
-    return build(args)
+    return build(args) if args.cmd == "build" else taxonomy(args)
 
 
 if __name__ == "__main__":
