@@ -43,7 +43,7 @@ class ListsTest(unittest.TestCase):
         put(t, "server/scripts/wld/.revision", "wld\n")
         put(t, "server/scripts/wld/w.rs2")
         put(t, "server/scripts/wld/w.constant")
-        put(t, "server/scripts/wld/replaces/b/b.rs2")
+        put(t, "server/scripts/wld/b/b.rs2")
         put(t, "server/scripts/wld/m52_50.spawn")
         # A revision folder below a root is not entered by today's walk.
         put(t, "server/scripts/rev/old/.revision", "old\n")
@@ -51,7 +51,7 @@ class ListsTest(unittest.TestCase):
         put(t, "pack/rev/scripts.sources", "// rev\nserver/scripts/rev/\n")
         put(t, "pack/wld/scripts.sources",
             "server/scripts/rev/\nserver/scripts/wld/\n"
-            "server/scripts/rev/b/b.rs2 -> server/scripts/wld/replaces/b/b.rs2\n")
+            "server/scripts/rev/b/b.rs2 -> server/scripts/wld/b/b.rs2\n")
         for w, roots in (("rev", "server/scripts/rev"),
                          ("wld", "server/scripts/rev server/scripts/wld")):
             put(t, "pack/%s/pack_revconfig_%s.ini" % (w, w),
@@ -78,7 +78,7 @@ class ListsTest(unittest.TestCase):
         self.assertEqual(lines(self.tree, "pack/wld/script.packsources"), [
             "server/scripts/rev/a/a.rs2",
             "server/scripts/rev/a/configs/a.constant",
-            "server/scripts/wld/replaces/b/b.rs2",
+            "server/scripts/wld/b/b.rs2",
             "server/scripts/wld/w.constant",
             "server/scripts/wld/w.rs2",
         ])
@@ -102,12 +102,12 @@ class ListsTest(unittest.TestCase):
         put(self.tree, "pack/wld/script.packsources",
             "server/scripts/rev/a/a.rs2\n"
             "server/scripts/rev/a/configs/a.constant\n"
-            "server/scripts/rev/b/b.rs2 -> server/scripts/wld/replaces/b/b.rs2\n")
+            "server/scripts/rev/b/b.rs2 -> server/scripts/wld/b/b.rs2\n")
         os.remove(os.path.join(self.tree, "pack/rev/spawn.packsources"))
         text = "\n".join(self.check())
         self.assertIn('pack/rev/script.packsources:2: "server/scripts/rev/" names a folder', text)
         self.assertIn("pack/wld/script.packsources:3: `server/scripts/rev/b/b.rs2 -> "
-                      "server/scripts/wld/replaces/b/b.rs2` swaps one file", text)
+                      "server/scripts/wld/b/b.rs2` swaps one file", text)
         self.assertIn("pack/rev/spawn.packsources: missing", text)
         self.assertIn("tools/revconfig_lists.py convert", text)
 

@@ -78,7 +78,7 @@ class Fixture(unittest.TestCase):
         put(c, "server/scripts/torirs/.revision", "torirs\n")
         put(c, "server/scripts/torirs/thistle/scripts/t.rs2", "[proc,t]\n")
         put(c, "pack/torirs/script.packsources",
-            "// torirs\nserver/scripts/torirs/replaces/areas/a.rs2\nserver/scripts/torirs/thistle/scripts/t.rs2\n")
+            "// torirs\nserver/scripts/torirs/areas/a.rs2\nserver/scripts/torirs/thistle/scripts/t.rs2\n")
         put(c, "pack/torirs/spawn.packsources", "// torirs\nserver/scripts/osrs243/areas/m50_50.spawn\n")
         for t in rn.RECORD_TYPES:
             put(c, "pack/torirs/%s.packsources" % t, "// torirs\n")

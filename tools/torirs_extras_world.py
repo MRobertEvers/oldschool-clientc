@@ -6,7 +6,8 @@ Tormented Demons, and the Ancient Curses. Its folders:
 
     configs/torirs_extras/            name tables (<ns>.names), records, index packs
     server/scripts/torirs_extras/     its scripts (summoning/, curses/, rs2012_qbd/,
-                                      rs2012_tormented_demons/, replaces/)
+                                      rs2012_tormented_demons/, its copies of
+                                      official scripts its list names)
     <kind>/torirs_extras/<name>       its assets (models, sprites, interfaces, ...)
     pack/torirs_extras/               generated: the pack and its script.packsources
 

@@ -40,7 +40,7 @@ def make_tree(root, worlds=("torirs", "osrs243")):
             f.write("[proc,a]\n")
     with open(os.path.join(content, "pack", "torirs", "script.packsources"), "w") as f:
         f.write("// the world\nserver/scripts/osrs243/other/b.constant\n"
-                "server/scripts/torirs/feature/scripts/a.rs2\nserver/scripts/torirs/replaces/a.rs2\n")
+                "server/scripts/torirs/feature/scripts/a.rs2\nserver/scripts/torirs/other/a.rs2\n")
     os.makedirs(os.path.join(root, "build-web"))
     with open(os.path.join(root, "build-web", "index.html"), "w") as f:
         f.write("<!doctype html>page")
@@ -145,7 +145,7 @@ class CompileSet(unittest.TestCase):
             content = make_tree(root)
             got = websession.compile_set(content, "torirs")
             self.assertEqual(got["files"], ["server/scripts/torirs/feature/scripts/a.rs2",
-                                            "server/scripts/torirs/replaces/a.rs2"])
+                                            "server/scripts/torirs/other/a.rs2"])
             with open(os.path.join(content, "pack", "torirs", "script.packsources"), "a") as f:
                 f.write("server/scripts/osrs243/\n")
             got = websession.compile_set(content, "torirs")
