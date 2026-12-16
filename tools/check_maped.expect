@@ -244,3 +244,6 @@ test-server-param-convert fast
 
 # ---- the editor finds records through the lists (editor/editor_records.h; package er, append-only) ----
 test-editor-records-lookup fast
+
+# ---- the area-then-world move: tools/scripts_move.py (package pk12, append-only) ----
+test-scripts-move fast

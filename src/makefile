@@ -11401,6 +11401,15 @@ test-organize-worlds:
 test-server-param-convert:
 	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_server_param_convert.py
 
+# tools/scripts_move.py (package pk12): a content tree moved to the
+# area-then-world layout (scripts/<feature>/<world>/) on a small tree and
+# repository the test writes: lists line for line, mentions, the rs2012
+# splits (all four), the joins, a clash, a stale plan, a CRLF tree refused,
+# and a second plan that finds nothing. No cache, no content tree.
+.PHONY: test-scripts-move
+test-scripts-move:
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_scripts_move.py
+
 .PHONY: test-server-param
 test-server-param:
 	$(if $(CHECK_MAPED_PREBUILT),,$(SUBMAKE) --no-print-directory -C $(RSCACHE_DIR)/tools cachepack > /dev/null)
