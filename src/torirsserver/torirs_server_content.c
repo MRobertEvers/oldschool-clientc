@@ -586,10 +586,46 @@ pack_load_table(
         CONTENT_ERROR("%s\n", err);
         return 0;
     }
-    for( int r = 0; r < ids.count; r++ )
+    /* Minted: a record content named, not the cache. A bare (server-only)
+     * line always is; a pinned one is when the world states the cache's
+     * gameval table of the namespace (`gameval_<ns>.memberpack` in its
+     * [statements]) and that table names no record of the id. A world that
+     * states none (osrs1) has no record of what its cache names: its pinned
+     * lines read as the cache's. */
     {
-        pack_add(pack, ids.rows[r].name, (int)ids.rows[r].id, 1);
-        loaded++;
+        char root[1100];
+        char statement[256];
+        char members_path[2200];
+        const char* world = strrchr(g_tables_dir, '/');
+        uint8_t* members = NULL;
+        uint32_t member_count = 0;
+        int have_members = 0;
+
+        world = world ? world + 1 : g_tables_dir;
+        /* g_tables_dir is <content>/pack/<world> (content_boot_world) */
+        snprintf(root, sizeof(root), "%.*s",
+                 (int)((size_t)(world - g_tables_dir) > 6 ? (size_t)(world - g_tables_dir) - 6 : 0),
+                 g_tables_dir);
+        snprintf(statement, sizeof(statement), "gameval_%s.memberpack", name);
+        if( RSCache_WorldStatement(root, world, statement, members_path, sizeof(members_path)) )
+        {
+            if( !RSCache_MemberIdsLoad(members_path, &members, &member_count) )
+                CONTENT_ERROR("%s/pack_revconfig_%s.ini states %s = %s, which does not open\n",
+                              g_tables_dir, world, statement, members_path);
+            else
+                have_members = 1;
+        }
+        for( int r = 0; r < ids.count; r++ )
+        {
+            uint32_t id = ids.rows[r].id;
+            int named = have_members && id < member_count &&
+                        (members[id / 8] & (uint8_t)(1u << (id % 8)));
+            int minted = !ids.rows[r].pinned || (have_members && !named);
+
+            pack_add(pack, ids.rows[r].name, (int)id, minted);
+            loaded++;
+        }
+        free(members);
     }
     /* Every id at or past it is server-only (ToriRSServer_WireClientId). */
     g_server_only_base[pack - g_packs] = (int64_t)ids.server_base;
