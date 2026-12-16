@@ -6,26 +6,27 @@
  * (docs/PACK_REVCONFIG.md, "Name tables: one format, one id rule" and "How
  * unpinned names get ids"; 3rd/rscache/src/rscache_nameids.h).
  *
- * A new config record is a new line in the namespace's name table,
- * `pack/<rev>/<ns>.names` in the content tree (its revision's folder, meta.ini's
- * rev_name; there is no pack/ root):
+ * A new config record is a new line in the world's id table of the
+ * namespace, `pack/<world>/<ns>.pack` (docs/PACK_REVCONFIG.md, "One id table
+ * per world and type"; the world is the active one, else the tree's own
+ * revision, Editor_AllocTableWorld):
  *
  *   - a SERVER-ONLY record is a bare `name` line. No id is chosen and none is
  *     written: the build numbers every unpinned name
  *     (RSCache_ServerOnlyIdBase(high-water) + n, in order of first
  *     appearance), and nothing on disk may store an id we gave one;
  *   - a CLIENT-VISIBLE record (one a client cache holds, e.g. a copied loc
- *     with model data) is a pinned `id=name` line, id = the namespace's
- *     high-water mark + 1: the next pinned id. (Pinning it moves the
- *     server-only ids up by one; they are recomputed, never stored.)
+ *     with model data) is a pinned `id=name` line, id = the mark + 1: the
+ *     highest pin of this table and of every other world's (meta.ini's
+ *     `[worlds] list`), so a world that restates this one never meets it
+ *     at an id it gave another name.
  *
  * The id the editor shows for a new name in-session is the id
  * RSCache_NameIdsLoad gives it once the line is in the table: the state
  * below holds every table's text (the root's from its open document when
  * one is open, so a second new name before a save lands after the first)
- * and numbers them by the loader's rule after every append. Names the
- * cache's member index binds (`configs/osrs243/all.<ns>.compack`)
- * are taken as well: a name is never listed twice. editor_alloc_test holds
+ * and numbers them by the loader's rule after every append. Names another
+ * world's table binds are taken as well. editor_alloc_test holds
  * the numbering to RSCache_NameIdsLoad on the real tree and on fixtures.
  *
  * Vars (varp, varbit, varc) carry their kind in their name: a new one is
@@ -39,7 +40,7 @@
  * appending the table line, and a CFG_BLOCK add for the record -- that the
  * authority applies as one stroke, so it is undoable, every mirror sees it,
  * and Save writes it like any other edit. The TEXT document is
- * "pack:<ns>.names" (Editor_AllocDocKey).
+ * "table:<world>/<ns>" (Editor_AllocDocKey).
  */
 
 #include "editor_cmd.h"
@@ -95,21 +96,21 @@ struct Editor_AllocNs
     /** "varp_" / "varbit_" / "varc_", or "". */
     char prefix[8];
 
-    /** The highest id the member index (`configs/osrs243/all.<ns>.compack`) holds,
-     *  -1 when none. */
+    /** The highest pin of every other world's table of the namespace, -1
+     *  when none. */
     int64_t index_high;
-    /** The tree's own revision (meta.ini's rev_name): its folder,
-     *  pack/<tree_rev>/, holds the tree's name table and pack files. */
+    /** The tree's own revision (meta.ini's rev_name). */
     char tree_rev[64];
-    /** [0] the tree's pack/<tree_rev>/<ns>.names as the state numbers it (an owned
-     *  copy, coined lines appended; absent is empty). The worlds' tables are
-     *  read from disk by the loader. */
+    /** The world whose table this is (Editor_AllocTableWorld, else
+     *  tree_rev): pack/<world>/<ns>.pack. */
+    char world[64];
+    /** [0] the world's table as the state numbers it (an owned copy, coined
+     *  lines appended; absent is empty). */
     int table_count;
     char** table_text;
     size_t* table_length;
-    /** Where the loader reads every other file (RSCache_NameIdsLoadOverlay),
-     *  and the member index's open text standing for its file (a config
-     *  namespace's configs/osrs243/all.<ns>.compack), owned, when one was given. */
+    /** The content tree, and the index pack's open text standing for its
+     *  file (a namespace with no table: 3_interfaces), owned, when given. */
     char* content_dir;
     char* index_text;
     size_t index_length;
@@ -120,12 +121,11 @@ struct Editor_AllocNs
      *  where. Nothing is allocated from such a state. */
     int valid;
     char error[512];
-    /** The highest pinned id anywhere (member indexes and pinned lines),
-     *  -1 when none, and the first server-only id it gives. */
+    /** The mark (this table's pins and every other world's), -1 when none,
+     *  and the first server-only id. */
     int64_t high_water;
     int64_t server_base;
-    /** Distinct unpinned names first met in the root's table: a bare name
-     *  appended to it takes server_base + this. */
+    /** The table's bare lines: one appended takes server_base + this. */
     int root_unpinned;
     /** Every table name -> its id; the member indexes' names -> theirs; for
      *  prefixed namespaces, the rest of every prefixed name -> its id and
@@ -178,6 +178,13 @@ Editor_AllocNsLookup(
     char* out_spelling,
     size_t spelling_size);
 
+/** 1 when the state's own table (the world's) names `name`: a line for it
+ *  is there already. */
+int
+Editor_AllocNsInTable(
+    const struct Editor_AllocNs* state,
+    const char* name);
+
 /** The id the next fresh name appended to the root's table would get. */
 int64_t
 Editor_AllocNsNextId(
@@ -210,11 +217,12 @@ struct Editor_AllocText
 };
 
 /**
- * TEXT document keys: `which` "names" is "pack:<ns>.names", the namespace's
- * name table; "index" is its member index ("compack:<ns>", or
- * "pack:<ns>.pack" for 3_interfaces / component / stat / category). A
- * "pack:" key is a file of the tree's pack/<rev>/ (Editor_HostDocPath). Returns
- * 0 when it does not fit or `which` is neither.
+ * TEXT document keys: `which` "names" is "table:<world>/<ns>", the world's
+ * id table of the namespace (pack/<world>/<ns>.pack, Editor_AllocTableWorld);
+ * "index" is the index pack of a namespace with no table ("pack:<ns>.pack"
+ * for 3_interfaces / component, a file of the tree's pack/<rev>/). Returns 0
+ * when it does not fit, `which` is neither, an "index" is asked of a
+ * namespace with a table, or no world is known.
  */
 int
 Editor_AllocDocKey(
@@ -264,12 +272,10 @@ struct Editor_AllocRequest
      *  this text: Editor_AllocNsLoadWith it). */
     struct Editor_AllocText names_file;
     /** The active world (Editor_AllocWorld: "torirs"), or NULL for the tree
-     *  itself. Set: the table line goes to the world's own table
-     *  ("configs:<world>/<ns>.names", whose current text is
-     *  `world_names_file`) and the record to the world's folder
-     *  ("<ns>:<name>@world:<world>/<name>.<ns>", configs/<world>/). */
+     *  itself. Set: the record goes to the world's folder
+     *  ("<ns>:<name>@world:<world>/<name>.<ns>", configs/<world>/). The table
+     *  line always goes to the state's world's table. */
     const char* world;
-    struct Editor_AllocText world_names_file;
 };
 
 struct Editor_AllocResult
@@ -313,7 +319,6 @@ struct Editor_AllocCopyRequest
     struct Editor_AllocText names_file;
     /** As Editor_AllocRequest: the active world, NULL for the tree. */
     const char* world;
-    struct Editor_AllocText world_names_file;
 };
 
 /** Commands one copy of `source_length` bytes can need at most: the table
@@ -423,7 +428,7 @@ Editor_AllocCopyOverlayPlan(
  * its [sources] configs line lists before its own. A world (pack/torirs)
  * states its own records in configs/<world>, a folder a `.revision` file
  * marks: a new client-visible record (Copy to new) goes there, pinned in
- * configs/<world>/<ns>.names, and so does the world's own server-only name;
+ * pack/<world>/<ns>.pack, and so does the world's own server-only name;
  * its squares go to maps/<world>/, its scripts and spawns to
  * server/scripts/<world>/.
  *
@@ -507,6 +512,30 @@ Editor_AllocAdoptWorld(
  *  for a world not made. */
 const char*
 Editor_AllocActiveWorld(void);
+
+/** The content tree's own revision as the editor server said it
+ *  (FACT_WORLD's tree_rev), for a window with no tree of its own. */
+void
+Editor_AllocAdoptTreeRev(const char* rev);
+
+/** The content tree's own revision (meta.ini's rev_name, or as adopted);
+ *  NULL when not known. */
+const char*
+Editor_AllocTreeRev(void);
+
+/** The editor server's tree: when no revision is known yet (the tree's
+ *  meta.ini was written after the server opened it), read it from
+ *  `content_dir`'s meta.ini, so the tree's table keys (`table:<rev>/<ns>`)
+ *  can be named. Known already: nothing changes. */
+void
+Editor_AllocLearnTreeRev(const char* content_dir);
+
+/** The world whose id tables a new name goes to (pack/<world>/<ns>.pack):
+ *  the active world, else the pack revconfig's name (a labelled revision with
+ *  no folder: osrs243), else the tree's own revision; NULL when none is
+ *  known. */
+const char*
+Editor_AllocTableWorld(void);
 
 /** The kind Editor_AllocSetActiveWorld found (TREE before it ran, and for no
  *  content tree). */

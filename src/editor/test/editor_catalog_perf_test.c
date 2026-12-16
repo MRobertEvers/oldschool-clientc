@@ -210,7 +210,7 @@ write_tree(const char* root)
     make_dir(root, "server/scripts/osrs243");
     make_dir(root, "server/scripts/osrs243/areas");
     config = open_out(root, "configs/t/all.loc");
-    compack = open_out(root, "configs/t/all.loc.compack");
+    compack = open_out(root, "pack/t/loc.pack");
     for( int i = 0; i < PERF_LOCS; i++ )
     {
         loc_name(i, name, sizeof(name));
@@ -223,7 +223,7 @@ write_tree(const char* root)
     /* A few npcs: kind "all" tests them after the locs. guard_captain's id
      * is 700, a number that is also in hundreds of loc names. */
     write_text(root, "configs/t/all.npc", "[hans]\nname=Hans\n\n[guard_captain]\nname=Guard captain\n");
-    write_text(root, "configs/t/all.npc.compack", "3=hans\n700=guard_captain\n");
+    write_text(root, "pack/t/npc.pack", "3=hans\n700=guard_captain\n");
     for( int d = 0; d < PERF_SCRIPT_DIRS; d++ )
     {
         char rel[256];

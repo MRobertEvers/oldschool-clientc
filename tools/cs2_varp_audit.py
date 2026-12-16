@@ -114,12 +114,12 @@ def blocks(path):
 
 
 def pack_ids():
-    """name -> id: the cache's varps and ours (pack/<rev>/varp.names, every lane's,
+    """name -> id: the cache's varps and ours (pack/<rev>/varp.pack, every lane's,
     with the build's ids: tools/name_ids.py)."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import name_ids  # noqa: E402
     name_to_id = {}
-    path = os.path.join(TREE, "configs", "osrs243", "all.varp.compack")
+    path = os.path.join(TREE, "pack", "osrs243", "varp.pack")
     if os.path.exists(path):
         with open(path, encoding="utf-8", errors="replace") as handle:
             for raw in handle:

@@ -150,11 +150,11 @@ write_tree(const char* root)
     rm_rf(root);
     put(root, "meta.ini", "[cache]\nrev_name = t\n", 60);
     put(root, "configs/t/all.loc", k_all_loc, 60);
-    put(root, "configs/t/all.loc.compack", "0=door_a\n1=door_b\n2=lever\n", 60);
+    put(root, "pack/t/loc.pack", "0=door_a\n1=door_b\n2=lever\n", 60);
     put(root, "configs/t/all.npc", "[guide]\nname=Guide\nop1=Talk-to\n", 60);
-    put(root, "configs/t/all.npc.compack", "0=guide\n", 60);
+    put(root, "pack/t/npc.pack", "0=guide\n", 60);
     put(root, "configs/t/all.varbit", "[varb9000_state]\nbasevar=varp1\nstartbit=0\nendbit=1\n", 60);
-    put(root, "configs/t/all.varbit.compack", "9000=varb9000_state\n", 60);
+    put(root, "pack/t/varbit.pack", "9000=varb9000_state\n", 60);
     put(root, "server/scripts/area_a/configs/a.loc", "[door_a]\ncategory=overlay_cat\n", 60);
     put(root, "server/scripts/area_a/configs/b.npc", "[guide]\nvislevel=3\n", 60);
     put(root, "server/scripts/area_a/scripts/a.rs2", "[opnpc1,guide]\n~chatnpc(\"hi\");\n\n[oploc1,door_a]\n", 60);

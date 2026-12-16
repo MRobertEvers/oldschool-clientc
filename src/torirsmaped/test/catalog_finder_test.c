@@ -64,6 +64,13 @@ write_text(
     char path[2048];
     FILE* f;
     snprintf(path, sizeof(path), "%s/%s", root, relative);
+    /* Its folders first (a table of pack/<world>/ may be the first file there). */
+    for( char* slash = strchr(path + strlen(root) + 1, '/'); slash; slash = strchr(slash + 1, '/') )
+    {
+        *slash = '\0';
+        mkdir(path, 0755);
+        *slash = '/';
+    }
     f = fopen(path, "wb");
     if( !f )
     {
@@ -100,11 +107,11 @@ write_tree(const char* root)
         "[openx]\nop1=Open\nop2=Openly\n\n"
         "[varloc]\nmultivarbit=varb4153_ics_little_var\nmultiloc1=crate\n\n"
         "[stub]\nshape1=0\n\n");
-    write_text(root, "configs/osrs243/all.loc.compack",
+    write_text(root, "pack/osrs243/loc.pack",
         "0=fence_wood\n1=fence_wood_corner\n2=crate\n3=banner\n4=rug\n5=roof_a\n6=odd11\n7=combo\n8=shell\n"
         "9=opener\n10=openx\n11=varloc\n12=stub\n");
     write_text(root, "configs/osrs243/all.npc", "[hans]\nname=Hans\n\n[open_guard]\nname=Guard\nop1=Open\n");
-    write_text(root, "configs/osrs243/all.npc.compack", "0=hans\n1=open_guard\n");
+    write_text(root, "pack/osrs243/npc.pack", "0=hans\n1=open_guard\n");
     /* The server's overlay restates the crate's model rows: it is ground
      * decor now. */
     write_text(root, "server/scripts/area/configs/area.loc", "[crate]\nshape1=22,999\n");

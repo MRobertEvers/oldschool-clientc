@@ -52,7 +52,7 @@ CATALOG = os.path.join(CONTENT, "wiki", "shop_catalog.csv")
 OUT_DIR = os.path.join(CONTENT, "wiki", "owners")
 MANIFEST = os.path.join(CONTENT, "wiki", "owners_manifest.tsv")
 OWNERS_CSV = os.path.join(CONTENT, "wiki", "shop_owners.csv")
-NPC_COMPACK = os.path.join(CONTENT, "configs", "osrs243", "all.npc.compack")
+NPC_COMPACK = os.path.join(CONTENT, "pack", "osrs243", "npc.pack")
 SPAWN_GLOB = os.path.join(CONTENT, "server", "scripts", "**", "*.spawn")
 
 API = "https://oldschool.runescape.wiki/api.php"

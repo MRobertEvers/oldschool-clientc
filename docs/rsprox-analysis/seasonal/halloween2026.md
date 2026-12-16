@@ -23,9 +23,8 @@ Whether the event is in the build is the world: the `torirs` world
 carries its scripts, records and spawn rows; osrs243 carries none of them
 (`server/scripts/osrs243/seasonal/README.md`). A call from official osrs243 content
 into the event (`chemist.rs2`, `cooking.rs2` twice) is answered by torirs's own
-copy of that script (`server/scripts/torirs/replaces/`, a
-`<official> -> <copy>` line in `pack/torirs/script.packsources`); the official
-script stays untouched.
+copy of that script, a file of torirs's that `pack/torirs/script.packsources`
+names instead of the official one; the official script stays untouched.
 
 In a build that has the event, the world decides whether it runs:
 

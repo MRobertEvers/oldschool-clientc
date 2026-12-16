@@ -15,7 +15,7 @@
  * revision's export and server sections today, its homes and dump once
  * organized), laid over each other field by field in list order (a later
  * statement of a field wins), and the varp names that `basevar=` values spell
- * (the varp member index, `pack/<rev>/varp.names`).
+ * (the varp member index, `pack/<rev>/varp.pack`).
  *
  * A var's name is its kind and its name, with no id (docs/PACK_REVCONFIG.md,
  * "Names, not ids, on disk"): `varp_<name>`, `varbit_<name>`, `varc_<name>`,
@@ -152,7 +152,7 @@ Editor_VarsIndexFree(struct Editor_VarsIndex* index);
 
 /**
  * Feed varp names: `[varp<id>_<name>]` headers (all.varp, an overlay) and
- * `<id>=<name>` member lines (all.varp.compack; pack/<rev>/varp.names, numbered). The first
+ * `<id>=<name>` member lines (all.varp.compack; pack/<rev>/varp.pack, numbered). The first
  * binding of a name wins.
  */
 void
@@ -174,9 +174,9 @@ Editor_VarsAddVarbits(
     size_t length);
 
 /**
- * Feed the tree: all.varp.compack and pack/<rev>/varp.names (varp names, with the
- * ids RSCache_NameIdsLoad gives them), all.varbit.compack, then every file
- * varbit.packsources names, in its order. Read-only; finishes the index.
+ * Feed the tree: the world's id tables of varp and varbit
+ * (pack/<world>/<ns>.pack, Editor_AllocTableWorld; the ids every reader
+ * gives them), then every file varbit.packsources names, in its order. Read-only; finishes the index.
  * Returns 0 when no listed varbit file can be read.
  */
 int

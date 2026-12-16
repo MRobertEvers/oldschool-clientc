@@ -55,7 +55,7 @@ first kind and nothing else does, and `ContentRegister_Validate` enforces it aga
 the register's `cache_index` so the name cannot drift from the fact.
 
 It also cost nothing to notice, once written down, that **index 2 had no archive
-index at all**. Its archives are the config groups, and `configs/osrs243/all.npc.compack` names the
+index at all**. Its archives are the config groups, and `pack/osrs243/npc.pack` names the
 records in archive 9 rather than the archive — so the twenty config groups were the
 only archives in the cache that nothing named. `2_configs.pack` is that file:
 
@@ -95,7 +95,7 @@ table's own folder:
 | index | when | contents |
 |---|---|---|
 | `<archive>.compack` | the members have a text form, so they are blocks in one file | `<file id>=<block name>` |
-| ” | every config type included: `configs/osrs243/all.seq.compack` over `configs/osrs243/all.seq` | `2=swarm_block` |
+| ” | every config type included: `pack/osrs243/seq.pack` over `configs/osrs243/all.seq` | `2=swarm_block` |
 | `<archive>.filepack` | they do not, so they are files | `<file id>=<path under the table's folder>` |
 | `pack.meta` | a sprite pack, whose "members" are frames of one member | `count=`, `sprite<N>=…` |
 
@@ -124,7 +124,7 @@ Codec first, split second, on export, on import and in the fidelity pass; those 
 disagreed once, and the packer silently shipped 52 of 54 worldmap archives.
 
 **3. `configs/osrs243/all.<type>` — config records.** `[name]` blocks of `key=value`, one per
-record, indexed by `configs/osrs243/all.<type>.compack`.
+record, indexed by `pack/osrs243/<type>.pack`.
 
 That index is level 2, not a third kind. A config record is a *file* of a config
 archive — `[swarm_walk]` is file 0 of archive 12 — so what binds `0=swarm_walk` is a
@@ -366,7 +366,7 @@ is built rather than only when files are written.
 
 Writing config filler cannot lose an authored name or the prose around it: a save is a
 merge, the in-memory pack was loaded from the same file, and a filler line is only ever
-added for an id that has none. `configs/osrs243/all.param.compack` keeps its 75-line header
+added for an id that has none. `pack/osrs243/param.pack` keeps its 75-line header
 through a full rewrite, which is the case that once justified not writing at all.
 
 ## Raw passthrough — the archives nothing decodes

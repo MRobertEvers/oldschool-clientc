@@ -160,7 +160,6 @@ LONG_VALUE=$(printf 'x%.0s' $(seq 1 240))
     printf 'desc=\nparam=b,2\nop1=Search\nlongfield=%s\n\n' "$LONG_VALUE"
     printf '[other_loc]\nname=Other\n'
 } > "$SCRATCH/configs/t/all.loc"
-printf '0=src_loc\n1=other_loc\n' > "$SCRATCH/configs/t/all.loc.compack"
 
 # A hand-written edited spawn file, an npc record and a server overlay for 8.
 # The spawn file is in the tree revision's folder (t: the daemon names no
@@ -170,9 +169,10 @@ printf '// hand-written\n==== NPC ====\ngoblin   3205  3210 0   // keep me\nrat 
     > "$SCRATCH/server/scripts/t/areas/edited/configs/m50_50.spawn"
 cp "$SCRATCH/server/scripts/t/areas/edited/configs/m50_50.spawn" "$SCRATCH/m50_50.spawn.before"
 printf '[guard]\nname=Guard\n' > "$SCRATCH/configs/t/all.npc"
-printf '0=guard\n' > "$SCRATCH/configs/t/all.npc.compack"
+printf '0=guard\n' > "$SCRATCH/pack/t/npc.pack"
 printf '// authored\n[guard]\nwanderrange=2\n\n[other]\nwanderrange=1\n' > "$SCRATCH/server/scripts/areas/t/configs/t.npc"
-printf '// Our loc names.\n' > "$SCRATCH/pack/t/loc.names"
+# The tree revision's id table (pack/<rev>/<type>.pack).
+printf '// Our loc ids.\n0=src_loc\n1=other_loc\n' > "$SCRATCH/pack/t/loc.pack"
 # Its record lists (editor/editor_records.h: records are found through them;
 # editor/test/editor_test_lists.h is the C tests' twin).
 for type in loc npc; do
@@ -247,13 +247,13 @@ contains "$SCRATCH/open.log" "dirty map=0 loc=0" "a freshly opened square is cle
 
 # 7. cfg-copy through the daemon.
 cp "$SCRATCH/configs/t/all.loc" "$SCRATCH/all.loc.before"
-cp "$SCRATCH/pack/t/loc.names" "$SCRATCH/loc.names.before"
+cp "$SCRATCH/pack/t/loc.pack" "$SCRATCH/loc.pack.before"
 "$CTL" --port "$PORT" cfg-copy loc src_loc copy_loc > "$SCRATCH/copy.log" 2>&1 || true
 contains "$SCRATCH/copy.log" "copied loc:src_loc to loc:copy_loc, id 2" \
-    "cfg-copy pins the next id past the compack's highest (2)"
+    "cfg-copy pins the next id past the table's highest (2)"
 "$CTL" --port "$PORT" save > "$SCRATCH/copy_save.log" 2>&1 || true
 contains "$SCRATCH/copy_save.log" "loc:copy_loc" "save writes the copied record"
-contains "$SCRATCH/copy_save.log" "pack:loc.names" "and the name table"
+contains "$SCRATCH/copy_save.log" "table:t/loc" "and the id table"
 {
     cat "$SCRATCH/all.loc.before"
     printf '\n[copy_loc]\nname=Crate\nmodels=15402\nparam=a,1\ndesc=\nparam=b,2\nop1=Search\n'
@@ -265,14 +265,14 @@ else
     check 0 "configs/t/all.loc gains exactly [copy_loc] with every field, after a separator"
     diff "$SCRATCH/all.loc.expected" "$SCRATCH/configs/t/all.loc" | head -20
 fi
-{ cat "$SCRATCH/loc.names.before"; printf '2=copy_loc\n'; } > "$SCRATCH/loc.names.expected"
-if cmp -s "$SCRATCH/loc.names.expected" "$SCRATCH/pack/t/loc.names"; then
-    check 1 "pack/t/loc.names gains exactly one pinned 2=copy_loc line"
+{ cat "$SCRATCH/loc.pack.before"; printf '2=copy_loc\n'; } > "$SCRATCH/loc.pack.expected"
+if cmp -s "$SCRATCH/loc.pack.expected" "$SCRATCH/pack/t/loc.pack"; then
+    check 1 "pack/t/loc.pack gains exactly one pinned 2=copy_loc line"
 else
-    check 0 "pack/t/loc.names gains exactly one pinned 2=copy_loc line"
+    check 0 "pack/t/loc.pack gains exactly one pinned 2=copy_loc line"
 fi
 cp "$SCRATCH/configs/t/all.loc" "$SCRATCH/all.loc.saved"
-cp "$SCRATCH/pack/t/loc.names" "$SCRATCH/loc.names.saved"
+cp "$SCRATCH/pack/t/loc.pack" "$SCRATCH/loc.pack.saved"
 
 "$CTL" --port "$PORT" cfg-copy loc src_loc copy_two > "$SCRATCH/copy2.log" 2>&1 || true
 contains "$SCRATCH/copy2.log" "copied loc:src_loc to loc:copy_two, id 3" \
@@ -281,7 +281,7 @@ contains "$SCRATCH/copy2.log" "copied loc:src_loc to loc:copy_two, id 3" \
 contains "$SCRATCH/copy_undo.log" "undo " "undo answers"
 lacks "$SCRATCH/copy_undo.log" "undo 0 command(s)" "and takes the copy back"
 "$CTL" --port "$PORT" save > "$SCRATCH/copy_save2.log" 2>&1 || true
-for f in configs/t/all.loc pack/t/loc.names; do
+for f in configs/t/all.loc pack/t/loc.pack; do
     b=$(basename "$f")
     if cmp -s "$SCRATCH/$f" "$SCRATCH/$b.saved"; then
         check 1 "after undo + save, $f is byte-identical to before the second copy"

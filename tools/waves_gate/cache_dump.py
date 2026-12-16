@@ -82,7 +82,7 @@ def config_lines(p):
 def compack(content, kind):
     """id -> symbol and symbol -> id, from configs/osrs243/all.<kind>.compack."""
     by_id, by_name = {}, {}
-    p = content / "configs" / "osrs243" / f"all.{kind}.compack"
+    p = content / "pack" / "osrs243" / f"{kind}.pack"
     if not p.exists():
         return by_id, by_name
     for line in read_text(p):

@@ -89,19 +89,16 @@ Editor_RecordsListed(
     const char* rel);
 
 /**
- * The merge rank of a listed record file of `type`: the packer's own rule
- * (cachepack cp_merge.c cp_merge_rank_for), worked out from the lists:
- *   0  the revision's base: its export when the type's list names one
- *      (configs/<rev>/all.<type>), else every file of the revision's folder
- *      server/scripts/<rev>/ (organized: each record stated once there)
+ * What a listed record file of `type` is, as the packer reads it (cachepack
+ * cp_walk.c: every record is stated once, whole, in one listed file; no file
+ * overrides another):
+ *   0  the revision's: its export when the type's list names one
+ *      (configs/<rev>/all.<type>), else a file of its folder
+ *      server/scripts/<rev>/, or a world's whole copy of one of those
+ *      (server/scripts/<world>/replaces/<path>)
  *   1  a world's own record file (configs/<world>/)
- *   2  a `.generated.` file
- *   3  every other file (a server section, a world's own server file; an
- *      organized revision's `.parked.` file)
- * A higher rank wins a key; within a rank the later path. THIS DISAPPEARS
- * WITH STEP 4 of the content plan (the rank merge deleted: one block per
- * record, a name stated by two listed files is an error): nothing new may
- * depend on ranks beyond ordering what the lists name.
+ *   3  every other file (a world's own server-only records)
+ * The lookup lists places in this order, then by path.
  */
 int
 Editor_RecordsRank(
@@ -156,11 +153,9 @@ Editor_RecordsBase(
     struct Editor_RecordsPlace* out);
 
 /**
- * Whether a listed file of `rank` holds records' BASE blocks (their client
- * half, opened by the plain document key): the revision's base (rank 0), a
- * world's own record file (rank 1), or a world's copy of a revision file
- * (server/scripts/<world>/replaces/, which its list names in place of the
- * revision's).
+ * Whether a listed file of `rank` holds records' BASE blocks (opened by the
+ * plain document key): the revision's files and the copies of them (rank 0),
+ * or a world's own record file (rank 1).
  */
 int
 Editor_RecordsIsBase(

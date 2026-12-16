@@ -47,6 +47,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from name_ids import listed_worlds  # noqa: E402
+
 HEADER = re.compile(r"^\[([^\]]+)\]\s*$")
 KEY_LINE = re.compile(r"^([A-Za-z_][\w:]*)=(.*)$")
 COMMENT = ("//", ";", "#")
@@ -149,11 +152,12 @@ def server_keys(content, kind):
     return out
 
 
-def server_params(content, rev):
-    """Our server-only params: the bare lines of pack/<rev>/param.names (an
-    `id=name` line is pinned: a client cache holds it)."""
+def server_params(content, world):
+    """Our server-only params: the bare lines of the world's id table,
+    pack/<world>/param.pack (an `id=name` line is pinned: a client cache holds
+    it)."""
     out = set()
-    with io.open(os.path.join(content, "pack", rev, "param.names"), encoding="utf-8") as f:
+    with io.open(os.path.join(content, "pack", world, "param.pack"), encoding="utf-8") as f:
         for line in f:
             s = line.split("//", 1)[0].strip()
             if s and "=" not in s:
@@ -238,10 +242,10 @@ def server_side(line, client_params):
     return "server_param=" + line.split("=", 1)[1]
 
 
-def organize_world(content, world, check, rev):
-    params = server_params(content, rev)
+def organize_world(content, world, check):
+    params = server_params(content, world)
     lists = {}
-    for d in sorted(os.listdir(os.path.join(content, "pack"))):
+    for d in listed_worlds(content):
         for t in TYPES:
             p = os.path.join(content, "pack", d, "%s.packsources" % t)
             if os.path.isfile(p):
@@ -378,10 +382,9 @@ def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--content", required=True)
     ap.add_argument("--world", required=True)
-    ap.add_argument("--rev", default="osrs243", help="the world's revision (its param.names)")
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args(argv)
-    return organize_world(args.content, args.world, args.check, args.rev)
+    return organize_world(args.content, args.world, args.check)
 
 
 if __name__ == "__main__":

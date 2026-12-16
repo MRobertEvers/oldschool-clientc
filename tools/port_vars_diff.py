@@ -126,12 +126,12 @@ def blocks(path, full_key=False):
 
 def pack_ids(namespace):
     """name -> id from the namespace's two layers: the cache's member index
-    (configs/osrs243/all.<ns>.compack) and our name tables (pack/<rev>/<ns>.names, the
+    (pack/osrs243/<ns>.pack) and our name tables (pack/<rev>/<ns>.pack, the
     tree's and every lane's, with the build's ids: tools/name_ids.py)."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import name_ids  # noqa: E402
     out = {}
-    path = os.path.join(TREE, "configs", "osrs243", "all.%s.compack" % namespace)
+    path = os.path.join(TREE, "pack", "osrs243", "%s.pack" % namespace)
     if os.path.exists(path):
         with open(path, encoding="utf-8", errors="replace") as handle:
             for raw in handle:

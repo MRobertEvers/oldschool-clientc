@@ -33,13 +33,9 @@
 #include <sys/stat.h>
 #include <time.h>
 
-#define RV_MAX_ROOTS 16
-
 /* What cp_rev_open read from [sources]. */
 static struct
 {
-    char roots[RV_MAX_ROOTS][512];
-    int root_count;
     char base[1024];
     int open;
     /* `[ids] wide` (docs/PACK_REVCONFIG.md, "Wide ids on the client"): the
@@ -93,36 +89,6 @@ rv_path(
         snprintf(out, out_size, "%s", text);
     else
         snprintf(out, out_size, "%s/%s", value->dir, text);
-}
-
-/* Whitespace-separated words of `text` into `out`; returns the count or -1. */
-static int
-rv_words(
-    const char* text,
-    char* out,
-    size_t word_size,
-    int capacity)
-{
-    int count = 0;
-
-    while( *text )
-    {
-        size_t length = 0;
-
-        while( *text && isspace((unsigned char)*text) )
-            text++;
-        if( !*text )
-            break;
-        while( text[length] && !isspace((unsigned char)text[length]) )
-            length++;
-        if( count == capacity || length >= word_size )
-            return -1;
-        memcpy(out + (size_t)count * word_size, text, length);
-        out[(size_t)count * word_size + length] = '\0';
-        count++;
-        text += length;
-    }
-    return count;
 }
 
 /* `path` with its `.` and `dir/..` segments folded, lexically (no file
@@ -256,8 +222,13 @@ cp_rev_open(
 
     if( !content )
         return rv_fail(err, config->path, 0, "[sources] content is not stated");
-    if( !configs )
-        return rv_fail(err, config->path, 0, "[sources] configs is not stated");
+    /* `configs = <roots>` named the folders a build's records were looked up
+     * in. A world's <type>.packsources name every file it reads, wherever the
+     * file is; no folder means anything. */
+    if( configs )
+        return rv_fail(err, configs->revconfig, configs->line,
+                       "[sources] configs is gone: the world's <type>.packsources name the "
+                       "files it reads, wherever they are; delete the line");
     if( base )
         return rv_fail(err, base->revconfig, base->line,
                        "[sources] base: a revconfig names no base cache (pass --base to a "
@@ -297,72 +268,14 @@ cp_rev_open(
      * its own folder's: pack/torirs names ../osrs243. */
     if( statements && statements->value[0] )
         rv_path(statements, statements->value, ctx->statedir, sizeof(ctx->statedir));
-    /* `client_keys = <file>`: the client keys server sections still state,
-     * the debt the owner has not ruled on (cp_pack.c client_keys_check). */
-    ctx->client_keys_on = 0;
-    {
-        const char* write = getenv("CACHEPACK_CLIENT_KEYS_WRITE");
-
-        snprintf(ctx->client_keys_write, sizeof(ctx->client_keys_write), "%s",
-                 write ? write : "");
-    }
-    if( client_keys && client_keys->value[0] && !ctx->client_keys_write[0] )
-    {
-        FILE* f;
-        char line[1024];
-
-        rv_path(client_keys, client_keys->value, ctx->client_keys_path,
-                sizeof(ctx->client_keys_path));
-        f = fopen(ctx->client_keys_path, "r");
-        if( !f )
-            return rv_fail(err, client_keys->revconfig, client_keys->line,
-                           "[sources] client_keys: %s does not open", ctx->client_keys_path);
-        while( fgets(line, sizeof(line), f) )
-        {
-            size_t n = strcspn(line, "\r\n");
-
-            line[n] = '\0';
-            if( n == 0 || line[0] == ';' || (line[0] == '/' && line[1] == '/') )
-                continue;
-            {
-                char* eq = strstr(line, " = ");
-
-                if( !eq )
-                {
-                    fclose(f);
-                    return rv_fail(err, ctx->client_keys_path, ctx->client_key_count + 1,
-                                   "`%s` names no cache value: each entry is `<type> <key> "
-                                   "<record> = <the cache's value>`",
-                                   line);
-                }
-                *eq = '\0';
-                ctx->client_key_values =
-                    realloc(ctx->client_key_values,
-                            (size_t)(ctx->client_key_count + 1) * sizeof(*ctx->client_key_values));
-                assert(ctx->client_key_values);
-                ctx->client_key_values[ctx->client_key_count] = strdup(eq + 3);
-                assert(ctx->client_key_values[ctx->client_key_count]);
-            }
-            ctx->client_keys = realloc(ctx->client_keys, (size_t)(ctx->client_key_count + 1) *
-                                                            sizeof(*ctx->client_keys));
-            assert(ctx->client_keys);
-            ctx->client_keys[ctx->client_key_count] = strdup(line);
-            assert(ctx->client_keys[ctx->client_key_count]);
-            if( ctx->client_key_count > 0 &&
-                strcmp(ctx->client_keys[ctx->client_key_count - 1], line) >= 0 )
-            {
-                fclose(f);
-                return rv_fail(err, ctx->client_keys_path, ctx->client_key_count + 1,
-                               "`%s` is not after `%s`: the list is sorted, each entry once",
-                               line, ctx->client_keys[ctx->client_key_count - 1]);
-            }
-            ctx->client_key_count++;
-        }
-        fclose(f);
-        ctx->client_key_hits = calloc((size_t)ctx->client_key_count + 1, 1);
-        assert(ctx->client_key_hits);
-        ctx->client_keys_on = 1;
-    }
+    /* `client_keys = <file>` listed the client keys a server section stated
+     * against the cache's record: there are no sections any more (a record
+     * is stated once, whole), so there is nothing such a list could name. */
+    if( client_keys )
+        return rv_fail(err, client_keys->revconfig, client_keys->line,
+                       "[sources] client_keys is gone: a record is stated once, whole, and its "
+                       "client keys are the cache's (`cachepack unpack --organized` checks them); "
+                       "delete the line");
     /* `keys = <file>`: the revision's map keys, where it states them; else
      * `5_maps.xteas.json` beside its pack files, when there is one. */
     if( keys && keys->value[0] )
@@ -385,12 +298,6 @@ cp_rev_open(
         snprintf(g_rv.base, sizeof(g_rv.base), "%s", ctx->rev_empty_base);
     else
         snprintf(g_rv.base, sizeof(g_rv.base), "%s", base_override);
-
-    g_rv.root_count = rv_words(configs->value, &g_rv.roots[0][0], sizeof(g_rv.roots[0]),
-                               RV_MAX_ROOTS);
-    if( g_rv.root_count < 1 )
-        return rv_fail(err, configs->revconfig, configs->line,
-                       "[sources] configs: 1..%d roots under the content tree", RV_MAX_ROOTS);
 
     if( !tool_resolve_profile(rev_name, NULL, NULL, NULL, NULL, &ctx->profile) )
         return rv_fail(err, rev ? rev->revconfig : config->path, rev ? rev->line : 0,
@@ -417,102 +324,22 @@ cp_rev_open(
     else if( !cp_check_base_identity(ctx->srcdir, g_rv.base) )
         return rv_fail(err, g_rv.base, 0, "is not the cache %s/meta.ini was unpacked from",
                        ctx->srcdir);
+    /* The world's id tables are its layout's own folder (pack/<world>/
+     * <type>.pack, restating every name it packs): never another world's. */
+    {
+        const char* slash = strrchr(config->path, '/');
+        const char* back = strrchr(config->path, '\\');
+        char tables[1100];
+
+        if( back && (!slash || back > slash) )
+            slash = back;
+        snprintf(tables, sizeof(tables), "%.*s", slash ? (int)(slash - config->path) : 1,
+                 slash ? config->path : ".");
+        cp_tables_dir(tables);
+    }
     if( !cp_names_load(&ctx->names, ctx->srcdir) )
         return rv_fail(err, ctx->srcdir, 0, "the names did not load (see above)");
     g_rv.open = 1;
-    /* A world's own name tables: the `<type>.names` in a configs root marked
-     * `.revision` (configs/torirs/), beside the records the world states.
-     * Its pins are the records its client ships; its unpinned names are its
-     * own server-only records, numbered after the tree's. Exactly the tables
-     * the layout names, never a folder's listing (every pack names its
-     * sources): a pack line's `../../configs/<world>/<type>.names`, or the
-     * split tools/pack_revconfig_init.py made of one,
-     * `tables/<world>.<type>.client.names` / `.server.names`, which stands
-     * for the world root's `<type>.names`. Per root in [sources] order, its
-     * types by name. */
-    for( int r = 0; r < g_rv.root_count; r++ )
-    {
-        char dir[1100];
-        char marker[1200];
-        struct stat st;
-        const char* world = strrchr(g_rv.roots[r], '/');
-        char* tables[CP_TYPE_COUNT];
-        const struct RSCache_PackRevTable* named[CP_TYPE_COUNT];
-        int table_count = 0;
-
-        world = world ? world + 1 : g_rv.roots[r];
-        snprintf(dir, sizeof(dir), "%s/%s", ctx->srcdir, g_rv.roots[r]);
-        snprintf(marker, sizeof(marker), "%s/.revision", dir);
-        if( stat(marker, &st) != 0 )
-            continue;
-        for( int t = 0; t < config->type_count; t++ )
-        {
-            const struct RSCache_PackRevType* type = config->types[t];
-            const struct RSCache_PackRevTable* first = NULL;
-            char own[600];
-            char split[600];
-            size_t own_length;
-            size_t split_length;
-
-            snprintf(own, sizeof(own), "/%s/%s.names", g_rv.roots[r], type->name);
-            snprintf(split, sizeof(split), "/tables/%s.%s.", world, type->name);
-            own_length = strlen(own);
-            split_length = strlen(split);
-            for( int k = 0; k < type->table_count && !first; k++ )
-            {
-                const char* path = type->tables[k].path;
-                size_t length = strlen(path);
-
-                if( length > own_length && strcmp(path + length - own_length, own) == 0 )
-                    first = &type->tables[k];
-                else if( strstr(path, split) &&
-                         (strcmp(strstr(path, split) + split_length, "client.names") == 0 ||
-                          strcmp(strstr(path, split) + split_length, "server.names") == 0) )
-                {
-                    char source[1400];
-
-                    /* A split of the world's table: its source is in the one
-                     * world root that holds it (configs/<world>/, not
-                     * server/scripts/<world>/). */
-                    snprintf(source, sizeof(source), "%s/%s.names", dir, type->name);
-                    if( stat(source, &st) == 0 )
-                        first = &type->tables[k];
-                }
-            }
-            if( !first )
-                continue;
-            assert(table_count < CP_TYPE_COUNT);
-            tables[table_count] = type->name;
-            named[table_count] = first;
-            table_count++;
-        }
-        /* By type name, the order the folder's listing gave them. */
-        for( int a = 1; a < table_count; a++ )
-        {
-            for( int b = a; b > 0 && strcmp(tables[b - 1], tables[b]) > 0; b-- )
-            {
-                char* swap_name = tables[b];
-                const struct RSCache_PackRevTable* swap_table = named[b];
-
-                tables[b] = tables[b - 1];
-                named[b] = named[b - 1];
-                tables[b - 1] = swap_name;
-                named[b - 1] = swap_table;
-            }
-        }
-        for( int t = 0; t < table_count; t++ )
-        {
-            char path[1400];
-
-            snprintf(path, sizeof(path), "%s/%s.names", dir, tables[t]);
-            if( stat(path, &st) != 0 )
-                return rv_fail(err, named[t]->pack, named[t]->pack_line,
-                               "names %s's table %s, which is not a file", tables[t], path);
-            if( !cp_names_load_world_table(&ctx->names, ctx->srcdir, tables[t], path) )
-                return rv_fail(err, named[t]->pack, named[t]->pack_line,
-                               "%s: the world's name table does not load (see above)", path);
-        }
-    }
     if( !tool_dat2_open(g_rv.base, &ctx->profile, &ctx->cache) )
         return rv_fail(err, g_rv.base, 0, "the base cache does not open");
     ctx->cache_open = true;
@@ -551,8 +378,7 @@ cp_rev_open(
 
     /* The record files: what the world's lists name (pack/<world>/
      * <type>.packsources beside the layout, and script.packsources'
-     * constants). Nothing is walked; the first `[sources] configs` root is
-     * only the export's rank. */
+     * constants). Nothing is walked. */
     {
         const char* slash = strrchr(config->path, '/');
         const char* back = strrchr(config->path, '\\');
@@ -563,15 +389,8 @@ cp_rev_open(
             slash = back;
         snprintf(listdir, sizeof(listdir), "%.*s", slash ? (int)(slash - config->path) : 1,
                  slash ? config->path : ".");
-        if( !cp_walk_listed(&ctx->walk, ctx->srcdir, listdir, g_rv.roots[0], why, sizeof(why)) )
+        if( !cp_walk_listed(&ctx->walk, ctx->srcdir, listdir, why, sizeof(why)) )
             return rv_fail(err, config->path, 0, "%s", why);
-        {
-            char revision_root[1200];
-
-            snprintf(revision_root, sizeof(revision_root), "%s/server/scripts/%s", ctx->srcdir,
-                     rev_name);
-            cp_merge_organized_set(ctx->walk.organized_mask, revision_root);
-        }
         snprintf(ctx->world_dir, sizeof(ctx->world_dir), "%s", listdir);
     }
 
@@ -591,7 +410,6 @@ cp_rev_close(struct CP_Ctx* ctx)
         tool_dat2_close(&ctx->cache);
     ctx->cache_open = false;
     cp_walk_free(&ctx->walk);
-    cp_merge_organized_set(0, "");
     cp_client_crcs_drop();
     ctx->world_dir[0] = '\0';
     cp_names_free(&ctx->names);
@@ -1011,116 +829,6 @@ rv_widen_base(
 }
 
 /*
- * ctx->client_roots for one type (pack_type reads them; the server's gathering
- * after the client output reads the last type's, so a following build that
- * takes that type sets them all the same).
- */
-static int
-rv_client_roots(
-    struct rv_build* b,
-    const struct RSCache_PackRevGroup* group)
-{
-    struct CP_Ctx* ctx = b->ctx;
-    const struct RSCache_PackRevType* type = group->type;
-
-    /* The type's client tables beyond the export's: each one's folder holds
-     * the bodies of the records it names (configs/torirs/<type>.names beside
-     * configs/torirs/*.<type>). */
-    ctx->client_root_count = 0;
-    for( int i = 0; i < type->table_count; i++ )
-    {
-        const struct RSCache_PackRevTable* table = &type->tables[i];
-        const char* slash = strrchr(table->path, '/');
-        char dir[1024];
-        int dup = 0;
-
-        if( !(table->outputs & (1u << b->output)) || !slash )
-            continue;
-        snprintf(dir, sizeof(dir), "%.*s", (int)(slash - table->path), table->path);
-        for( int r = 0; r < ctx->client_root_count && !dup; r++ )
-            dup = strcmp(ctx->client_roots[r], dir) == 0;
-        if( dup )
-            continue;
-        if( ctx->client_root_count >= (int)(sizeof(ctx->client_roots) / sizeof(ctx->client_roots[0])) )
-            return rv_fail(&b->pending, group->pack, group->line,
-                           "%s: more than %d folders of client tables", type->name,
-                           (int)(sizeof(ctx->client_roots) / sizeof(ctx->client_roots[0])));
-        snprintf(ctx->client_roots[ctx->client_root_count++], sizeof(ctx->client_roots[0]), "%s",
-                 dir);
-    }
-    /* A world built on another world (torirs_extras on torirs) lists both
-     * world folders as [sources] configs roots but states ONE table per type,
-     * its own, which restates the other's names. The other folder's records
-     * are still the world's records: when this output already reads a world
-     * folder's records, every `.revision` configs root holding a table of the
-     * type is one too (configs/torirs/torirslive.enum in torirs_extras). */
-    {
-        int world_output = 0;
-
-        for( int r = 0; r < ctx->client_root_count && !world_output; r++ )
-        {
-            char marker[1100];
-            struct stat st;
-
-            snprintf(marker, sizeof(marker), "%s/.revision", ctx->client_roots[r]);
-            world_output = stat(marker, &st) == 0;
-        }
-        /* A world table that also names server-only records is split by
-         * tools/pack_revconfig_init.py: its pins become the generated
-         * `tables/<world>.<type>.client.names` in pack/<world>/, a folder
-         * that holds no record bodies. That table is the world's client
-         * table all the same (torirs_extras's varp and dbrow pins), so the
-         * world folders below hold its records. */
-        for( int i = 0; i < type->table_count && !world_output; i++ )
-        {
-            const struct RSCache_PackRevTable* table = &type->tables[i];
-            const char* slash = strrchr(table->path, '/');
-            size_t len = strlen(table->path);
-            static const char k_split[] = ".client.names";
-
-            if( !(table->outputs & (1u << b->output)) || !slash )
-                continue;
-            world_output = slash - table->path >= 6 && strncmp(slash - 6, "tables", 6) == 0 &&
-                           (slash - table->path == 6 || slash[-7] == '/') &&
-                           len > sizeof(k_split) - 1 &&
-                           strcmp(table->path + len - (sizeof(k_split) - 1), k_split) == 0;
-        }
-        for( int r = 0; world_output && r < g_rv.root_count; r++ )
-        {
-            char dir[1100];
-            char probe[1200];
-            char real[PATH_MAX];
-            struct stat st;
-            int dup = 0;
-
-            snprintf(dir, sizeof(dir), "%s/%s", ctx->srcdir, g_rv.roots[r]);
-            snprintf(probe, sizeof(probe), "%s/.revision", dir);
-            if( stat(probe, &st) != 0 )
-                continue;
-            snprintf(probe, sizeof(probe), "%s/%s.names", dir, type->name);
-            if( stat(probe, &st) != 0 || !realpath(dir, real) )
-                continue;
-            for( int c = 0; c < ctx->client_root_count && !dup; c++ )
-            {
-                char other[PATH_MAX];
-
-                dup = realpath(ctx->client_roots[c], other) && strcmp(other, real) == 0;
-            }
-            if( dup )
-                continue;
-            if( ctx->client_root_count >=
-                (int)(sizeof(ctx->client_roots) / sizeof(ctx->client_roots[0])) )
-                return rv_fail(&b->pending, group->pack, group->line,
-                               "%s: more than %d folders of world records", type->name,
-                               (int)(sizeof(ctx->client_roots) / sizeof(ctx->client_roots[0])));
-            snprintf(ctx->client_roots[ctx->client_root_count++], sizeof(ctx->client_roots[0]),
-                     "%s", real);
-        }
-    }
-    return 1;
-}
-
-/*
  * One config type: what RSCache_Dat2EditCommit writes for it in today's pack.
  * The records `cp_client_pack_type` stages, over the base group's records;
  * untouched when it stages none. The layout's record set for this output is
@@ -1156,8 +864,6 @@ rv_config_type(
                        "%s is config group %d in this cachepack, not %u", type->name,
                        cp_type(t)->config_kind, group->id);
 
-    if( !rv_client_roots(b, group) )
-        return 0;
     /* A kept stand-in's group of this type is the last build's: absent from
      * its table, the puts below make it afresh (a record removed since is
      * not merged back in). */
@@ -1366,11 +1072,21 @@ rv_config_type(
 
             if( !(record->outputs & b->bit) )
                 continue;
+            /* A bare line (server-only, numbered by the table) is the server
+             * pack's record (index 32), never a config group's. */
+            if( record->numbered )
+                continue;
             if( !bsearch(&id, g->file_ids, (size_t)g->file_count, sizeof(id), rv_id_cmp) )
             {
+                /* A pack holds every record its id tables name: one with
+                 * no statement in any file the lists name is a record the
+                 * build would silently leave out of a cache. */
                 if( b->listed_absent++ < 20 )
-                    printf("  note: %s %s (%u) is listed for %s but has no record\n", type->name,
-                           record->name, id, b->config->outputs[b->output].name);
+                    fprintf(stderr,
+                            "cachepack: %s [%s] (%u): %s line %d names it for %s, and no file "
+                            "pack/<world>/%s.packsources names states it\n",
+                            type->name, record->name, id, type->tables[record->table].path,
+                            record->line, b->config->outputs[b->output].name, type->name);
             }
         }
     }
@@ -1500,7 +1216,7 @@ rv_prepare_configs(struct rv_build* b)
     const struct CP_Unit** taken = calloc((size_t)n + 1, sizeof(*taken));
     uint8_t** bytes = calloc((size_t)n + 1, sizeof(*bytes));
     uint32_t* sizes = calloc((size_t)n + 1, sizeof(*sizes));
-    int per_type = pb && pb->tracking && !ctx->client_keys_write[0];
+    int per_type = pb && pb->tracking;
     int common = per_type && cp_prevbuild_index_common_same(pb);
     int any_put = 0;
     int dirty = 0;
@@ -1590,18 +1306,6 @@ rv_prepare_configs(struct rv_build* b)
         else
             ok = rv_config_type(b, group, edit, &any_put);
         types_packed++;
-    }
-    /* The roots the last type leaves are the ones the server's gathering
-     * reads: set them for a taken last type as its pack would have. */
-    for( int i = n - 1; ok && i >= 0; i-- )
-    {
-        const struct RSCache_PackRevGroup* group = &b->index->groups[b->index->by_id[i]];
-
-        if( !(group->outputs & b->bit) || !group->type )
-            continue;
-        if( taken[i] )
-            ok = rv_client_roots(b, group);
-        break;
     }
     if( ok && ctx->rev_empty_base[0] && !RSCache_Dat2EditCommit(edit, g_rv.base) )
         ok = rv_fail(&b->pending, g_rv.base, 0, "the config records did not write into the "
@@ -1728,8 +1432,6 @@ rv_group_line_hash(const struct RSCache_PackRevGroup* group)
 
             hash = rv_fnv_str(hash, table->path);
             hash = rv_fnv(hash, &table->outputs, sizeof(table->outputs));
-            for( int e = 0; e < table->except_count; e++ )
-                hash = rv_fnv_str(hash, table->excepts[e]);
         }
     }
     return hash;
@@ -1888,8 +1590,7 @@ rv_reuse_configs(struct rv_build* b)
     assert(sizes);
     assert(units);
     assert(ctx->prevbuild);
-    if( !cp_prevbuild_index_reusable(ctx->prevbuild) || !b->table ||
-        ctx->client_keys_write[0] )
+    if( !cp_prevbuild_index_reusable(ctx->prevbuild) || !b->table )
         ok = 0;
     for( int i = 0; ok && i < n; i++ )
     {
@@ -1924,10 +1625,9 @@ rv_reuse_configs(struct rv_build* b)
     /* Nothing above changed a thing; from here on a failure fails the build. */
     taken = ok;
     if( !taken && getenv("TORIRSPACK_REUSE_WHY") )
-        fprintf(stderr, "torirspack: reuse: configs index packed (reads same %d, keys %d, "
+        fprintf(stderr, "torirspack: reuse: configs index packed (reads same %d, "
                         "passes recorded %d)\n",
-                cp_prevbuild_index_reusable(ctx->prevbuild), ctx->client_keys_write[0] != 0,
-                passes != NULL);
+                cp_prevbuild_index_reusable(ctx->prevbuild), passes != NULL);
     if( taken )
     {
         b->passes = passes->file_ids[0];
@@ -2012,17 +1712,6 @@ rv_reuse_configs(struct rv_build* b)
         return rv_fail(&b->pending, b->config->path, 0,
                        "the previous build's configs index does not read back as its memo says");
     b->configs_reused = 1;
-    /* The last type's roots, as its pack leaves them for the gathering. */
-    for( int i = n - 1; i >= 0; i-- )
-    {
-        const struct RSCache_PackRevGroup* group = &b->index->groups[b->index->by_id[i]];
-
-        if( !(group->outputs & b->bit) || !group->type )
-            continue;
-        if( !rv_client_roots(b, group) )
-            return 0;
-        break;
-    }
     printf("  index %-3u %6d config group(s) taken from the previous build\n", b->index->id,
            b->groups_whole);
     return 1;
@@ -2638,16 +2327,6 @@ rv_index_format(
         if( b->table_id == configs )
         {
             b->configs_reused = 1;
-            for( int i = index->group_count - 1; i >= 0; i-- )
-            {
-                const struct RSCache_PackRevGroup* group = &index->groups[index->by_id[i]];
-
-                if( !(group->outputs & b->bit) || !group->type )
-                    continue;
-                if( !rv_client_roots(b, group) )
-                    b->ok = 0;
-                break;
-            }
         }
         format->skip = 1;
         printf("  index %-3u left to the previous generation: nothing it reads changed\n", index->id);
@@ -2900,48 +2579,6 @@ rv_packed_configs(
     return 0;
 }
 
-static int
-rv_string_compare(
-    const void* a,
-    const void* b)
-{
-    return strcmp(*(const char* const*)a, *(const char* const*)b);
-}
-
-/* CACHEPACK_CLIENT_KEYS_WRITE: the list this tree needs today, sorted and
- * once each, and beside it the lines that only repeat the cache's value. */
-static void
-rv_client_keys_write(struct CP_Ctx* ctx)
-{
-    char equal_path[1100];
-    FILE* f;
-
-    qsort(ctx->ck_found, (size_t)ctx->ck_found_count, sizeof(char*), rv_string_compare);
-    f = fopen(ctx->client_keys_write, "w");
-    assert(f);
-    for( int i = 0; i < ctx->ck_found_count; i++ )
-    {
-        if( i > 0 && strcmp(ctx->ck_found[i], ctx->ck_found[i - 1]) == 0 )
-            continue;
-        fprintf(f, "%s\n", ctx->ck_found[i]);
-    }
-    fclose(f);
-    qsort(ctx->ck_equal, (size_t)ctx->ck_equal_count, sizeof(char*), rv_string_compare);
-    snprintf(equal_path, sizeof(equal_path), "%s.equal", ctx->client_keys_write);
-    f = fopen(equal_path, "w");
-    assert(f);
-    for( int i = 0; i < ctx->ck_equal_count; i++ )
-    {
-        if( i > 0 && strcmp(ctx->ck_equal[i], ctx->ck_equal[i - 1]) == 0 )
-            continue;
-        fprintf(f, "%s\n", ctx->ck_equal[i]);
-    }
-    fclose(f);
-    printf("client keys: %d entr%s written to %s, %d line(s) equal to the cache's to %s\n",
-           ctx->ck_found_count, ctx->ck_found_count == 1 ? "y" : "ies", ctx->client_keys_write,
-           ctx->ck_equal_count, equal_path);
-}
-
 int
 cp_rev_build(
     struct CP_Ctx* ctx,
@@ -2991,47 +2628,20 @@ cp_rev_build(
     if( ctx->gen_partial )
         options.previous_table = rv_previous_table;
 
-    if( ctx->client_keys_on )
-        memset(ctx->client_key_hits, 0, (size_t)ctx->client_key_count);
     ok = RSCache_PackBuild(config, output, &source, out_dir, &options, out_master_crc, err);
     rv_index_time(-1);
     rv_index_release(&b);
     RSCache_Dat2DiskFree(b.previous);
     if( b.groups_inherited )
         printf("  %d group(s) inherited from the previous generation\n", b.groups_inherited);
-    /* An entry no server section states any more is stale: the list only
-     * shrinks, and an entry nothing needs is one the owner would rule on for
-     * nothing. Checked after an output that packed config records. */
-    if( ok && b.ok && ctx->client_keys_on && !b.configs_reused &&
-        rv_packed_configs(config, b.output) )
-    {
-        int stale = 0;
-
-        for( int i = 0; i < ctx->client_key_count; i++ )
-        {
-            if( ctx->client_key_hits[i] )
-                continue;
-            if( stale < 20 )
-                fprintf(stderr, "cachepack: %s: `%s` is stated by no server section any more: "
-                                "delete this entry\n",
-                        ctx->client_keys_path, ctx->client_keys[i]);
-            stale++;
-        }
-        if( stale )
-        {
-            ok = 0;
-            snprintf(err->message, sizeof(err->message),
-                     "%d stale entr%s in %s (see above)", stale, stale == 1 ? "y" : "ies",
-                     ctx->client_keys_path);
-        }
-    }
-    if( ok && b.ok && ctx->client_keys_write[0] )
-        rv_client_keys_write(ctx);
     if( !b.ok && !err->message[0] )
         *err = b.pending;
-    if( b.listed_absent )
-        printf("Layout: %d record(s) listed for %s with no record in the tree or the base "
-               "(left out, as today's pack leaves them)\n",
-               b.listed_absent, output);
+    if( b.listed_absent && ok && b.ok )
+    {
+        ok = 0;
+        snprintf(err->message, sizeof(err->message),
+                 "%d record(s) the id tables name for %s have no statement in a listed file (above)",
+                 b.listed_absent, output);
+    }
     return ok && b.ok;
 }

@@ -213,10 +213,10 @@ def load_scripts(tree):
 def build_rows(tree):
     cfg = os.path.join(tree, "configs")
     loc_id_of = {}
-    for i, n in parse_compack(os.path.join(cfg, "osrs243", "all.loc.compack")).items():
+    for i, n in parse_compack(os.path.join(os.path.dirname(cfg), "pack", "osrs243", "loc.pack")).items():
         loc_id_of.setdefault(n, i)
-    varbit_id_of = {n: i for i, n in parse_compack(os.path.join(cfg, "osrs243", "all.varbit.compack")).items()}
-    varp_id_of = {n: i for i, n in parse_compack(os.path.join(cfg, "osrs243", "all.varp.compack")).items()}
+    varbit_id_of = {n: i for i, n in parse_compack(os.path.join(os.path.dirname(cfg), "pack", "osrs243", "varbit.pack")).items()}
+    varp_id_of = {n: i for i, n in parse_compack(os.path.join(os.path.dirname(cfg), "pack", "osrs243", "varp.pack")).items()}
 
     varbit_def = {}
     for name, fields in revision_blocks(tree, "varbit"):

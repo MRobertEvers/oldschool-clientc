@@ -312,9 +312,9 @@ def generate(
     summary = validate(content)
     configs = content / "configs"
     _, rows = read_db(content)
-    row_id_to_name, row_name_to_id = read_compack(configs / "osrs243/all.dbrow.compack")
-    obj_id_to_name, obj_name_to_id = read_compack(configs / "osrs243/all.obj.compack")
-    loc_id_to_name, _ = read_compack(configs / "osrs243/all.loc.compack")
+    row_id_to_name, row_name_to_id = read_compack(configs.parent / "pack/osrs243/dbrow.pack")
+    obj_id_to_name, obj_name_to_id = read_compack(configs.parent / "pack/osrs243/obj.pack")
+    loc_id_to_name, _ = read_compack(configs.parent / "pack/osrs243/loc.pack")
     loc_by_name = {block.name: block for block in parse_blocks(config_text.revision_text(content, "osrs243", "loc"))}
     wiki_snapshot, wiki_by_item_id = load_wiki_snapshot(wiki_snapshot_path)
     reconciliations = load_reconciliations(reconciliations_path)

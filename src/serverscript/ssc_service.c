@@ -80,7 +80,6 @@ struct SSC_BuildConfig
     struct SSC_SourceRoot source_roots[SSC_CONFIG_MAX_SOURCE_ROOTS];
     int source_root_count;
     char pack_default[1024];
-    char configs_default[1024];
     char** source_files;
     int source_file_count;
     char** constant_files;
@@ -438,24 +437,20 @@ SSC_BuildConfigParse(
     if( config->pack_count == 0 )
     {
         /*
-         * Both levels of index, because a tree keeps them in different places:
-         * its revision's folder, `pack/<rev>/` (RSCache_TreePackDir; there is
-         * no pack/ root), names the archives of each cache index and holds our
-         * name tables, and `configs/<rev>/` (RSCache_TreeConfigsDir) names the
-         * records inside them.
+         * The tree's own revision's folder, `pack/<rev>/` (RSCache_TreePackDir;
+         * there is no pack/ root): it names the archives of each cache index
+         * and holds the revision's id tables (`<type>.pack`, every record id).
          */
-        if( !RSCache_TreePackDir(content_root, config->pack_default, sizeof(config->pack_default)) ||
-            !RSCache_TreeConfigsDir(content_root, config->configs_default, sizeof(config->configs_default)) )
+        if( !RSCache_TreePackDir(content_root, config->pack_default, sizeof(config->pack_default)) )
         {
             config_fail(why, why_size,
-                        "%s/meta.ini names no [cache] rev_name, so the tree's pack and records folders "
-                        "(pack/<rev_name>/, configs/<rev_name>/) are not known: pass --pack",
+                        "%s/meta.ini names no [cache] rev_name, so the tree's pack folder "
+                        "(pack/<rev_name>/) is not known: pass --pack",
                         content_root);
             SSC_BuildConfigFree(config);
             return NULL;
         }
         config->packs[config->pack_count++] = config->pack_default;
-        config->packs[config->pack_count++] = config->configs_default;
     }
 
     if( !config->constants )

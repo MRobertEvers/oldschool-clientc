@@ -177,16 +177,8 @@ Editor_RecordsIsBase(
     const char* rel,
     int rank)
 {
-    const char* world = Editor_RecordsWorld();
-    char head[200];
-
     assert(rel);
-    if( rank <= 1 )
-        return 1;
-    if( !world )
-        return 0;
-    snprintf(head, sizeof(head), "server/scripts/%s/replaces/", world);
-    return strncmp(rel, head, strlen(head)) == 0;
+    return rank <= 1;
 }
 
 int
@@ -392,16 +384,26 @@ rec_rank(
     (void)type;
     base = base ? base + 1 : rel;
     snprintf(own_export, sizeof(own_export), "configs/%s/all.%s", g_rec.rev, k_types[t]);
+    (void)base;
     if( export_listed )
     {
         if( strcmp(rel, own_export) == 0 || rec_under(rel, "configs/", g_rec.rev) )
             return 0;
     }
     else if( rec_under(rel, "server/scripts/", g_rec.rev) )
-        return strstr(base, ".parked.") ? 3 : 0;
+        return 0;
+    /* A world's whole copy of a revision file (server/scripts/<world>/
+     * replaces/<path>) is the revision's file as that world states it. */
+    if( !export_listed && strncmp(rel, "server/scripts/", 15) == 0 )
+    {
+        const char* world_end = strchr(rel + 15, '/');
+
+        if( world_end && strncmp(world_end, "/replaces/", 10) == 0 )
+            return 0;
+    }
     if( strncmp(rel, "configs/", 8) == 0 )
         return 1;
-    return strstr(base, ".generated.") ? 2 : 3;
+    return 3;
 }
 
 /* The list of type `t`, read again when its stamp moved. The index keeps

@@ -42,6 +42,8 @@ import os
 import re
 import sys
 import zlib
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import organize_layout as layout  # noqa: E402
 
 COMMENT = ("//", ";", "#")
 REV = "osrs243"
@@ -150,7 +152,7 @@ class Tree:
             if t in ("compack", "order") or ".compack" in path or ".order" in path:
                 continue
             self.export[t] = {n: k for n, k, _ in parse_blocks(path)}
-            self.ids[t] = read_table(path + ".compack")
+            self.ids[t] = read_table(os.path.join(content, "pack", rev, "%s.pack" % t))
         for t in ("npc", "loc"):
             p = os.path.join(cfg, "examine.%s" % t)
             if os.path.isfile(p):
@@ -434,7 +436,7 @@ def default_file(tree, folder, t):
     if files:
         return files.most_common(1)[0][0]
     leaf = re.sub(r"^(area|quest|game|minigame|skill)_", "", folder.split("/")[-1]) or folder
-    return "configs/%s.%s" % (leaf, t)
+    return layout.home_file(leaf, t)
 
 
 # ------------------------------------------------------------------- rules ---

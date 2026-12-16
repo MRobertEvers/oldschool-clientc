@@ -218,12 +218,11 @@ import_plan_copies(
         char doc_key[EDITOR_DOC_KEY_MAX];
         char record_key[EDITOR_DOC_KEY_MAX];
         struct Editor_TextDoc* table;
-        struct Editor_TextDoc* world_table;
         struct Editor_TextDoc* record_doc;
         struct Editor_AllocNs state;
         struct Editor_AllocText table_text;
-        struct Editor_AllocText world_text;
         int64_t id = -1;
+        int listed = 0;
         char spelling[EDITOR_CMD_NAME_MAX];
         char line[EDITOR_CMD_NAME_MAX + 48];
         size_t line_length;
@@ -232,13 +231,13 @@ import_plan_copies(
 
         if( r->target_id >= 0 || r->choice != TORIRSMAPED_IMPORT_COPY || !r->source_text )
             continue;
-        snprintf(doc_key, sizeof(doc_key), "configs:%s/%s.names", world, type);
-        world_table = authority_text_doc(maped, EDITOR_DOC_TEXT, doc_key);
         Editor_AllocRecordKey(type, r->name, world, record_key, sizeof(record_key));
         record_doc = authority_text_doc(maped, EDITOR_DOC_CFG, record_key);
-        Editor_AllocDocKey(type, "names", doc_key, sizeof(doc_key));
-        table = authority_text_doc(maped, EDITOR_DOC_TEXT, doc_key);
-        if( !world_table || !record_doc || !table )
+        Editor_AllocLearnTreeRev(maped->content_dir);
+        table = Editor_AllocDocKey(type, "names", doc_key, sizeof(doc_key))
+                    ? authority_text_doc(maped, EDITOR_DOC_TEXT, doc_key)
+                    : NULL;
+        if( !record_doc || !table )
         {
             snprintf(why, why_size, "the %s tables of %s cannot be opened", type, world);
             return 0;
@@ -249,15 +248,16 @@ import_plan_copies(
             return 0;
         }
         table_text = alloc_text_of(table);
-        world_text = alloc_text_of(world_table);
         if( !Editor_AllocNsLoadWith(&state, maped->content_dir, type, NULL, &table_text) )
         {
             snprintf(why, why_size, "the %s name tables do not load: %s", type, state.error);
             Editor_AllocNsFree(&state);
             return 0;
         }
-        /* A name the tree binds anywhere keeps that id (one name, one id in
-         * every table); a new one takes the next pinned id. */
+        /* A name the world's table already states keeps its line; one
+         * another world binds keeps that id (one name, one id in every
+         * table); a new one takes the next pinned id. */
+        listed = Editor_AllocNsInTable(&state, r->name);
         if( !Editor_AllocNsLookup(&state, r->name, &id, spelling, sizeof(spelling)) )
         {
             if( Editor_AllocNsCoin(&state, EDITOR_ALLOC_CLIENT, r->name, &id, spelling, sizeof(spelling))
@@ -270,17 +270,19 @@ import_plan_copies(
             snprintf(why, why_size, "no id can be given to %s %s in %s", type, r->name, world);
             return 0;
         }
-        line_length = Editor_AllocNamesAppend(type, &world_text, id, r->name, line, sizeof(line));
-        if( line_length == 0 )
+        if( !listed )
         {
-            snprintf(why, why_size, "the %s table line for %s does not fit", type, r->name);
-            return 0;
+            line_length = Editor_AllocNamesAppend(type, &table_text, id, r->name, line, sizeof(line));
+            if( line_length == 0 )
+            {
+                snprintf(why, why_size, "the %s table line for %s does not fit", type, r->name);
+                return 0;
+            }
+            n = Editor_AllocEmitAppend(doc_key, &table_text, line, line_length, splices, 64);
+            assert(n > 0);
+            for( int k = 0; k < n; k++ )
+                ToriRSMapEdImport_CmdsPush(cmds, &splices[k]);
         }
-        snprintf(doc_key, sizeof(doc_key), "configs:%s/%s.names", world, type);
-        n = Editor_AllocEmitAppend(doc_key, &world_text, line, line_length, splices, 64);
-        assert(n > 0);
-        for( int k = 0; k < n; k++ )
-            ToriRSMapEdImport_CmdsPush(cmds, &splices[k]);
         {
             struct Editor_AllocText empty = { NULL, 0 };
             n = Editor_AllocEmitAppend(record_key, &empty, r->source_text, strlen(r->source_text), splices, 64);

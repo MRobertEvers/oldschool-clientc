@@ -8851,7 +8851,7 @@ test-poh-servants:
 TORIRSSERVER_SCRIPT_OUT ?= $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build
 
 # No allocation step: a `.enum` or `.dbtable` block declares a record by name,
-# and its id is the name table's (pack/<rev>/<ns>.names, numbered by
+# and its id is the name table's (pack/<rev>/<ns>.pack, numbered by
 # 3rd/rscache/src/rscache_nameids.c at load), so nothing runs before sscompile.
 #
 # It carries only the staleness checks (check-content-staleness): a generated
@@ -9183,7 +9183,7 @@ test-summoning-phase4f: torirsserver-servcache-torirs_extras
 # the same content and cache readers but none of the socket or tick code, and it
 # is run by hand rather than as part of a build.
 #
-# The name tables (pack/<rev>/<ns>.names) come in through rscache_unity.o's
+# The name tables (pack/<rev>/<ns>.pack) come in through rscache_unity.o's
 # rscache_nameids.c, the one loader every reader of them shares.
 TORIRSSERVER_PACK_SRCS = torirsserver/torirs_server_pack.c torirsserver/torirs_server_content.c \
 	torirsserver/torirs_server_listdir.c \
@@ -9570,6 +9570,18 @@ INCREMENTAL_CHECK_ARGS ?= $(if $(shell command -v rsync 2>/dev/null),$(INCREMENT
 	$(INCREMENTAL_CHECK_DIR)/scratch)
 test-torirspack-incremental-quick:
 	@$(MAKE) --no-print-directory test-torirspack-incremental INCREMENTAL_CASES=quick
+# A world's record files are the files its lists name, wherever they are
+# (tools/test_world_files.py): on a small tree the test writes (every config
+# type, packed from text into the revision's cache), a world's files moved to
+# arbitrary paths build the same client; a name, op and param edited into a
+# world's loc, npc and obj reach its client; the same in the revision's own
+# file is refused by file:line; a listed file taken out of a world's list is
+# refused naming its records. No Jagex cache, no content tree.
+.PHONY: test-world-files
+test-world-files:
+	$(if $(CHECK_MAPED_PREBUILT),,$(SUBMAKE) --no-print-directory -C $(RSCACHE_DIR)/tools cachepack > /dev/null)
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_world_files.py --cachepack $(CACHEPACK_BIN)
+
 test-torirspack-incremental: torirspack sscompile
 	@test -n "$(INCREMENTAL_CHECK_ARGS)" || { echo "test-torirspack-incremental: set" \
 		"INCREMENTAL_CHECK_ARGS = <a COPY of the content tree (the test edits it)> <scratch dir>" >&2; exit 2; }
@@ -9782,7 +9794,6 @@ test-port: test-summoning-phase5b test-summoning-phase6 test-summoning-scroll-as
 	@cd $(REPO_ROOT) && python3 tools/ss_unresolved.py \
 		--src $(TORIRSSERVER_CONTENT_DIR)/server/scripts/$(OSRS_REV) \
 		--pack $(TORIRSSERVER_CONTENT_DIR)/pack/$(OSRS_REV) \
-		--pack $(TORIRSSERVER_CONTENT_DIR)/configs/$(OSRS_REV) \
 		--check
 	@cd $(REPO_ROOT) && python3 tools/port_name_diff.py \
 		--tree $(TORIRSSERVER_CONTENT_DIR) --check
@@ -9811,7 +9822,7 @@ test-dbindex:
 
 # The compiler's symbol table, against the register and the live tree.
 #
-# Exists because `pack/npc.pack` moving to `configs/osrs243/all.npc.compack` and three
+# Exists because `pack/npc.pack` moving to `pack/osrs243/npc.pack` and three
 # namespaces being renamed silently cost sscompile almost every symbol, and the
 # stale `script.dat` on disk meant the server kept booting. The corpus tests run
 # against a vendored LostCity tree and cannot see any of that.
@@ -11036,30 +11047,6 @@ test-client-ids: torirspack-lib
 		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
 	./$(OBJ_DIR)/torirspack_clientids_test
 
-# The client-keys list (pack/osrs243/server_client_keys.txt), rewritten from
-# what the tree states today and only ever shorter: the pure pair is built
-# with CACHEPACK_CLIENT_KEYS_WRITE into a scratch directory (the list is not
-# enforced in that mode), and tools/client_keys_shrink.py refuses an entry
-# the list does not have and any line that only restates the cache's value.
-# The content session's command after fixing content (docs/PACK_REVCONFIG.md,
-# "The server agrees with the cache"):
-#   make -C src client-keys-shrink TORIRSSERVER_CONTENT_DIR=<tree>
-CLIENT_KEYS_LIST = $(TORIRSSERVER_CONTENT_DIR)/pack/$(SERVCACHE_NAME)/server_client_keys.txt
-CLIENT_KEYS_SCRATCH ?= $(REPO_ROOT)/build/client-keys-shrink
-.PHONY: client-keys-shrink
-client-keys-shrink:
-	@$(MAKE) --no-print-directory torirsserver-scripts
-	@$(MAKE) --no-print-directory torirspack
-	rm -rf $(CLIENT_KEYS_SCRATCH) && mkdir -p $(CLIENT_KEYS_SCRATCH)
-	CACHEPACK_CLIENT_KEYS_WRITE=$(CLIENT_KEYS_SCRATCH)/found.txt \
-	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
-		$(TORIRSSERVER_CONTENT_DIR)/pack/$(SERVCACHE_NAME)/pack_revconfig_$(SERVCACHE_NAME).ini \
-		--exact --client-out $(CLIENT_KEYS_SCRATCH)/client \
-		--server-out $(CLIENT_KEYS_SCRATCH)/server --state $(CLIENT_KEYS_SCRATCH)/pack.state
-	cd $(REPO_ROOT) && python3 tools/client_keys_shrink.py --list $(CLIENT_KEYS_LIST) \
-		--found $(CLIENT_KEYS_SCRATCH)/found.txt --equal $(CLIENT_KEYS_SCRATCH)/found.txt.equal
-	rm -rf $(CLIENT_KEYS_SCRATCH)
-
 # Any world: a folder pack/<name>/ that is not a labelled revision (osrs<n>;
 # docs/PACK_REVCONFIG.md, "Creating a world") builds with the same three
 # targets, and no world is named here:
@@ -11154,7 +11141,7 @@ torirsserver-servcache-%:
 PACK_REVCONFIG_OSRS243_ARGS = --name $(OSRS_REV) --pure \
 	--base $(TORIRSSERVER_CACHE_BASE) --scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build
 # A world's (any world; see "Any world" above): the fixed half here, the
-# derived half (--wire, each --world-client, --wide) from `make-args <world> pack`.
+# derived half (--wire, each --world, --wide) from `make-args <world> pack`.
 PACK_REVCONFIG_WORLD_ARGS = --name $(1) --pure --base $(TORIRSSERVER_CACHE_BASE) \
 	--client-revconfig $(REPO_ROOT)/revconfig/$(1)/client_revconfig_$(1).ini \
 	--scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$(1)
@@ -11212,20 +11199,18 @@ WORLD_SERVCACHE_OUT ?= $(REPO_ROOT)/build/servcache/$(WORLD)
 WORLD_TREE = $(abspath $(TORIRSSERVER_CONTENT_DIR))
 WORLD_PACK = $(WORLD_TREE)/pack/$(WORLD)
 WORLD_SOURCES = $(WORLD_PACK)/script.packsources
-# world.ini's `[sources] scripts` (sscompile's output) and the directories of
-# its `[names]` tables, read when the recipe runs.
-WORLD_INI_READ = python3 -c 'import configparser,os,sys; c=configparser.ConfigParser(inline_comment_prefixes=(";",),allow_no_value=True,delimiters=("=",)); c.optionxform=str; c.read(sys.argv[1]); print(sys.argv[2]=="scripts" and c["sources"]["scripts"] or " ".join(sorted(set("--pack "+os.path.dirname(v) for v in (c["names"].values() if c.has_section("names") else [])))))' $(WORLD_PACK)/world.ini
+# world.ini's `[sources] scripts` (sscompile's output), read when the recipe
+# runs. The world's names are its own pack folder's id tables.
+WORLD_INI_READ = python3 -c 'import configparser,sys; c=configparser.ConfigParser(inline_comment_prefixes=(";",),allow_no_value=True,delimiters=("=",)); c.optionxform=str; c.read(sys.argv[1]); print(c["sources"]["scripts"])' $(WORLD_PACK)/world.ini
 .PHONY: torirsserver-servcache-world
 torirsserver-servcache-world: $(SSC_BIN)
 	@$(WORLD_FILES_CHECK) $(WORLD)
 	@$(MAKE) --no-print-directory torirspack
 	@if [ -f $(WORLD_SOURCES) ]; then \
 		scripts=$(WORLD_TREE)/$$($(WORLD_INI_READ) scripts) && \
-		names="$$(cd $(WORLD_TREE) && $(WORLD_INI_READ) names)" && \
 		mkdir -p $$scripts && cd $(WORLD_TREE) && \
 		$(abspath $(SSC_BIN)) --sources $(WORLD_SOURCES) --out $$scripts \
-			--pack pack/$(WORLD) --pack configs/$(WORLD) $$names \
-			--content-root . || exit 1; \
+			--pack pack/$(WORLD) --content-root . || exit 1; \
 	fi
 	@mkdir -p $(WORLD_SERVCACHE_OUT)
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
@@ -11250,7 +11235,6 @@ test-pack-revconfig-init:
 	@cd $(REPO_ROOT) && python3 tools/test_pack_revconfig_init.py
 	@cd $(REPO_ROOT) && python3 tools/test_content_assets.py
 	@cd $(REPO_ROOT) && python3 tools/test_cache_upgrade_first_seen.py
-	@cd $(REPO_ROOT) && python3 tools/test_client_keys_shrink.py
 	@cd $(REPO_ROOT) && python3 tools/test_new_revision_scripts.py
 test-server-scripts-stale:
 	@cd $(REPO_ROOT) && python3 tools/test_server_scripts_stale.py

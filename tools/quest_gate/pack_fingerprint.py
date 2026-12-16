@@ -11,7 +11,7 @@ This module keeps "never boot a stale pack" and drops the rebuild when nothing
 the pack is built from changed. The test is a STAT fingerprint (path, size,
 mtime_ns -- never file contents) over exactly what sscompile reads (INPUT_*
 below; derived from ssc_main.c and ssc_symbols.c: our names' ids come from
-`pack/<rev>/<ns>.names` and each world's `configs/<world>/<ns>.names`,
+`pack/<rev>/<ns>.pack` and each world's `pack/<world>/<ns>.pack`,
 rscache_nameids.h), plus the
 compiler's own
 sources, the Makefile rules that drive them, and -- recorded after the build --

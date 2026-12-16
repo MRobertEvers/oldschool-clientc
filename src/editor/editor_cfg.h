@@ -393,20 +393,17 @@ Editor_CfgOverlayKey(
 
 /* ---- a record across its layers (the record editor) ------------------------
  *
- * An npc's (loc's, obj's) fields are not one block. The pack the server reads
- * is merged by cachepack (3rd/rscache/tools/cachepack/cp_merge.c
- * cp_merge_rank_for; the server reads only that pack -- torirs_server_content.c
- * walk_configs is the old text loader's sorted walk, kept for spawns):
+ * The pack the server reads states each record ONCE, whole, in one file a
+ * list names (cachepack cp_merge.h: a second block of a name is refused). The
+ * record editor still holds a record as layers, ordered:
  *
- *   rank 0   the record's base block (the export, or once organized its
- *            home or the dump: editor_records.h)
- *   rank 1   a server/scripts file whose basename holds `.generated.`
- *            (and a world's own record, configs/<world>/): generated
- *   rank 2   every other `.<type>` file under server/scripts: authored
+ *   rank 0   the record's block (the revision's file, a world's copy of one,
+ *            or the dump: editor_records.h)
+ *   rank 1   a world's own record (configs/<world>/)
+ *   rank 2   every other `.<type>` file a document names
  *
- * A higher rank wins; within a rank the later file in sorted path order
- * (cp_walk.c sorts the walk) wins. `param=<name>,<value>` lines merge PER
- * PARAM NAME (cp_merge.c slot_for), so each param is its own field here.
+ * so a record has one present layer; `param=<name>,<value>` lines are one
+ * field per param name here.
  *
  * Editor_CfgRecord holds one block per layer (each a CFG document: the
  * all.<type> key, or an overlay key "<type>:<name>@<overlay>"), resolves

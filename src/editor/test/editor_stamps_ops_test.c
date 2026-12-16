@@ -218,7 +218,7 @@ write_fixture(const char* root)
     write_text(root, "server/scripts/t/areas/edited/configs/m50_50.spawn", k_spawn_edited);
     write_text(root, "server/scripts/t/areas/world/configs/m50_50.spawn", k_spawn_generated);
     write_text(root, "configs/t/all.loc", "[test_wall]\nname=Wall\n\n[test_table]\nname=Table\n");
-    write_text(root, "configs/t/all.loc.compack", "1902=test_wall\n2097=test_table\n");
+    write_text(root, "pack/t/loc.pack", "1902=test_wall\n2097=test_table\n");
     write_text(root, "maps/m50_50.jm2", k_jm2);
     write_text(root, "maps/m50_50.jl2", k_jl2);
 }

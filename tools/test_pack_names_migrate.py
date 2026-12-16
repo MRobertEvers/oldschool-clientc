@@ -189,7 +189,8 @@ class Migrate(unittest.TestCase):
                      "pack/osrs243/loc.server"):
             self.assertFalse((self.tree / gone).exists(), gone)
         import name_ids
-        ids = {n: i for n, i, _p, _l in name_ids.name_ids(str(self.tree), "varp")}
+        ids = {n: i for n, i, _p, _l in name_ids.name_ids(str(self.tree), "varp",
+                                                       world=str(self.tree / "pack/osrs243/varp.names"))}
         # Server-only names take the band, in table then line order.
         self.assertEqual((ids["varp6400_bankpin"], ids["varp6401_ge_offer"]), (0x01000000, 0x01000001),
                          "server-only names take the band")

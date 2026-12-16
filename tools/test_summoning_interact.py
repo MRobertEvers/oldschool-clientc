@@ -91,7 +91,7 @@ def npc_ops(names: set[str]) -> dict[str, dict[str, str]]:
 
 
 def npc_alloc() -> dict[str, int]:
-    """name -> id of every npc the world's configs/torirs_extras/npc.names
+    """name -> id of every npc the world's pack/torirs_extras/npc.pack
     lists, with the ids the build gives them (tools/name_ids.py)."""
     return world.ids(CONTENT, "npc")
 

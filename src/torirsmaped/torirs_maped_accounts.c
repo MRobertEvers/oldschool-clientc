@@ -14,6 +14,7 @@
 
 #include "torirs_maped_accounts.h"
 #include "torirs_maped_catalog.h"
+#include "editor/editor_alloc.h"
 #include "editor/editor_records.h"
 #include "rscache_nameids.h"
 #include "mem/torirs_mem.h"
@@ -44,21 +45,19 @@
 /** The kind a var's name spells: `varp_cookquest` -> 1, `varbit_peng_quest`
  *  -> 2, anything else 0. The id is not in the name; the catalog has it. */
 
-/* `<content>/configs/<rev>/<file>`: the tree's own records (RSCache_TreeConfigsDir).
- * A tree that names no revision has none: `out` is left empty, which no read
- * opens. */
+/* The world's id table of `ns` (pack/<world>/<ns>.pack: the active world's,
+ * else the tree revision's). A tree that names no revision has none: `out` is
+ * left empty, which no read opens. */
 static void
-acct_configs_path(
+acct_table_path(
     const char* content_dir,
-    const char* file,
+    const char* ns,
     char* out,
     size_t out_size)
 {
-    char dir[2048];
-
     out[0] = '\0';
-    if( RSCache_TreeConfigsDir(content_dir, dir, sizeof(dir)) )
-        snprintf(out, out_size, "%s/%s", dir, file);
+    if( !RSCache_NameIdsTablePath(content_dir, Editor_AllocTableWorld(), ns, out, out_size) )
+        out[0] = '\0';
 }
 
 static int
@@ -747,7 +746,7 @@ acct_var_name(
  * saved by NAME"); a save written before that holds their ids, which the
  * server still reads. These turn a save's TOKEN into the id the panel shows
  * and an id into the token a write puts down, through the catalog (the
- * compacks and pack/<rev>/<ns>.names both). Before the catalog is built a name
+ * compacks and pack/<rev>/<ns>.pack both). Before the catalog is built a name
  * resolves to -1 and a write falls back to the number -- a legacy token the
  * server accepts, never a wrong one.
  *
@@ -1705,7 +1704,7 @@ acct_invs_load(struct acct_state* state)
     if( state->invs_loaded )
         return;
     state->invs_loaded = 1;
-    acct_configs_path(maped->content_dir, "all.inv.compack", path, sizeof(path));
+    acct_table_path(maped->content_dir, "inv", path, sizeof(path));
     text = acct_read_file(path, &length);
     if( !text )
         return;
@@ -3017,7 +3016,7 @@ acct_edit_container(
         inv_id = inv->id;
     else
     {
-        /* A number, or a name no inv record sizes (pack/<rev>/inv.names). */
+        /* A number, or a name no inv record sizes (pack/<rev>/inv.pack). */
         inv_id = acct_token_id(state->maped, TORIRSMAPED_CATALOG_INV, inv_text);
         if( inv_id < 0 )
             return acct_edit_refuse(edit, "no inv is named '%s' (no inv record states it)", inv_text);

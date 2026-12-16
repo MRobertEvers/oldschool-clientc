@@ -132,7 +132,7 @@ def assert_source_placements() -> None:
     pins = world.pinned(CONTENT, "loc")
     for loc_id, (plane, x, z, _width, _length, angle) in SOURCE_LOCS.items():
         name = f"rs2012_loc_{loc_id}"
-        assert name in pins, f"loc {loc_id}: {name} is not pinned in the world's loc.names"
+        assert name in pins, f"loc {loc_id}: {name} is not pinned in the world's loc.pack"
         square = f"{x // 64}_{z // 64}"
         rows = (MAPS / f"m{square}.jl2").read_text().splitlines()
         expected = {f"{plane} {x % 64} {z % 64}: {token} 10 {angle}"

@@ -69,7 +69,7 @@ RUBY_SPOT = 754                               # xbows_blood_sacrifice_spot_anim:
 
 def compack(kind):
     names = {}
-    path = os.path.join(CONFIGS, "osrs243", "all.%s.compack" % kind)
+    path = os.path.join(os.path.dirname(CONFIGS), "pack", "osrs243", "%s.pack" % kind)
     if os.path.exists(path):
         for line in open(path, errors="replace"):
             k, _, v = line.rstrip("\n").partition("=")

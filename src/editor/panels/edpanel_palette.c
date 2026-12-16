@@ -51,13 +51,13 @@
  * of this colour" and "New overlay of this colour". Either copies the
  * type's first record to the name with a fresh id (Editor_CopyRecord, the
  * Record panel's Copy to new: the id is the next pinned one, the `id=name`
- * line goes into pack/<rev>/<type>.names (a client cache holds it), the block into
+ * line goes into pack/<rev>/<type>.pack (a client cache holds it), the block into
  * configs/osrs243/all.<type>), sets its `colour` to the picker's, and picks it, so
  * the brush that paints it is armed. "Recolour" sets the picked record's
  * colour again, when the tree made it.
  *
- * The records the tree made are what pack/<rev>/underlay.names and
- * pack/<rev>/overlay.names pin, and each well lists them all, used or not: that
+ * The records the tree made are what pack/<rev>/underlay.pack and
+ * pack/<rev>/overlay.pack pin, and each well lists them all, used or not: that
  * is "in the palette". Their ids are past the cache's (the cache's own
  * underlays fill 1..256), which is why a tile's underlay is sixteen bits
  * (editor_types.h EDITOR_UNDERLAY_MAX).
@@ -210,7 +210,7 @@ struct PaletteList
     int count;
 };
 
-/** One floor record the tree made (a pinned line of pack/<rev>/<type>.names). */
+/** One floor record the tree made (a pinned line of pack/<rev>/<type>.pack). */
 struct PaletteCustom
 {
     /** The file id (config id + 1) and the record's name. */
@@ -325,6 +325,11 @@ struct PalettePanel
     int ledger_opened;
     const char* ledger_text[2];
     uint32_t ledger_revision[2];
+    /** With no world of its own, the tree's table as it first loaded: the
+     *  floors the window's cache was built with (what the tree makes after is
+     *  the tree's own). */
+    char* base_text[2];
+    size_t base_length[2];
     int custom_tick;
     /** The open squares state no floor: the wells list every record. */
     int auto_all;
@@ -747,12 +752,41 @@ palette_custom_add(
  *  `id=name` a line (comments and bare server-only names are not such
  *  lines; a floor the client draws is pinned). A record that
  *  was listed keeps what the window was told of it. */
+/** 1 when the table text `table` has a line `<id>=<name>` naming
+ *  `name` (`length` bytes). */
+static int
+palette_table_names(
+    const char* table,
+    size_t table_length,
+    const char* name,
+    size_t length)
+{
+    size_t at = 0;
+
+    while( at < table_length )
+    {
+        const char* newline = memchr(table + at, '\n', table_length - at);
+        size_t end = newline ? (size_t)(newline - table) : table_length;
+        const char* equals = memchr(table + at, '=', end - at);
+        size_t stop = end;
+
+        while( stop > at && (table[stop - 1] == '\r' || table[stop - 1] == ' ' || table[stop - 1] == '\t') )
+            stop--;
+        if( equals && (size_t)(table + stop - (equals + 1)) == length && memcmp(equals + 1, name, length) == 0 )
+            return 1;
+        at = end + 1;
+    }
+    return 0;
+}
+
 static void
 palette_custom_read(
     struct PalettePanel* self,
     int kind,
     const char* text,
-    size_t length)
+    size_t length,
+    const char* tree,
+    size_t tree_length)
 {
     static struct PaletteCustom next[PALETTE_CUSTOM_MAX];
     int const limit = kind ? 0xffff : EDITOR_UNDERLAY_MAX;
@@ -779,7 +813,8 @@ palette_custom_read(
         while( name_end > scan && (text[name_end - 1] == '\r' || text[name_end - 1] == ' ' || text[name_end - 1] == '\t') )
             name_end--;
         if( digits > 0 && scan < end && text[scan] == '=' && name_end > scan + 1
-            && name_end - scan - 1 < PALETTE_NAME_MAX && id + 1 <= limit )
+            && name_end - scan - 1 < PALETTE_NAME_MAX && id + 1 <= limit
+            && !palette_table_names(tree, tree_length, text + scan + 1, name_end - scan - 1) )
         {
             struct PaletteCustom* custom = &next[count];
             const struct PaletteCustom* was;
@@ -876,29 +911,58 @@ palette_custom_follow(
 {
     char key[EDITOR_DOC_KEY_MAX];
 
+    int own;
+
     if( !ui->editor )
+        return;
+    /* The floors the world made: its own world's table's pins the tree
+     * revision's table does not hold (a labelled revision makes none). With
+     * no world of its own, the tree's table's pins it did not hold when it
+     * first loaded (the floors the window's cache was built with). */
+    own = Editor_AllocActiveWorldKind() == EDITOR_ALLOC_WORLD_OWN;
+    if( !Editor_AllocTreeRev() )
         return;
     if( !self->ledger_opened )
     {
         self->ledger_opened = 1;
         for( int kind = 0; kind < 2; kind++ )
         {
-            snprintf(key, sizeof(key), "pack:%s.names", k_floor_types[kind]);
+            if( Editor_AllocDocKey(k_floor_types[kind], "names", key, sizeof(key)) )
+                (void)edp_ensure_doc_async(ui, EDITOR_DOC_TEXT, key);
+            snprintf(key, sizeof(key), "table:%s/%s", Editor_AllocTreeRev(), k_floor_types[kind]);
             (void)edp_ensure_doc_async(ui, EDITOR_DOC_TEXT, key);
         }
     }
     for( int kind = 0; kind < 2; kind++ )
     {
         const struct Editor_TextDoc* ledger;
+        const struct Editor_TextDoc* tree;
+        const char* base;
+        size_t base_length;
 
-        snprintf(key, sizeof(key), "pack:%s.names", k_floor_types[kind]);
+        if( !Editor_AllocDocKey(k_floor_types[kind], "names", key, sizeof(key)) )
+            continue;
         ledger = palette_doc(ui, EDITOR_DOC_TEXT, key);
-        if( ledger && ledger->loaded
-            && (ledger->text != self->ledger_text[kind] || ledger->revision != self->ledger_revision[kind]) )
+        snprintf(key, sizeof(key), "table:%s/%s", Editor_AllocTreeRev(), k_floor_types[kind]);
+        tree = palette_doc(ui, EDITOR_DOC_TEXT, key);
+        if( !ledger || !ledger->loaded || !tree || !tree->loaded )
+            continue;
+        if( !own && !self->base_text[kind] )
+        {
+            self->base_length[kind] = tree->length;
+            self->base_text[kind] = ToriMem_Alloc(ToriMem_Editor(), tree->length + 1);
+            assert(self->base_text[kind]);
+            if( tree->length > 0 )
+                memcpy(self->base_text[kind], tree->text, tree->length);
+            self->base_text[kind][tree->length] = '\0';
+        }
+        base = own ? tree->text : self->base_text[kind];
+        base_length = own ? tree->length : self->base_length[kind];
+        if( ledger->text != self->ledger_text[kind] || ledger->revision != self->ledger_revision[kind] )
         {
             self->ledger_text[kind] = ledger->text;
             self->ledger_revision[kind] = ledger->revision;
-            palette_custom_read(self, kind, ledger->text, ledger->length);
+            palette_custom_read(self, kind, ledger->text, ledger->length, base, base_length);
             self->built_signature = -1;
         }
         for( int i = 0; i < self->custom_count[kind]; i++ )
@@ -2228,7 +2292,7 @@ palette_new_name(
 }
 
 /** The record a new one of `kind` is copied from: the first the type's
- *  member index names (configs/osrs243/all.<type>.compack). Its fields are the
+ *  member index names (pack/osrs243/<type>.pack). Its fields are the
  *  shape of a record; the ones that matter are then set. 0 when the tree
  *  has no record of the type. */
 static int
@@ -2242,8 +2306,8 @@ palette_template(
     const struct Editor_TextDoc* index;
     size_t at = 0;
 
-    snprintf(key, sizeof(key), "compack:%s", k_floor_types[kind]);
-    if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, key) )
+    /* The world's id table: its first pinned line, a record of the cache. */
+    if( !Editor_AllocDocKey(k_floor_types[kind], "names", key, sizeof(key)) || !edp_ensure_doc(ui, EDITOR_DOC_TEXT, key) )
         return 0;
     index = palette_doc(ui, EDITOR_DOC_TEXT, key);
     if( !index )
@@ -2368,7 +2432,7 @@ palette_new_done(
     self->pend_minimap = made->minimap;
     snprintf(self->pend_name, sizeof(self->pend_name), "%s", name);
     /* In a world the copy is the world's own file (configs/<world>/), pinned
-     * in the world's name table: those are the documents it made dirty, and
+     * in the world's id table: those are the documents it made dirty, and
      * the ones this window opens, so its colour lands in the record that is
      * saved and the unsaved list counts both. (Opening "<type>:<name>"
      * counted neither: Save all wrote two files the window called saved, and
@@ -2377,8 +2441,8 @@ palette_new_done(
     {
         char names_key[EDITOR_DOC_KEY_MAX];
         Editor_AllocRecordKey(type, name, Editor_AllocActiveWorld(), self->pend_key, sizeof(self->pend_key));
-        snprintf(names_key, sizeof(names_key), "configs:%s/%s.names", Editor_AllocActiveWorld(), type);
-        (void)Editor_OpenDocAsync(ui->editor, EDITOR_DOC_TEXT, names_key);
+        if( Editor_AllocDocKey(type, "names", names_key, sizeof(names_key)) )
+            (void)Editor_OpenDocAsync(ui->editor, EDITOR_DOC_TEXT, names_key);
     }
     else
         snprintf(self->pend_key, sizeof(self->pend_key), "%s:%s", type, name);
@@ -2484,7 +2548,7 @@ palette_new_record(
         }
     if( !palette_template(ui, kind, template_name, sizeof(template_name)) )
     {
-        Editor_UiStatus(ui, "New %s refused: configs/<rev>/all.%s.compack names no record to copy the fields of", type, type);
+        Editor_UiStatus(ui, "New %s refused: the world's %s table names no record to copy the fields of", type, type);
         return;
     }
     /* Asked without waiting: the copy's answer (and its document) finish it
@@ -2765,7 +2829,11 @@ palette_destroy(
     struct EditorUi* ui,
     void* opaque)
 {
+    struct PalettePanel* self = opaque;
+
     (void)ui;
+    for( int kind = 0; kind < 2; kind++ )
+        ToriMem_Free(ToriMem_Editor(), self->base_text[kind]);
     ToriMem_Free(ToriMem_Editor(), opaque);
 }
 
