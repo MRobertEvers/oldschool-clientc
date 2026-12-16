@@ -932,11 +932,12 @@ ToriRSServer_ContentSymbolCount(enum ToriRSServerPackKind kind);
 /**
  * Whether this id was minted by content rather than named by the cache.
  *
- * True for anything read out of `pack/<rev>/<ns>.alloc` or a world's own pack. The
- * distinction is invisible after load -- both files are one namespace on
- * purpose -- and is needed where a config block for a MINTED record
- * legitimately states the cache-side fields a bake will write, while the same
- * fields on an overlay of a cache record are a mistake worth reporting.
+ * Set per row as the name tables load: a record or var namespace's rows come
+ * from the world's id table (pack/<world>/<ns>.pack, every row 1); an asset
+ * namespace's (interface, component, synth, ...) from the world's own pack
+ * file, which states every group the world packs, cache or not (every row 0;
+ * there is no layer over another world's pack files to tell them apart).
+ * Read by the world selftest's cache loc counts.
  */
 int
 ToriRSServer_ContentSymbolIsMinted(

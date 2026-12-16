@@ -214,20 +214,21 @@ def world_tables(root, world, own):
         write(os.path.join(root, "pack", world, "%s.pack" % t), table_text(world, t, lines))
 
 
-def statement_lines(root):
-    """A world's [statements] over the revision (docs/PACK_REVCONFIG.md):
-    every `<n>_<kind>.groups` of pack/<rev>/ by n, then the client.crcs when
-    the revision's folder has it, each named by its path from the world's
-    folder. No raw config group here, so no .memberpack line."""
+def statement_lines(root, world):
+    """A world's [statements] (docs/PACK_REVCONFIG.md; required: no folder is
+    read for one): every `<n>_<kind>.groups` of pack/<rev>/ by n, then the
+    other statements the revision's folder has, each named by its path from
+    the world's folder. No raw config group here, so no .memberpack line."""
     d = os.path.join(root, "pack", REV)
     groups = sorted((f for f in os.listdir(d) if re.match(r"^\d+_[a-z]+\.groups$", f)),
                     key=lambda f: int(f.split("_", 1)[0]))
     extra = [f for f in ("5_maps.xteas.json", "8_sprites.encoding", "12_clientscripts.long.vars", "client.crcs")
              if os.path.isfile(os.path.join(d, f))]
-    return "".join("%s = ../%s/%s\n" % (f, REV, f) for f in groups + extra)
+    at = "" if world == REV else "../%s/" % REV
+    return "".join("%s = %s%s\n" % (f, at, f) for f in groups + extra)
 
 
-def revconfig(root, world, statements):
+def revconfig(root, world):
     d = os.path.join(root, "pack", world)
     for half in ("client", "server"):
         write(os.path.join(d, "2_configs.%s.pack" % half),
@@ -237,7 +238,7 @@ def revconfig(root, world, statements):
           "[sources]\ncontent = ../..\nrev = %s\n\n%s"
           "[dat2_pack:client]\nmaster_index = 255\n2 = 2_configs.client.pack\n\n"
           "[dat2_pack:server]\nmaster_index = 255\n2 = 2_configs.server.pack\n"
-          % (REV, "[statements]\n%s\n" % statement_lines(root) if statements else ""))
+          % (REV, "[statements]\n%s\n" % statement_lines(root, world)))
     write(os.path.join(d, "script.packsources"), "// scripts\n")
     write(os.path.join(d, "spawn.packsources"), "// spawns\n")
 
@@ -287,7 +288,7 @@ def build_tree(cp, work):
     write(os.path.join(root, "pack", REV, "2_configs.groups"), read(os.path.join(old, "pack", REV, "2_configs.groups")))
     write(os.path.join(root, "meta.ini"), meta)
     dump = "server/scripts/%s/_unpack" % REV
-    revconfig(root, REV, False)
+    revconfig(root, REV)
     # The cache as an exact build states it (the text-packed one stores its
     # containers otherwise; Jagex's cache is what an exact build reproduces,
     # and so is this), built from the dump: its client.crcs, which the
@@ -304,6 +305,7 @@ def build_tree(cp, work):
     run([cp, "unpack", REV, exact, "--src", root] +
         sum((["--organized", os.path.join(root, "pack", REV, "%s.packsources" % t)] for t, _g, _r in TYPES), []),
         "its client.crcs")
+    revconfig(root, REV)  # its [statements] now name the client.crcs too
     # The revision's records in its home files, its lists naming them.
     for t, _g, _r in TYPES:
         write(os.path.join(root, rev_home(t)),
@@ -312,7 +314,7 @@ def build_tree(cp, work):
     shutil.rmtree(os.path.join(root, dump), ignore_errors=True)
     lists(root, REV, {t: [rev_home(t)] for t, _g, _r in TYPES})
     world_tables(root, WORLD, OWN)
-    revconfig(root, WORLD, True)
+    revconfig(root, WORLD)
     files = {t: [rev_home(t)] for t, _g, _r in TYPES}
     for t, (name, _ident, stated) in OWN.items():
         own = "elsewhere/%s/own.%s" % (WORLD, t)
@@ -375,6 +377,17 @@ def main():
             shutil.copytree(pristine, root)
 
         rev_base, _ = pack(cp, root, REV, os.path.join(work, "rev_base"), "the revision's own exact client builds")
+        # 0. a revconfig with no [statements]: refused by name, nothing read from a folder
+        ini = os.path.join(root, "pack", WORLD, "pack_revconfig_%s.ini" % WORLD)
+        kept = read(ini)
+        write(ini, re.sub(r"\[statements\]\n(?:[^\[\n][^\n]*\n|\n)*", "", kept))
+        check("[statements]" not in read(ini), "0. the world's revconfig with its [statements] taken out")
+        _g, out = pack(cp, root, WORLD, os.path.join(work, "nostate"),
+                       "0. a revconfig with no [statements]: refused", 1)
+        hit = [l for l in out.splitlines() if "no [statements] section" in l]
+        check(any(("pack/%s/pack_revconfig_%s.ini" % (WORLD, WORLD)) in l.replace(os.sep, "/") for l in hit),
+              "  ... naming the revconfig", hit[0] if hit else " | ".join(out.splitlines()[-3:]))
+        write(ini, kept)
         base, _ = pack(cp, root, WORLD, os.path.join(work, "base"), "the world's client builds")
         check(base is not None and all("2/%d" % g in base for _t, g, _r in TYPES),
               "  ... holding a config group of every one of the %d types" % len(TYPES))

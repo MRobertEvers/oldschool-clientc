@@ -65,6 +65,53 @@ rv_fail(
     return 0;
 }
 
+/* 1 when one of the revconfig's .ini files has a `[<name>]` section header
+ * (the parsed values carry no empty section). */
+static int
+rv_states_section(
+    const struct RSCache_PackRevConfig* config,
+    const char* name)
+{
+    char want[96];
+
+    assert(config);
+    assert(name);
+    snprintf(want, sizeof(want), "[%s]", name);
+    for( int f = -1; f < config->file_count; f++ )
+    {
+        const char* path = f < 0 ? config->path : config->files[f];
+        char line[1024];
+        size_t length;
+        FILE* in;
+
+        if( !path )
+            continue;
+        length = strlen(path);
+        if( length < 4 || strcmp(path + length - 4, ".ini") != 0 )
+            continue; /* a pack file or name table: no sections */
+        in = fopen(path, "rb");
+        if( !in )
+            continue;
+        while( fgets(line, sizeof(line), in) )
+        {
+            char* at = line;
+            size_t n;
+
+            while( *at == ' ' || *at == '\t' )
+                at++;
+            n = strlen(want);
+            if( strncmp(at, want, n) == 0 )
+            {
+                fclose(in);
+                return 1;
+            }
+        }
+        fclose(in);
+    }
+    return 0;
+}
+
+
 /* [section] key, or NULL. */
 static const struct RSCache_PackRevValue*
 rv_value(
@@ -252,17 +299,6 @@ cp_rev_open(
     ctx->client_pure = 1;
 
     rv_path(content, content->value, ctx->srcdir, sizeof(ctx->srcdir));
-    /* This revision's statements (cp_exact.h, the sprite encodings, the long
-     * script vars) sit beside its pack files: the revconfig's own folder. */
-    {
-        const char* slash = strrchr(config->path, '/');
-
-        if( slash )
-            snprintf(ctx->statedir, sizeof(ctx->statedir), "%.*s", (int)(slash - config->path),
-                     config->path);
-        else
-            snprintf(ctx->statedir, sizeof(ctx->statedir), ".");
-    }
     /* `statements = <dir>` named a folder whose statement files a world
      * read. A revconfig names each file it reads instead. */
     if( statements )
@@ -271,9 +307,9 @@ cp_rev_open(
                        "in [statements], `<name> = <path>`; delete the line");
     /* `[statements]`: every statement file the build reads, one line each
      * (`2_configs.groups = ../osrs243/2_configs.groups`), named by what the
-     * build asks for (cp_state_path). A name stated twice is refused. With
-     * no such section the statements are the revconfig's own folder's (an
-     * unpack's tree, which writes them there). */
+     * build asks for (cp_state_path). A name stated twice is refused. The
+     * section is required: no folder is read for a statement it does not
+     * name (an empty section: the world reads none). */
     free(ctx->statement_names);
     free(ctx->statement_paths);
     ctx->statement_names = NULL;
@@ -309,8 +345,13 @@ cp_rev_open(
         rv_path(value, value->value, ctx->statement_paths[ctx->statement_count],
                 sizeof(ctx->statement_paths[0]));
         ctx->statement_count++;
-        ctx->statements_stated = 1;
     }
+    if( !rv_states_section(config, "statements") )
+        return rv_fail(err, config->path, 0,
+                       "no [statements] section: name each statement file the build reads, one "
+                       "line each, `<name> = <path>` (an empty section if it reads none); no "
+                       "folder is read for them");
+    ctx->statements_stated = 1;
     /* `client_keys = <file>` listed the client keys a server section stated
      * against the cache's record: there are no sections any more (a record
      * is stated once, whole), so there is nothing such a list could name. */
@@ -319,10 +360,12 @@ cp_rev_open(
                        "[sources] client_keys is gone: a record is stated once, whole, and its "
                        "client keys are the cache's (`cachepack unpack --organized` checks them); "
                        "delete the line");
-    /* `keys = <file>`: the revision's map keys, where it states them; else
-     * `5_maps.xteas.json` beside its pack files, when there is one. */
-    if( keys && keys->value[0] )
-        rv_path(keys, keys->value, ctx->keys_file, sizeof(ctx->keys_file));
+    /* `keys = <file>` named the map keys apart from the other statements:
+     * they are one of them now (`5_maps.xteas.json = <path>`). */
+    if( keys )
+        return rv_fail(err, keys->revconfig, keys->line,
+                       "[sources] keys is gone: state the map keys in [statements], "
+                       "`5_maps.xteas.json = <path>`; delete the line");
     /* `registers = <dir>`: the tree whose fields/<type>.ini are the registers,
      * when `content` holds none (an asset tree unpacked from a cache).
      * `server_keys = optional`: that tree's records state no server key. */
@@ -724,23 +767,20 @@ rv_raw_group(
     int count = 0;
 
     /* A group's line names its file (`file("osrs243/config_18")`, under the
-     * kind's folder, configs/ or gamevals/). A config group's line with none
-     * is the revision's records' folder's (cp_tree_dir: an unpack's tree). */
+     * kind's folder, configs/ or gamevals/). A config group's line must: no
+     * folder is searched for one. */
     if( strcmp(dir, "configs") == 0 && !group->file )
-    {
-        char cfg_dir[1100];
-
-        cp_tree_dir(cfg_dir, sizeof(cfg_dir), b->ctx->srcdir, "configs");
-        snprintf(stem, sizeof(stem), "%s/%s", cfg_dir, group->file ? group->file : group->name);
-    }
-    else
-        snprintf(stem, sizeof(stem), "%s/%s/%s", b->ctx->srcdir, dir,
-                 group->file ? group->file : group->name);
+        return rv_fail(&b->pending, group->pack, group->line,
+                       "%s: a raw config line names its file, `%d = %s file(\"<folder>/%s\")` "
+                       "(configs/<folder>/%s.bin)",
+                       group->name, (int)group->id, group->name, group->name, group->name);
+    snprintf(stem, sizeof(stem), "%s/%s/%s", b->ctx->srcdir, dir,
+             group->file ? group->file : group->name);
     snprintf(path, sizeof(path), "%s.bin", stem);
     if( !rv_read_file(path, &g->whole, &g->whole_size) )
         return rv_fail(&b->pending, group->pack, group->line, "%s: no %s/%s.bin to carry",
                        group->name, dir, group->name);
-    if( b->ctx->statements_stated )
+    assert(b->ctx->statements_stated);
     {
         /* Its member ids are a statement of the revision's cache: the
          * revconfig's `[statements]` line `<file>.memberpack`; none, none. */
@@ -764,8 +804,6 @@ rv_raw_group(
             ids = rv_member_ids(members, &count);
         }
     }
-    else
-        ids = rv_member_ids(stem, &count);
     if( !cp_reference_sync(b->ctx, b->table_id, (int)group->id, g->whole, (int)g->whole_size,
                            ids, count, dirty) )
     {

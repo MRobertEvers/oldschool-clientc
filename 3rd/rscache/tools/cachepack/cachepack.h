@@ -302,10 +302,12 @@ cp_reference_ensure(
     struct CP_Ctx* ctx,
     int table_id);
 
-/** The path of one of this revision's statement files: the revconfig's
- *  `[statements]` line named `file` (an empty `out` when it has none), or,
- *  with no such section, `<statedir>/<file>`, or `<srcdir>/pack/<rev>/<file>`
- *  when no statedir is set (CP_Ctx.statedir: an unpack writes there). */
+/** The path of one of this revision's statement files. A pack revconfig's
+ *  build (cp_rev_open, which requires `[statements]`): the line named `file`,
+ *  an empty `out` when there is none (no file, wherever it would sit). A
+ *  command with no revconfig (unpack, verify, `pack --src`): the tree it is
+ *  given, `<statedir>/<file>`, or `<srcdir>/pack/<rev>/<file>` when no
+ *  statedir is set. */
 void
 cp_state_path(
     const struct CP_Ctx* ctx,
@@ -759,8 +761,9 @@ struct CP_Ctx
      *  script vars, the sprite encodings). They are facts about one revision,
      *  so they sit beside that revision's pack files, never beside an asset.
      *  Empty: `<srcdir>/pack/<rev_name>` (an unpacked tree), which is where
-     *  that revision's pack_revconfig_<rev>.ini goes; a pack revconfig's own
-     *  directory otherwise (cp_rev_open). Read it through cp_state_path. */
+     *  that revision's pack_revconfig_<rev>.ini goes. Only a command with no
+     *  revconfig uses it (a revconfig names each file in `[statements]`).
+     *  Read it through cp_state_path. */
     char statedir[1024];
     /** A pack revconfig's `[statements]` (cp_rev_open): every statement file
      *  the build reads, one line each, `<name> = <path>`, the name what the
@@ -775,8 +778,9 @@ struct CP_Ctx
      *  lists. A labelled revision is the world whose folder is named for its
      *  revision (pack/osrs243 builds osrs243). */
     char world_dir[1100];
-    /** The revision's map key file when it is stated somewhere else (a pack
-     *  revconfig's `[sources] keys`). Empty: `5_maps.xteas.json` in statedir. */
+    /** The revision's map key file when it is stated somewhere else (unused
+     *  since `[sources] keys` is refused: a revconfig states the keys in
+     *  `[statements]`). Empty: the `5_maps.xteas.json` statement. */
     char keys_file[1024];
     /** `pack --revconfig --exact`: no base cache is opened; an empty cache
      *  created at this path stands in for it (its tables start empty and the

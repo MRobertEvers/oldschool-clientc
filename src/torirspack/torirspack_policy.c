@@ -487,17 +487,10 @@ read_sources(
                 snprintf(out->server_keys, sizeof(out->server_keys), "%s", value->value);
         }
         else if( strcmp(value->key, "keys") == 0 )
-        {
-            FILE* probe;
-
-            resolve(value, value->value, out->keys, sizeof(out->keys));
-            probe = fopen(out->keys, "rb");
-            if( !probe )
-                ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
-                                         "[sources] keys: %s does not read", out->keys);
-            else
-                fclose(probe);
-        }
+            /* The map keys are a statement like the others (cp_rev_open). */
+            ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
+                                     "[sources] keys is gone: state the map keys in [statements], "
+                                     "`5_maps.xteas.json = <path>`; delete the line");
         else if( strcmp(value->key, "names") == 0 )
         {
             if( strcmp(value->value, "revision") == 0 )

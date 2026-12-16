@@ -538,8 +538,9 @@ cp_state_path(
     assert(out);
     if( ctx->statements_stated )
     {
-        /* The revconfig names each statement file it reads (`[statements]`):
-         * one it does not name is no file, wherever it would sit. */
+        /* A revconfig's build: it names each statement file it reads
+         * (`[statements]`, required); one it does not name is no file,
+         * wherever it would sit. */
         out[0] = '\0';
         for( int i = 0; i < ctx->statement_count; i++ )
         {
@@ -551,6 +552,8 @@ cp_state_path(
         }
         return;
     }
+    /* A command with no revconfig (unpack, verify, `pack --src`): the tree it
+     * was given. */
     if( ctx->statedir[0] )
         snprintf(out, cap, "%s/%s", ctx->statedir, file);
     else
