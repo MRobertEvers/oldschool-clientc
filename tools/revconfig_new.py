@@ -47,7 +47,7 @@ NAME_MIN, NAME_MAX = 2, 40
 DEVICES = {"con", "prn", "aux", "nul"} | {"com%d" % i for i in range(1, 10)} \
     | {"lpt%d" % i for i in range(1, 10)}
 # Folder names the tree already gives a meaning below a world's folders.
-RESERVED = {"build", "tables", "replaces", "edited"}
+RESERVED = {"build", "tables", "edited"}
 
 # The name tables a world starts with: the namespaces the torirs world names
 # today, which are the ones the editor writes (a new record's loc, npc, obj or

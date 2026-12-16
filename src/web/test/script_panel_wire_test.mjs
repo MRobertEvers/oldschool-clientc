@@ -8,6 +8,11 @@
  *     cut at character boundaries, that rebuild the same text when applied in
  *     order, multi-byte text included;
  *   - the copy hash is ToriRSMapEd_LinksFileHash's;
+ *   - REQ_LINKS encodes as ToriRSMapEd_LinksQueryEncode writes it, and a
+ *     FACT_LINKS answer to Make world's version (MAKE_COPY, PLAN_COPY), laid
+ *     out as torirs_maped_links_wire.c handle_links writes it, decodes field
+ *     for field (OK with the official file's bytes, ALREADY, REFUSED, the
+ *     server's refusal with no plan, a torn or overlong answer as bad);
  *   - with the grammars built (build/script_grammars, `make script-grammars`),
  *     the runescript highlights query names a header's trigger and a string in
  *     quest_thistlewick-shaped text, and an incremental reparse after an edit
@@ -19,7 +24,8 @@ import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import {
   Writer, Reader, frame, splitFrames, encodeSplice, decodeFactCmd, decodeDocText, splicesFor,
-  charIndexOfByte, linksFileHash, utf8, SPLICE_MAX, DOC, CMD_TEXT_SPLICE
+  charIndexOfByte, linksFileHash, utf8, SPLICE_MAX, DOC, CMD_TEXT_SPLICE,
+  REQ, FACT, CAP, LINKS_OP, COPY, encodeLinks, decodeFactLinks, decodeFactHello
 } from '../maped_wire.mjs';
 
 let checks = 0;
@@ -95,6 +101,72 @@ function applyAll(text, splices) {
 check(linksFileHash(new Uint8Array(0)) === (1469598103934665603n).toString(16).padStart(16, '0'), 'empty file hash is the basis');
 check(linksFileHash(utf8.encode('a')) === ((1469598103934665603n ^ 97n) * 1099511628211n & ((1n << 64n) - 1n)).toString(16).padStart(16, '0'),
   'one byte');
+
+/* REQ_LINKS / FACT_LINKS (torirs_maped_links.h "over the wire"). */
+{
+  check(REQ.LINKS === 23 && FACT.LINKS === 141 && CAP.LINKS === 16384, 'REQ_LINKS 23, FACT_LINKS 141, CAP_LINKS');
+  check(LINKS_OP.PLAN_COPY === 6 && LINKS_OP.MAKE_COPY === 7, 'PLAN_COPY 6, MAKE_COPY 7');
+  const official = 'server/scripts/osrs243/skill_cooking/scripts/cooking.rs2';
+  const q = encodeLinks({ op: LINKS_OP.MAKE_COPY, file: official });
+  const r = new Reader(q);
+  check(r.u32() === 7, 'the op first');
+  const strings = [r.string(), r.string(), r.string(), r.string(), r.string(), r.string(), r.string()];
+  check(strings.slice(0, 6).every((s) => s === '') && strings[6] === official,
+    'type, name, category, trigger, feature, quest empty; file the official path');
+  check(r.u32() === 0 && r.u32() === 0 && r.u32() === 0 && r.u32() === 0 && r.at === q.length && !r.bad,
+    'x, z, level, has_tile, and nothing after');
+  const tile = new Reader(encodeLinks({ op: LINKS_OP.TILE, x: 3222, z: -1, level: 2, hasTile: true }));
+  tile.u32();
+  for (let i = 0; i < 7; i++) { tile.string(); }
+  check(tile.u32() === 3222 && (tile.u32() | 0) === -1 && tile.u32() === 2 && tile.u32() === 1, 'i32 fields as u32, has_tile 1');
+
+  /* FACT_HELLO v2 carries the capabilities; v1 has none. */
+  check(decodeFactHello(new Writer().u32(2).u32(1).u32(9).u32(CAP.LINKS | 1).done()).capabilities === (CAP.LINKS | 1),
+    'FACT_HELLO v2: capabilities');
+  check(decodeFactHello(new Writer().u32(1).u32(1).u32(9).done()).capabilities === 0, 'FACT_HELLO v1: none');
+
+  /* What handle_links writes for MAKE_COPY: status, world, why, rows, then
+   * the plan: copy status, official, copy, hash, why, i32 line, size_plus,
+   * the official file's bytes. */
+  const version = 'server/scripts/torirs/skill_cooking/scripts/cooking.rs2';
+  const text = utf8.encode('[opheld1,raw_shrimps]\n// café\n');
+  const answer = (copyStatus, why, bytes, rows) => {
+    const w = new Writer().u32(0).string('torirs').string('').u32(rows ? 1 : 0);
+    if (rows) {
+      w.string('[opnpc1,cook]').string('opnpc1').string('cook').string(official).u32(12).u32(1).u32(2).u32(1)
+        .u32(-1 >>> 0).string('official');
+    }
+    w.u32(copyStatus).string(official).string(copyStatus === COPY.REFUSED ? '' : version)
+      .string('42510cd20a6204c3').string(why).u32(12).u32(bytes ? bytes.length + 1 : 0);
+    if (bytes) { w.bytes(bytes); }
+    return w.done();
+  };
+  const ok = decodeFactLinks(LINKS_OP.MAKE_COPY, answer(COPY.OK, '', text, true));
+  check(!ok.bad && ok.status === 0 && ok.world === 'torirs' && ok.rows.length === 1, 'FACT_LINKS MAKE_COPY OK decodes');
+  check(ok.rows[0].rel === official && ok.rows[0].line === 12 && ok.rows[0].effective === 1 && ok.rows[0].configRank === -1
+    && ok.rows[0].note === 'official', 'its row, field for field');
+  check(ok.copy.status === COPY.OK && ok.copy.official === official && ok.copy.copy === version
+    && ok.copy.hash === '42510cd20a6204c3' && ok.copy.line === 12, 'the plan: official, the world\'s version, hash, line');
+  check(utf8.decode(ok.copy.officialText) === '[opheld1,raw_shrimps]\n// café\n', 'the official file\'s bytes');
+  const same = decodeFactLinks(LINKS_OP.PLAN_COPY, answer(COPY.OK, '', text, false));
+  check(!same.bad && same.copy.copy === version && same.rows.length === 0, 'PLAN_COPY: the same layout');
+  const empty = decodeFactLinks(LINKS_OP.MAKE_COPY, answer(COPY.OK, '', new Uint8Array(0), false));
+  check(!empty.bad && empty.copy.officialText.length === 0, 'an empty official file is size_plus 1, not "unread"');
+  const unread = decodeFactLinks(LINKS_OP.MAKE_COPY, answer(COPY.OK, '', null, false));
+  check(!unread.bad && unread.copy.officialText === null, 'size_plus 0: the server could not read it');
+  const already = decodeFactLinks(LINKS_OP.MAKE_COPY, answer(COPY.ALREADY, `torirs already has its version of ${official}`, text, false));
+  check(!already.bad && already.copy.status === COPY.ALREADY && already.copy.copy === version, 'ALREADY names the world\'s file');
+  const refused = decodeFactLinks(LINKS_OP.MAKE_COPY, answer(COPY.REFUSED, 'a .spawn is not a script', null, false));
+  check(!refused.bad && refused.copy.status === COPY.REFUSED && refused.copy.why === 'a .spawn is not a script', 'REFUSED says why');
+  /* links_server_ensure failed: REFUSED, no world, the why, no rows, no plan. */
+  const down = decodeFactLinks(LINKS_OP.MAKE_COPY, new Writer().u32(5).string('').string('no script.packsources').u32(0).done());
+  check(!down.bad && down.status === 5 && down.why === 'no script.packsources' && down.copy === undefined, 'the server\'s refusal has no plan');
+  const whole = answer(COPY.OK, '', text, false);
+  check(decodeFactLinks(LINKS_OP.MAKE_COPY, whole.subarray(0, whole.length - 3)).bad, 'a torn answer is bad');
+  const longer = new Uint8Array(whole.length + 1);
+  longer.set(whole, 0);
+  check(decodeFactLinks(LINKS_OP.MAKE_COPY, longer).bad, 'bytes left over are bad (ToriRSMapEd_ReaderDone)');
+}
 
 /* Colour, when the grammars are built. */
 const here = path.dirname(fileURLToPath(import.meta.url));

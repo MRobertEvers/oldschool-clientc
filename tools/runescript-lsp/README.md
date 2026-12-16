@@ -224,26 +224,26 @@ re-indexes in place, without a restart.
 
 A world (the owner also says revconfig) is what one game server builds:
 `pack/<world>/script.packsources` and the world's pack revconfig name its files.
-Indexed whole, the tree holds every world's copy of a script at once —
+Indexed whole, the tree holds every world's version of a script at once —
 go-to-definition on `[opnpc1,tanner]` offered the official
-`server/scripts/osrs243/areas/area_alkharid/scripts/tanner.rs2` and the copy
-torirs_extras compiles instead, and a diagnostic could resolve a name against
+`server/scripts/osrs243/areas/area_alkharid/scripts/tanner.rs2` and
+torirs_extras's version of it, and a diagnostic could resolve a name against
 a world the file never meets. With a world in force the index covers exactly
 what that world compiles (`src/world.c`):
 
 | part | read from | rule |
 | --- | --- | --- |
-| scripts and constants | `pack/<w>/script.packsources` | as `sscompile --sources` reads it: a line ending `/` walks that folder without entering a `.revision`-marked folder below it (another world's or revision's) or a folder another line names; a file line names one file; `<official> -> <copy>` leaves the official file out |
-| records and spawns | `[sources] configs` and `spawns` of `pack/<w>/pack_revconfig_<w>.ini` | every record file (`.npc`, `.obj`, `.varp`, ...) under those folders, same folder rule |
+| scripts and constants | `pack/<w>/script.packsources` | one file per line, as `sscompile --sources` reads it; a version note directly above a line (`// version of <path> hash <h>`, `src/editor/editor_worldfile.h`) says the line's file is the world's version of `<path>`, which the list does not name. No folder or path shape means anything; a folder line or `<official> -> <copy>` is the old form, said on stderr and not read |
+| records and spawns | `pack/<w>/spawn.packsources` and `pack/<w>/<type>.packsources` | the record files (`.npc`, `.obj`, `.varp`, ...) and spawn files each list names, same rules |
 | name tables | `pack/<w>/2_configs.{client,server}.pack` group lines, `pack/<w>/tables/`, `pack/<w>/*.pack` | plus the revision's own tables that `sscompile --pack pack/<rev>` reads (category, stat, `*.names`), less the archive indexes the world states itself |
 | interfaces, client scripts | `file("...")` on `pack/<w>/3_interfaces.pack` and `12_clientscripts.pack` | the `.if`/`.compack` and `.cs2` each line packs |
 
 Everything else is outside the workspace for definition, references, symbols
 and completion. A file outside the world that is opened anyway is still parsed
 and highlighted, and gets one information diagnostic at line 1 instead of name
-checks: `not compiled by world torirs`, and, for an official file the world
-replaces, `; world torirs compiles server/scripts/torirs/replaces/... instead`
-with a `relatedInformation` link to the copy.
+checks: `not compiled by world torirs`, and, for a file a version note names,
+`; world torirs compiles server/scripts/torirs/skill_cooking/scripts/cooking.rs2, its version of this file`
+with a `relatedInformation` link to the world's file.
 
 Which world:
 

@@ -5,6 +5,7 @@
 
 #include "world.h"
 
+#include "editor/editor_worldfile.h"
 #include "index.h"
 #include "platform.h"
 #include "util.h"
@@ -415,31 +416,57 @@ world_watch(struct RS_World* world, const char* path)
     world->control_count++;
 }
 
+/** Remembers that the listed `path` is the world's version of `of` (a path
+ *  from the content root). */
+static void
+world_add_version(struct RS_World* world, const char* of, const char* path)
+{
+    world->version_of = (char**)realloc(world->version_of,
+                                        (size_t)(world->version_count + 1) * sizeof(*world->version_of));
+    assert(world->version_of);
+    world->version_file = (char**)realloc(
+        world->version_file, (size_t)(world->version_count + 1) * sizeof(*world->version_file));
+    assert(world->version_file);
+    world->version_of[world->version_count] = path_join(world->content_root, of);
+    world->version_file[world->version_count] = Str_Dup(path);
+    world->version_count++;
+}
+
 /**
  * A world's list (pack/<w>/script.packsources, spawn.packsources, <type>.packsources): one path from the
- * content root per line, naming every file the world builds. A listed copy
- * server/scripts/<w>/replaces/<p> stands in for the revision's
- * server/scripts/<rev>/<p> (the list names it in place of the official file),
- * so an official file opened here finds the copy the world compiles. A folder
- * or `<official> -> <copy>` line is the old form: said, and not read.
+ * content root per line, naming every file the world builds. A version note
+ * directly above a line (`// version of <path> [hash <h>]`,
+ * src/editor/editor_worldfile.h) says the line's file is the world's version
+ * of <path>, which the list then does not name: so <path> opened here finds
+ * the file the world compiles. Nothing else says so; no folder or path shape
+ * does. A folder or `<official> -> <copy>` line is the old form: said, and
+ * not read.
  */
 static void
 load_list(struct RS_World* world, const char* list, int spawns)
 {
     FILE* f = fopen(list, "r");
     char line[2048];
+    char note_of[2048];
     int line_number = 0;
 
     if( !f )
         return;
+    note_of[0] = '\0';
     while( fgets(line, sizeof(line), f) )
     {
         char* p = trim(line);
         size_t n = strlen(p);
         char* path;
-        const char* replaces;
+        char of[2048];
+        char hash[64];
 
         line_number++;
+        /* The note above this line, if the line before was one. */
+        strcpy(of, note_of);
+        note_of[0] = '\0';
+        if( n > 0 && Editor_WorldFileNoteParse(p, n, note_of, sizeof(note_of), hash, sizeof(hash)) )
+            continue;
         if( n == 0 || is_comment(p) )
             continue;
         if( strstr(p, " -> ") || p[n - 1] == '/' )
@@ -455,6 +482,8 @@ load_list(struct RS_World* world, const char* list, int spawns)
             free(path);
             continue;
         }
+        if( of[0] )
+            world_add_version(world, of, path);
         if( spawns )
         {
             /* 1: spawn.packsources; 2: a record type's list. */
@@ -465,24 +494,6 @@ load_list(struct RS_World* world, const char* list, int spawns)
         }
         if( strcmp(Str_Extension(path), "rs2") == 0 || strcmp(Str_Extension(path), "constant") == 0 )
             world_add(world, path, ROLE_SCRIPT);
-        replaces = strstr(p, "/replaces/");
-        if( replaces && strncmp(p, "server/scripts/", 15) == 0 && strchr(p + 15, '/') == replaces &&
-            world->revision )
-        {
-            char official[2048];
-
-            snprintf(official, sizeof(official), "server/scripts/%s/%s", world->revision, replaces + 10);
-            world->arrow_official = (char**)realloc(
-                world->arrow_official,
-                (size_t)(world->arrow_count + 1) * sizeof(*world->arrow_official));
-            assert(world->arrow_official);
-            world->arrow_copy = (char**)realloc(
-                world->arrow_copy, (size_t)(world->arrow_count + 1) * sizeof(*world->arrow_copy));
-            assert(world->arrow_copy);
-            world->arrow_official[world->arrow_count] = path_join(world->content_root, official);
-            world->arrow_copy[world->arrow_count] = Str_Dup(path);
-            world->arrow_count++;
-        }
         free(path);
     }
     fclose(f);
@@ -721,6 +732,16 @@ RS_WorldLoad(struct RS_World* world, const char* content_root, const char* name)
     load_asset_files(world, path, "scripts", k_clientscript_files);
 }
 
+static void
+free_list(char** items, int count)
+{
+    int i;
+
+    for( i = 0; i < count; i++ )
+        free(items[i]);
+    free(items);
+}
+
 void
 RS_WorldFree(struct RS_World* world)
 {
@@ -732,8 +753,8 @@ RS_WorldFree(struct RS_World* world)
     free(world->pack_rev);
     free_list(world->files, world->file_count);
     pathset_free(&world->members);
-    free_list(world->arrow_official, world->arrow_count);
-    free_list(world->arrow_copy, world->arrow_count);
+    free_list(world->version_of, world->version_count);
+    free_list(world->version_file, world->version_count);
     free_list(world->control, world->control_count);
     free(world->control_stamp);
     memset(world, 0, sizeof(*world));
@@ -754,25 +775,25 @@ RS_WorldContains(const struct RS_World* world, const char* path)
 }
 
 const char*
-RS_WorldReplacementFor(const struct RS_World* world, const char* path)
+RS_WorldVersionOf(const struct RS_World* world, const char* path)
 {
     char* key;
-    const char* copy = NULL;
+    const char* version = NULL;
     int i;
 
     assert(world);
     assert(path);
     key = RS_PathKey(path);
-    for( i = 0; i < world->arrow_count && !copy; i++ )
+    for( i = 0; i < world->version_count && !version; i++ )
     {
-        char* official = RS_PathKey(world->arrow_official[i]);
+        char* of = RS_PathKey(world->version_of[i]);
 
-        if( strcmp(official, key) == 0 )
-            copy = world->arrow_copy[i];
-        free(official);
+        if( strcmp(of, key) == 0 )
+            version = world->version_file[i];
+        free(of);
     }
     free(key);
-    return copy;
+    return version;
 }
 
 int
