@@ -532,6 +532,23 @@ def stage_site_art(stage: Path) -> None:
     log(f"site-art: {total / 1e3:.0f} KB")
 
 
+def statement_files() -> list[Path]:
+    """Every file the package's pack revconfigs (its world's and its layout's)
+    state in [statements], relative to the content root: the paths are from
+    the revconfig's folder."""
+    files: set[Path] = set()
+    root = CONTENT.resolve()
+    for name in sorted({WORLD, layout_name()}):
+        if not (CONTENT / "pack" / name / f"pack_revconfig_{name}.ini").is_file():
+            continue
+        for value in world_lists.ini(str(CONTENT), name).get("statements", {}).values():
+            path = (CONTENT / "pack" / name / value).resolve()
+            if not path.is_file():
+                die(f"pack/{name}/pack_revconfig_{name}.ini states {value}, which is not a file")
+            files.add(path.relative_to(root))
+    return sorted(files)
+
+
 def stage_content(stage: Path, layout_scripts: bool = False) -> None:
     """`layout_scripts`: the package boots from the live layout's pair
     (--server-cache), whose pack revconfig names that layout's own compiled
@@ -562,6 +579,15 @@ def stage_content(stage: Path, layout_scripts: bool = False) -> None:
             die(f"{rel}/scripts.pack (a compiled script pack) is missing: the staged server "
                 "could not load it")
         total += copy_tree(pack, out / rel)
+
+    # The files the worlds' pack revconfigs state ([statements]): the server
+    # opens them at boot (the cache's gameval tables, gamevals/<rev>/, decide
+    # which of a world's ids are minted) and the pair's input manifest lists
+    # them. Staged by what each revconfig names, wherever it keeps them.
+    for rel in statement_files():
+        (out / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(CONTENT / rel, out / rel)
+        total += (out / rel).stat().st_size
 
     # maps: load_maps reads m<x>_<z>.jm2 and nothing else; multiway.csv beside.
     def keep_maps(rel: Path, is_dir: bool) -> bool:
