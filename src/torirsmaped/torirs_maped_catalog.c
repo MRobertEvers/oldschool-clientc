@@ -37,6 +37,7 @@
 #include "editor/editor_doc.h"
 #include "editor/editor_alloc.h"
 #include "editor/editor_records.h"
+#include "editor/editor_worldfile.h"
 #include "mem/torirs_mem.h"
 #include "rscache_nameids.h"
 #include "torirsmaped/torirs_maped_dirlist.h"
@@ -2688,9 +2689,9 @@ cat_world_note(struct ToriRSMapEdCatalog* catalog)
  * another world's folders is not this world's. What the lists say it is
  * decides its kind of source: a file of base blocks (Editor_RecordsIsBase:
  * the revision's base -- its export, or once organized its homes and its
- * dump -- a world's own record files, a world's copy of a revision file) is
- * CONFIG, a server section over them an OVERLAY. 0 when `rel` is no source
- * of either kind.
+ * dump -- a world's own record files, a world's version of a revision
+ * file) is CONFIG, a server section over them an OVERLAY. 0 when `rel` is no
+ * source of either kind.
  */
 static int
 cat_list_source(
@@ -5776,7 +5777,7 @@ cat_pending_source(
         /* A world's new record is its own file (editor_alloc.h); a
          * revision's goes to its home (Editor_RecordsHomeFor). */
         if( world )
-            snprintf(home, sizeof(home), "configs/%s/%s.%s", world, name, type);
+            (void)Editor_WorldFile(world, EDITOR_WORLDFILE_RECORD, name, type, home, sizeof(home));
         else if( t < 0 || !Editor_RecordsHomeFor(catalog->content_dir, t, name, home, sizeof(home)) )
             snprintf(home, sizeof(home), "%s", type);
         snprintf(path, path_size, "(unsaved)/%s#%s", home, name);

@@ -80,8 +80,8 @@ test_tanner(void)
     } cases[] = {
         { "osrs243", "server/scripts/osrs243/areas/area_alkharid/scripts/tanner.rs2", TORIRSMAPED_LINK_OWN },
         { "torirs", "server/scripts/osrs243/areas/area_alkharid/scripts/tanner.rs2", TORIRSMAPED_LINK_OFFICIAL },
-        { "torirs_extras", "server/scripts/torirs_extras/replaces/areas/area_alkharid/scripts/tanner.rs2",
-            TORIRSMAPED_LINK_OWN_COPY },
+        { "torirs_extras", "server/scripts/torirs_extras/areas/area_alkharid/scripts/tanner.rs2",
+            TORIRSMAPED_LINK_OWN },
     };
     for( size_t c = 0; c < sizeof(cases) / sizeof(cases[0]); c++ )
     {
@@ -127,13 +127,21 @@ test_compile_sets(void)
     CHECK(a.labelled && !t.labelled && strcmp(t.rev, "osrs243") == 0, "osrs243 is labelled, torirs is on osrs243");
     CHECK(ToriRSMapEd_CompileSetHas(&a, "server/scripts/osrs243/skill_cooking/scripts/cooking.rs2")
               && !ToriRSMapEd_CompileSetHas(&t, "server/scripts/osrs243/skill_cooking/scripts/cooking.rs2")
-              && ToriRSMapEd_CompileSetHas(&t, "server/scripts/torirs/replaces/skill_cooking/scripts/cooking.rs2"),
-        "torirs compiles its copy of cooking.rs2 in place of the official file");
-    CHECK(!ToriRSMapEd_CompileSetHas(&a, "server/scripts/torirs/replaces/skill_cooking/scripts/cooking.rs2"),
-        "osrs243 compiles no world's copy");
-    CHECK(ToriRSMapEd_CompileSetHas(&x, "server/scripts/torirs/replaces/skill_cooking/scripts/cooking.rs2")
-              && !ToriRSMapEd_CompileSetHas(&t, "server/scripts/torirs_extras/replaces/areas/area_alkharid/scripts/tanner.rs2"),
-        "torirs_extras compiles torirs's copies; torirs none of torirs_extras's");
+              && ToriRSMapEd_CompileSetHas(&t, "server/scripts/torirs/skill_cooking/scripts/cooking.rs2"),
+        "torirs's list names its own cooking.rs2, not osrs243's");
+    CHECK(!ToriRSMapEd_CompileSetHas(&a, "server/scripts/torirs/skill_cooking/scripts/cooking.rs2"),
+        "osrs243 compiles no other world's file");
+    CHECK(ToriRSMapEd_CompileSetHas(&x, "server/scripts/torirs/skill_cooking/scripts/cooking.rs2")
+              && !ToriRSMapEd_CompileSetHas(&t, "server/scripts/torirs_extras/areas/area_alkharid/scripts/tanner.rs2"),
+        "torirs_extras's list names torirs's cooking.rs2; torirs's names none of torirs_extras's files");
+    {
+        /* The arrow comes from the list's version note, never from a folder. */
+        const struct ToriRSMapEdArrow* arrow
+            = ToriRSMapEd_CompileSetArrowFor(&t, "server/scripts/osrs243/skill_cooking/scripts/cooking.rs2");
+        CHECK(arrow && strcmp(arrow->copy, "server/scripts/torirs/skill_cooking/scripts/cooking.rs2") == 0
+                  && strlen(arrow->hash) == 16,
+            "torirs's cooking.rs2 is its version of osrs243's, from the note in its list");
+    }
     CHECK(t.file_count < a.file_count + 200 && t.file_count > a.file_count && x.file_count > t.file_count,
         "the sets grow by the worlds' own files (osrs243 %d, torirs %d, torirs_extras %d)", a.file_count,
         t.file_count, x.file_count);
@@ -300,7 +308,7 @@ test_add_rules(void)
 
     rule = ToriRSMapEd_LinksPlanAdd(g_content, &t, &it, "npc", "tanner", NULL, "opnpc1", NULL, NULL, &plan);
     CHECK(rule == 4 && strcmp(plan.copy_of, "server/scripts/osrs243/areas/area_alkharid/scripts/tanner.rs2") == 0,
-        "rule 4: [opnpc1,tanner] is official: make torirs's copy of %s:%d", plan.copy_of, plan.copy_line);
+        "rule 4: [opnpc1,tanner] is official: make torirs's version of %s:%d", plan.copy_of, plan.copy_line);
 
     rule = ToriRSMapEd_LinksPlanAdd(g_content, &t, &it, "npc", "", NULL, "opnpc1", NULL, "fishfolk", &plan);
     CHECK(rule == 5 && strcmp(plan.rel, "server/scripts/torirs/quests/quest_fishfolk/scripts/quest_fishfolk.rs2") == 0,
@@ -537,17 +545,17 @@ test_make_copy(const char* scratch)
         "a scratch copy of part of the tree");
     CHECK(ToriRSMapEd_CompileSetLoad(root, "torirs", &set, why, sizeof(why)), "torirs's set over the copy");
     CHECK(ToriRSMapEd_LinksPlanCopy(root, &set, official, &plan) == TORIRSMAPED_COPY_OK
-              && strcmp(plan.copy, "server/scripts/torirs/replaces/areas/area_alkharid/scripts/tanner.rs2") == 0
+              && strcmp(plan.copy, "server/scripts/torirs/areas/area_alkharid/scripts/tanner.rs2") == 0
               && strlen(plan.hash) == 16,
-        "Make torirs's copy of tanner.rs2 -> %s (official hash %s)", plan.copy, plan.hash);
+        "Make torirs's version of tanner.rs2 -> %s (official hash %s)", plan.copy, plan.hash);
     {
         /* Do what the editor does: the bytes, then the save's list edit
-         * (editor_host_local.c): the copy's line, under its hash note, in
-         * place of the official file's. */
+         * (editor_host_local.c): the version's line, under its version
+         * note, in place of the official file's. */
         char from[1400];
         char path[1400];
         FILE* f;
-        snprintf(path, sizeof(path), "%s/server/scripts/torirs/replaces/areas/area_alkharid/scripts", root);
+        snprintf(path, sizeof(path), "%s/server/scripts/torirs/areas/area_alkharid/scripts", root);
         snprintf(from, sizeof(from), "%s/%s", root, official);
         CHECK(make_dirs(path), "the copy's folder is made");
         snprintf(path, sizeof(path), "%s/%s", root, plan.copy);
@@ -574,8 +582,8 @@ test_make_copy(const char* scratch)
             if( at )
             {
                 memcpy(edited, sources_before, (size_t)(at - sources_before));
-                sprintf(edited + (at - sources_before), "// official-hash %s of %s when the copy was made\n%s\n%s",
-                    plan.hash, official, plan.copy, at + strlen(line));
+                sprintf(edited + (at - sources_before), "// version of %s hash %s\n%s\n%s", official, plan.hash,
+                    plan.copy, at + strlen(line));
             }
             f = fopen(path, "wb");
             assert(f);
@@ -603,8 +611,8 @@ test_make_copy(const char* scratch)
     ToriRSMapEd_TriggerIndexBuild(root, &set, &index);
     n = ToriRSMapEd_LinksForEntity(&set, &index, "npc", "tanner", NULL, rows, ROWS);
     hit = effective(rows, n, "opnpc1");
-    CHECK(hit && strcmp(hit->rel, plan.copy) == 0 && hit->origin == TORIRSMAPED_LINK_OWN_COPY,
-        "[opnpc1,tanner] now runs torirs's copy (%s)", hit ? hit->rel : "(none)");
+    CHECK(hit && strcmp(hit->rel, plan.copy) == 0 && hit->origin == TORIRSMAPED_LINK_OWN,
+        "[opnpc1,tanner] now runs torirs's version (%s)", hit ? hit->rel : "(none)");
     {
         const struct ToriRSMapEdArrow* arrow = ToriRSMapEd_CompileSetArrowFor(&set, official);
         CHECK(arrow && strlen(arrow->hash) == 16 && !ToriRSMapEd_LinksOfficialChanged(root, arrow),
@@ -613,7 +621,13 @@ test_make_copy(const char* scratch)
         CHECK(arrow && ToriRSMapEd_LinksOfficialChanged(root, arrow), "an upstream change to the official file is flagged");
     }
     CHECK(ToriRSMapEd_LinksPlanCopy(root, &set, official, &plan) == TORIRSMAPED_COPY_ALREADY,
-        "a second Make copy opens the copy: %s", plan.why);
+        "a second Make copy opens the world's version: %s", plan.why);
+    write_file(root, "server/scripts/torirs/areas/area_alkharid/scripts/silk_trader.rs2", "// not in any list\n");
+    CHECK(ToriRSMapEd_LinksPlanCopy(root, &set, "server/scripts/osrs243/areas/area_alkharid/scripts/silk_trader.rs2",
+              &plan)
+                  == TORIRSMAPED_COPY_REFUSED
+              && plan.copy[0] == '\0',
+        "a file already at the version's path that the list does not name is refused: %s", plan.why);
     CHECK(ToriRSMapEd_LinksPlanCopy(root, &set, "server/scripts/torirs/thistle/thistle.spawn", &plan)
               == TORIRSMAPED_COPY_REFUSED,
         "a .spawn is refused: %s", plan.why);
@@ -692,6 +706,74 @@ test_open_command(void)
         "code (the WSL-aware launcher) and nvim take Linux paths");
 }
 
+/**
+ * The worlds spell out every file they need: no list names a file under a
+ * replaces/ folder and no world's tree has one. A world's own version of
+ * another world's file is a plain line under a version note.
+ */
+static void
+test_no_replaces(void)
+{
+    static const char* const roots[] = { "server/scripts", "configs" };
+    char path[1200];
+    DIR* pack;
+    struct dirent* world;
+    int lists = 0;
+    int named = 0;
+    int folders = 0;
+
+    snprintf(path, sizeof(path), "%s/pack", g_content);
+    pack = opendir(path);
+    CHECK(pack != NULL, "the content tree has pack/");
+    while( pack && (world = readdir(pack)) != NULL )
+    {
+        DIR* sources;
+        struct dirent* list;
+        if( world->d_name[0] == '.' )
+            continue;
+        snprintf(path, sizeof(path), "%s/pack/%s", g_content, world->d_name);
+        sources = opendir(path);
+        while( sources && (list = readdir(sources)) != NULL )
+        {
+            char line[1200];
+            FILE* f;
+            size_t len = strlen(list->d_name);
+            if( len < 12 || strcmp(list->d_name + len - 12, ".packsources") != 0 )
+                continue;
+            snprintf(path, sizeof(path), "%s/pack/%s/%s", g_content, world->d_name, list->d_name);
+            f = fopen(path, "rb");
+            assert(f);
+            lists++;
+            while( fgets(line, sizeof(line), f) )
+            {
+                /* Comments too: a version note must name the file's path. */
+                if( strstr(line, "/replaces/") != NULL || strncmp(line, "replaces/", 9) == 0 )
+                {
+                    named++;
+                    printf("     pack/%s/%s names %s", world->d_name, list->d_name, line);
+                }
+            }
+            fclose(f);
+        }
+        if( sources )
+            closedir(sources);
+        for( size_t r = 0; r < sizeof(roots) / sizeof(roots[0]); r++ )
+        {
+            struct stat st;
+            snprintf(path, sizeof(path), "%s/%s/%s/replaces", g_content, roots[r], world->d_name);
+            if( stat(path, &st) == 0 )
+            {
+                folders++;
+                printf("     %s/%s/replaces exists\n", roots[r], world->d_name);
+            }
+        }
+    }
+    if( pack )
+        closedir(pack);
+    CHECK(lists > 0 && named == 0, "no list names a replaces/ path (%d lists, %d lines)", lists, named);
+    CHECK(folders == 0, "no world has a replaces/ folder (%d)", folders);
+}
+
 int
 main(
     int argc,
@@ -705,6 +787,7 @@ main(
     g_content = argv[1];
     test_open_command();
     test_ranking(argv[2]);
+    test_no_replaces();
     test_compile_sets();
     test_tanner();
     test_torirs_lookups();

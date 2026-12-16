@@ -532,9 +532,12 @@ if part fail; then
     $ctl undo > /dev/null 2>&1
     # 2. A world record broken in the file itself (the mirror's link replaced
     #    by a copy first: the checkout is only read): the pack build fails.
-    #    The world's enum_3504 is in its whole copy of the revision's file.
-    enum_file="$dir/content/server/scripts/$world/replaces/minigames/minigame_colosseum/configs/colosseum.enum"
-    if [ "$world" = torirs ]; then
+    #    The world's enum_3504 is in a file its enum list names.
+    enum_file=""
+    for f in $(grep -v '^//' "$dir/content/pack/$world/enum.packsources"); do
+        grep -q '^\[enum_3504\]' "$dir/content/$f" 2>/dev/null && enum_file="$dir/content/$f" && break
+    done
+    if [ "$world" = torirs ] && [ -n "$enum_file" ]; then
         cp "$enum_file" "$dir/enum.orig" && rm "$enum_file" && cp "$dir/enum.orig" "$enum_file"
         printf '\n[enum_3504]\ninputtype=int\noutputtype=string\nval=0,stated twice\n' >> "$enum_file"
         g2=$(next_gen)
@@ -589,27 +592,27 @@ if part loc; then
     check "the recoloured floor was taken live: no restart, the players owed a REBUILD" \
         $(ok $(grep -q "reload: config: kind 1 (underlay) replaced: the server keeps no floor table; 1 player(s) owed a REBUILD" "$dir/live/scriptrun.log"; echo $?)) \
         "$(grep 'kind 1 (underlay)' "$dir/live/scriptrun.log" | tail -1)"
-    # A world's change to a revision record is its whole copy of the
-    # revision file that holds it (editor_host_local.c cfg_base_files:
-    # floors/configs/underlay.underlay), under server/scripts/<world>/
-    # replaces/, named in place of it; a record is stated once.
+    # A world's change to a revision record is its version of the revision
+    # file that holds it (editor_host_local.c cfg_base_files, the path from
+    # editor_worldfile.h), named in the world's list under a version note
+    # (`// version of <revision file> hash <h>`) in place of the revision
+    # file's line; a record is stated once. Only the list says which file is
+    # whose: the note, never a folder.
     floor_copy=""
-    for f in $(grep -x "server/scripts/$world/replaces/.*\.underlay" \
-                   "$dir/content/pack/$world/underlay.packsources"); do
-        grep -q '^\[underlay_63\]' "$dir/content/$f" && floor_copy=$f && break
-    done
+    floor_of=""
+    awk '/^\/\/ version of / { of = $4; next } of != "" && !/^\/\// { print of, $0 } { of = "" }' \
+        "$dir/content/pack/$world/underlay.packsources" > "$dir/floor_versions.txt"
+    while read -r of f; do
+        grep -q '^\[underlay_63\]' "$dir/content/$f" 2>/dev/null && floor_copy=$f && floor_of=$of && break
+    done < "$dir/floor_versions.txt"
     floor_colour=""
     [ -n "$floor_copy" ] && floor_colour=$(awk '/^\[underlay_63\]/ { p = 1; next } /^\[/ { p = 0 } p && /^colour=/' \
         "$dir/content/$floor_copy")
     floor_rc=1
-    case $floor_copy in
-        server/*)
-            # the copy takes the revision file's line
-            grep -qx "server/scripts/[a-z0-9]*/${floor_copy#server/scripts/$world/replaces/}" \
-                "$dir/content/pack/$world/underlay.packsources" || floor_rc=0;;
-    esac
-    check "the world's copy of the floor is in its folders and its pack" \
-        $(ok $([ "$floor_colour" = "colour=0x4060E0" ] && [ $floor_rc = 0 ]; echo $?)) "$floor_copy: $floor_colour"
+    # the version takes the revision file's line: the list no longer names it
+    [ -n "$floor_of" ] && ! grep -qx "$floor_of" "$dir/content/pack/$world/underlay.packsources" && floor_rc=0
+    check "the world's version of the floor file is in its pack, under a version note" \
+        $(ok $([ "$floor_colour" = "colour=0x4060E0" ] && [ $floor_rc = 0 ]; echo $?)) "$floor_copy (version of $floor_of): $floor_colour"
     check "and the world's underlay.packsources names it (its save added the line)" \
         $(ok $([ -n "$floor_copy" ]; echo $?)) "$(grep -v '^//' "$dir/content/pack/$world/underlay.packsources" | tr '\n' ' ')"
     # Decoded, the world's client holds every underlay the revision's cache

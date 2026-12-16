@@ -2,6 +2,7 @@
  * Where a record is, from the open revconfig's lists (editor_records.h).
  */
 #include "editor_records.h"
+#include "editor_worldfile.h"
 
 #include "editor_alloc.h"
 #include "mem/torirs_mem.h"
@@ -162,14 +163,9 @@ Editor_RecordsTypeOfList(const char* rel)
 int
 Editor_RecordsIsDump(const char* rel)
 {
-    const char* at;
+    const char* type = Editor_WorldFileDumpType(rel);
 
-    assert(rel);
-    if( strncmp(rel, "server/scripts/", 15) != 0 )
-        return 0;
-    at = strchr(rel + 15, '/');
-    return at && strncmp(at, "/_unpack/all.", 13) == 0 && !strchr(at + 13, '/') && !strchr(at + 13, '.')
-           && Editor_RecordsType(at + 13, strlen(at + 13)) >= 0;
+    return type && Editor_RecordsType(type, strlen(type)) >= 0;
 }
 
 int
@@ -178,33 +174,16 @@ Editor_RecordsIsBase(
     int rank)
 {
     assert(rel);
-    return rank <= 1;
+    (void)rel;
+    return rank <= 2;
 }
 
 int
 Editor_RecordsIsExport(const char* rel)
 {
-    const char* at;
+    const char* type = Editor_WorldFileExportType(rel);
 
-    assert(rel);
-    if( strncmp(rel, "configs/", 8) != 0 )
-        return 0;
-    at = strchr(rel + 8, '/');
-    return at && strncmp(at, "/all.", 5) == 0 && !strchr(at + 5, '/') && !strchr(at + 5, '.')
-           && Editor_RecordsType(at + 5, strlen(at + 5)) >= 0;
-}
-
-static int
-rec_under(
-    const char* rel,
-    const char* head,
-    const char* folder)
-{
-    size_t const head_length = strlen(head);
-    size_t const folder_length = strlen(folder);
-
-    return folder_length > 0 && strncmp(rel, head, head_length) == 0
-           && strncmp(rel + head_length, folder, folder_length) == 0 && rel[head_length + folder_length] == '/';
+    return type && Editor_RecordsType(type, strlen(type)) >= 0;
 }
 
 /* ---- the context: which tree, which lists -------------------------------- */
@@ -378,32 +357,24 @@ rec_rank(
     const char* rel,
     int export_listed)
 {
-    const char* base = strrchr(rel, '/');
-    char own_export[300];
+    char owner[128];
 
     (void)type;
-    base = base ? base + 1 : rel;
-    snprintf(own_export, sizeof(own_export), "configs/%s/all.%s", g_rec.rev, k_types[t]);
-    (void)base;
-    if( export_listed )
-    {
-        if( strcmp(rel, own_export) == 0 || rec_under(rel, "configs/", g_rec.rev) )
-            return 0;
-    }
-    else if( rec_under(rel, "server/scripts/", g_rec.rev) )
+    (void)t;
+    /* Whose tree the file is in (editor_worldfile.h), never what folder of
+     * it: the revision's, the open world's own, another world's. On a tree
+     * whose lists still name the revision's export (configs/<rev>/all.<type>,
+     * the records before they had homes), every file of a script tree is a
+     * server section over that export (3). */
+    if( !Editor_WorldFileOwner(rel, owner, sizeof(owner)) )
+        return 3;
+    if( export_listed && Editor_WorldFileDocKey(rel) )
+        return 3;
+    if( strcmp(owner, g_rec.rev) == 0 )
         return 0;
-    /* A world's whole copy of a revision file (server/scripts/<world>/
-     * replaces/<path>) is the revision's file as that world states it. */
-    if( !export_listed && strncmp(rel, "server/scripts/", 15) == 0 )
-    {
-        const char* world_end = strchr(rel + 15, '/');
-
-        if( world_end && strncmp(world_end, "/replaces/", 10) == 0 )
-            return 0;
-    }
-    if( strncmp(rel, "configs/", 8) == 0 )
+    if( g_rec.world[0] && strcmp(owner, g_rec.world) == 0 )
         return 1;
-    return 3;
+    return 2;
 }
 
 /* The list of type `t`, read again when its stamp moved. The index keeps
@@ -458,7 +429,12 @@ rec_list(int t)
             files[count].rel[end - at] = '\0';
             files[count].dirty = 1;
             files[count].mtime = -1;
-            export_listed |= Editor_RecordsIsExport(files[count].rel) && rec_under(files[count].rel, "configs/", g_rec.rev);
+            if( Editor_RecordsIsExport(files[count].rel) )
+            {
+                char owner[128];
+
+                export_listed |= Editor_WorldFileOwner(files[count].rel, owner, sizeof(owner)) && strcmp(owner, g_rec.rev) == 0;
+            }
             count++;
         }
         at = next;
@@ -979,14 +955,14 @@ rec_home_for(
         length = cut;
     if( length == 0 )
         length = strlen(name);
-    written = snprintf(out, out_size, "server/scripts/%s/%s/configs/%.*s.%s", g_rec.rev,
-        strcmp(k_types[type], "npc") == 0 ? "npc" : "general", (int)length, name, k_types[type]);
-    if( written <= 0 || (size_t)written >= out_size )
     {
-        out[0] = '\0';
-        return 0;
+        char family[256];
+
+        written = snprintf(family, sizeof(family), "%.*s", (int)length, name);
+        if( written <= 0 || (size_t)written >= sizeof(family) )
+            return 0;
+        return Editor_WorldFile(g_rec.rev, EDITOR_WORLDFILE_HOME, family, k_types[type], out, out_size);
     }
-    return 1;
 }
 
 int

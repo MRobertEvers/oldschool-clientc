@@ -59,6 +59,7 @@
 #include "editor/editor_host.h"
 #include "editor/editor_records.h"
 #include "editor/editor_script.h"
+#include "editor/editor_worldfile.h"
 #include "editor/map_editor_ghost.h"
 #include "mem/torirs_mem.h"
 #include "platform/platform_clipboard.h"
@@ -556,23 +557,24 @@ record_resolve(
             continue;
         if( layer->rank == 0 && Editor_AllocActiveWorld() )
         {
-            /* On a world the cache's block is saved as the world's own copy
-             * (Editor_HostDocPath): configs/<world>/<name>.<type>, or the
-             * world file that already states it (editor_host_local.c,
-             * world_cfg_resolve). */
+            /* On a world the cache's block is saved in a file of the
+             * world's own (Editor_HostDocPath): its record file
+             * (EDITOR_WORLDFILE_RECORD), or the world file that already
+             * states it (editor_host_local.c, world_cfg_resolve). */
             const char* base = strrchr(self->base_label, '/');
 
             if( self->world_file[0] )
                 snprintf(self->layer_labels[o], sizeof(self->layer_labels[o]), "in %s/%.40s (world's own)",
                     Editor_AllocActiveWorld(), self->world_file);
             else if( self->base_whole && base && !Editor_RecordsIsDump(self->base_label) )
-                /* A revision home file (or the world's copy of one): the
-                 * save writes the world's whole copy of that file
-                 * (server/scripts/<world>/replaces/...). */
-                snprintf(self->layer_labels[o], sizeof(self->layer_labels[o]), "in %s's copy of %.40s",
+                /* A revision home file (or a world's version of one): the
+                 * save writes the world's version of that whole file, a file
+                 * of the world's own at the same path in its tree
+                 * (EDITOR_WORLDFILE_VERSION), which its list then names. */
+                snprintf(self->layer_labels[o], sizeof(self->layer_labels[o]), "in %s's version of %.40s",
                     Editor_AllocActiveWorld(), base + 1);
             else
-                snprintf(self->layer_labels[o], sizeof(self->layer_labels[o]), "in %s/%.40s.%s (world copy)",
+                snprintf(self->layer_labels[o], sizeof(self->layer_labels[o]), "in %s/%.40s.%s (world's own)",
                     Editor_AllocActiveWorld(), self->record.name, self->record.type);
         }
         else
@@ -1689,8 +1691,14 @@ record_reveal(
         char root[EDITOR_HOST_SERVER_ROOT_MAX];
         if( v >= 0 && v < self->trigger_shown_count )
             snprintf(path, sizeof(path), "server/scripts/%s", self->triggers[self->trigger_shown[v]].rel);
-        else if( Editor_HostServerRoot(NULL, root, sizeof(root)) )
-            snprintf(path, sizeof(path), "server/scripts/%s/edited/%s/scripts", root, self->name);
+        else if( Editor_HostServerRoot(NULL, root, sizeof(root)) && self->name[0]
+                 && Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, self->name, "rs2", path, sizeof(path)) )
+        {
+            /* The folder the record's own script goes in. */
+            char* const slash = strrchr(path, '/');
+            assert(slash);
+            *slash = '\0';
+        }
     }
     else if( role == EDITOR_RECORD_TAB_USES )
     {
@@ -2755,19 +2763,21 @@ Editor_Record_Open(
         int const authored = !self->base_own;
         if( !authored && !self->layers_pending && self->overlay_count < EDITOR_CFG_RECORD_LAYERS_MAX - 1 && host )
         {
-            char path[EDITOR_DOC_KEY_MAX];
+            char file[512];
             char root[EDITOR_HOST_SERVER_ROOT_MAX];
             int const n = Editor_HostServerRoot(NULL, root, sizeof(root))
-                              ? snprintf(path, sizeof(path), "%s/edited/%s/configs/%s.%s", root, self->name, self->name, type)
+                                  && Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, self->name, type, file, sizeof(file))
+                              ? (int)strlen(Editor_WorldFileDocKey(file))
                               : -1;
             if( n > 0 && (size_t)n < sizeof(self->overlays[0]) )
             {
                 self->overlay_lines[self->overlay_count] = 0;
-                snprintf(self->overlays[self->overlay_count++], sizeof(self->overlays[0]), "%s", path);
+                snprintf(self->overlays[self->overlay_count++], sizeof(self->overlays[0]), "%s",
+                    Editor_WorldFileDocKey(file));
             }
             else if( n >= 0 )
-                Editor_UiLog(ui, "editor: %s's own overlay %s/edited/%s/... is past the %d bytes a document key holds: "
-                                 "it has none to edit here", self->name, root, self->name, EDITOR_DOC_KEY_MAX - 1);
+                Editor_UiLog(ui, "editor: %s's own overlay %s is past the %d bytes a document key holds: it has none "
+                                 "to edit here", self->name, file, EDITOR_DOC_KEY_MAX - 1);
         }
     }
 

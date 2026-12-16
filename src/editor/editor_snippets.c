@@ -62,6 +62,7 @@
  */
 
 #include "editor/editor_snippets.h"
+#include "editor/editor_worldfile.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -673,6 +674,29 @@ Editor_QuestNameFrom(
     return 1;
 }
 
+/** Quest `name`'s file `ext` (NULL: its folder) below server/scripts, in
+ *  `root`'s tree (editor_worldfile.h) or, NULL root, the bare server/scripts.
+ *  0 when it does not fit. */
+static int
+quest_path(
+    const char* name,
+    const char* root,
+    const char* ext,
+    char* out,
+    size_t out_size)
+{
+    char path[512];
+    int written;
+
+    if( !root )
+        return Editor_WorldFileInTree(EDITOR_WORLDFILE_QUEST, name, ext, out, out_size);
+    if( !Editor_WorldFile(root, EDITOR_WORLDFILE_QUEST, name, ext, path, sizeof(path)) )
+        return 0;
+    assert(Editor_WorldFileDocKey(path));
+    written = snprintf(out, out_size, "%s", Editor_WorldFileDocKey(path));
+    return written > 0 && (size_t)written < out_size;
+}
+
 void
 Editor_QuestFolder(
     const char* name,
@@ -680,17 +704,16 @@ Editor_QuestFolder(
     char* out,
     size_t out_size)
 {
-    int written;
+    int done;
 
     assert(name);
     assert(out);
     /* null-sentinel: NULL is the bare server/scripts, where a quest made
      * before worlds was saved; found there, never made there */
     assert(!root || root[0]);
-    written = snprintf(out, out_size, "%s%squests/quest_%s", root ? root : "", root ? "/" : "", name);
-    assert(written > 0);
-    assert((size_t)written < out_size);
-    (void)written;
+    done = quest_path(name, root, NULL, out, out_size);
+    assert(done);
+    (void)done;
 }
 
 void
@@ -701,7 +724,7 @@ Editor_QuestFilePath(
     char* out,
     size_t out_size)
 {
-    int written;
+    int done;
 
     assert(name);
     assert(out);
@@ -709,11 +732,10 @@ Editor_QuestFilePath(
            || file == EDITOR_SNIPPET_FILE_CONSTANT);
     /* null-sentinel: NULL is the bare server/scripts (Editor_QuestFolder) */
     assert(!root || root[0]);
-    written = snprintf(out, out_size, "%s%squests/quest_%s/%s/quest_%s%s", root ? root : "", root ? "/" : "", name,
-        file == EDITOR_SNIPPET_FILE_SCRIPT ? "scripts" : "configs", name, Editor_SnippetFileExtension(file));
-    assert(written > 0);
-    assert((size_t)written < out_size);
-    (void)written;
+    /* The extension without its dot: the QUEST kind's `ext`. */
+    done = quest_path(name, root, Editor_SnippetFileExtension(file) + 1, out, out_size);
+    assert(done);
+    (void)done;
 }
 
 size_t

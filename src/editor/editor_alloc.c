@@ -1,6 +1,7 @@
 #include "editor_alloc.h"
 
 #include "editor_cfg.h"
+#include "editor_worldfile.h"
 
 #include "mem/torirs_mem.h"
 #include "rscache_nameids.h"
@@ -1275,6 +1276,8 @@ Editor_AllocCopyOverlayPath(
     char* out,
     size_t out_size)
 {
+    char file[EDITOR_DOC_KEY_MAX + sizeof(EDITOR_WORLDFILE_SCRIPTS)];
+    const char* key;
     int written;
 
     assert(ns);
@@ -1282,11 +1285,14 @@ Editor_AllocCopyOverlayPath(
     assert(root);
     assert(root[0]);
     assert(out);
-    /* The copy keeps its server half in the server folder of the world it is
-     * made in, server/scripts/<root>/ (as configs/torirs/thistle.npc's do):
-     * the folder that world compiles. Never the bare server/scripts, which
-     * no world compiles. */
-    written = snprintf(out, out_size, "%s/edited/%s/configs/%s.%s", root, new_name, new_name, ns);
+    /* The copy's server half is a new file of the world it is made in (as
+     * configs/torirs/thistle.npc's is); the path below server/scripts/ is
+     * what the caller keys it by. */
+    if( !Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, new_name, ns, file, sizeof(file)) )
+        return 0;
+    key = Editor_WorldFileDocKey(file);
+    assert(key);
+    written = snprintf(out, out_size, "%s", key);
     return written > 0 && (size_t)written < out_size;
 }
 
@@ -1535,7 +1541,7 @@ Editor_AllocWorldNameCheck(
 {
     /* tools/revconfig_new.py DEVICES and RESERVED, in the tool's order. */
     static char const* const k_devices[] = { "con", "prn", "aux", "nul" };
-    static char const* const k_reserved[] = { "build", "tables", "replaces", "edited" };
+    static char const* const k_reserved[] = { "build", "tables", "edited" };
     size_t length;
 
     assert(name);
@@ -1588,7 +1594,7 @@ Editor_AllocWorldNameCheck(
     for( size_t i = 0; i < sizeof(k_reserved) / sizeof(k_reserved[0]); i++ )
         if( strcmp(name, k_reserved[i]) == 0 )
         {
-            snprintf(why, why_size, "'%s' already means something in the tree (build, edited, replaces, tables)",
+            snprintf(why, why_size, "'%s' already means something in the tree (build, edited, tables)",
                 name);
             return 0;
         }

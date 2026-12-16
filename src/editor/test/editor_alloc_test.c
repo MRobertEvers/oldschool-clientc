@@ -1363,7 +1363,7 @@ test_world_name(const char* scratch_dir)
         { "com10", NULL },
         { "build", "already means" },
         { "tables", "already means" },
-        { "replaces", "already means" },
+        { "replaces", NULL },
         { "edited", "already means" },
         { "torirs", NULL },
         { "myart", NULL },

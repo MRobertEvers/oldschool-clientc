@@ -405,4 +405,39 @@ Editor_WorldFileNoteParse(
     return 1;
 }
 
+/**
+ * The part of Editor_WorldFile's path below the world's own folder, the same
+ * in every world's tree ("edited/<of>/scripts/<of>.rs2"): for a caller that
+ * knows no world -- a match of the editor's own file in whichever world it
+ * was saved, or the bare server/scripts a file made before worlds is in.
+ * 0 (out "") when it does not fit or there is no such place.
+ */
+static inline int
+Editor_WorldFileInTree(
+    enum Editor_WorldFileKind kind,
+    const char* of,
+    const char* ext,
+    char* out,
+    size_t out_size)
+{
+    char path[1024];
+    size_t root = 0;
+    const char* rest;
+    int written;
+
+    assert(out);
+    assert(out_size > 0);
+    out[0] = '\0';
+    /* Any world: what follows its folder is the same for each. */
+    if( !Editor_WorldFile("_", kind, of, ext, path, sizeof(path)) )
+        return 0;
+    rest = editor_worldfile_rest(path, &root);
+    assert(rest);
+    written = snprintf(out, out_size, "%s", rest);
+    if( written > 0 && (size_t)written < out_size )
+        return 1;
+    out[0] = '\0';
+    return 0;
+}
+
 #endif

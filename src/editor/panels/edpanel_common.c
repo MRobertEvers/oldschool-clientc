@@ -5,6 +5,7 @@
 #include "editor/editor_cfg.h"
 #include "editor/editor_host.h"
 #include "editor/editor_records.h"
+#include "editor/editor_worldfile.h"
 #include "mem/torirs_mem.h"
 #include "torirsmaped/torirs_maped.h"
 #include "torirsmaped/torirs_maped_catalog.h"
@@ -1102,8 +1103,10 @@ edp_record_layers(
     {
         const char* path = record->sources[i].path;
         size_t const length = strlen(path);
-        int const in_world_configs = world && strncmp(path, "configs/", 8) == 0
-                                     && strncmp(path + 8, world, world_length) == 0 && path[8 + world_length] == '/';
+        /* The world's own file (editor_worldfile.h: its tree), and of those
+         * its record files outside the script tree. */
+        int const in_world = world && Editor_WorldFileIsOf(path, world);
+        int const in_world_configs = in_world && !Editor_WorldFileDocKey(path);
 
         if( length <= type_length + 1 || path[length - type_length - 1] != '.' || strcmp(path + length - type_length, type) != 0 )
             continue;
@@ -1111,9 +1114,9 @@ edp_record_layers(
             snprintf(out->world_file, sizeof(out->world_file), "%s", path + 9 + world_length);
         if( record->sources[i].provenance == TORIRSMAPED_PROV_CACHE )
         {
-            /* The world's own: its configs/<world>/ file, or its copy of a
-             * revision file (a base of rank 3 is only that). */
-            int const own = in_world_configs || (world && Editor_RecordsIsBase(path, 3));
+            /* The world's own: a file of its tree (its record file, or its
+             * version of another's file). */
+            int const own = in_world;
             if( (!out->base[0] || own) && length < sizeof(out->base) )
                 snprintf(out->base, sizeof(out->base), "%s", path);
             if( !own )

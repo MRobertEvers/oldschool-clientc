@@ -28,15 +28,18 @@
 #define TORIRSMAPED_LINKS_NAME_MAX 96
 #define TORIRSMAPED_LINKS_ROOTS_MAX 16
 
-/** A world's copy of an official script: a listed
- *  server/scripts/<w>/replaces/<p>, which the world builds in place of the
- *  revision's server/scripts/<rev>/<p> (the list names the copy, not both). */
+/** A world's version of another file: a listed script with the version note
+ *  `// version of <official> [hash <h>]` above its line (editor_worldfile.h),
+ *  which the world builds and the other file not (its list names the version,
+ *  not both). Told by the note only, never by a path. */
 struct ToriRSMapEdArrow
 {
+    /** The file the note names (the revision's, or another world's). */
     char official[TORIRSMAPED_LINKS_PATH_MAX];
+    /** The listed file under the note: the world's version. */
     char copy[TORIRSMAPED_LINKS_PATH_MAX];
-    /** The official file's hash on the `// official-hash` note above the
-     *  copy's line, written when the copy was made ("" when none was). */
+    /** `official`'s hash on the note, from when the version was made ("" when
+     *  the note has none). */
     char hash[24];
 };
 
@@ -67,9 +70,8 @@ struct ToriRSMapEdCompileSet
  * Which files world `world` compiles: pack/<world>/script.packsources, one path
  * from the content root per line (its .rs2 lines are the set; .constant and
  * .dbtable lines are the compiler's, not scripts), `//`, `;`, `#` lines
- * comments; a listed copy server/scripts/<w>/replaces/<p> is an arrow from the
- * revision's server/scripts/<rev>/<p> (its hash from the `// official-hash`
- * note above it). The spawn files are pack/<world>/spawn.packsources's, and the
+ * comments; a version note above a listed script (`// version of <path>
+ * [hash <h>]`, editor_worldfile.h) is an arrow from <path> to that script. The spawn files are pack/<world>/spawn.packsources's, and the
  * record roots its pack revconfig's. A folder line or an `<official> ->
  * <copy>` line is the old form: refused, naming the line. 1 on success; 0
  * with `why` (no such world, no list, an old-form line). `out` is
@@ -297,17 +299,17 @@ enum ToriRSMapEdLinkTier
     TORIRSMAPED_LINK_MENTION,
 };
 
-/** Whose file a row is in, seen from the world. */
+/** Whose file a row is in, seen from the world: whose tree it is in
+ *  (editor_worldfile.h Editor_WorldFileOwner). Which of them is a version of
+ *  another is the arrows' business (the version note), not the origin's. */
 enum ToriRSMapEdLinkOrigin
 {
-    /** server/scripts/<world>/ (not under replaces/), configs/<world>/. */
+    /** The world's own file (its version of another's file included). */
     TORIRSMAPED_LINK_OWN = 0,
-    /** server/scripts/<world>/replaces/: this world's copy of an official file. */
-    TORIRSMAPED_LINK_OWN_COPY,
-    /** The revision's folder: official, compiled by every world on it that
-     *  does not replace it. */
+    /** The revision's file: official, compiled by every world on it whose
+     *  list names it. */
     TORIRSMAPED_LINK_OFFICIAL,
-    /** Another world's folder this world's list names (torirs's, in
+    /** Another world's file this world's list names (torirs's, in
      *  torirs_extras). */
     TORIRSMAPED_LINK_INHERITED,
 };
@@ -329,7 +331,7 @@ struct ToriRSMapEdLink
      *  authored section the world builds, 4 the cache record, 5 generated.
      *  0 for other rows. */
     int config_rank;
-    /** A word or two for the picker: "official", "this world's copy". */
+    /** A word or two for the picker: "official", "torirs's own: its version of ...". */
     char note[96];
 };
 
@@ -454,8 +456,8 @@ struct ToriRSMapEdAddPlan
      *  _door_closed for this loc in this world"; "compiled by every world on
      *  osrs243"). */
     char note[320];
-    /** Rule 4: the official file that already declares the handler. Make
-     *  this world's copy of it instead. */
+    /** Rule 4: the file (not the world's own) that already declares the
+     *  handler. Make this world's version of it instead. */
     char copy_of[TORIRSMAPED_LINKS_PATH_MAX];
     int copy_line;
 };
@@ -507,19 +509,24 @@ struct ToriRSMapEdCopyPlan
 {
     enum ToriRSMapEdCopyStatus status;
     char official[TORIRSMAPED_LINKS_PATH_MAX];
-    /** server/scripts/<world>/replaces/<path below the revision folder>.
-     *  Saving it puts its line in pack/<world>/script.packsources in place of
-     *  the official file's (editor_host_local.c: the save writes the list). */
+    /** The world's version of `official`: the same path in its own tree
+     *  (Editor_WorldFile EDITOR_WORLDFILE_VERSION). The editor server notes
+     *  the plan with its local host (Editor_HostLocalVersionOf), so the save
+     *  that makes it puts its line in pack/<world>/script.packsources in place
+     *  of `official`'s, with the version note above it. */
     char copy[TORIRSMAPED_LINKS_PATH_MAX];
     char hash[24];
     char why[320];
 };
 
 /**
- * Plan Make this world's copy of official script `official_rel`: refused for
- * anything but an .rs2 the world compiles from the revision's folder (a
- * .spawn is refused too: a world changes an official square's spawns in its
- * own edited spawn file). Writes nothing.
+ * Plan Make this world's version of script `official_rel` (the revision's, or
+ * another world's the world's list names): refused for anything but an .rs2
+ * the world compiles that is not its own (a .spawn is refused too: a world
+ * changes an official square's spawns in its own edited spawn file), and when
+ * a file is already at the version's path that the list does not name.
+ * ALREADY when the list names the version and not `official_rel`. Writes
+ * nothing.
  */
 enum ToriRSMapEdCopyStatus
 ToriRSMapEd_LinksPlanCopy(
@@ -559,7 +566,7 @@ ToriRSMapEd_LinksOfficialChanged(
  *                        u32 effective, i32 config_rank, string note)
  *               PLAN_ADD:  i32 rule, string rel, string header, string note,
  *                          string copy_of, i32 copy_line
- *               PLAN_COPY: u32 copy status, string official, string copy,
+ *               PLAN_COPY, MAKE_COPY: u32 copy status, string official, string copy,
  *                          string hash, string why, i32 line,
  *                          bytes official_text (the official file, for the
  *                          copy's document)
@@ -580,9 +587,15 @@ enum ToriRSMapEdLinksOp
     TORIRSMAPED_LINKS_OP_TILE = 4,
     /** The entity's handlers, then where Add trigger writes. */
     TORIRSMAPED_LINKS_OP_PLAN_ADD = 5,
-    /** The entity's handlers, then Make this world's copy of `file` (or of
+    /** The entity's handlers, then Make this world's version of `file` (or of
      *  the effective official handler's file). */
     TORIRSMAPED_LINKS_OP_PLAN_COPY = 6,
+    /** PLAN_COPY's answer, and the plan goes ahead: the server notes with
+     *  its local host that the plan's `copy` is the world's version of its
+     *  `official` (Editor_HostLocalVersionOf), so the save that makes it
+     *  names it with the version note. PLAN_COPY alone notes nothing (a dry
+     *  run). */
+    TORIRSMAPED_LINKS_OP_MAKE_COPY = 7,
 };
 
 struct ToriRSMapEdLinksQuery

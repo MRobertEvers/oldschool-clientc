@@ -138,6 +138,24 @@ main(void)
             "a note is a path and a hash");
     }
 
+    /* Below a world's folder: the same in every world's tree. */
+    CHECK(Editor_WorldFileInTree(EDITOR_WORLDFILE_EDITED, "fenwick", "rs2", out, sizeof(out))
+              && strcmp(out, "edited/fenwick/scripts/fenwick.rs2") == 0,
+        "in tree %s", out);
+    CHECK(Editor_WorldFileInTree(EDITOR_WORLDFILE_EDITED, "fenwick", "interaction", out, sizeof(out))
+              && strcmp(out, "edited/fenwick/fenwick.interaction") == 0,
+        "in tree %s", out);
+    CHECK(Editor_WorldFileInTree(EDITOR_WORLDFILE_QUEST, "thistlewick", NULL, out, sizeof(out))
+              && strcmp(out, "quests/quest_thistlewick") == 0,
+        "in tree %s", out);
+    CHECK(Editor_WorldFileInTree(EDITOR_WORLDFILE_SHOP, "bob", "rs2", out, sizeof(out))
+              && strcmp(out, "shop/edited/bob/scripts/bob.rs2") == 0,
+        "in tree %s", out);
+    CHECK(Editor_WorldFileInTree(EDITOR_WORLDFILE_RECORD, "thistle", "npc", out, sizeof(out))
+              && strcmp(out, "thistle.npc") == 0,
+        "in tree %s", out);
+    CHECK(!Editor_WorldFileInTree(EDITOR_WORLDFILE_EDITED, "fenwick", "rs2", out, 10) && !out[0], "in tree: no fit");
+
     printf("editor_worldfile_test: %d checks, %d failed\n", g_checks, g_failed);
     return g_failed ? 1 : 0;
 }

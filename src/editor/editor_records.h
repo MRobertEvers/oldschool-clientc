@@ -89,15 +89,16 @@ Editor_RecordsListed(
     const char* rel);
 
 /**
- * What a listed record file of `type` is, as the packer reads it (cachepack
- * cp_walk.c: every record is stated once, whole, in one listed file; no file
- * overrides another):
- *   0  the revision's: its export when the type's list names one
- *      (configs/<rev>/all.<type>), else a file of its folder
- *      server/scripts/<rev>/, or a world's whole copy of one of those
- *      (server/scripts/<world>/replaces/<path>)
- *   1  a world's own record file (configs/<world>/)
- *   3  every other file (a world's own server-only records)
+ * Whose a listed record file of `type` is (the packer reads only what the
+ * lists name; every record is stated once, whole, in one listed file, and no
+ * file overrides another): its owner is the tree it is in
+ * (editor_worldfile.h Editor_WorldFileOwner), never a folder of it:
+ *   0  the revision's (its homes, its dump; its export on a tree whose lists
+ *      still name one)
+ *   1  the open world's own file
+ *   2  another world's file the open world's list names
+ *   3  a server section over the export (a file of the revision's script
+ *      folder, only while a list names the export), or a file of no tree
  * The lookup lists places in this order, then by path.
  */
 int
@@ -154,8 +155,8 @@ Editor_RecordsBase(
 
 /**
  * Whether a listed file of `rank` holds records' BASE blocks (opened by the
- * plain document key): the revision's files and the copies of them (rank 0),
- * or a world's own record file (rank 1).
+ * plain document key): a file of any owner (ranks 0-2); not a server
+ * section over the old export (3).
  */
 int
 Editor_RecordsIsBase(

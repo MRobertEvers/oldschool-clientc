@@ -6,6 +6,7 @@
 #include "editor/editor_host.h"
 #include "editor/editor_stamps.h"
 #include "editor/editor_ui.h"
+#include "editor/editor_worldfile.h"
 #include "mem/torirs_mem.h"
 #include "torirsmaped/torirs_maped.h"
 #include "torirsmaped/torirs_maped_catalog.h"
@@ -99,17 +100,17 @@ Editor_NpcDocOpen(
     if( !authored )
     {
         char root[EDITOR_HOST_SERVER_ROOT_MAX];
+        char file[512];
         int n = -1;
-        if( Editor_HostServerRoot(NULL, root, sizeof(root)) )
-            n = snprintf(doc->overlays[doc->overlay_count], sizeof(doc->overlays[0]), "%s/edited/%s/configs/%s.npc",
-                root, name, name);
-        else
+        if( !Editor_HostServerRoot(NULL, root, sizeof(root)) )
             Editor_UiLog(ui, "editor: %s has no authored overlay, and no world folder is known to make one in", name);
+        else if( Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, name, "npc", file, sizeof(file)) )
+            n = snprintf(doc->overlays[doc->overlay_count], sizeof(doc->overlays[0]), "%s", Editor_WorldFileDocKey(file));
         if( n > 0 && (size_t)n < sizeof(doc->overlays[0]) )
             doc->overlay_count++;
         else if( n >= 0 )
-            Editor_UiLog(ui, "editor: %s's own overlay %s/edited/%s/... is past the %d bytes a document key holds: "
-                             "it has none to edit here", name, root, name, EDITOR_DOC_KEY_MAX - 1);
+            Editor_UiLog(ui, "editor: %s's own overlay %s is past the %d bytes a document key holds: it has none to "
+                             "edit here", name, file, EDITOR_DOC_KEY_MAX - 1);
     }
     for( int i = -1; i < doc->overlay_count; i++ )
     {

@@ -60,6 +60,7 @@
 #include "editor/editor_alloc.h"
 #include "editor/editor_cfg.h"
 #include "editor/editor_host.h"
+#include "editor/editor_worldfile.h"
 #include "editor/editor_open_cmd.h"
 #include "editor/editor_script.h"
 #include "editor/editor_snippets.h"
@@ -1460,10 +1461,14 @@ triggers_target(
         }
         else
         {
-            char root[EDITOR_HOST_SERVER_ROOT_MAX];
-            if( !triggers_root(self, root) )
+            /* The folder of the subject's own script (editor_worldfile.h). */
+            char script[EDITOR_SCRIPT_PATH_MAX];
+            const char* slash;
+            if( !triggers_edited_path(self, self->subject, script, sizeof(script)) )
                 return 0;
-            written = snprintf(out, out_size, "%s/edited/%s/scripts", root, self->subject);
+            slash = strrchr(script, '/');
+            assert(slash);
+            written = snprintf(out, out_size, "%.*s", (int)(slash - script), script);
         }
     }
     return written >= 0 && (size_t)written < out_size;
@@ -1767,9 +1772,17 @@ triggers_snippet_where(
         const char* quest = self->quest[0] ? self->quest : self->snippet_name;
         char root[EDITOR_HOST_SERVER_ROOT_MAX];
         const char* world = self->quest[0] ? triggers_quest_world(self) : (triggers_root(self, root) ? root : NULL);
-        snprintf(out, out_size, "%s %s%squests/quest_%s/configs/quest_%s%s",
-            self->quest[0] ? "the quest's" : "a file like", world ? world : "", world ? "/" : "", quest, quest,
-            extension);
+        char path[EDITOR_SCRIPT_PATH_MAX + 32];
+        int placed = 0;
+        /* The quest's file is editor_worldfile.h's (QUEST, the extension
+         * without its dot); the doc key form, as the rows show paths. */
+        if( quest[0] && world && world[0] )
+            placed = Editor_WorldFile(world, EDITOR_WORLDFILE_QUEST, quest, extension + 1, path, sizeof(path))
+                     && Editor_WorldFileDocKey(path);
+        else if( quest[0] )
+            placed = Editor_WorldFileInTree(EDITOR_WORLDFILE_QUEST, quest, extension + 1, path, sizeof(path));
+        snprintf(out, out_size, "%s %s", self->quest[0] ? "the quest's" : "a file like",
+            !placed ? "(no quest named)" : world && world[0] ? Editor_WorldFileDocKey(path) : path);
         return;
     }
     if( row >= 0 && row < self->row_count && Editor_ScriptPathValid(self->rows[row].rel) )
@@ -1886,8 +1899,9 @@ triggers_new_file(
         /* One saved before worlds, under the bare server/scripts/edited, is
          * compiled by no world: say so, and make the world's own beside it. */
         char legacy[EDITOR_SCRIPT_PATH_MAX];
-        snprintf(legacy, sizeof(legacy), "edited/%s/scripts/%s.rs2", self->subject, self->subject);
-        if( triggers_rel_on_disk(self, legacy) && !triggers_rel_on_disk(self, rel) )
+        if( self->subject[0]
+            && Editor_WorldFileInTree(EDITOR_WORLDFILE_EDITED, self->subject, "rs2", legacy, sizeof(legacy))
+            && triggers_rel_on_disk(self, legacy) && !triggers_rel_on_disk(self, rel) )
             Editor_UiLog(ui, "editor: server/scripts/%s is from before worlds and no world compiles it: move its "
                              "triggers into %s",
                 legacy, rel);
@@ -2733,7 +2747,7 @@ triggers_write_to_follow(
 
     if( self->write_to_listed && strcmp(self->write_to_quest, self->quest) == 0 )
         return;
-    snprintf(self->write_to_labels[0], sizeof(self->write_to_labels[0]), "The record's own script (<world>/edited/)");
+    snprintf(self->write_to_labels[0], sizeof(self->write_to_labels[0]), "The record's own script (a new file)");
     if( self->quest[0] )
     {
         snprintf(self->write_to_labels[1], sizeof(self->write_to_labels[1]), "Quest script quest_%s.rs2", self->quest);
@@ -3073,7 +3087,7 @@ links_op_for(const struct Editor_LinksRequest* req)
     if( req->action == EDITOR_LINKS_ADD_TRIGGER )
         return TORIRSMAPED_LINKS_OP_PLAN_ADD;
     if( req->action == EDITOR_LINKS_MAKE_COPY )
-        return TORIRSMAPED_LINKS_OP_PLAN_COPY;
+        return req->dry_run ? TORIRSMAPED_LINKS_OP_PLAN_COPY : TORIRSMAPED_LINKS_OP_MAKE_COPY;
     return TORIRSMAPED_LINKS_OP_ENTITY;
 }
 
@@ -3393,10 +3407,11 @@ links_doc_ready(
     return edp_ensure_doc(ui, EDITOR_DOC_TEXT, key);
 }
 
-/** Make this world's copy: the official bytes to the copy's document, one
- *  stroke, one undo step. Saving the copy makes the file, and that save puts
- *  its line in the world's pack/<world>/script.packsources in place of the
- *  official file's (editor_host_local.c, Editor_HostListFor). -1 (nothing
+/** Make this world's version: the other file's bytes to the version's
+ *  document, one stroke, one undo step. Saving it makes the file, and that
+ *  save puts its line in the world's pack/<world>/script.packsources in place
+ *  of the other file's, with the version note above it (the server noted the
+ *  plan: MAKE_COPY, editor_host.h Editor_HostLocalVersionOf). -1 (nothing
  *  edited) while the document is on its way. */
 static int
 links_write_copy(
@@ -3414,10 +3429,12 @@ links_write_copy(
      * reads no content tree. */
     if( !bytes )
         return 0;
-    snprintf(key, sizeof(key), "rs2:%s", plan->copy + 15);
+    if( !Editor_WorldFileDocKey(plan->copy) )
+        return 0;
+    snprintf(key, sizeof(key), "rs2:%s", Editor_WorldFileDocKey(plan->copy));
     if( !links_doc_ready(ui, key) )
         return -1;
-    snprintf(label, sizeof(label), "Make %s's copy of %s", self->links_world, plan->official);
+    snprintf(label, sizeof(label), "Make %s's version of %s", self->links_world, plan->official);
     g_links_sent = 0;
     Editor_StrokeBegin(ui->editor);
     Editor_HistoryLabel(ui->editor, label);
@@ -3544,7 +3561,7 @@ links_finish(
         out->target_line = line;
         if( out->copy.status == TORIRSMAPED_COPY_REFUSED )
         {
-            snprintf(out->status, sizeof(out->status), "Make this world's copy refused: %s", out->copy.why);
+            snprintf(out->status, sizeof(out->status), "Make this world's version refused: %s", out->copy.why);
             return 0;
         }
         if( out->copy.status == TORIRSMAPED_COPY_ALREADY )
@@ -3558,14 +3575,14 @@ links_finish(
         if( req->dry_run )
         {
             snprintf(out->status, sizeof(out->status),
-                "Would copy %s to %s, named in pack/%s/script.packsources in place of the official file", official,
-                out->copy.copy, out->world);
+                "Would make %s, %s's version of %s, named in pack/%s/script.packsources in place of it", out->copy.copy,
+                out->world, official, out->world);
             out->ok = 1;
             return 1;
         }
         if( ui->tools.stroke_open )
         {
-            snprintf(out->status, sizeof(out->status), "Make this world's copy: finish the stroke in progress first");
+            snprintf(out->status, sizeof(out->status), "Make this world's version: finish the stroke in progress first");
             return 0;
         }
         {
@@ -3575,14 +3592,14 @@ links_finish(
                 /* Nothing edited: it runs again when its documents are in
                  * (edp_ensure_doc remembered it; an agent verb is asked
                  * again). */
-                snprintf(out->status, sizeof(out->status), "Make this world's copy: opening its documents; it runs "
+                snprintf(out->status, sizeof(out->status), "Make this world's version: opening its documents; it runs "
                                                            "when they are in");
                 return 0;
             }
             if( wrote == 0 )
             {
-                snprintf(out->status, sizeof(out->status), "Make this world's copy refused: the editor server did "
-                                                           "not take the copy (nothing was kept)");
+                snprintf(out->status, sizeof(out->status), "Make this world's version refused: the editor server did "
+                                                           "not take the edit (nothing was kept)");
                 return 0;
             }
         }
@@ -3593,9 +3610,9 @@ links_finish(
         (void)links_open(ui, self, out->copy.copy, line, 0, out->command, sizeof(out->command), why, sizeof(why));
         snprintf(out->status, sizeof(out->status), "Made %s (%s)", out->copy.copy,
 #if defined(__EMSCRIPTEN__)
-            "unsaved: Save writes it, and its line in place of the official file's in the world's script.packsources"
+            "unsaved: Save writes it, and its line in place of the other file's in the world's script.packsources"
 #else
-            "saved, and named in the world's script.packsources in place of the official file: your editor opens it"
+            "saved, and named in the world's script.packsources in place of the other file: your editor opens it"
 #endif
         );
         triggers_say(ui, self, out->status);
@@ -4777,7 +4794,7 @@ Editor_Triggers_Register(struct EditorUi* ui)
     self->button_copy_name = ToriRSChrome_Button(chrome, self->panel, "Copy name");
     ToriRSChrome_SetTooltip(chrome, self->button_copy_name, "the record's name as a script writes it");
     self->button_new_file = ToriRSChrome_Button(chrome, self->panel, "New script file");
-    ToriRSChrome_SetTooltip(chrome, self->button_new_file, "edited/<name>/scripts/<name>.rs2, opened in your editor");
+    ToriRSChrome_SetTooltip(chrome, self->button_new_file, "the record's own new script, opened in your editor");
     /* The file's buttons fill the row: at a caption's width "Show in
      * Explorer" was "Show in Expl..." in a panel 350 px wide. */
     ToriRSChrome_ButtonSetFill(chrome, self->button_open, 1);
@@ -4844,8 +4861,8 @@ Editor_Triggers_Register(struct EditorUi* ui)
     ToriRSChrome_SetTooltip(chrome, self->button_link_spawn, "the .spawn line that places the selection");
     self->button_link_here = ToriRSChrome_Button(chrome, self->panel, "What is here");
     ToriRSChrome_SetTooltip(chrome, self->button_link_here, "zone triggers, literals, spawns at the tile");
-    self->button_link_copy = ToriRSChrome_Button(chrome, self->panel, "Make world's copy");
-    ToriRSChrome_SetTooltip(chrome, self->button_link_copy, "copy the official handler file under replaces/");
+    self->button_link_copy = ToriRSChrome_Button(chrome, self->panel, "Make world's version");
+    ToriRSChrome_SetTooltip(chrome, self->button_link_copy, "this world's version of the handler's file");
     ToriRSChrome_ButtonSetFill(chrome, self->button_link_trigger, 1);
     ToriRSChrome_ButtonSetFill(chrome, self->button_link_add, 1);
     ToriRSChrome_ButtonSetFill(chrome, self->button_link_config, 1);

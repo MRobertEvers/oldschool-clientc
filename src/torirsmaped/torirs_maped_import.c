@@ -972,13 +972,13 @@ imp_in_rect(
            && row->level >= 0 && row->level < 4 && (walk->levels & (1u << row->level));
 }
 
-/* One listed .spawn file's rows in the walk's rectangle; `in_edited`: a
- * file under an `edited` folder, whose suppression rows hide what they name. */
+/* One listed .spawn file's rows in the walk's rectangle; its suppression
+ * rows hide what they name, from whichever listed file (as the server's
+ * spawn reader: no folder makes a file's rows mean more). */
 static void
 imp_spawn_file(
     struct imp_spawn_walk* walk,
-    const char* path,
-    int in_edited)
+    const char* path)
 {
     size_t size = 0;
     char* text = imp_read("", path, &size);
@@ -996,8 +996,7 @@ imp_spawn_file(
                 continue;
             if( row->suppress )
             {
-                if( in_edited )
-                    imp_spawns_push(&walk->suppress, row, 0);
+                imp_spawns_push(&walk->suppress, row, 0);
             }
             else if( imp_in_rect(walk, row) )
                 imp_spawns_push(walk->rows, row, 0);
@@ -1005,16 +1004,6 @@ imp_spawn_file(
     }
     Editor_SpawnFree(&file);
     free(text);
-}
-
-/* 1 when a folder of content-relative `rel` is named `edited`. */
-static int
-imp_spawn_in_edited(const char* rel)
-{
-    for( const char* at = strstr(rel, "edited/"); at; at = strstr(at + 1, "edited/") )
-        if( at == rel || at[-1] == '/' )
-            return 1;
-    return 0;
 }
 
 void
@@ -1055,9 +1044,9 @@ ToriRSMapEdImport_SpawnsRead(
         if( skip[0] && strncmp(rel, skip, strlen(skip)) == 0 )
             continue;
         snprintf(path, sizeof(path), "%s/%s", content_dir, rel);
-        imp_spawn_file(&walk, path, imp_spawn_in_edited(rel));
+        imp_spawn_file(&walk, path);
     }
-    /* A suppression row of an edited file hides the spawn it names. */
+    /* A suppression row hides the spawn it names. */
     for( int s = 0; s < walk.suppress.count; s++ )
     {
         const struct Editor_SpawnRow* hide = &walk.suppress.rows[s].row;

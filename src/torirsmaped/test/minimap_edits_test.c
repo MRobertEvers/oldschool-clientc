@@ -303,8 +303,8 @@ test_square_edits(const char* root)
     free(doc);
 }
 
-/** The record edits on the world wt: the world's copy, the revision's file
- *  untouched. */
+/** The record edits on the world wt: the world's version of the revision's
+ *  file, the revision's file untouched. */
 static void
 test_record_edits(const char* root)
 {
@@ -322,14 +322,16 @@ test_record_edits(const char* root)
         "recolour underlay: CFG_FIELD colour= is accepted");
     check(Editor_HostMapEdSave(&host, EDITOR_DOC_CFG, "underlay:underlay_4") == 1, "recolour underlay: SAVE writes it");
     drain(&host);
-    check(file_has(root, "server/scripts/wt/replaces/floors/configs/underlay.underlay", "[underlay_4]")
-              && file_has(root, "server/scripts/wt/replaces/floors/configs/underlay.underlay", "colour=0x123456"),
-        "recolour underlay: the world's whole copy of the revision's underlay file has colour=0x123456");
+    check(file_has(root, "server/scripts/wt/floors/configs/underlay.underlay", "[underlay_4]")
+              && file_has(root, "server/scripts/wt/floors/configs/underlay.underlay", "colour=0x123456"),
+        "recolour underlay: the world's version of the revision's underlay file has colour=0x123456");
     check(file_has(root, "server/scripts/osrs243/floors/configs/underlay.underlay", "colour=0x445566"),
         "recolour underlay: the revision's file is untouched");
-    check(file_has(root, "pack/wt/underlay.packsources", "server/scripts/wt/replaces/floors/configs/underlay.underlay")
-              && !file_has(root, "pack/wt/underlay.packsources", "server/scripts/osrs243/floors/configs/underlay.underlay\n"),
-        "recolour underlay: the world's list names its copy in place of the revision's file");
+    check(file_has(root, "pack/wt/underlay.packsources", "server/scripts/wt/floors/configs/underlay.underlay")
+              && file_has(root, "pack/wt/underlay.packsources",
+                  "// version of server/scripts/osrs243/floors/configs/underlay.underlay hash ")
+              && !file_has(root, "pack/wt/underlay.packsources", "\nserver/scripts/osrs243/floors/configs/underlay.underlay\n"),
+        "recolour underlay: the world's list names its version, under a version note, in place of the revision's file");
 
     /* Recolour an overlay: its minimap colour is blendcolour=. */
     check(open_record(&host, "overlay:overlay_2"), "recolour: the overlay record opens");
@@ -337,9 +339,9 @@ test_record_edits(const char* root)
         "recolour overlay: CFG_FIELD blendcolour= is accepted");
     check(Editor_HostMapEdSave(&host, EDITOR_DOC_CFG, "overlay:overlay_2") == 1, "recolour overlay: SAVE writes it");
     drain(&host);
-    check(file_has(root, "server/scripts/wt/replaces/floors/configs/overlay.overlay", "blendcolour=0x00FF00")
-              && file_has(root, "server/scripts/wt/replaces/floors/configs/overlay.overlay", "colour=0xAAAAAA"),
-        "recolour overlay: the world's copy has blendcolour=0x00FF00 and keeps colour=");
+    check(file_has(root, "server/scripts/wt/floors/configs/overlay.overlay", "blendcolour=0x00FF00")
+              && file_has(root, "server/scripts/wt/floors/configs/overlay.overlay", "colour=0xAAAAAA"),
+        "recolour overlay: the world's version has blendcolour=0x00FF00 and keeps colour=");
     check(file_has(root, "server/scripts/osrs243/floors/configs/overlay.overlay", "blendcolour=default"),
         "recolour overlay: the revision's file is untouched");
 
@@ -349,10 +351,10 @@ test_record_edits(const char* root)
         "mapscene: CFG_FIELD mapscene= is accepted");
     check(Editor_HostMapEdSave(&host, EDITOR_DOC_CFG, "loc:barrel") == 1, "mapscene: SAVE writes it");
     drain(&host);
-    check(file_has(root, "server/scripts/wt/replaces/general/configs/markers.loc", "mapscene=7"),
-        "mapscene: the world's copy of markers.loc has mapscene=7");
+    check(file_has(root, "server/scripts/wt/general/configs/markers.loc", "mapscene=7"),
+        "mapscene: the world's version of markers.loc has mapscene=7");
 
-    /* The copies keep the revision's names and ids: the world pins nothing. */
+    /* The versions keep the revision's names and ids: the world pins nothing. */
     check(!file_has(root, "configs/wt/underlay.names", "underlay_4") && !file_has(root, "configs/wt/loc.names", "barrel"),
         "recolour, mapscene: the world's name tables are not written");
 

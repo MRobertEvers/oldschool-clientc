@@ -14,11 +14,15 @@
  *              record's save ORGANIZES it (its whole block, with the edit, to
  *              its family home; the dump without it; the home's list line in
  *              its place); no configs/<rev>/all.* file is made;
- *   a world    on the organized revision: a home record's edit is the world's
- *              whole copy of the home file under server/scripts/<world>/replaces/,
- *              whose line takes the revision file's in the world's list; a dump
- *              record's is the world's own configs/<world>/<name>.<type> (until
- *              step 4); the revision's files are never written.
+ *   a world    on the organized revision: a home record's edit makes the
+ *              world's version of the whole home file, at the same path in its
+ *              own tree (editor_worldfile.h), whose line takes the revision
+ *              file's in the world's list under the version note; the next
+ *              edit writes that file in place; a dump record is refused; a
+ *              file already at the version's path that no list names is
+ *              refused; one the list names takes the other file's blocks; a
+ *              record no file states is the world's new record; the
+ *              revision's files are never written.
  */
 
 #include "editor/editor_alloc.h"
@@ -312,6 +316,7 @@ test_world(const char* scratch)
     struct Editor_RecordsPlace places[4];
     int const npc = Editor_RecordsType("npc", 3);
     const char* list;
+    char list_kept[4096];
 
     /* The organized tree above, and a world farmworld over it naming its files. */
     snprintf(root, sizeof(root), "%s/organized", scratch);
@@ -325,8 +330,8 @@ test_world(const char* scratch)
     Editor_RecordsReset();
 
     check(Editor_HostDocPath(root, EDITOR_DOC_CFG, "npc:goblin", 0, rel, sizeof(rel))
-              && strcmp(rel, "server/scripts/farmworld/replaces/areas/farm/configs/farm.npc") == 0,
-        "world: a home record's document saves to the world's copy of the home file");
+              && strcmp(rel, "server/scripts/farmworld/areas/farm/configs/farm.npc") == 0,
+        "world: a home record's document saves to the world's version of the home file, at its own path");
     check(!Editor_HostDocPath(root, EDITOR_DOC_CFG, "npc:cow", 0, rel, sizeof(rel)),
         "world: a record still in the revision's dump has no world document path (organize it first)");
     check(Editor_HostDocPath(root, EDITOR_DOC_CFG, "npc:sheep", 0, rel, sizeof(rel))
@@ -336,33 +341,66 @@ test_world(const char* scratch)
     check(host.vtable->session(host.user_data, 1) == EDITOR_HOST_OK, "world: the session lock");
     check(load(&host, "npc:goblin", text, sizeof(text)) == EDITOR_HOST_OK
               && strcmp(text, "[goblin]\nname=Goblin\nvislevel=2\nwanderrange=6\n") == 0,
-        "world: before the copy, the revision's block is read");
+        "world: before the version, the revision's block is read");
     check(save(&host, "npc:goblin", "[goblin]\nname=Goblin\nvislevel=5\nwanderrange=6\n") == EDITOR_HOST_OK,
         "world: the save is accepted");
-    check(strcmp(slurp(root, "server/scripts/farmworld/replaces/areas/farm/configs/farm.npc"),
+    check(strcmp(slurp(root, "server/scripts/farmworld/areas/farm/configs/farm.npc"),
               "// Farm npcs.\n\n[goblin]\nname=Goblin\nvislevel=5\nwanderrange=6\n")
               == 0,
-        "world: the world's copy is the whole home file with the edit");
+        "world: the world's version is the whole home file with the edit");
     check(strcmp(slurp(root, "server/scripts/org/areas/farm/configs/farm.npc"),
               "// Farm npcs.\n\n[goblin]\nname=Goblin\nvislevel=2\nwanderrange=6\n")
               == 0,
         "world: the revision's home is not written");
     list = slurp(root, "pack/farmworld/npc.packsources");
-    check(strstr(list, "server/scripts/farmworld/replaces/areas/farm/configs/farm.npc\n") != NULL
+    check(strstr(list, "server/scripts/farmworld/areas/farm/configs/farm.npc\n") != NULL
               && strstr(list, "\nserver/scripts/org/areas/farm/configs/farm.npc\n") == NULL
-              && strstr(list, "// official-hash ") != NULL,
-        "world: its list names its copy in place of the revision's file, the official hash noted");
-    check(strstr(slurp(root, "pack/org/npc.packsources"), "replaces") == NULL, "world: the revision's list is not written");
+              && strstr(list, "// version of server/scripts/org/areas/farm/configs/farm.npc hash ") != NULL
+              && strstr(list, "replaces") == NULL,
+        "world: its list names its version in place of the revision's file, under the version note");
+    snprintf(list_kept, sizeof(list_kept), "%s", list);
+    check(strstr(slurp(root, "pack/org/npc.packsources"), "farmworld") == NULL, "world: the revision's list is not written");
     check(Editor_RecordsWhere(root, npc, "goblin", places, 4) == 1
-              && strcmp(places[0].rel, "server/scripts/farmworld/replaces/areas/farm/configs/farm.npc") == 0,
-        "world: the lookup finds goblin in the world's copy alone");
+              && strcmp(places[0].rel, "server/scripts/farmworld/areas/farm/configs/farm.npc") == 0,
+        "world: the lookup finds goblin in the world's version alone");
     check(load(&host, "npc:goblin", text, sizeof(text)) == EDITOR_HOST_OK && strstr(text, "vislevel=5") != NULL,
-        "world: and the next load reads the copy");
+        "world: and the next load reads the version");
+    check(save(&host, "npc:goblin", "[goblin]\nname=Goblin\nvislevel=7\nwanderrange=6\n") == EDITOR_HOST_OK
+              && strstr(slurp(root, "server/scripts/farmworld/areas/farm/configs/farm.npc"), "vislevel=7") != NULL
+              && strcmp(slurp(root, "pack/farmworld/npc.packsources"), list_kept) == 0,
+        "world: the next edit writes the world's own file in place, and no list changes");
+
+    /* A second revision file: its version's path is taken by a file no list
+     * names (refused), then named by the world's list (the revision file's
+     * blocks join it, and the revision file's line goes). */
+    put(root, "server/scripts/org/areas/pen/configs/pen.npc", "[pig]\nname=Pig\nvislevel=1\n");
+    put(root, "server/scripts/farmworld/areas/pen/configs/pen.npc", "[hen]\nname=Hen\n");
+    put(root, "pack/farmworld/npc.packsources",
+        "// farmworld\nserver/scripts/org/_unpack/all.npc\nserver/scripts/org/areas/pen/configs/pen.npc\n"
+        "server/scripts/farmworld/areas/farm/configs/farm.npc\nserver/scripts/org/npc/configs/rat.npc\n");
+    Editor_RecordsReset();
+    check(save(&host, "npc:pig", "[pig]\nname=Pig\nvislevel=4\n") == EDITOR_HOST_REFUSED
+              && strcmp(slurp(root, "server/scripts/farmworld/areas/pen/configs/pen.npc"), "[hen]\nname=Hen\n") == 0,
+        "world: a file already at the version's path that no list names is refused, not written");
+    put(root, "pack/farmworld/npc.packsources",
+        "// farmworld\nserver/scripts/org/_unpack/all.npc\nserver/scripts/org/areas/pen/configs/pen.npc\n"
+        "server/scripts/farmworld/areas/farm/configs/farm.npc\nserver/scripts/farmworld/areas/pen/configs/pen.npc\n"
+        "server/scripts/org/npc/configs/rat.npc\n");
+    Editor_RecordsReset();
+    check(save(&host, "npc:pig", "[pig]\nname=Pig\nvislevel=4\n") == EDITOR_HOST_OK, "world: with it listed, the save is accepted");
+    check(strstr(slurp(root, "server/scripts/farmworld/areas/pen/configs/pen.npc"), "[hen]\nname=Hen\n") != NULL
+              && strstr(slurp(root, "server/scripts/farmworld/areas/pen/configs/pen.npc"), "[pig]\nname=Pig\nvislevel=4\n") != NULL,
+        "world: the revision file's blocks joined the world's own file, with the edit");
+    check(strstr(slurp(root, "pack/farmworld/npc.packsources"), "server/scripts/org/areas/pen/configs/pen.npc") == NULL
+              && strstr(slurp(root, "pack/farmworld/npc.packsources"), "server/scripts/farmworld/areas/pen/configs/pen.npc\n") != NULL,
+        "world: the revision file's line went; the world's own stays");
+    check(strcmp(slurp(root, "server/scripts/org/areas/pen/configs/pen.npc"), "[pig]\nname=Pig\nvislevel=1\n") == 0,
+        "world: the revision's file is not written");
 
     /* A dump record on a world: refused, nothing written (a record is stated
      * once: the world could only state it twice, or copy the whole dump). */
     check(save(&host, "npc:cow", "[cow]\nname=Cow\nvislevel=9\nwanderrange=default\n\n") == EDITOR_HOST_REFUSED
-              && !exists(root, "configs/farmworld/cow.npc") && !exists(root, "server/scripts/farmworld/replaces/_unpack"),
+              && !exists(root, "configs/farmworld/cow.npc") && !exists(root, "server/scripts/farmworld/_unpack"),
         "world: a record still in the revision's dump is refused on a world, nothing written");
     check(strstr(slurp(root, "server/scripts/org/_unpack/all.npc"), "[cow]\nname=Cow\nvislevel=2\n") != NULL,
         "world: the revision's dump is not written");

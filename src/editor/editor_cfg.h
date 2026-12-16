@@ -397,7 +397,7 @@ Editor_CfgOverlayKey(
  * list names (cachepack cp_merge.h: a second block of a name is refused). The
  * record editor still holds a record as layers, ordered:
  *
- *   rank 0   the record's block (the revision's file, a world's copy of one,
+ *   rank 0   the record's block (the revision's file, a world's version of one,
  *            or the dump: editor_records.h)
  *   rank 1   a world's own record (configs/<world>/)
  *   rank 2   every other `.<type>` file a document names
