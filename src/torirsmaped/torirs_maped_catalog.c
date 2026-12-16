@@ -7391,9 +7391,9 @@ cat_refresh_record(
     (void)cat_finish(catalog, 0, 0, &stats);
 }
 
-/** A source's merge rank for a record view (see HandleRecord). */
+/** A source's place in a record view's order (see HandleRecord). */
 static int
-cat_merge_rank(
+cat_view_order(
     const struct ToriRSMapEdCatalog* catalog,
     const struct cat_source* src)
 {
@@ -7407,7 +7407,8 @@ cat_merge_rank(
     case CAT_SRC_CONFIG:
     case CAT_SRC_OVERLAY:
     {
-        /* The packer's rank, from the lists (Editor_RecordsRank). */
+        /* What the lists say the file is (Editor_RecordsRank): the
+         * revision's 0, a world's own record file 1, other 3. */
         int const at = Editor_RecordsSnapshotFind(&catalog->lists, src->path);
         return at >= 0 ? catalog->lists.ranks[at] : 3;
     }
@@ -7556,13 +7557,11 @@ cat_handle_record(
 
     memset(&build, 0, sizeof(build));
     rec = &catalog->records[record];
-    /* The contributions in the pack's MERGE order, so the field a record
-     * view shows is the one the server reads: cachepack's ranks
-     * (cp_merge.c cp_merge_rank_for, from the lists: Editor_RecordsRank) --
-     * the revision's base 0, a world's own record 1, a `.generated.` file
-     * 2, every other 3 -- then path order within a rank; later
-     * contributions win in cat_rec_put. Index files and stats sources come
-     * first (rank -1 / 2). */
+    /* The contributions in a fixed order: index files first (-1), the
+     * record's block (a record is stated once, in one listed file: cachepack
+     * refuses a second; Editor_RecordsRank says what that file is), the
+     * stats sources (2), then path order; later contributions win in
+     * cat_rec_put. */
     {
         int32_t order[256];
         int order_count = 0;
@@ -7571,13 +7570,13 @@ cat_handle_record(
         for( int i = 1; i < order_count; i++ )
         {
             int32_t moving = order[i];
-            int const rank = cat_merge_rank(catalog, &catalog->sources[catalog->refs[moving].source]);
+            int const rank = cat_view_order(catalog, &catalog->sources[catalog->refs[moving].source]);
             const char* path = catalog->sources[catalog->refs[moving].source].path;
             int j = i;
             while( j > 0 )
             {
                 const struct cat_source* prev = &catalog->sources[catalog->refs[order[j - 1]].source];
-                int const prev_rank = cat_merge_rank(catalog, prev);
+                int const prev_rank = cat_view_order(catalog, prev);
                 if( prev_rank < rank || (prev_rank == rank && strcmp(prev->path, path) <= 0) )
                     break;
                 order[j] = order[j - 1];

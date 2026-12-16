@@ -820,17 +820,20 @@ list_file_hash(
  * revconfig's list (the owner's ruling, "Revconfigs spell out EVERY FILE
  * ALWAYS": a file is in no revconfig until a list names it, and the editor
  * writes the line when it makes the file). The line goes in its sorted place,
- * in the same save as the file. A world's copy of an official script
+ * in the same save as the file. A world's copy of an official file
  * (server/scripts/<world>/replaces/<path below the revision folder>) takes the
- * official file's line, with the official file's hash on a note above it; its
- * removal gives the line back. Only the open revconfig's list changes: an
- * edit reaches no other revconfig.
+ * official file's line -- or `replaced`'s, the file it was copied from when
+ * that is another world's copy the list names -- with the official file's
+ * hash on a note above it; its removal gives the official file's line back.
+ * Only the open revconfig's list changes: an edit reaches no other
+ * revconfig.
  */
 static void
 list_note_file(
     const struct local_host* host,
     const char* rel,
-    int created)
+    int created,
+    const char* replaced)
 {
     const char* list = Editor_HostListFor(rel);
     const char* world = Editor_AllocPackRevconfig();
@@ -886,7 +889,7 @@ list_note_file(
         char hash[17];
 
         add = rel;
-        drop = official[0] ? official : NULL;
+        drop = replaced ? replaced : official[0] ? official : NULL;
         if( drop && list_file_hash(official_path, hash) )
             snprintf(note, sizeof(note), "// official-hash %s of %s when the copy was made", hash, official);
     }
@@ -1734,7 +1737,7 @@ local_spawn_save(
     {
         status = host_remove(host, path);
         if( status == EDITOR_HOST_OK && existed )
-            list_note_file(host, path + strlen(host->content_dir) + 1, 0);
+            list_note_file(host, path + strlen(host->content_dir) + 1, 0, NULL);
         return status;
     }
 
@@ -1746,7 +1749,7 @@ local_spawn_save(
 
     status = write_file_atomic(host, path, text, length);
     if( status == EDITOR_HOST_OK && !existed )
-        list_note_file(host, path + strlen(host->content_dir) + 1, 1);
+        list_note_file(host, path + strlen(host->content_dir) + 1, 1, NULL);
     return status;
 }
 
@@ -1817,10 +1820,11 @@ Editor_HostServerRoot(
  * where it is comes from the open revconfig's lists (editor_records.h), never
  * a fixed path, on either layout of the revision:
  *
- *   `from`   where the block's text is now: the first file in merge order
- *            that states it as a base (the revision's export today; its home,
- *            or the dump server/scripts/<rev>/_unpack/all.<type>, once
- *            organized), or the world's own copy of it. "" when no listed
+ *   `from`   where the block's text is now: the one listed file that states
+ *            it (a record is stated once, whole: cachepack refuses a second
+ *            block): the revision's home, its dump
+ *            server/scripts/<rev>/_unpack/all.<type>, a world's copy of a
+ *            revision file, or the world's own record file. "" when no listed
  *            file does (a new record).
  *   `write`  where a save puts it:
  *     on the revision itself: `from`; a record of the DUMP is organized by
@@ -1828,18 +1832,17 @@ Editor_HostServerRoot(
  *            (Editor_RecordsHomeFor) and leaves the dump, which is then what
  *            `cachepack unpack --organized` regenerates; a new record goes to
  *            its home (the export, while the list names one).
- *     on a world: never a file of the revision. The world's own record
- *            (configs/<world>/, or its copy of a revision file under
- *            server/scripts/<world>/replaces/) when its lists name one;
- *            else, for a base in a revision HOME file, the world's whole copy
- *            of that file (`whole_copy`: the save copies it, and its list line
- *            takes the revision file's); else (a base in the export or the
- *            dump, files of every record) the world's own
- *            configs/<world>/<name>.<type>, which the packer's rank merge lays
- *            over the revision's block. CHANGES AT STEP 4 (rank merge deleted:
- *            a name stated by two listed files is an error): organize then
- *            name own -- the record first moved out of the dump into a small
- *            revision home, then the world names its own copy of that file.
+ *     on a world (THE RULE): a record of the revision is saved in the
+ *            world's whole copy of the revision file that holds it,
+ *            server/scripts/<world>/replaces/<same path> (`whole_copy`: the
+ *            first save copies the file -- or the copy another world made of
+ *            it, which the world's list names -- and the copy's list line
+ *            takes that file's); a record still in the revision's dump is
+ *            refused (organize it in the revision first: open the revision
+ *            and save it there); a record the world's own file states, or no
+ *            listed file states, is the world's own, in configs/<world>/.
+ *            Never a file of the revision, never a second statement of one
+ *            name.
  */
 struct cfg_base
 {
@@ -1862,29 +1865,6 @@ cfg_world_own(
         return 1;
     snprintf(head, sizeof(head), "server/scripts/%s/replaces/", world);
     return strncmp(rel, head, strlen(head)) == 0;
-}
-
-static int
-cfg_base_files(
-    const char* content_dir,
-    const char* key,
-    struct cfg_base* out);
-
-int
-Editor_HostCfgWorldRecord(
-    const char* content_dir,
-    const char* key)
-{
-    struct cfg_base base;
-    const char* world = Editor_RecordsWorld();
-    char head[200];
-
-    assert(content_dir);
-    assert(key);
-    if( !world || Editor_CfgKeyOverlay(key) || !strchr(key, ':') || !cfg_base_files(content_dir, key, &base) )
-        return 0;
-    snprintf(head, sizeof(head), "configs/%s/", world);
-    return strncmp(base.write, head, strlen(head)) == 0;
 }
 
 static int
@@ -1934,18 +1914,41 @@ cfg_base_files(
         }
     if( base >= 0 )
     {
+        const char* rel = places[base].rel;
+        const char* below = NULL;
         size_t const head = strlen("server/scripts/") + strlen(rev) + 1;
 
-        snprintf(out->from, sizeof(out->from), "%s", places[base].rel);
-        if( strncmp(places[base].rel, "server/scripts/", 15) == 0 && strncmp(places[base].rel + 15, rev, strlen(rev)) == 0
-            && places[base].rel[head - 1] == '/' && !Editor_RecordsIsDump(places[base].rel) )
+        snprintf(out->from, sizeof(out->from), "%s", rel);
+        if( Editor_RecordsIsDump(rel) )
         {
-            out->whole_copy = 1;
-            return snprintf(out->write, sizeof(out->write), "server/scripts/%s/replaces/%s", world, places[base].rel + head)
-                   < (int)sizeof(out->write);
+            TORIRS_ERR("editor: %s is still in %s, the revision's raw dump: a world names its copy of the "
+                       "revision file that holds a record, so organize it first (open the revision and save it "
+                       "there)\n", key, rel);
+            return 0;
         }
+        /* The revision's file (server/scripts/<rev>/<path>), or another
+         * world's copy of it (server/scripts/<other>/replaces/<path>): the
+         * world's own copy has the same <path>. */
+        if( strncmp(rel, "server/scripts/", 15) == 0 && strncmp(rel + 15, rev, strlen(rev)) == 0 && rel[head - 1] == '/' )
+            below = rel + head;
+        else if( strncmp(rel, "server/scripts/", 15) == 0 )
+        {
+            const char* world_end = strchr(rel + 15, '/');
+
+            if( world_end && strncmp(world_end, "/replaces/", 10) == 0 )
+                below = world_end + 10;
+        }
+        if( !below )
+        {
+            TORIRS_ERR("editor: %s is stated in %s, which is not a file of the revision's folder: a world cannot "
+                       "name its own copy of it\n", key, rel);
+            return 0;
+        }
+        out->whole_copy = 1;
+        return snprintf(out->write, sizeof(out->write), "server/scripts/%s/replaces/%s", world, below)
+               < (int)sizeof(out->write);
     }
-    /* Changes at step 4: organize then name own (above). */
+    /* No file of the revision states it: the world's own record. */
     return snprintf(out->write, sizeof(out->write), "configs/%s/%s.%.*s", world, name, (int)(colon - key), key)
            < (int)sizeof(out->write);
 }
@@ -2711,7 +2714,7 @@ cfg_splice(
     {
         status = existed ? host_remove(host, path) : EDITOR_HOST_OK;
         if( status == EDITOR_HOST_OK && existed )
-            list_note_file(host, relative, 0);
+            list_note_file(host, relative, 0, NULL);
     }
     else if( !found && !text )
         status = EDITOR_HOST_OK;
@@ -2719,7 +2722,7 @@ cfg_splice(
     {
         status = write_file_atomic(host, path, merged, at);
         if( status == EDITOR_HOST_OK && !existed )
-            list_note_file(host, relative, 1);
+            list_note_file(host, relative, 1, NULL);
     }
     ToriMem_Free(ToriMem_Editor(), merged);
     Editor_HostBlobFree(&file);
@@ -2836,7 +2839,7 @@ cfg_base_save(
             Editor_HostBlobFree(&whole);
             if( status != EDITOR_HOST_OK )
                 return status;
-            list_note_file(host, base.write, 1);
+            list_note_file(host, base.write, 1, base.from);
             TORIRS_LOG("editor: %s is the world's own copy of %s (its list line takes the revision file's)\n", base.write,
                 base.from);
         }
@@ -2894,7 +2897,7 @@ local_doc_save(
 
         status = host_remove(host, path);
         if( status == EDITOR_HOST_OK && existed )
-            list_note_file(host, relative, 0);
+            list_note_file(host, relative, 0, NULL);
         return status;
     }
     status = make_parents(host, relative);
@@ -2910,7 +2913,7 @@ local_doc_save(
 
         status = write_file_atomic(host, path, text, length);
         if( status == EDITOR_HOST_OK && !existed )
-            list_note_file(host, relative, 1);
+            list_note_file(host, relative, 1, NULL);
         return status;
     }
 }
@@ -2997,7 +3000,7 @@ Editor_HostLocalListNote(
     assert(host);
     assert(host->vtable == &local_vtable);
     assert(relative);
-    list_note_file(host->user_data, relative, present);
+    list_note_file(host->user_data, relative, present, NULL);
 }
 
 /* ---- open in the user's editor ---------------------------------------------- */

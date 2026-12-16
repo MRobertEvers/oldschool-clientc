@@ -14,7 +14,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define REC_MAGIC "TRPRECS2"
+#define REC_MAGIC "TRPRECS3"
 
 struct rec_block
 {
@@ -30,12 +30,6 @@ struct rec_file
     struct CP_Read read; /* .path unused (NULL): `path` names it */
     int block_count;
     struct rec_block* blocks;
-    /* The export only: the keys it states, and states more than once. */
-    int learned;
-    int seen0_count;
-    char** seen0;
-    int multi_count;
-    char** multi;
     /* This build: the whole file's bytes when it was read to be indexed, and
      * the plan's blocks' text. */
     char* bytes;
@@ -59,11 +53,7 @@ struct rec_type
     int name_count;
     char** names;
     int32_t* ids;
-    /* (record, client-key entry its lines used) and (record, own record name
-     * its encoding asked for). */
-    int hit_count;
-    int hit_capacity;
-    struct rec_pair* hits;
+    /* (record, own record name its encoding asked for). */
     int ref_count;
     int ref_capacity;
     struct rec_pair* refs;
@@ -71,8 +61,6 @@ struct rec_type
     int def_count;
     int def_capacity;
     struct rec_pair* defs;
-    /* The merge learnt a list key above the export while packing it. */
-    int rank_multi;
 };
 
 /* A set of strings (borrowed), open addressing. */
@@ -99,7 +87,6 @@ struct rec_plan
     int server_packed;
     int server_delta;
     int was_delta;
-    int multi_at_begin;
     int names_done;
 };
 
@@ -109,8 +96,6 @@ static int g_started;
 static struct rec_type g_prev[CP_TYPE_COUNT];
 static struct rec_type g_cur[CP_TYPE_COUNT];
 static struct rec_plan g_plan[CP_TYPE_COUNT];
-static int g_rank_multi;
-static int g_hit_type = -1;
 static int g_cur_type = -1;
 static const char* g_cur_name;
 
@@ -237,12 +222,6 @@ file_free(struct rec_file* f)
     for( int b = 0; b < f->block_count; b++ )
         free(f->blocks[b].name);
     free(f->blocks);
-    for( int i = 0; i < f->seen0_count; i++ )
-        free(f->seen0[i]);
-    free(f->seen0);
-    for( int i = 0; i < f->multi_count; i++ )
-        free(f->multi[i]);
-    free(f->multi);
     free(f->bytes);
     free(f->dtext);
     memset(f, 0, sizeof(*f));
@@ -258,12 +237,6 @@ type_free(struct rec_type* t)
         free(t->names[i]);
     free(t->names);
     free(t->ids);
-    for( int i = 0; i < t->hit_count; i++ )
-    {
-        free(t->hits[i].a);
-        free(t->hits[i].b);
-    }
-    free(t->hits);
     for( int i = 0; i < t->ref_count; i++ )
     {
         free(t->refs[i].a);
@@ -293,17 +266,6 @@ file_copy_index(
         to->blocks[b] = from->blocks[b];
         to->blocks[b].name = dup_str(from->blocks[b].name);
     }
-    to->learned = from->learned;
-    to->seen0_count = from->seen0_count;
-    to->seen0 = calloc((size_t)from->seen0_count + 1, sizeof(char*));
-    assert(to->seen0);
-    for( int i = 0; i < from->seen0_count; i++ )
-        to->seen0[i] = dup_str(from->seen0[i]);
-    to->multi_count = from->multi_count;
-    to->multi = calloc((size_t)from->multi_count + 1, sizeof(char*));
-    assert(to->multi);
-    for( int i = 0; i < from->multi_count; i++ )
-        to->multi[i] = dup_str(from->multi[i]);
 }
 
 /* The whole file, untracked (the caller notes the read). NULL when it does
@@ -401,31 +363,6 @@ file_scan(
     for( int b = 0; b < f->block_count; b++ )
         f->blocks[b].hash = fnv64(1469598103934665603ull, bytes + f->blocks[b].offset,
                                   f->blocks[b].length);
-}
-
-/* What the merge learns from the export, kept with its index. */
-static void
-file_learn(
-    struct rec_file* f,
-    const struct CP_ConfigFile* layer)
-{
-    struct CP_MergeSet scratch;
-
-    memset(&scratch, 0, sizeof(scratch));
-    for( int b = 0; b < layer->count; b++ )
-        cp_merge_learn(&scratch, &layer->configs[b]);
-    f->seen0_count = scratch.seen0_count;
-    f->seen0 = calloc((size_t)scratch.seen0_count + 1, sizeof(char*));
-    assert(f->seen0);
-    for( int i = 0; i < scratch.seen0_count; i++ )
-        f->seen0[i] = dup_str(scratch.seen0[i]);
-    f->multi_count = scratch.multi_count;
-    f->multi = calloc((size_t)scratch.multi_count + 1, sizeof(char*));
-    assert(f->multi);
-    for( int i = 0; i < scratch.multi_count; i++ )
-        f->multi[i] = dup_str(scratch.multi[i]);
-    f->learned = 1;
-    cp_merge_free(&scratch);
 }
 
 static int
@@ -546,26 +483,17 @@ type_write(
         for( int b = 0; ok && b < rf->block_count; b++ )
             ok = w_str(f, rf->blocks[b].name) && w_u64(f, rf->blocks[b].offset) &&
                  w_u32(f, rf->blocks[b].length) && w_u64(f, rf->blocks[b].hash);
-        ok = ok && w_u32(f, (uint32_t)rf->learned) && w_u32(f, (uint32_t)rf->seen0_count);
-        for( int k = 0; ok && k < rf->seen0_count; k++ )
-            ok = w_str(f, rf->seen0[k]);
-        ok = ok && w_u32(f, (uint32_t)rf->multi_count);
-        for( int k = 0; ok && k < rf->multi_count; k++ )
-            ok = w_str(f, rf->multi[k]);
     }
     ok = ok && w_u32(f, (uint32_t)t->name_count);
     for( int i = 0; ok && i < t->name_count; i++ )
         ok = w_str(f, t->names[i]) && w_u32(f, (uint32_t)t->ids[i]);
-    ok = ok && w_u32(f, (uint32_t)t->hit_count);
-    for( int i = 0; ok && i < t->hit_count; i++ )
-        ok = w_str(f, t->hits[i].a) && w_str(f, t->hits[i].b);
     ok = ok && w_u32(f, (uint32_t)t->ref_count);
     for( int i = 0; ok && i < t->ref_count; i++ )
         ok = w_str(f, t->refs[i].a) && w_str(f, t->refs[i].b);
     ok = ok && w_u32(f, (uint32_t)t->def_count);
     for( int i = 0; ok && i < t->def_count; i++ )
         ok = w_str(f, t->defs[i].a);
-    return ok && w_u32(f, (uint32_t)t->rank_multi);
+    return ok;
 }
 
 static int
@@ -601,21 +529,6 @@ type_read(
             rf->blocks[b].length = r_u32(r);
             rf->blocks[b].hash = r_u64(r);
         }
-        rf->learned = (int)r_u32(r);
-        rf->seen0_count = (int)r_u32(r);
-        if( r->bad || rf->seen0_count < 0 || rf->seen0_count > 1000000 )
-            return 0;
-        rf->seen0 = calloc((size_t)rf->seen0_count + 1, sizeof(char*));
-        assert(rf->seen0);
-        for( int k = 0; k < rf->seen0_count; k++ )
-            rf->seen0[k] = r_str(r);
-        rf->multi_count = (int)r_u32(r);
-        if( r->bad || rf->multi_count < 0 || rf->multi_count > 1000000 )
-            return 0;
-        rf->multi = calloc((size_t)rf->multi_count + 1, sizeof(char*));
-        assert(rf->multi);
-        for( int k = 0; k < rf->multi_count; k++ )
-            rf->multi[k] = r_str(r);
     }
     t->name_count = (int)r_u32(r);
     if( r->bad || t->name_count < 0 || t->name_count > 10000000 )
@@ -631,17 +544,6 @@ type_read(
     }
     {
         int n = (int)r_u32(r);
-
-        for( int i = 0; !r->bad && i < n; i++ )
-        {
-            char* a = r_str(r);
-            char* b = r_str(r);
-
-            pair_push(&t->hits, &t->hit_count, &t->hit_capacity, a, b);
-            free(a);
-            free(b);
-        }
-        n = (int)r_u32(r);
         for( int i = 0; !r->bad && i < n; i++ )
         {
             char* a = r_str(r);
@@ -660,7 +562,6 @@ type_read(
             free(a);
         }
     }
-    t->rank_multi = (int)r_u32(r);
     return !r->bad;
 }
 
@@ -756,7 +657,6 @@ cp_records_start_held(void)
     }
     g_held = 0;
     g_started = 1;
-    g_rank_multi = 0;
 }
 
 void
@@ -777,7 +677,6 @@ cp_records_start(const char* previous_path)
         memset(&g_plan[t], 0, sizeof(g_plan[t]));
     }
     g_started = 1;
-    g_rank_multi = 0;
     if( !previous_path )
         return;
     bytes = read_whole(previous_path, &size);
@@ -937,7 +836,6 @@ cp_records_want(
     const struct CP_Unit* previous)
 {
     char own_names[64];
-    char own_ours[64];
     const char* why = NULL;
 
     assert(ctx);
@@ -955,7 +853,6 @@ cp_records_want(
         return;
     }
     snprintf(own_names, sizeof(own_names), "@Pnames:%d", type);
-    snprintf(own_ours, sizeof(own_ours), "@Pours:%d", type);
     if( !g_prev[type].present )
         why = "the previous build kept no record index for it";
     else if( ctx->defaults_error )
@@ -971,9 +868,6 @@ cp_records_want(
             if( strncmp(path, "@W", 2) == 0 || strcmp(path, "@records") == 0 ||
                 strncmp(path, "@K", 2) == 0 || strcmp(path, own_names) == 0 ||
                 strcmp(path, "@line") == 0 )
-                continue;
-            /* A pure client asks no record's client membership of its names. */
-            if( ctx->client_pure && strcmp(path, own_ours) == 0 )
                 continue;
             if( strcmp(path, "@M") == 0 )
                 why = "it minted a name";
@@ -1098,8 +992,6 @@ plan_make(
     assert(cur->files);
     if( !prev->present )
         why = "no record index";
-    else if( prev->rank_multi )
-        why = "its merge learns a list key above the export";
     for( int i = 0; i < found_count; i++ )
     {
         struct rec_file* f = &cur->files[i];
@@ -1143,8 +1035,6 @@ plan_make(
             continue;
         }
         file_scan(f, f->bytes, f->size);
-        if( i == 0 )
-            why = why ? why : "the export moved";
         if( why )
             continue;
         /* A file that does not parse is the whole pack's to report. */
@@ -1202,8 +1092,6 @@ plan_make(
             plan_names_of(plan, &prev->files[k]);
     }
     free(matched);
-    if( !why && (found_count == 0 || !cur->files[0].learned) )
-        why = "the export's keys were not learnt";
     if( !why )
     {
         /* `[default]` is the type's, not a record's: always packed again. */
@@ -1276,13 +1164,10 @@ cp_records_type_begin(
     plan->delta_now = plan->want && plan->ok;
     plan->want = 0;
     plan->was_delta = plan->delta_now;
-    plan->multi_at_begin = g_rank_multi;
     if( client_half )
     {
         plan->client_packed = 1;
         plan->client_delta = plan->delta_now;
-        /* The hits of the records packed again are made anew. */
-        g_hit_type = type;
     }
     else
     {
@@ -1298,28 +1183,6 @@ cp_records_was_delta(int type)
     assert(type >= 0);
     assert(type < CP_TYPE_COUNT);
     return g_started && g_plan[type].was_delta;
-}
-
-int
-cp_records_unsafe(int type)
-{
-    struct rec_plan* plan;
-
-    assert(type >= 0);
-    assert(type < CP_TYPE_COUNT);
-    plan = &g_plan[type];
-    if( !g_started || !plan->delta_now || g_rank_multi == plan->multi_at_begin )
-        return 0;
-    /* The merge of the planned records learnt a list key above the export:
-     * a merge of every record would have treated the later ones with it. */
-    printf("  %-11s the planned records teach the merge a list key: packed whole\n",
-           cp_type(type)->name);
-    plan->ok = 0;
-    plan->delta_now = 0;
-    plan->was_delta = 0;
-    plan->client_delta = 0;
-    plan->server_delta = 0;
-    return 1;
 }
 
 int
@@ -1365,26 +1228,9 @@ cp_records_load(
         else
             size = f->size;
         ok = cp_config_file_load_memory(layer, bytes, size, path);
-        if( ok && i == 0 && !f->learned )
-            file_learn(f, layer);
         free(owned);
         return ok;
     }
-}
-
-void
-cp_records_seed(
-    int type,
-    struct CP_MergeSet* set)
-{
-    const struct rec_file* f;
-
-    assert(set);
-    assert(g_started);
-    assert(g_cur[type].file_count > 0);
-    f = &g_cur[type].files[0];
-    assert(f->learned);
-    cp_merge_seed(set, f->seen0, f->seen0_count, f->multi, f->multi_count);
 }
 
 int
@@ -1409,38 +1255,6 @@ cp_records_planned_id(
             return 1;
     }
     return 0;
-}
-
-static int
-key_compare(
-    const void* a,
-    const void* b)
-{
-    return strcmp(*(const char* const*)a, *(const char* const*)b);
-}
-
-void
-cp_records_replay_hits(
-    struct CP_Ctx* ctx,
-    int type)
-{
-    const struct rec_type* prev = &g_prev[type];
-
-    assert(ctx);
-    if( !ctx->client_keys_on )
-        return;
-    for( int i = 0; i < prev->hit_count; i++ )
-    {
-        const char* want = prev->hits[i].b;
-        char* const* found;
-
-        if( set_has(&g_plan[type].planned, prev->hits[i].a) )
-            continue;
-        found = bsearch(&want, ctx->client_keys, (size_t)ctx->client_key_count,
-                        sizeof(*ctx->client_keys), key_compare);
-        if( found )
-            ctx->client_key_hits[found - ctx->client_keys] = 1;
-    }
 }
 
 void
@@ -1470,19 +1284,6 @@ cp_records_current(
 }
 
 void
-cp_records_note_hit(
-    const char* name,
-    const char* entry)
-{
-    struct rec_type* t;
-
-    if( !g_started || g_hit_type < 0 )
-        return;
-    t = &g_cur[g_hit_type];
-    pair_push(&t->hits, &t->hit_count, &t->hit_capacity, name, entry);
-}
-
-void
 cp_records_note_own_lookup(
     int type,
     int id,
@@ -1503,12 +1304,6 @@ cp_records_note_own_lookup(
         return;
     t = &g_cur[type];
     pair_push(&t->refs, &t->ref_count, &t->ref_capacity, g_cur_name, name);
-}
-
-void
-cp_records_note_rank_multi(void)
-{
-    g_rank_multi++;
 }
 
 void
@@ -1588,10 +1383,7 @@ cp_records_type_end(
         return;
     plan = &g_plan[type];
     cur = &g_cur[type];
-    g_hit_type = -1;
     cp_records_current(type, NULL);
-    if( g_rank_multi != plan->multi_at_begin && !plan->delta_now )
-        cur->rank_multi = 1;
     memset(&names, 0, sizeof(names));
     for( int i = 0; i < cur->file_count; i++ )
     {
@@ -1619,7 +1411,7 @@ cp_records_type_end(
     set_free(&names);
 }
 
-/* Before writing: the hits and references the type's records stand on now. */
+/* Before writing: the defaults and references the type's records stand on now. */
 static void
 type_finish(int type)
 {
@@ -1631,16 +1423,9 @@ type_finish(int type)
     memset(&names, 0, sizeof(names));
     for( int i = 0; i < cur->name_count; i++ )
         set_add(&names, cur->names[i]);
-    /* Hits are exact: the client half's own, and the previous build's for the
-     * records it did not pack again (all of them when it packed none). */
-    for( int i = 0; prev->present && i < prev->hit_count; i++ )
-    {
-        if( !plan->client_packed ||
-            (plan->client_delta && !set_has(&plan->planned, prev->hits[i].a)) )
-            pair_push(&cur->hits, &cur->hit_count, &cur->hit_capacity, prev->hits[i].a,
-                      prev->hits[i].b);
-    }
-    /* So are the records that leave a field to a default (the server half's). */
+    /* The records that leave a field to a default (the server half's) are
+     * exact: its own, and the previous build's for the records it did not pack
+     * again (all of them when it packed none). */
     for( int i = 0; prev->present && i < prev->def_count; i++ )
     {
         if( !plan->server_packed ||
@@ -1653,7 +1438,6 @@ type_finish(int type)
     for( int i = 0; prev->present && i < prev->ref_count; i++ )
         pair_push(&cur->refs, &cur->ref_count, &cur->ref_capacity, prev->refs[i].a,
                   prev->refs[i].b);
-    pairs_tidy(cur->hits, &cur->hit_count, &names);
     pairs_tidy(cur->refs, &cur->ref_count, &names);
     set_free(&names);
     /* The whole files' bytes are not kept past the build. */

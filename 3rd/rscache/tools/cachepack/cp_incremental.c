@@ -2555,8 +2555,6 @@ named_pack_hash(struct CP_Ctx* ctx, const char* what, int* known)
         return pack_hash(&ctx->names.category);
     if( strcmp(what, "components") == 0 )
         return pack_hash(&ctx->names.components);
-    if( type >= 0 && type < CP_TYPE_COUNT && strncmp(what, "ours:", 5) == 0 )
-        return pack_hash(&ctx->names.client_ours[type]);
     if( type >= 0 && type < CP_TYPE_COUNT && strncmp(what, "alloc:", 6) == 0 )
         return pack_hash(&ctx->names.alloc[type]);
     if( type >= 0 && type < CP_TYPE_COUNT && strncmp(what, "names:", 6) == 0 )
@@ -2589,15 +2587,6 @@ cp_type_record_begin(
     assert(record->pseudo);
     record->unresolved = ctx->warn_unresolved_name;
     record->defaults = ctx->defaults_used;
-    /* The client-key entries this type uses, apart from every other type's:
-     * the hits so far are kept aside and the type starts from none. */
-    if( ctx->client_keys_on && ctx->client_key_count > 0 )
-    {
-        record->hits = malloc((size_t)ctx->client_key_count);
-        assert(record->hits);
-        memcpy(record->hits, ctx->client_key_hits, (size_t)ctx->client_key_count);
-        memset(ctx->client_key_hits, 0, (size_t)ctx->client_key_count);
-    }
     g_record = record;
     cp_walk_observe(record_walk, record);
     cp_lookups_capture_begin(ctx);
@@ -2674,9 +2663,8 @@ cp_type_record_end(
             snprintf(path, sizeof(path), "@P%s", whole[w]);
             record_pseudo(own, path, 0, named_pack_hash(ctx, whole[w], &known), 0);
         }
-        snprintf(path, sizeof(path), "@Pours:%d", record->type);
-        record_pseudo(own, path, 0, named_pack_hash(ctx, path + 2, &known), 0);
-        snprintf(path, sizeof(path), "@Pours:%d", (int)CP_TYPE_PARAM);
+        /* Client membership: the pinned lines of the world's id table. */
+        snprintf(path, sizeof(path), "@Pnames:%d", record->type);
         record_pseudo(own, path, 0, named_pack_hash(ctx, path + 2, &known), 0);
         snprintf(path, sizeof(path), "@Palloc:%d", (int)CP_TYPE_PARAM);
         record_pseudo(own, path, 0, named_pack_hash(ctx, path + 2, &known), 0);
@@ -2712,20 +2700,6 @@ cp_type_record_end(
     record_pseudo(own, "@N", ctx->warn_unresolved_name - record->unresolved,
                   (uint64_t)(int64_t)(ctx->defaults_used - record->defaults),
                   (uint64_t)(int64_t)membership);
-    if( record->hits )
-    {
-        for( int i = 0; i < ctx->client_key_count; i++ )
-        {
-            if( !ctx->client_key_hits[i] )
-                continue;
-            snprintf(path, sizeof(path), "@K%s", ctx->client_keys[i]);
-            record_pseudo(own, path, 0, 0, 0);
-            record->hits[i] = 1;
-        }
-        memcpy(ctx->client_key_hits, record->hits, (size_t)ctx->client_key_count);
-        free(record->hits);
-        record->hits = NULL;
-    }
     cp_read_set_free(record->tracked);
     cp_read_set_free(record->pseudo);
     free(record->tracked);
@@ -2803,14 +2777,6 @@ cp_type_unit_records_same(
     return 0;
 }
 
-static int
-replay_key_compare(
-    const void* a,
-    const void* b)
-{
-    return strcmp(*(const char* const*)a, *(const char* const*)b);
-}
-
 int
 cp_type_unit_replay(
     struct CP_Ctx* ctx,
@@ -2829,15 +2795,6 @@ cp_type_unit_replay(
             ctx->warn_unresolved_name += (int)read->size;
             ctx->defaults_used += (int)(int64_t)read->stamp;
             membership += (int)(int64_t)read->content;
-        }
-        else if( strncmp(read->path, "@K", 2) == 0 && ctx->client_keys_on )
-        {
-            const char* want = read->path + 2;
-            char* const* found = bsearch(&want, ctx->client_keys, (size_t)ctx->client_key_count,
-                                         sizeof(*ctx->client_keys), replay_key_compare);
-
-            if( found )
-                ctx->client_key_hits[found - ctx->client_keys] = 1;
         }
     }
     return membership;

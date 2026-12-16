@@ -2,7 +2,7 @@
 """Write a content tree's first pack revconfig, describing its files as they are.
 
     python3 tools/pack_revconfig_init.py --content <tree> [--base <cache dir>]
-        [--name osrs243] [--scripts <dir>] [--world-client <root>]... [--force]
+        [--name osrs243] [--scripts <dir>] [--world <name>]... [--force]
 
 Writes `<tree>/pack/<name>/pack_revconfig_<name>.ini` and the pack files and
 name tables it names (docs/PACK_REVCONFIG.md, phase 3), and beside them
@@ -97,15 +97,17 @@ What it states, and where each fact comes from:
                       take a type's client records from exactly what its client
                       tables name, each from the config file beside its table.
 
-  world               `--world-client <root>` (configs/torirs, marked
-                      .revision): a world over the revision's cache. Its own
-                      records are named by `<root>/<type>.names` beside the
-                      files that state them, after the revision's table on the
-                      line; a record it states in place of the cache's is
-                      except()ed from the revision's table. Its own files are
-                      `<kind>/<world>/<name>`, and the group of that name gets
-                      `file("<world>/<name>")`. `--server-configs <root>`: a
-                      world root whose records this layout's SERVER needs.
+  world               `--world <name>` (repeatable, in order: torirs_extras is
+                      `--world torirs --world torirs_extras`): a world over the
+                      revision's cache. Its records are the files its
+                      <type>.packsources name, its ids the lines of its own
+                      tables (pack/<world>/<type>.pack); where a file lives
+                      says nothing. The names are the worlds whose own asset
+                      files `<kind>/<world>/<name>` its pack files name: the
+                      group of that name gets `file("<world>/<name>")`. They
+                      are written to the generated revconfig's `[world]
+                      assets` (read by this tool and tools/revconfig_new.py
+                      only).
 
 Anything the format cannot express stops the run with the file and line.
 """
@@ -330,8 +332,6 @@ def base_inventory(base, content):
     return out
 
 
-# The revision's list of client keys its server sections still state.
-CLIENT_KEYS = "server_client_keys.txt"
 
 # The kind folder each asset index's files sit in, under the content root.
 # The map index, and a map square's group name (m<x>_<z>).
@@ -449,48 +449,9 @@ def server_revconfig_text(out_name, wire, client_revconfig):
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def world_records(content, roots, out_dir):
-    """{type: set(record name)} of the `[name]` blocks a world's own client roots
-    state (`configs/torirs/<anything>.<type>`): the files of the world's
-    <type>.packsources lists directly in a root, read as they are. Nothing is
-    walked."""
-    out = {}
-    for root in roots:
-        top = os.path.join(content, root)
-        if not os.path.isdir(top):
-            raise Gap("--world-client %s: no such folder under the content tree" % root)
-        if not os.path.isfile(os.path.join(top, ".revision")):
-            raise Gap("--world-client %s: no .revision marker, so every other layout's walk "
-                      "reads it too" % root)
-    for ty in revconfig_lists.CONFIG_TYPES:
-        path = os.path.join(out_dir, "%s.packsources" % ty)
-        if not os.path.isfile(path):
-            raise Gap("pack/%s/%s.packsources: missing (run tools/revconfig_lists.py convert)"
-                      % (os.path.basename(out_dir), ty))
-        try:
-            listed = revconfig_lists.read_packsources(path, ("." + ty,))
-        except ValueError as e:
-            raise Gap(str(e))
-        for line in listed:
-            root = next((r for r in roots if line.startswith(r.rstrip("/") + "/")), None)
-            if root is None:
-                continue
-            # cachepack reads a world's records only from files directly in
-            # its folder (cp_pack.c, the world records): one in a subfolder
-            # would pack as a server overlay, not as the world's record.
-            if "/" in line[len(root.rstrip("/")) + 1:]:
-                raise Gap("%s: a world's records sit directly in %s/, not in a subfolder"
-                          % (line, root))
-            for raw in read_lines(os.path.join(content, line)):
-                m = re.match(r"^\[([^\]]+)\]\s*$", raw)
-                if m:
-                    out.setdefault(ty, set()).add(m.group(1))
-    return out
-
-
 def generate(content, out_name, base, force=False, scripts=None,
              wire=None, client_revconfig=None, pure=False,
-             inventory=None, check=False, world_roots=None, server_roots=None, wide="none"):
+             inventory=None, check=False, worlds=None, wide="none"):
     """The tree's own revconfig, from the tree as it is. A revision filed into
     the shared folders (pack/<rev>/meta.ini) is generate_revision's.
 
@@ -525,27 +486,22 @@ def generate(content, out_name, base, force=False, scripts=None,
         if base is None:
             raise Gap("--pure needs the base cache (--base, or meta.ini [source] dir)")
         inventory = base_inventory(base, content)
-    # A world over a revision's cache (`--world-client <root>`): its own
-    # records, named by `<root>/<type>.names` beside their bodies, and its own
-    # files, `<kind>/<world>/<name>`, for groups the revision's cache has.
-    world_roots = list(world_roots or [])
-    server_roots = list(server_roots or [])
-    if world_roots and not pure:
-        raise Gap("--world-client: a world stands on a revision's cache (--pure)")
-    # Several roots (torirs_extras: configs/torirs, then configs/torirs_extras):
-    # the records and files of each, the last's over the earlier's. The ids
-    # are the layout folder's own tables (pack/<name>/<type>.pack, restating
-    # every name the world packs); the packer holds the records to them.
-    world_names = [os.path.basename(os.path.normpath(r)) for r in world_roots]
-    if world_roots:
-        world_records(content, world_roots, out_dir)
+    # A world over a revision's cache (`--world <name>`): its own files,
+    # `<kind>/<world>/<name>`, for groups the revision's cache has or lacks.
+    # Several (torirs_extras: torirs, then torirs_extras): the files of each,
+    # a later world's file of a group the one named. Its records are what its
+    # <type>.packsources name; its ids are its own tables (pack/<name>/
+    # <type>.pack, restating every name the world packs).
+    world_names = list(worlds or [])
+    if world_names and not pure:
+        raise Gap("--world: a world stands on a revision's cache (--pure)")
     world_files = {}
     for w in world_names:
         world_asset_files(content, w, world_files)
     world_used = set()
     # The revision a world stands on: its cache's own statements (gamevals,
     # the exact-packing statements) are filed under that revision's name.
-    rev_dir = rev_name if world_roots and rev_name else out_name
+    rev_dir = rev_name if world_names and rev_name else out_name
     candidates = []     # what the base cache lacks (kept for the run's own count)
     cache_held = {}     # config type -> the record ids the base cache's group holds
     files = {}          # relative path under out_dir -> text
@@ -799,23 +755,6 @@ def generate(content, out_name, base, force=False, scripts=None,
                       for i, n in unused[:8])))
 
     # ---- the revconfig ----------------------------------------------------
-    # `--server-configs`: a marked root (a world's own records) this layout's
-    # server reads too, named rather than walked: the shared server scripts
-    # use those records, so the server has them whole; a pure client does not.
-    server_roots = list(server_roots or [])
-    for root in server_roots:
-        if not os.path.isfile(os.path.join(content, root, ".revision")):
-            raise Gap("--server-configs %s: no .revision marker (an unmarked folder under "
-                      "configs/ is walked already)" % root)
-    # A world's own server folder (server/scripts/<world>/, marked .revision
-    # so the tree's walks do not enter it): the server sections of its
-    # records and its spawn rows, named after the tree's.
-    world_server = []
-    for w in world_names:
-        cand = "server/scripts/%s" % w
-        if os.path.isfile(os.path.join(content, cand, ".revision")):
-            world_server.append(cand)
-    roots = (["configs/%s" % rev_dir] + world_roots + server_roots + [SCRIPTS_DIR % rev_dir] + world_server)
     out = []
     out.append("; The %s pack revconfig: what each cache this tree builds contains,\n"
                "; index by index (docs/PACK_REVCONFIG.md). Generated by\n"
@@ -823,29 +762,25 @@ def generate(content, out_name, base, force=False, scripts=None,
     out.append("[pack]\nrevision = %s\nepoch = dat2\n" % revision)
     out.append(IDS_SECTION.replace("wide = none\n", "wide = %s\n" % wide))
     out.append("[sources]\n"
-               "; The content tree and the record-block directories (first = the cache's\n"
-               "; export; a later root states the SERVER section of a record, or, for a\n"
-               "; world, its own records beside its own name tables). `rev` is the profile\n"
-               "; the cache is read and written under. The base cache is the build's argument\n"
-               "; (torirspack build --base DIR), not a path in this file. The client\n"
-               "; half is what the group lines' tables name, nothing else.\n"
-               "content = %s\n%s"
-               "configs = %s\n%s"
-               "%s%s"
+               "; The content tree. A build reads the files its <type>.packsources name,\n"
+               "; each record stated once, whole, wherever the file is. `rev` is the\n"
+               "; profile the cache is read and written under. The base cache is the\n"
+               "; build's argument (torirspack build --base DIR), not a path in this file.\n"
+               "; The client half is what the group lines' tables name, nothing else.\n"
+               "content = %s\n%s%s%s"
                % (rel(content, out_dir),
                   ("rev = %s\n" % rev_name) if rev_name else "",
-                  " ".join(roots),
                   ("; A world over the %s cache: that revision's statements (its sprite\n"
                    "; encodings, long script vars) are read from its own folder.\n"
-                   "statements = ../%s\n" % (rev_dir, rev_dir)) if world_roots else "",
-                  ("; The client keys server sections still state, the owner's open\n"
-                   "; decision: the build refuses any other and any entry that is stale\n"
-                   "; (docs/PACK_REVCONFIG.md, \"Server records: one record, two sections\").\n"
-                   "client_keys = ../%s/%s\n" % (rev_dir, CLIENT_KEYS))
-                  if pure and os.path.isfile(os.path.join(content, "pack", rev_dir, CLIENT_KEYS))
-                  else "",
+                   "statements = ../%s\n" % (rev_dir, rev_dir)) if world_names else "",
                   ("; sscompile's output: the scripts index's blobs and pack file.\n"
                    "scripts = %s\n" % stats["scripts"]) if have_scripts else ""))
+    if world_names:
+        out.append("[world]\n"
+                   "; The worlds whose own asset files (<kind>/<world>/<name>) this world's\n"
+                   "; pack files name, in order. Read by tools/pack_revconfig_init.py and\n"
+                   "; tools/revconfig_new.py only; no packer reads it.\n"
+                   "assets = %s\n" % " ".join(world_names))
     out.append("[dat2_pack:client]\nmaster_index = 255\n" +
                "".join("%d = %s\n" % (i, client_packs[i]) for i in sorted(client_packs)))
     out.append("[dat2_pack:server]\nmaster_index = 255\n" +
@@ -996,8 +931,6 @@ def dat2_name_hash(text):
 # world.ini (hand-written) names the server half:
 #   [sources] registers = <dir holding fields/>, relative to the content root
 #             ids       = <engine ids file>, relative to pack/<rev>/
-#             configs   = <dirs holding the server section of configs/<rev>'s
-#                          records: server keys only>, space-separated
 #             scripts   = <sscompile output dir>, relative to the content root
 #   [names]   <ns> = <name table file>, relative to the content root
 # and pack/<rev>/script.packsources lists every script source the world
@@ -1037,6 +970,9 @@ def generate_revision(tree, out_name, force=False, wire=None, client_revconfig=N
         raise Gap("%s: no config group list (tools/content_assets.py writes it)" % groups)
     world = read_world(os.path.join(out_dir, WORLD_INI))
     src = world["sources"] if world.has_section("sources") else {}
+    if src.get("configs") is not None:
+        raise Gap("%s [sources] configs is gone: pack/%s/<type>.packsources name the "
+                  "files the revision reads" % (os.path.join(out_dir, WORLD_INI), out_name))
     names_tables = set(world["names"]) if world.has_section("names") else set()
 
     files = {}
@@ -1055,8 +991,7 @@ def generate_revision(tree, out_name, force=False, wire=None, client_revconfig=N
             # (`hashname("...")` / `hashcode(N)`, rscache_packline.h).
             client_packs[int(m.group(1))] = f
 
-    # Config groups: the revision's own member indexes, whole; the server
-    # section of those records (world.ini [sources] configs) is the server's only.
+    # Config groups: the revision's own member indexes, whole.
     lines, server_lines = [], []
     for gid, value, n in read_id_table(groups, "pack"):
         name, attr = split_pack_value(groups, n, value)
@@ -1123,7 +1058,6 @@ def generate_revision(tree, out_name, force=False, wire=None, client_revconfig=N
         server_packs[SPAWNS_INDEX] = "%d_mapspawns.pack" % SPAWNS_INDEX
         stats["spawns"] = SPAWN_LIST
 
-    roots = [rel(cfg, tree)] + (src.get("configs") or "").split()
     out = []
     out.append("; The %s pack revconfig: what each cache this revision builds contains,\n"
                "; index by index (docs/PACK_REVCONFIG.md, \"A second revision: OS1\").\n"
@@ -1133,17 +1067,16 @@ def generate_revision(tree, out_name, force=False, wire=None, client_revconfig=N
     out.append(IDS_SECTION)
     text = ("[sources]\n"
             "; The content root (the shared asset folders: each pack file line says\n"
-            "; which file is that id, `file(\"...\")`), the record-block directories\n"
-            "; (first = the revision's own records; the rest, the server section of\n"
-            "; those records), and the profile. The base cache is `torirspack build\n"
+            "; which file is that id, `file(\"...\")`; a build reads the files its\n"
+            "; <type>.packsources name, each record stated once, whole), and the\n"
+            "; profile. The base cache is `torirspack build\n"
             "; --base` (the cache this unpacks).\n"
             "content = %s\n"
             "rev = %s\n"
-            "configs = %s\n"
             "; The revision's names (pack files, member indexes, records, meta.ini) are\n"
             "; in pack/%s/ and configs/%s/, not the tree's pack/ and configs/.\n"
             "names = revision\n"
-            % (rel(tree, out_dir), rev_name, " ".join(roots), rev_name, rev_name))
+            % (rel(tree, out_dir), rev_name, rev_name, rev_name))
     if have_scripts:
         text += ("; sscompile's output (every source pack/%s/%s lists).\n"
                  "scripts = %s\n" % (out_name, SCRIPT_SOURCES, rel(os.path.join(tree, scripts), out_dir)))
@@ -1233,13 +1166,10 @@ def generate_main(argv):
     ap.add_argument("--client-revconfig", help="the client revconfig whose [logout] the "
                                                "server revconfig carries (default: "
                                                "revconfig/<name>/client_revconfig_<name>.ini)")
-    ap.add_argument("--world-client", action="append", default=[],
-                    help="with --pure: a root under the content tree (marked .revision) "
-                         "whose records are this world's own client records, over the "
-                         "base cache's (repeatable; configs/torirs)")
-    ap.add_argument("--server-configs", action="append", default=[],
-                    help="a marked root (a world's own records, configs/torirs) this "
-                         "layout's SERVER reads too; its client does not (repeatable)")
+    ap.add_argument("--world", action="append", default=[],
+                    help="with --pure: a world whose own asset files (<kind>/<world>/<name>) "
+                         "this world's pack files name (repeatable, in order; torirs_extras: "
+                         "--world torirs --world torirs_extras)")
     ap.add_argument("--wide", default="none", help="the pack's [ids] wide: none, all, or "
                                                   "types in RSCACHE_WIDE_* order (loc npc ...)")
     ap.add_argument("--check", action="store_true",
@@ -1265,8 +1195,7 @@ def generate_main(argv):
             path, stats = generate(args.content, name, args.base, args.force, args.scripts,
                                    wire=args.wire, pure=pure,
                                    client_revconfig=args.client_revconfig, check=args.check,
-                                   world_roots=args.world_client,
-                                   server_roots=args.server_configs, wide=args.wide)
+                                   worlds=args.world, wide=args.wide)
     except Gap as gap:
         print("pack_revconfig_init: design gap: %s" % gap, file=sys.stderr)
         return 1

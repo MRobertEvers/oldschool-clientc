@@ -42,14 +42,14 @@ class Tree(unittest.TestCase):
         put(self.root, "server/scripts/osrs243/areas/a.varp", "[a]\n")
         put(self.root, "server/scripts/osrs243/engine.constant", "^a = 1\n")
         put(self.root, "server/scripts/osrs1/x.rs2", "[proc,x]\n")
-        put(self.root, "server/scripts/torirs/replaces/areas/b.rs2", "[proc,b] world\n")
+        put(self.root, "server/scripts/torirs/areas/b.rs2", "[proc,b] world\n")
         put(self.root, "pack/osrs243/script.packsources",
             "// osrs243\nserver/scripts/osrs243/\n")
         put(self.root, "pack/osrs1/script.packsources",
             "server/scripts/osrs1/x.rs2\nserver/scripts/osrs243/engine.constant\n")
         put(self.root, "pack/torirs/script.packsources",
             "server/scripts/osrs243/\nserver/scripts/torirs/\n"
-            "server/scripts/osrs243/areas/b.rs2 -> server/scripts/torirs/replaces/areas/b.rs2\n")
+            "server/scripts/osrs243/areas/b.rs2 -> server/scripts/torirs/areas/b.rs2\n")
 
     def tearDown(self):
         shutil.rmtree(self.root)
@@ -119,7 +119,7 @@ class Tree(unittest.TestCase):
             "server/scripts/torirs/",
             "server/scripts/torirs244/",
             "server/scripts/osrs243/areas/b.rs2 -> server/scripts/torirs244/areas/b.rs2",
-            "server/scripts/torirs/replaces/areas/b.rs2 -> server/scripts/torirs244/areas/b.rs2",
+            "server/scripts/torirs/areas/b.rs2 -> server/scripts/torirs244/areas/b.rs2",
         ])
 
     def test_per_file_lines_are_swapped_in_place(self):

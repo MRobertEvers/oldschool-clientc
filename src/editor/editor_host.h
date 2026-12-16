@@ -540,16 +540,6 @@ Editor_HostLocalListNote(
     const char* relative,
     int present);
 
-/** 1 when a save of the plain record key `key` ("<type>:<name>") on the
- *  active world writes the world's own record file (configs/<world>/...),
- *  whose name the world's table pins at the cache's id; 0 when it writes
- *  anything else -- the world's whole copy of a revision home file keeps the
- *  revision's names and ids (editor_host_local.c cfg_base_files). */
-int
-Editor_HostCfgWorldRecord(
-    const char* content_dir,
-    const char* key);
-
 /** The files (from the content root) the last document save of the local
  *  binding wrote or removed, its lists included: a record organized out of
  *  the dump writes its home and the dump, a world's first edit of a home

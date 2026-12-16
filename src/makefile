@@ -9570,6 +9570,18 @@ INCREMENTAL_CHECK_ARGS ?= $(if $(shell command -v rsync 2>/dev/null),$(INCREMENT
 	$(INCREMENTAL_CHECK_DIR)/scratch)
 test-torirspack-incremental-quick:
 	@$(MAKE) --no-print-directory test-torirspack-incremental INCREMENTAL_CASES=quick
+# A world's record files are the files its lists name, wherever they are
+# (tools/test_world_files.py): on a small tree the test writes (every config
+# type, packed from text into the revision's cache), a world's files moved to
+# arbitrary paths build the same client; a name, op and param edited into a
+# world's loc, npc and obj reach its client; the same in the revision's own
+# file is refused by file:line; a listed file taken out of a world's list is
+# refused naming its records. No Jagex cache, no content tree.
+.PHONY: test-world-files
+test-world-files:
+	$(if $(CHECK_MAPED_PREBUILT),,$(SUBMAKE) --no-print-directory -C $(RSCACHE_DIR)/tools cachepack > /dev/null)
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_world_files.py --cachepack $(CACHEPACK_BIN)
+
 test-torirspack-incremental: torirspack sscompile
 	@test -n "$(INCREMENTAL_CHECK_ARGS)" || { echo "test-torirspack-incremental: set" \
 		"INCREMENTAL_CHECK_ARGS = <a COPY of the content tree (the test edits it)> <scratch dir>" >&2; exit 2; }
@@ -11035,30 +11047,6 @@ test-client-ids: torirspack-lib
 		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
 	./$(OBJ_DIR)/torirspack_clientids_test
 
-# The client-keys list (pack/osrs243/server_client_keys.txt), rewritten from
-# what the tree states today and only ever shorter: the pure pair is built
-# with CACHEPACK_CLIENT_KEYS_WRITE into a scratch directory (the list is not
-# enforced in that mode), and tools/client_keys_shrink.py refuses an entry
-# the list does not have and any line that only restates the cache's value.
-# The content session's command after fixing content (docs/PACK_REVCONFIG.md,
-# "The server agrees with the cache"):
-#   make -C src client-keys-shrink TORIRSSERVER_CONTENT_DIR=<tree>
-CLIENT_KEYS_LIST = $(TORIRSSERVER_CONTENT_DIR)/pack/$(SERVCACHE_NAME)/server_client_keys.txt
-CLIENT_KEYS_SCRATCH ?= $(REPO_ROOT)/build/client-keys-shrink
-.PHONY: client-keys-shrink
-client-keys-shrink:
-	@$(MAKE) --no-print-directory torirsserver-scripts
-	@$(MAKE) --no-print-directory torirspack
-	rm -rf $(CLIENT_KEYS_SCRATCH) && mkdir -p $(CLIENT_KEYS_SCRATCH)
-	CACHEPACK_CLIENT_KEYS_WRITE=$(CLIENT_KEYS_SCRATCH)/found.txt \
-	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
-		$(TORIRSSERVER_CONTENT_DIR)/pack/$(SERVCACHE_NAME)/pack_revconfig_$(SERVCACHE_NAME).ini \
-		--exact --client-out $(CLIENT_KEYS_SCRATCH)/client \
-		--server-out $(CLIENT_KEYS_SCRATCH)/server --state $(CLIENT_KEYS_SCRATCH)/pack.state
-	cd $(REPO_ROOT) && python3 tools/client_keys_shrink.py --list $(CLIENT_KEYS_LIST) \
-		--found $(CLIENT_KEYS_SCRATCH)/found.txt --equal $(CLIENT_KEYS_SCRATCH)/found.txt.equal
-	rm -rf $(CLIENT_KEYS_SCRATCH)
-
 # Any world: a folder pack/<name>/ that is not a labelled revision (osrs<n>;
 # docs/PACK_REVCONFIG.md, "Creating a world") builds with the same three
 # targets, and no world is named here:
@@ -11153,7 +11141,7 @@ torirsserver-servcache-%:
 PACK_REVCONFIG_OSRS243_ARGS = --name $(OSRS_REV) --pure \
 	--base $(TORIRSSERVER_CACHE_BASE) --scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build
 # A world's (any world; see "Any world" above): the fixed half here, the
-# derived half (--wire, each --world-client, --wide) from `make-args <world> pack`.
+# derived half (--wire, each --world, --wide) from `make-args <world> pack`.
 PACK_REVCONFIG_WORLD_ARGS = --name $(1) --pure --base $(TORIRSSERVER_CACHE_BASE) \
 	--client-revconfig $(REPO_ROOT)/revconfig/$(1)/client_revconfig_$(1).ini \
 	--scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$(1)
@@ -11247,7 +11235,6 @@ test-pack-revconfig-init:
 	@cd $(REPO_ROOT) && python3 tools/test_pack_revconfig_init.py
 	@cd $(REPO_ROOT) && python3 tools/test_content_assets.py
 	@cd $(REPO_ROOT) && python3 tools/test_cache_upgrade_first_seen.py
-	@cd $(REPO_ROOT) && python3 tools/test_client_keys_shrink.py
 	@cd $(REPO_ROOT) && python3 tools/test_new_revision_scripts.py
 test-server-scripts-stale:
 	@cd $(REPO_ROOT) && python3 tools/test_server_scripts_stale.py

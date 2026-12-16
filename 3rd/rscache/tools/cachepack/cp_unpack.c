@@ -1181,61 +1181,32 @@ trim_line(char* line)
         line[--n] = '\0';
 }
 
-/** The `[name]` headers of one record file, as `type`'s. */
+/** The records of one home file, as `type`'s: parsed whole, so its blocks
+ *  can be held to the cache. */
 static int
 organized_read_records(
     struct Organized* set,
     int type,
     const char* path)
 {
-    /* A home: parsed whole, so its blocks can be held to the cache. A
-     * `*.parked.<type>` file states the server's side of a declared
-     * contradiction (server_client_keys.txt) and is not a home. */
-    if( !strstr(path, ".parked.") )
+    struct CP_ConfigFile* f;
+
+    set->files = realloc(set->files, (size_t)(set->file_count + 1) * sizeof(*set->files));
+    assert(set->files);
+    f = &set->files[set->file_count];
+    memset(f, 0, sizeof(*f));
+    if( !cp_config_file_load(f, path) )
     {
-        struct CP_ConfigFile* f;
-
-        set->files = realloc(set->files, (size_t)(set->file_count + 1) * sizeof(*set->files));
-        assert(set->files);
-        f = &set->files[set->file_count];
-        memset(f, 0, sizeof(*f));
-        if( !cp_config_file_load(f, path) )
-        {
-            fprintf(stderr, "cachepack: --organized lists %s, which does not load (above)\n", path);
-            return 0;
-        }
-        set->file_count++;
-        for( int b = 0; b < f->count; b++ )
-        {
-            organized_add(set, type, f->configs[b].debugname, strlen(f->configs[b].debugname));
-            set->names[set->count - 1].file = set->file_count - 1;
-            set->names[set->count - 1].block = b;
-        }
-        return 1;
-    }
-
-    FILE* in = fopen(path, "rb");
-    char line[4096];
-
-    if( !in )
-    {
-        fprintf(stderr, "cachepack: --organized lists %s, which cannot be read: %s\n", path,
-                strerror(errno));
+        fprintf(stderr, "cachepack: --organized lists %s, which does not load (above)\n", path);
         return 0;
     }
-    while( fgets(line, (int)sizeof(line), in) )
+    set->file_count++;
+    for( int b = 0; b < f->count; b++ )
     {
-        char* close;
-
-        if( line[0] != '[' )
-            continue;
-        trim_line(line);
-        close = strchr(line, ']');
-        if( !close || close[1] != '\0' || close == line + 1 )
-            continue;
-        organized_add(set, type, line + 1, (size_t)(close - line - 1));
+        organized_add(set, type, f->configs[b].debugname, strlen(f->configs[b].debugname));
+        set->names[set->count - 1].file = set->file_count - 1;
+        set->names[set->count - 1].block = b;
     }
-    fclose(in);
     return 1;
 }
 
@@ -1262,7 +1233,7 @@ organized_load(
         fprintf(stderr, "cachepack: --organized %s: %s\n", list_path, strerror(errno));
         return 0;
     }
-    snprintf(unpack_prefix, sizeof(unpack_prefix), "server/scripts/%s/_unpack/", ctx->rev_name);
+    cp_layout_dump_dir(unpack_prefix, sizeof(unpack_prefix), ctx->rev_name);
     while( ok && fgets(line, (int)sizeof(line), in) )
     {
         char* start = line;
@@ -1538,7 +1509,7 @@ dump_allowed(
         char prefix[256];
 
         cp_tree_dir(pack_dir, sizeof(pack_dir), ctx->srcdir, "pack");
-        snprintf(prefix, sizeof(prefix), "server/scripts/%s/_unpack/", ctx->rev_name);
+        cp_layout_dump_dir(prefix, sizeof(prefix), ctx->rev_name);
         for( int t = 0; t < CP_TYPE_COUNT; t++ )
         {
             char path[1300];
@@ -1856,8 +1827,13 @@ cp_unpack_dump_run(
     memset(carried, 0, sizeof(carried));
     memset(prev_tables, 0, sizeof(prev_tables));
 
-    snprintf(dump_dir, sizeof(dump_dir), "%s/server/scripts/%s/_unpack", ctx->srcdir,
-             ctx->rev_name);
+    {
+        char rel[256];
+
+        cp_layout_dump_dir(rel, sizeof(rel), ctx->rev_name);
+        rel[strlen(rel) - 1] = '\0'; /* the folder, without its `/` */
+        snprintf(dump_dir, sizeof(dump_dir), "%s/%s", ctx->srcdir, rel);
+    }
     /* Everything that can refuse, before anything is written or deleted. */
     if( !dump_allowed(ctx, sel, opts, dump_dir, &origin) )
         return 0;
@@ -2109,4 +2085,73 @@ cp_check_base_identity(const char* srcdir, const char* base_dir)
         return 0;
     }
     return 1;
+}
+
+void
+cp_layout_rev_root(
+    char* out,
+    size_t size,
+    const char* rev)
+{
+    int n;
+
+    assert(out);
+    assert(rev);
+    n = snprintf(out, size, "server/scripts/%s/", rev);
+    assert(n > 0);
+    assert((size_t)n < size);
+}
+
+void
+cp_layout_dump_dir(
+    char* out,
+    size_t size,
+    const char* rev)
+{
+    char root[256];
+    int n;
+
+    assert(out);
+    cp_layout_rev_root(root, sizeof(root), rev);
+    n = snprintf(out, size, "%s_unpack/", root);
+    assert(n > 0);
+    assert((size_t)n < size);
+}
+
+void
+cp_layout_dump_file(
+    char* out,
+    size_t size,
+    const char* rev,
+    const char* type)
+{
+    char dir[256];
+    int n;
+
+    assert(out);
+    assert(type);
+    cp_layout_dump_dir(dir, sizeof(dir), rev);
+    n = snprintf(out, size, "%sall.%s", dir, type);
+    assert(n > 0);
+    assert((size_t)n < size);
+}
+
+const char*
+cp_layout_home_folder(
+    const char* home,
+    const char* rev,
+    int* length)
+{
+    char root[256];
+    const char* folder;
+    const char* cut;
+
+    assert(home);
+    assert(length);
+    cp_layout_rev_root(root, sizeof(root), rev);
+    assert(strncmp(home, root, strlen(root)) == 0);
+    folder = home + strlen(root);
+    cut = strstr(folder, "/configs/");
+    *length = cut ? (int)(cut - folder) : (int)strlen(folder);
+    return folder;
 }

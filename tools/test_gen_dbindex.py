@@ -198,7 +198,7 @@ def main() -> int:
             (pack / "dbrow.packsources").read_text(encoding="utf-8") + "configs/testworld/testworld.dbrow\n",
             encoding="utf-8")
         (content / "pack/testworld/pack_revconfig_testworld.ini").write_text(
-            "[sources]\ncontent = ../..\nrev = %s\nconfigs = configs/%s configs/testworld\n" % (rev, rev), encoding="utf-8")
+            "[sources]\ncontent = ../..\nrev = %s\n" % rev, encoding="utf-8")
         world_stale = run(content, "--check")
         checks += 1
         if world_stale.returncode == 0 or "testworld/dbindex_212.dbi" not in world_stale.stdout:

@@ -42,6 +42,8 @@ import os
 import re
 import sys
 import zlib
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import organize_layout as layout  # noqa: E402
 
 COMMENT = ("//", ";", "#")
 REV = "osrs243"
@@ -434,7 +436,7 @@ def default_file(tree, folder, t):
     if files:
         return files.most_common(1)[0][0]
     leaf = re.sub(r"^(area|quest|game|minigame|skill)_", "", folder.split("/")[-1]) or folder
-    return "configs/%s.%s" % (leaf, t)
+    return layout.home_file(leaf, t)
 
 
 # ------------------------------------------------------------------- rules ---
