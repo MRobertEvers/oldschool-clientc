@@ -66,6 +66,44 @@ main(void)
         CHECK(strstr(version, "replaces") == NULL, "no replaces/ in %s", version);
     }
 
+    /* Whose place a file is in: the save's one path rule (the owner's
+     * 2026-12-15 ruling), never who else's lists name it. */
+    CHECK(Editor_WorldFileInPlace("server/scripts/torirs/thistle/quest_thistlewick/scripts/quest_thistlewick.rs2",
+              "torirs"),
+        "torirs's quest script is in torirs's place");
+    CHECK(!Editor_WorldFileInPlace("server/scripts/torirs/thistle/quest_thistlewick/scripts/quest_thistlewick.rs2",
+              "torirs_extras"),
+        "and not in torirs_extras's (a prefix of a name is not the name)");
+    CHECK(Editor_WorldFileInPlace("configs/torirs/thistle.npc", "torirs")
+              && !Editor_WorldFileInPlace("configs/osrs243/thing.loc", "torirs"),
+        "configs/<world>/ is the world's place, configs/osrs243/ is not");
+    CHECK(Editor_WorldFileInPlace("server/scripts/osrs243/areas/area_alkharid/scripts/tanner.rs2", "osrs243")
+              && !Editor_WorldFileInPlace("server/scripts/osrs243/areas/area_alkharid/scripts/tanner.rs2", "torirs"),
+        "osrs243's file is in osrs243's place, not torirs's");
+    CHECK(!Editor_WorldFileInPlace("server/scripts/areas/torirs/x.rs2", "torirs")
+              && !Editor_WorldFileInPlace("configs/thing.loc", "torirs"),
+        "under the script or record root only the owner folder counts");
+    CHECK(Editor_WorldFileInPlace("maps/torirs/m50_50.jm2", "torirs")
+              && Editor_WorldFileInPlace("models/area_lumbridge/torirs/x.ob2", "torirs")
+              && Editor_WorldFileInPlace("weird/place/torirs/x.npc", "torirs")
+              && !Editor_WorldFileInPlace("weird/place/x.npc", "torirs")
+              && !Editor_WorldFileInPlace("maps/osrs243/m50_50.jm2", "torirs")
+              && !Editor_WorldFileInPlace("maps/torirs", "torirs")
+              && !Editor_WorldFileInPlace("torirs/x.npc", "torirs"),
+        "an asset's <asset>/<world>/ or <asset>/<feature>/<world>/ is the world's place; a file name is not");
+    CHECK(!Editor_WorldFileNew("torirs", "x.npc", 0, out, sizeof(out)) && !out[0],
+        "a file at the content root has no place for a new file");
+    {
+        /* A new file is always in the world's place. */
+        static const char* const of[] = { "server/scripts/osrs243/a/b.rs2", "configs/osrs243/thing.loc",
+            "weird/place/x.npc", "server/scripts/torirs/thistle/thistle.rs2" };
+        for( int i = 0; i < 4; i++ )
+            for( int attempt = 0; attempt < 3; attempt++ )
+                if( Editor_WorldFileNew("torirs_extras", of[i], attempt, out, sizeof(out)) )
+                    CHECK(Editor_WorldFileInPlace(out, "torirs_extras"), "%s (attempt %d) is in torirs_extras's place",
+                        out, attempt);
+    }
+
     check_path("torirs", EDITOR_WORLDFILE_RECORD, "thistle_elder_e2e", "npc", "configs/torirs/thistle_elder_e2e.npc");
     check_path("torirs", EDITOR_WORLDFILE_EDITED, "fenwick", "rs2", "server/scripts/torirs/edited/fenwick/scripts/fenwick.rs2");
     check_path("torirs", EDITOR_WORLDFILE_EDITED, "fenwick", "npc", "server/scripts/torirs/edited/fenwick/configs/fenwick.npc");
@@ -114,8 +152,6 @@ main(void)
     CHECK(Editor_WorldFileNew("w1", "weird/place/x.npc", 1, out, sizeof(out))
               && strcmp(out, "weird/place/w1/x_w1.npc") == 0,
         "new 1 of a file at any path: %s", out);
-    CHECK(Editor_WorldFileNew("w1", "x.npc", 0, out, sizeof(out)) && strcmp(out, "w1/x.npc") == 0, "new at the root: %s",
-        out);
     CHECK(!Editor_WorldFileNew("torirs", "server/scripts/osrs243/a.rs2", 0, out, 8) && !out[0], "new: does not fit");
     CHECK(Editor_WorldFileRoot("torirs", 0, out, sizeof(out)) && strcmp(out, "configs/torirs") == 0, "root 0 %s", out);
     CHECK(Editor_WorldFileRoot("torirs", 1, out, sizeof(out)) && strcmp(out, "server/scripts/torirs") == 0, "root 1 %s",

@@ -7,6 +7,7 @@
  * state here.
  */
 
+#include "editor/editor_worldfile.h"
 #include "torirsmaped/torirs_maped.h"
 #include "torirsmaped/torirs_maped_revconfig.h"
 
@@ -62,37 +63,17 @@ ToriRSMapEdRc_GroupOf(
     return TORIRSMAPED_RC_GROUP_OTHER;
 }
 
-/** 1 when `path` starts with `<segment>/` where segment is exactly `world`. */
-static int
-rc_segment_is(
-    const char* path,
-    const char* world)
-{
-    size_t const n = strlen(world);
-    return strncmp(path, world, n) == 0 && path[n] == '/';
-}
-
 int
 ToriRSMapEdRc_PathIsWorlds(
     const char* path,
     const char* world)
 {
-    const char* slash;
-
     assert(path);
     assert(world);
     assert(world[0]);
-    /* server/scripts/<world>/ and worldmap/<x>/<world>/: one level deeper
-     * than every other kind's <kind>/<world>/. */
-    if( strncmp(path, "server/scripts/", 15) == 0 )
-        return rc_segment_is(path + 15, world);
-    if( strncmp(path, "worldmap/", 9) == 0 )
-    {
-        slash = strchr(path + 9, '/');
-        return slash && rc_segment_is(slash + 1, world);
-    }
-    slash = strchr(path, '/');
-    return slash && slash != path && rc_segment_is(slash + 1, world);
+    /* Whose place a path is in is the one path rule's (editor_worldfile.h):
+     * no other layout is known here. */
+    return Editor_WorldFileInPlace(path, world);
 }
 
 /* ---- payloads ------------------------------------------------------------- */

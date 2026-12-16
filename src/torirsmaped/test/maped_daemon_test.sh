@@ -456,7 +456,7 @@ printf '; a fixture\n[player]\nversion = 1\nname = fixture\nx = 3206\nz = 3233\n
     > "$SB/fixture.ini"
 # A save names what it writes (never the number): the obj the test gives
 # has a name in the revision's table.
-printf '// Our obj names.\n995=coins\n' > "$SB/pack/t/obj.names"
+printf '// Our obj ids.\n995=coins\n' > "$SB/pack/t/obj.pack"
 DAEMON_ENV="TORIRSMAPED_LIVE_SERVER_BIN=/nonexistent/torirsserver TORIRSMAPED_LIVE_PLAY_BIN=/nonexistent/torirs"
 start_daemon "$SB/daemon_acct.log" "$SCRATCH.b.port" --content-dir "$SB" --repo-root "$REPO_ROOT" \
     --live-dir "$ACCT_LIVE"
@@ -539,9 +539,10 @@ SESS_REPO="$SCRATCH.repo"
 SESS_LOGS="$SCRATCH.sesslogs"
 rm -rf "$SESS_REPO" "$SESS_LOGS"
 mkdir -p "$SESS_REPO" "$SESS_LOGS"
+mkdir -p "$SC"
+printf '[cache]\nrev_name = osrs243\n\n[worlds]\nlist = osrs243 sess other\n' > "$SC/meta.ini"
 for world in sess other; do
     mkdir -p "$SC/configs/$world" "$SC/pack/$world"
-    echo "osrs243" > "$SC/configs/$world/.revision"
     printf '[pack]\n[sources]\nrev = osrs243\n' > "$SC/pack/$world/pack_revconfig_$world.ini"
 done
 DAEMON_ENV="TORIRSMAPED_LIVE_SERVER_BIN="

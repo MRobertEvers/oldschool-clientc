@@ -26,19 +26,19 @@
 /** Bytes of one content-relative path the links keep. */
 #define TORIRSMAPED_LINKS_PATH_MAX 256
 #define TORIRSMAPED_LINKS_NAME_MAX 96
-#define TORIRSMAPED_LINKS_ROOTS_MAX 16
 
-/** A world's version of another file: a listed script with the version note
+/** A world's own file made from another: a listed script with the note
  *  `// version of <official> [hash <h>]` above its line (editor_worldfile.h),
- *  which the world builds and the other file not (its list names the version,
- *  not both). Told by the note only, never by a path. */
+ *  which the world builds and the other file not (its list names its own
+ *  file, not both). Told by the note only, never by a path; provenance only
+ *  (the links arrow, "changed upstream"). */
 struct ToriRSMapEdArrow
 {
     /** The file the note names (the revision's, or another world's). */
     char official[TORIRSMAPED_LINKS_PATH_MAX];
-    /** The listed file under the note: the world's version. */
+    /** The listed file under the note: the world's own file. */
     char copy[TORIRSMAPED_LINKS_PATH_MAX];
-    /** `official`'s hash on the note, from when the version was made ("" when
+    /** `official`'s hash on the note, from when the file was made ("" when
      *  the note has none). */
     char hash[24];
 };
@@ -61,9 +61,6 @@ struct ToriRSMapEdCompileSet
     int spawn_count;
     struct ToriRSMapEdArrow* arrows;
     int arrow_count;
-    /** `[sources] configs`, content-relative, in their order. */
-    char config_roots[TORIRSMAPED_LINKS_ROOTS_MAX][TORIRSMAPED_LINKS_PATH_MAX];
-    int config_root_count;
     /** The .rs2 paths the other revconfigs' script lists name, sorted: the
      *  revision's (pack/<rev>/; none on a labelled revision) and every other
      *  world's (ToriRSMapEd_CompileSetShared). */
@@ -115,9 +112,10 @@ ToriRSMapEd_CompileSetHas(
     const struct ToriRSMapEdCompileSet* set,
     const char* rel);
 
-/** Which other revconfigs' script lists name `rel`, from the lists alone
- *  (never a folder): 1 the revision's, 2 another world's, both bits when
- *  both do; 0 none -- the world's alone, which it may write in place. */
+/** Which other revconfigs' script lists name `rel`: 1 the revision's, 2
+ *  another world's, both bits when both do; 0 none. For display (who else
+ *  builds the file, and so sees an edit) and the official origin; whether a
+ *  save writes in place is the path rule's (Editor_WorldFileInPlace). */
 int
 ToriRSMapEd_CompileSetShared(
     const struct ToriRSMapEdCompileSet* set,
@@ -128,12 +126,6 @@ const struct ToriRSMapEdArrow*
 ToriRSMapEd_CompileSetArrowFor(
     const struct ToriRSMapEdCompileSet* set,
     const char* official_rel);
-
-/** 1 when `rel` lies under one of the world's record roots. */
-int
-ToriRSMapEd_CompileSetRecordRoot(
-    const struct ToriRSMapEdCompileSet* set,
-    const char* rel);
 
 /* ---- the trigger index ------------------------------------------------------ */
 
@@ -314,20 +306,22 @@ enum ToriRSMapEdLinkTier
     TORIRSMAPED_LINK_MENTION,
 };
 
-/** Who else builds a row's file, seen from the world, from the lists alone
- *  (ToriRSMapEd_CompileSetShared; never a folder). Which file is a version
- *  of another is the arrows' business (the version note, provenance only),
- *  not the origin's. */
+/** Whose a row's file is, seen from the world, by the save's one path rule
+ *  (editor_worldfile.h Editor_WorldFileInPlace). Which file was made from
+ *  another is the arrows' business (the list's note, provenance only), not
+ *  the origin's. */
 enum ToriRSMapEdLinkOrigin
 {
-    /** No other revconfig's list names it: the world's alone, written in
-     *  place (on a labelled revision, every file it lists). */
+    /** In the world's place: its own, edited in place even when other
+     *  worlds' lists name it (they get the change). On a labelled revision,
+     *  every file it lists. */
     TORIRSMAPED_LINK_OWN = 0,
-    /** The revision's list names it: official, compiled by every world on it
-     *  whose list names it. Make copy gives the world a file of its own. */
+    /** The revision's file (its list names it): compiled by every world on
+     *  it whose list names it. Make this world's own file gives the world a
+     *  file of its own. */
     TORIRSMAPED_LINK_OFFICIAL,
-    /** Another world's list names it too (torirs's files that torirs_extras
-     *  builds as well): Make copy gives the world a file of its own. */
+    /** In another world's place (torirs's files, seen from torirs_extras):
+     *  an edit gives the world a file of its own. */
     TORIRSMAPED_LINK_INHERITED,
 };
 
@@ -348,7 +342,7 @@ struct ToriRSMapEdLink
      *  authored section the world builds, 4 the cache record, 5 generated.
      *  0 for other rows. */
     int config_rank;
-    /** A word or two for the picker: "official", "torirs's own: its version of ...". */
+    /** A word or two for the picker: "official", "torirs's own file, made from ...". */
     char note[96];
 };
 
@@ -474,7 +468,7 @@ struct ToriRSMapEdAddPlan
      *  osrs243"). */
     char note[320];
     /** Rule 4: the file (not the world's own) that already declares the
-     *  handler. Make copy gives the world its own file of it instead. */
+     *  handler. Make this world's own file gives it a file of its own. */
     char copy_of[TORIRSMAPED_LINKS_PATH_MAX];
     int copy_line;
 };
@@ -483,8 +477,8 @@ struct ToriRSMapEdAddPlan
  * Where Add trigger writes `[trigger,name]` for entity `name` of `type`
  * (category `category`, may be NULL). First match wins:
  *
- *   1. the entity has triggers in a file of the world's own (one no other
- *      revconfig's list names: the lists alone, never a folder): that file;
+ *   1. the entity has triggers in a file of the world's own (one in its
+ *      place, editor_worldfile.h Editor_WorldFileInPlace): that file;
  *   2. it is the world's own record: its feature's scripts/ folder, the
  *      feature from the record's file (configs/torirs/thistle.npc ->
  *      server/scripts/torirs/thistle/), an existing script there that holds
@@ -497,10 +491,9 @@ struct ToriRSMapEdAddPlan
  *   5. no entity (`name` NULL or "") and a quest `quest`:
  *      server/scripts/<world>/quests/quest_<q>/scripts/quest_<q>.rs2.
  *
- * When the file of rule 2, 3 or 5 is named by another revconfig's list too,
- * a world gets a file of its own beside it instead (Editor_WorldFileNew's
- * first path no other list names that is the world's listed file or free;
- * the note says so). On a labelled revision the world's folder IS the
+ * When the file of rule 2, 3 or 5 is not in the world's place, a world gets
+ * a file of its own beside it instead (Editor_WorldFileNew's first path that
+ * is the world's listed file or free; the note says so). On a labelled revision the world's folder IS the
  * revision's, and the note says every world built on it compiles the file.
  * Returns the rule.
  */
@@ -517,12 +510,13 @@ ToriRSMapEd_LinksPlanAdd(
     const char* quest,
     struct ToriRSMapEdAddPlan* out);
 
-/* ---- Make this world's copy ---------------------------------------------- */
+/* ---- Make this world's own file ------------------------------------------ */
 
 enum ToriRSMapEdCopyStatus
 {
     TORIRSMAPED_COPY_OK = 0,
-    /** Already copied: `copy` names the copy, which the caller opens. */
+    /** Already made: `copy` names the world's own file, which the caller
+     *  opens. */
     TORIRSMAPED_COPY_ALREADY,
     TORIRSMAPED_COPY_REFUSED,
 };
@@ -532,21 +526,21 @@ struct ToriRSMapEdCopyPlan
     enum ToriRSMapEdCopyStatus status;
     char official[TORIRSMAPED_LINKS_PATH_MAX];
     /** The world's own file in place of `official`: the first of
-     *  Editor_WorldFileNew's paths that is not `official`, that no other
-     *  revconfig's list names, and that is free. The editor server notes
+     *  Editor_WorldFileNew's paths that is not `official` and that is free
+     *  (or named by the world's saved list). The editor server notes
      *  the plan with its local host (Editor_HostLocalVersionOf), so the save
      *  that makes it puts its line in pack/<world>/script.packsources in place
-     *  of `official`'s, with the version note above it. */
+     *  of `official`'s, with the note naming `official` above it. */
     char copy[TORIRSMAPED_LINKS_PATH_MAX];
     char hash[24];
     char why[320];
 };
 
 /**
- * Plan Make this world's own file of script `official_rel`, a file another
- * revconfig's list names too (the revision's or another world's: the lists
- * alone say so, never a folder). Refused for anything but an .rs2 the world
- * compiles that is shared (one no other list names is the world's own: it is
+ * Plan Make this world's own file of script `official_rel`, a file in
+ * another world's place (the revision's or another world's,
+ * editor_worldfile.h Editor_WorldFileInPlace). Refused for anything but an
+ * .rs2 the world compiles that is not in its place (one in its place is
  * edited in place); a .spawn is refused too (a world changes an official
  * square's spawns in its own edited spawn file). A path already taken by a
  * file the world's list does not name is passed over for the next one;
@@ -612,13 +606,13 @@ enum ToriRSMapEdLinksOp
     TORIRSMAPED_LINKS_OP_TILE = 4,
     /** The entity's handlers, then where Add trigger writes. */
     TORIRSMAPED_LINKS_OP_PLAN_ADD = 5,
-    /** The entity's handlers, then Make this world's version of `file` (or of
+    /** The entity's handlers, then Make this world's own file of `file` (or of
      *  the effective official handler's file). */
     TORIRSMAPED_LINKS_OP_PLAN_COPY = 6,
     /** PLAN_COPY's answer, and the plan goes ahead: the server notes with
-     *  its local host that the plan's `copy` is the world's version of its
-     *  `official` (Editor_HostLocalVersionOf), so the save that makes it
-     *  names it with the version note. PLAN_COPY alone notes nothing (a dry
+     *  its local host that the plan's `copy` is the world's own file made
+     *  from its `official` (Editor_HostLocalVersionOf), so the save that
+     *  makes it names it with the note. PLAN_COPY alone notes nothing (a dry
      *  run). */
     TORIRSMAPED_LINKS_OP_MAKE_COPY = 7,
 };

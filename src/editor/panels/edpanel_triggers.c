@@ -3369,7 +3369,7 @@ links_doc_ready(
     return edp_ensure_doc(ui, EDITOR_DOC_TEXT, key);
 }
 
-/** Make this world's version: the other file's bytes to the version's
+/** Make this world's own file: the other file's bytes to the new file's
  *  document, one stroke, one undo step. Saving it makes the file, and that
  *  save puts its line in the world's pack/<world>/script.packsources in place
  *  of the other file's, with the version note above it (the server noted the
@@ -3396,7 +3396,7 @@ links_write_copy(
     snprintf(key, sizeof(key), "rs2:%s", Editor_WorldFileDocKey(plan->copy));
     if( !links_doc_ready(ui, key) )
         return -1;
-    snprintf(label, sizeof(label), "Make %s's version of %s", self->links_world, plan->official);
+    snprintf(label, sizeof(label), "Make %s's own file of %s", self->links_world, plan->official);
     g_links_sent = 0;
     Editor_StrokeBegin(ui->editor);
     Editor_HistoryLabel(ui->editor, label);
@@ -3523,7 +3523,7 @@ links_finish(
         out->target_line = line;
         if( out->copy.status == TORIRSMAPED_COPY_REFUSED )
         {
-            snprintf(out->status, sizeof(out->status), "Make this world's version refused: %s", out->copy.why);
+            snprintf(out->status, sizeof(out->status), "Make this world's own file refused: %s", out->copy.why);
             return 0;
         }
         if( out->copy.status == TORIRSMAPED_COPY_ALREADY )
@@ -3537,14 +3537,14 @@ links_finish(
         if( req->dry_run )
         {
             snprintf(out->status, sizeof(out->status),
-                "Would make %s, %s's version of %s, named in pack/%s/script.packsources in place of it", out->copy.copy,
+                "Would make %s, %s's own file made from %s, named in pack/%s/script.packsources in place of it", out->copy.copy,
                 out->world, official, out->world);
             out->ok = 1;
             return 1;
         }
         if( ui->tools.stroke_open )
         {
-            snprintf(out->status, sizeof(out->status), "Make this world's version: finish the stroke in progress first");
+            snprintf(out->status, sizeof(out->status), "Make this world's own file: finish the stroke in progress first");
             return 0;
         }
         {
@@ -3554,13 +3554,13 @@ links_finish(
                 /* Nothing edited: it runs again when its documents are in
                  * (edp_ensure_doc remembered it; an agent verb is asked
                  * again). */
-                snprintf(out->status, sizeof(out->status), "Make this world's version: opening its documents; it runs "
+                snprintf(out->status, sizeof(out->status), "Make this world's own file: opening its documents; it runs "
                                                            "when they are in");
                 return 0;
             }
             if( wrote == 0 )
             {
-                snprintf(out->status, sizeof(out->status), "Make this world's version refused: the editor server did "
+                snprintf(out->status, sizeof(out->status), "Make this world's own file refused: the editor server did "
                                                            "not take the edit (nothing was kept)");
                 return 0;
             }
@@ -4823,8 +4823,8 @@ Editor_Triggers_Register(struct EditorUi* ui)
     ToriRSChrome_SetTooltip(chrome, self->button_link_spawn, "the .spawn line that places the selection");
     self->button_link_here = ToriRSChrome_Button(chrome, self->panel, "What is here");
     ToriRSChrome_SetTooltip(chrome, self->button_link_here, "zone triggers, literals, spawns at the tile");
-    self->button_link_copy = ToriRSChrome_Button(chrome, self->panel, "Make world's version");
-    ToriRSChrome_SetTooltip(chrome, self->button_link_copy, "this world's version of the handler's file");
+    self->button_link_copy = ToriRSChrome_Button(chrome, self->panel, "Make world's own file");
+    ToriRSChrome_SetTooltip(chrome, self->button_link_copy, "A file of this world's own, made from the handler's file");
     ToriRSChrome_ButtonSetFill(chrome, self->button_link_trigger, 1);
     ToriRSChrome_ButtonSetFill(chrome, self->button_link_add, 1);
     ToriRSChrome_ButtonSetFill(chrome, self->button_link_config, 1);

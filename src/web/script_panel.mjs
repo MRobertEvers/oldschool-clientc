@@ -49,16 +49,16 @@
  *
  * READ-ONLY: a file outside the open world's own folders (an official
  * server/scripts/<rev>/ script every world on the revision compiles, or
- * another world's) opens read-only, with Make <world>'s version for an .rs2,
- * as the Triggers panel's Make world's version: the panel asks the editor
+ * another world's) opens read-only, with Make <world>'s own file for an .rs2,
+ * as the Triggers panel's Make world's own file: the panel asks the editor
  * server, REQ_LINKS op MAKE_COPY with `file` the script's content path, and
- * the server answers (FACT_LINKS) where the world's version goes, with the
+ * the server answers (FACT_LINKS) where the world's own file goes, with the
  * script's bytes. The panel never works that path out. OK: the server has
- * noted that its `copy` is the world's version of `official`, so the save
+ * noted that its `copy` is the world's own file made from `official`, so the save
  * that makes it names it in pack/<world>/script.packsources in place of
  * `official`, with the version note (`// version of <official> hash <h>`)
  * above its line; the panel puts the bytes in the document of `copy`, unsaved
- * until Save, and opens it. ALREADY: the world's version exists; it is
+ * until Save, and opens it. ALREADY: the world's own file exists; it is
  * opened. REFUSED: the server's reason is said.
  */
 
@@ -256,7 +256,7 @@ function renderTabs() {
   /* Any read-only script: the editor server says whether the world may have
    * its version of it (Make copy's plan refuses what it may not). */
   $('btn-copy').hidden = !(t && t.readOnly && t.key.startsWith('rs2:') && t.path.endsWith('.rs2'));
-  $('btn-copy').textContent = `Make ${world || 'this world'}'s version`;
+  $('btn-copy').textContent = `Make ${world || 'this world'}'s own file`;
   $('btn-save').disabled = !t || t.readOnly;
   tellState();
 }
@@ -773,7 +773,7 @@ function askLinks(query) {
 }
 
 /**
- * Make this world's version of the read-only script in `tab` (the file
+ * Make this world's own file of the read-only script in `tab` (the file
  * comment, READ-ONLY): the editor server's plan (REQ_LINKS MAKE_COPY) names
  * the world's file and carries the script's bytes; on OK they go into that
  * file's document as one undo step, and Save writes it with its list line
@@ -782,27 +782,27 @@ function askLinks(query) {
 async function makeCopy(tab) {
   if (!connected) { say('not connected to the editor server', true); return; }
   if (!(capabilities & CAP.LINKS)) {
-    say(`Make ${world}'s version: this editor server answers no link questions (no CAP_LINKS)`, true);
+    say(`Make ${world}'s own file: this editor server answers no link questions (no CAP_LINKS)`, true);
     return;
   }
   const line = tab === active ? view.state.doc.lineAt(view.state.selection.main.head).number : 0;
   const answer = await askLinks({ op: LINKS_OP.MAKE_COPY, file: tab.path });
-  if (!answer || answer.bad) { say(`Make ${world}'s version of ${tab.path}: no readable answer from the editor server`, true); return; }
+  if (!answer || answer.bad) { say(`Make ${world}'s own file of ${tab.path}: no readable answer from the editor server`, true); return; }
   if (answer.status !== 0) {
-    say(`Make ${world}'s version of ${tab.path}: ${answer.why || STATUS[answer.status] || answer.status}`, true);
+    say(`Make ${world}'s own file of ${tab.path}: ${answer.why || STATUS[answer.status] || answer.status}`, true);
     return;
   }
   const plan = answer.copy;
   const who = answer.world || world;
-  if (plan.status === COPY.REFUSED) { say(`Make ${who}'s version refused: ${plan.why}`, true); return; }
+  if (plan.status === COPY.REFUSED) { say(`Make ${who}'s own file refused: ${plan.why}`, true); return; }
   if (!plan.copy.startsWith('server/scripts/')) {
-    say(`Make ${who}'s version: the editor server named ${plan.copy}, which has no script document`, true);
+    say(`Make ${who}'s own file: the editor server named ${plan.copy}, which has no script document`, true);
     return;
   }
   const key = `rs2:${plan.copy.slice('server/scripts/'.length)}`;
   const at = line || plan.line || 1;
-  if (plan.status === COPY.ALREADY) { say(`${plan.why || `${plan.copy} is ${who}'s version of ${plan.official}`}; opened it`); open(key, at); return; }
-  if (!plan.officialText) { say(`Make ${who}'s version: the editor server could not read ${plan.official}`, true); return; }
+  if (plan.status === COPY.ALREADY) { say(`${plan.why || `${plan.copy} is ${who}'s own file of ${plan.official}`}; opened it`); open(key, at); return; }
+  if (!plan.officialText) { say(`Make ${who}'s own file: the editor server could not read ${plan.official}`, true); return; }
   const existing = await fetchDoc(key);
   if (existing) { say(`${plan.copy} already has text on the editor server; opened it, not overwritten`, true); open(key, at); return; }
   request(REQ.STROKE, new Writer().u32(1).done());
@@ -810,8 +810,8 @@ async function makeCopy(tab) {
     request(REQ.CMD, encodeSplice(DOC.TEXT, key, s.offset, s.before, s.after), (st) => onForeignCmdStatus(st, plan.copy));
   }
   request(REQ.STROKE, new Writer().u32(0).done());
-  say(`made ${plan.copy}, ${who}'s version of ${plan.official} (unsaved: Save writes it, and its line in `
-    + `pack/${who}/script.packsources in place of ${plan.official}'s, with the version note)`);
+  say(`made ${plan.copy}, ${who}'s own file made from ${plan.official} (unsaved: Save writes it, and its line in `
+    + `pack/${who}/script.packsources in place of ${plan.official}'s, under a note naming it)`);
   open(key, at);
 }
 

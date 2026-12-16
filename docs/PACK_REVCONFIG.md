@@ -44,12 +44,16 @@ generated layer, a lane, an arrow line in a list), this section is the tree.
   A world that changes a revision's record or script names its own whole file in
   its list instead of the revision's file, with a `// version of <revision path>
   hash <hash>` note above it (provenance only; the editor writes both); the
-  revision's file is never edited for a world. The editor's save writes in place
-  only into a file no other revconfig's list names (the owner's 2026-12-15
-  rule); otherwise it makes the world a new file of its own
-  (editor_worldfile.h Editor_WorldFileNew) and swaps the world's list line.
-  Where a listed file lives decides nothing: the packer has no rule based on a
-  folder, and there is no `replaces/` folder. A record is in the world's client
+  revision's file is never edited for a world. The editor's save (the owner's
+  2026-12-15 rule) writes in place into a file in the world's own place, even
+  when other worlds' lists name it (they get the change); a file in another
+  world's place gets the world a new file of its own in its place, the same
+  relative name, and the world's list line is swapped to it (the other world's
+  file and lists never change). Whose place a path is, is decided in one
+  function only, src/editor/editor_worldfile.h Editor_WorldFileInPlace, and
+  only the editor's save uses it. Where a listed file lives decides nothing
+  for the packer: it has no rule based on a folder, and there is no
+  `replaces/` folder. A record is in the world's client
   when the world's id table pins it or the revision's cache holds its id
   (cp_pack.c `client_member`), and it is encoded from what its block states,
   wherever the file is.
@@ -1391,8 +1395,8 @@ of exactly the folders its `[sources] spawns` names, as the packer does:
 on torirs, osrs243's `areas/edited` (it lists that folder; the editor shows
 its rows read-only, suppressions included) and its own (the document it
 edits); never a folder it does not list. With no pack revconfig the editor
-walks the tree but skips every folder holding a `.revision`, as the
-server's text loader does. What was saved before worlds under the bare
+reads the tree's revision's list (pack/<rev>/spawn.packsources); it walks
+no folder and reads no `.revision` marker. What was saved before worlds under the bare
 `server/scripts/edited/`, `quests/` or `shop/edited/` is still found (the
 catalog lists it; the Quest board, the Shop builder's Open and the Triggers
 panel look there after the world's folder), but no world compiles it until

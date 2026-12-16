@@ -187,35 +187,6 @@ links_trim(char* line)
     return line;
 }
 
-/** A path list's word `index` (space separated) into out; 0 past the end. */
-static int
-links_word(
-    const char* list,
-    int index,
-    char* out,
-    size_t out_size)
-{
-    const char* at = list;
-
-    for( int i = 0;; i++ )
-    {
-        const char* end;
-        while( *at == ' ' || *at == '\t' )
-            at++;
-        if( !*at )
-            return 0;
-        end = at;
-        while( *end && *end != ' ' && *end != '\t' )
-            end++;
-        if( i == index )
-        {
-            snprintf(out, out_size, "%.*s", (int)(end - at), at);
-            return 1;
-        }
-        at = end;
-    }
-}
-
 /** `[sources]` key `key` of pack/<world>/pack_revconfig_<world>.ini into out. */
 static int
 links_revconfig_value(
@@ -341,7 +312,6 @@ ToriRSMapEd_CompileSetLoadText(
     size_t why_size)
 {
     char rel[300];
-    char value[2048];
     char* text;
     char pending_of[TORIRSMAPED_LINKS_PATH_MAX] = "";
     char pending_hash[24] = "";
@@ -363,15 +333,10 @@ ToriRSMapEd_CompileSetLoadText(
 
     if( !links_revconfig_value(content_dir, world, "rev", out->rev, sizeof(out->rev)) )
         snprintf(out->rev, sizeof(out->rev), "%s", world);
-    if( links_revconfig_value(content_dir, world, "configs", value, sizeof(value)) )
-        for( int i = 0; i < TORIRSMAPED_LINKS_ROOTS_MAX
-                        && links_word(value, i, out->config_roots[i], sizeof(out->config_roots[i]));
-             i++ )
-            out->config_root_count++;
 
     /* The lists name every file (the owner's ruling "Revconfigs spell out
-     * EVERY FILE ALWAYS"). A listed file that is a world's version of another
-     * -- torirs_extras names torirs's versions too -- is told by the version
+     * EVERY FILE ALWAYS"). A listed file made from another -- torirs_extras
+     * names torirs's own files made from osrs243's too -- is told by the
      * note above its line (editor_worldfile.h), and only by it: the arrow
      * goes from the file the note names to the line's file. */
     for( int list = 0; list < 2; list++ )
@@ -541,19 +506,6 @@ ToriRSMapEd_CompileSetArrowFor(
     return NULL;
 }
 
-int
-ToriRSMapEd_CompileSetRecordRoot(
-    const struct ToriRSMapEdCompileSet* set,
-    const char* rel)
-{
-    assert(set);
-    assert(rel);
-    for( int i = 0; i < set->config_root_count; i++ )
-        if( links_under(rel, set->config_roots[i]) )
-            return 1;
-    return 0;
-}
-
 /* ---- the trigger index ------------------------------------------------------------ */
 
 static void
@@ -680,22 +632,19 @@ ToriRSMapEd_LinkOrigin(
     const struct ToriRSMapEdCompileSet* set,
     const char* rel)
 {
-    int shared;
-
     assert(set);
     assert(rel);
-    /* Who else builds the file, from the lists alone (never its folder): on
-     * a labelled revision every file is its own; on a world the revision's
-     * list naming it makes it official, another world's list inherited, and
-     * no other list naming it the world's own. */
-    if( set->labelled )
+    /* Whose file it is, by the save's one path rule (editor_worldfile.h
+     * Editor_WorldFileInPlace): on a labelled revision every file is its
+     * own; on a world a file in its place is its own (edited in place, even
+     * when other worlds' lists name it), the revision's file is official,
+     * and any other world's file inherited (an edit gives the world a file
+     * of its own). */
+    if( set->labelled || Editor_WorldFileInPlace(rel, set->world) )
         return TORIRSMAPED_LINK_OWN;
-    shared = ToriRSMapEd_CompileSetShared(set, rel);
-    if( shared & 1 )
+    if( ToriRSMapEd_CompileSetShared(set, rel) & 1 )
         return TORIRSMAPED_LINK_OFFICIAL;
-    if( shared & 2 )
-        return TORIRSMAPED_LINK_INHERITED;
-    return TORIRSMAPED_LINK_OWN;
+    return TORIRSMAPED_LINK_INHERITED;
 }
 
 /** The arrow whose world-side file is `rel` (the line under a version note),
@@ -722,20 +671,19 @@ links_origin_note(
     enum ToriRSMapEdLinkOrigin const origin = ToriRSMapEd_LinkOrigin(set, rel);
     const struct ToriRSMapEdArrow* arrow = links_arrow_to(set, rel);
 
-    /* The arrow (the version note) is provenance, said and never used. */
+    /* The arrow (the list's note) is provenance, said and never used. */
     if( origin == TORIRSMAPED_LINK_OWN && arrow )
-        snprintf(out, out_size, "%s's own: its version of %s", set->world, arrow->official);
+        snprintf(out, out_size, "%s's own file, made from %s", set->world, arrow->official);
     else if( origin == TORIRSMAPED_LINK_OWN )
         snprintf(out, out_size, "%s's own", set->world);
     else if( origin == TORIRSMAPED_LINK_OFFICIAL )
         snprintf(out, out_size, "official %s: every world on it compiles it unless its list names its own file",
             set->rev);
     else if( arrow )
-        snprintf(out, out_size, "shared: another world's list names it too (a version of %s); an edit gives %s a file "
-                                "of its own", arrow->official, set->world);
+        snprintf(out, out_size, "another world's file (made from %s); an edit gives %s a file of its own",
+            arrow->official, set->world);
     else
-        snprintf(out, out_size, "shared: another world's list names it too; an edit gives %s a file of its own",
-            set->world);
+        snprintf(out, out_size, "another world's file; an edit gives %s a file of its own", set->world);
 }
 
 int
@@ -900,7 +848,7 @@ links_config_row(
     snprintf(row->rel, sizeof(row->rel), "%s", rel);
     row->line = line;
     row->tier = TORIRSMAPED_LINK_MENTION;
-    /* Who else builds the file is the lookup's (`rank`, from the lists). */
+    /* Whose file it is is links_config_rank's (the save's path rule). */
     row->origin = rank == 3 ? TORIRSMAPED_LINK_INHERITED
                   : rank == 4 && !set->labelled ? TORIRSMAPED_LINK_OFFICIAL
                                                 : TORIRSMAPED_LINK_OWN;
@@ -911,7 +859,7 @@ links_config_row(
         snprintf(row->note, sizeof(row->note), "%s's own server-only record", set->world);
     else if( rank == 3 )
         snprintf(row->note, sizeof(row->note),
-            "shared: another world's list names this file too; a save gives %s a file of its own", set->world);
+            "another world's file: a save gives %s a file of its own", set->world);
     else if( set->labelled )
         snprintf(row->note, sizeof(row->note), "the revision's record: shared by every world on %s", set->rev);
     else
@@ -920,25 +868,25 @@ links_config_row(
             set->world);
 }
 
-/** A record file's place for `set`'s world (LinksConfig's order), from who
- *  else the lists say builds the file (`kind`, editor_records.h
- *  Editor_RecordsRank, and `shared`, Editor_RecordsShared's bits; never a
- *  folder): 1 the world's own record file, 2 its own server section, 3 a file
- *  another world's list names too, 4 the revision's file. A record is stated
- *  once, so a world shows one place for it. */
+/** A record file's place for `set`'s world (LinksConfig's order), by the
+ *  save's one path rule (editor_worldfile.h Editor_WorldFileInPlace) and the
+ *  lookup's `kind` (editor_records.h Editor_RecordsRank): 1 the world's own
+ *  record file, 2 its own server section (both edited in place), 3 another
+ *  world's file, 4 the revision's file (a save gives the world a file of its
+ *  own for either). On a labelled revision every file is its own: 4, or 3
+ *  for a world's file it names. A record is stated once, so a world shows
+ *  one place for it. */
 static int
 links_config_rank(
     const struct ToriRSMapEdCompileSet* set,
-    int kind,
-    int shared)
+    const char* rel,
+    int kind)
 {
-    if( kind == 0 )
-        return 4;
-    if( kind == 1 )
-        return set->labelled ? 4 : 1;
-    if( kind == 2 )
-        return 3;
-    return !set->labelled && !shared ? 2 : 3;
+    if( set->labelled )
+        return kind <= 1 ? 4 : 3;
+    if( Editor_WorldFileInPlace(rel, set->world) )
+        return kind == 3 ? 2 : 1;
+    return kind == 0 ? 4 : 3;
 }
 
 struct links_config_place
@@ -991,7 +939,7 @@ ToriRSMapEd_LinksConfig(
     for( int i = 0; i < n; i++ )
     {
         places[i].place = found[i];
-        places[i].rank = links_config_rank(set, found[i].rank, found[i].shared);
+        places[i].rank = links_config_rank(set, found[i].rel, found[i].rank);
     }
     if( n > 1 )
         qsort(places, (size_t)n, sizeof(*places), links_config_place_cmp);
@@ -1394,14 +1342,15 @@ links_record_names(
     return count;
 }
 
-/* How many of Editor_WorldFileNew's paths Make copy and Add trigger try. */
+/* How many of Editor_WorldFileNew's paths Make this world's own file and Add
+ * trigger try. */
 #define LINKS_COPY_ATTEMPTS 10
 
-/** Rules 2, 3 and 5 name a file to append to: when another revconfig's list
- *  names it too (the lists alone; never its folder), a world writes a file of
- *  its own beside it instead (editor_worldfile.h Editor_WorldFileNew): the
- *  first of its paths that no other list names and that is the world's
- *  listed file (appended to) or free (made). The note says so. */
+/** Rules 2, 3 and 5 name a file to append to: when it is not in the world's
+ *  place (editor_worldfile.h Editor_WorldFileInPlace, the save's one path
+ *  rule), a world writes a file of its own beside it instead
+ *  (Editor_WorldFileNew): the first of its paths that is the world's listed
+ *  file (appended to) or free (made). The note says so. */
 static void
 links_plan_add_own(
     const char* content_dir,
@@ -1411,7 +1360,7 @@ links_plan_add_own(
     char shared_rel[TORIRSMAPED_LINKS_PATH_MAX];
     size_t length;
 
-    if( set->labelled || !out->rel[0] || !ToriRSMapEd_CompileSetShared(set, out->rel) )
+    if( set->labelled || !out->rel[0] || Editor_WorldFileInPlace(out->rel, set->world) )
         return;
     snprintf(shared_rel, sizeof(shared_rel), "%s", out->rel);
     for( int attempt = 0; attempt < LINKS_COPY_ATTEMPTS; attempt++ )
@@ -1420,19 +1369,19 @@ links_plan_add_own(
 
         if( !Editor_WorldFileNew(set->world, shared_rel, attempt, out->rel, sizeof(out->rel)) )
             break;
-        if( strcmp(out->rel, shared_rel) == 0 || ToriRSMapEd_CompileSetShared(set, out->rel) )
+        if( strcmp(out->rel, shared_rel) == 0 )
             continue;
         snprintf(path, sizeof(path), "%s/%s", content_dir, out->rel);
         if( !ToriRSMapEd_CompileSetHas(set, out->rel) && links_is_file(path) )
             continue;
         length = strlen(out->note);
         snprintf(out->note + length, sizeof(out->note) - length,
-            " %s is named by another revconfig's list too: %s's own file beside it", shared_rel, set->world);
+            " %s is another world's file: %s's own file beside it", shared_rel, set->world);
         return;
     }
     out->rel[0] = '\0';
     out->rule = 0;
-    snprintf(out->note, sizeof(out->note), "%s is named by another revconfig's list too, and %s has no free path for a "
+    snprintf(out->note, sizeof(out->note), "%s is another world's file, and %s has no free path for a "
                                            "file of its own beside it",
         shared_rel, set->world);
 }
@@ -1561,7 +1510,7 @@ ToriRSMapEd_LinksPlanAdd(
             snprintf(out->rel, sizeof(out->rel), "%s", set->files[h->file]);
             snprintf(out->note, sizeof(out->note),
                 "%s is already declared in %s:%d, which is not %s's own: a second declaration would not compile. "
-                "Make copy gives this world its own file of it instead",
+                "Make this world's own file gives it a file of its own instead",
                 out->header, set->files[h->file], h->line, set->world);
             return 4;
         }
@@ -1603,7 +1552,7 @@ ToriRSMapEd_LinksPlanAdd(
     }
 }
 
-/* ---- Make this world's copy --------------------------------------------------------- */
+/* ---- Make this world's own file ---------------------------------------------------- */
 
 int
 ToriRSMapEd_LinksFileHash(
@@ -1702,7 +1651,7 @@ ToriRSMapEd_LinksPlanCopy(
     }
     if( !links_ends_with(official_rel, ".rs2") )
     {
-        snprintf(out->why, sizeof(out->why), "only an .rs2 has a world's version made this way (%s is not one)",
+        snprintf(out->why, sizeof(out->why), "only an .rs2 gets a world's own file made this way (%s is not one)",
             official_rel);
         return out->status;
     }
@@ -1715,8 +1664,7 @@ ToriRSMapEd_LinksPlanCopy(
         {
             if( !Editor_WorldFileNew(set->world, official_rel, attempt, out->copy, sizeof(out->copy)) )
                 break;
-            if( strcmp(out->copy, official_rel) != 0 && ToriRSMapEd_CompileSetHas(set, out->copy)
-                && !ToriRSMapEd_CompileSetShared(set, out->copy) )
+            if( strcmp(out->copy, official_rel) != 0 && ToriRSMapEd_CompileSetHas(set, out->copy) )
             {
                 out->status = TORIRSMAPED_COPY_ALREADY;
                 snprintf(out->why, sizeof(out->why), "%s already compiles its own file %s", set->world, out->copy);
@@ -1727,23 +1675,23 @@ ToriRSMapEd_LinksPlanCopy(
         snprintf(out->why, sizeof(out->why), "%s does not compile %s", set->world, official_rel);
         return out->status;
     }
-    /* Only a file another revconfig's list names too is copied (the lists
-     * alone say so, never its folder): the world's alone is edited. */
+    /* Only a file in another world's place gets the world a file of its own
+     * (editor_worldfile.h Editor_WorldFileInPlace): one in the world's place
+     * is edited, whoever else's lists name it. */
     if( ToriRSMapEd_LinkOrigin(set, official_rel) == TORIRSMAPED_LINK_OWN )
     {
-        snprintf(out->why, sizeof(out->why), "%s is %s's own file (no other list names it): edit it", official_rel,
-            set->world);
+        snprintf(out->why, sizeof(out->why), "%s is in %s's place: edit it", official_rel, set->world);
         return out->status;
     }
-    /* The world's new file: the first of its paths that is not the file, that
-     * no other list names, and that is free -- or there and named by the
-     * world's saved list: this world's file from a save the session has since
-     * undone, which Make copy makes again. */
+    /* The world's new file: the first of its paths that is not the file and
+     * that is free -- or there and named by the world's saved list: this
+     * world's file from a save the session has since undone, which Make this
+     * world's own file makes again. */
     for( int attempt = 0; attempt < LINKS_COPY_ATTEMPTS; attempt++ )
     {
         if( !Editor_WorldFileNew(set->world, official_rel, attempt, out->copy, sizeof(out->copy)) )
             break;
-        if( strcmp(out->copy, official_rel) == 0 || ToriRSMapEd_CompileSetShared(set, out->copy) )
+        if( strcmp(out->copy, official_rel) == 0 )
             continue;
         snprintf(path, sizeof(path), "%s/%s", content_dir, out->copy);
         if( links_is_file(path) && !links_saved_list_names(content_dir, set->world, out->copy) )
@@ -1769,7 +1717,7 @@ ToriRSMapEd_LinksPlanCopy(
 #define LINKS_STATE_FORMAT 1u
 /** Bump when the compile set or the header parse reads the same bytes
  *  differently: a saved state from before is then rebuilt, not trusted. */
-#define LINKS_STATE_SCHEMA "torirs-links-state 2026-12-15-shared"
+#define LINKS_STATE_SCHEMA "torirs-links-state 2026-12-15-place"
 /** The packers' racy margin (docs/PACK_REVCONFIG.md, "What unchanged means"). */
 #define LINKS_RACY_NS 2000000000LL
 /** An mtime no file has: a racy file's, saved so the next build reads it. */
@@ -1813,8 +1761,6 @@ links_state_digest(const struct ToriRSMapEdLinksState* state)
     h = links_fnv_str(h, set->world);
     h = links_fnv_str(h, set->rev);
     h = links_fnv(h, &set->labelled, sizeof(set->labelled));
-    for( int i = 0; i < set->config_root_count; i++ )
-        h = links_fnv_str(h, set->config_roots[i]);
     h = links_fnv(h, "|", 1);
     for( int i = 0; i < set->arrow_count; i++ )
     {
@@ -2207,7 +2153,7 @@ links_state_schema(void)
 {
     uint32_t const sizes[] = { (uint32_t)sizeof(struct ToriRSMapEdTriggerHeader),
         (uint32_t)sizeof(struct ToriRSMapEdArrow), TORIRSMAPED_LINKS_PATH_MAX, TORIRSMAPED_LINKS_NAME_MAX,
-        TORIRSMAPED_LINKS_ROOTS_MAX };
+    };
     uint64_t h = links_fnv_str(1469598103934665603ull, LINKS_STATE_SCHEMA);
     const char* salt = getenv("TORIRS_CATALOG_SCHEMA_SALT");
     h = links_fnv(h, sizes, sizeof(sizes));
@@ -2250,9 +2196,6 @@ ToriRSMapEd_LinksStateSave(
     links_out_str(&body, set->world);
     links_out_str(&body, set->rev);
     links_out_u32(&body, (uint32_t)set->labelled);
-    links_out_u32(&body, (uint32_t)set->config_root_count);
-    for( int i = 0; i < set->config_root_count; i++ )
-        links_out_str(&body, set->config_roots[i]);
     links_out_u32(&body, (uint32_t)set->arrow_count);
     for( int i = 0; i < set->arrow_count; i++ )
     {
@@ -2417,12 +2360,6 @@ ToriRSMapEd_LinksStateLoad(
     links_in_str(&in, set->rev, sizeof(set->rev));
     set->labelled = (int)links_in_u32(&in);
     n = links_in_u32(&in);
-    if( n > TORIRSMAPED_LINKS_ROOTS_MAX )
-        LINKS_REJECT("damaged (record roots)");
-    for( uint32_t i = 0; i < n; i++ )
-        links_in_str(&in, set->config_roots[i], sizeof(set->config_roots[i]));
-    set->config_root_count = (int)n;
-    n = links_in_u32(&in);
     if( in.bad || n > in.size / 12 )
         LINKS_REJECT("damaged (arrows)");
     set->arrows = calloc((size_t)n + 1, sizeof(*set->arrows));
@@ -2527,8 +2464,6 @@ ToriRSMapEd_LinksStateDump(const struct ToriRSMapEdLinksState* state)
         links_out_add(&out, line, n_ > 0 ? (size_t)(n_ < (int)sizeof(line) ? n_ : (int)sizeof(line) - 1) : 0);       \
     } while( 0 )
     LINKS_LINE("world %s rev %s labelled %d\n", set->world, set->rev, set->labelled);
-    for( int i = 0; i < set->config_root_count; i++ )
-        LINKS_LINE("configs %s\n", set->config_roots[i]);
     for( int i = 0; i < set->arrow_count; i++ )
         LINKS_LINE("arrow %s -> %s %s\n", set->arrows[i].official, set->arrows[i].copy, set->arrows[i].hash);
     for( int i = 0; i < set->spawn_count; i++ )

@@ -744,8 +744,9 @@ world_pair_checks(
     mkdir(path, 0755);
     snprintf(path, sizeof(path), "%s/configs/tw", content);
     mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/configs/tw/.revision", content);
-    write_text(path, "tw\n");
+    /* tw is a world: meta.ini's [worlds] list names it. */
+    snprintf(path, sizeof(path), "%s/meta.ini", content);
+    write_text(path, "[cache]\nrev_name = osrs243\n\n[worlds]\nlist = osrs243 tw\n");
     snprintf(path, sizeof(path), "%s/pack", content);
     mkdir(path, 0755);
     snprintf(path, sizeof(path), "%s/pack/tw", content);

@@ -1098,10 +1098,10 @@ edp_record_layers(
     {
         const char* path = record->sources[i].path;
         size_t const length = strlen(path);
-        /* The world's own file is the one no other revconfig's list names
-         * (the server says so per source: the lists alone, never a folder);
-         * a record file outside the script tree holds no server fields. */
-        int const own = world && !record->sources[i].shared;
+        /* The world's own file is one in its place (editor_worldfile.h, the
+         * save's one path rule): edited in place, whoever else's lists name
+         * it; a record file outside the script tree holds no server fields. */
+        int const own = world && Editor_WorldFileInPlace(path, world);
         int const configs = !Editor_WorldFileDocKey(path);
 
         if( length <= type_length + 1 || path[length - type_length - 1] != '.' || strcmp(path + length - type_length, type) != 0 )
@@ -1111,7 +1111,7 @@ edp_record_layers(
             if( (!out->base[0] || own) && length < sizeof(out->base) )
             {
                 snprintf(out->base, sizeof(out->base), "%s", path);
-                out->base_shared = record->sources[i].shared;
+                out->base_elsewhere = !own;
                 out->world_file[0] = '\0';
                 if( own && configs && length < sizeof(out->world_file) )
                     snprintf(out->world_file, sizeof(out->world_file), "%s", path);

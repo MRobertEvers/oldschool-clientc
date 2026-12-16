@@ -15,7 +15,7 @@
  * name the id the editor now gives it.
  *
  * First the active world on a fixture tree (torirs, torirs_extras whose
- * configs line names torirs first, osrs243, osrs1 with its `.revision`, no
+ * configs line names torirs first, osrs243, osrs1 listed in meta.ini, no
  * pack revconfig, a world not made). Then the rules on fixture trees written
  * under the scratch directory (the
  * mark from the table's pins and every other listed world's, bare lines in
@@ -1193,9 +1193,9 @@ world_case(
 }
 
 /** Which world the editor writes to (editor_alloc.h, the active world): the
- *  pack revconfig's own name, not the first `.revision` folder its [sources]
- *  configs lists; a labelled revision frozen, a folder or not; a name with
- *  no world made refused. */
+ *  pack revconfig's own name, a world when meta.ini's [worlds] list names it
+ *  (no folder or marker file says so); a labelled revision frozen; a name
+ *  with no world made refused. */
 static void
 test_world(const char* scratch_dir)
 {
@@ -1204,10 +1204,10 @@ test_world(const char* scratch_dir)
 
     snprintf(root, sizeof(root), "%s/world", scratch_dir);
     fixture_tree(root);
-    write_text(root, "configs/osrs1/.revision", "osrs1\n");
-    write_text(root, "configs/torirs/.revision", "torirs\n");
-    write_text(root, "configs/torirs_extras/.revision", "torirs_extras\n");
-    write_text(root, "configs/nopack/.revision", "nopack\n");
+    /* The tree's worlds: osrs1 (a labelled revision that is not the tree's),
+     * torirs and torirs_extras; osrs243 is not one here, half and nopack
+     * neither. */
+    write_text(root, "meta.ini", "[cache]\nrev_name = t\n\n[worlds]\nlist = t osrs1 torirs torirs_extras\n");
     write_text(root, "configs/osrs243/all.loc", "[x]\n");
     write_text(root, "configs/half/thing.loc", "[x]\n");
     write_text(root, "pack/osrs1/pack_revconfig_osrs1.ini",
@@ -1215,8 +1215,8 @@ test_world(const char* scratch_dir)
     write_text(root, "pack/osrs243/pack_revconfig_osrs243.ini", "[sources]\nconfigs = configs/osrs243 server/scripts/osrs243\n");
     write_text(root, "pack/torirs/pack_revconfig_torirs.ini",
         "[sources]\nconfigs = configs/osrs243 configs/torirs server/scripts/osrs243 server/scripts/torirs\n");
-    /* torirs_extras lists torirs's folder before its own: the first `.revision`
-     * folder is torirs, and the world is still torirs_extras. */
+    /* torirs_extras lists torirs's folder before its own: the world is still
+     * torirs_extras (the pack revconfig's own name). */
     write_text(root, "pack/torirs_extras/pack_revconfig_torirs_extras.ini",
         "[sources]\nconfigs = configs/osrs243 configs/torirs configs/torirs_extras server/scripts/osrs243 "
         "server/scripts/torirs server/scripts/torirs_extras\n");
@@ -1229,20 +1229,20 @@ test_world(const char* scratch_dir)
     world_case(root, "../pack/torirs_extras/pack_revconfig_torirs_extras.ini", EDITOR_ALLOC_WORLD_OWN, "torirs_extras",
         "torirs_extras");
     world_case(root, "pack_revconfig_osrs243.ini", EDITOR_ALLOC_WORLD_FROZEN, "", "osrs243");
-    /* configs/osrs1/.revision: still a labelled revision, frozen; its folder
-     * is named for what it reads and its server-only saves. */
+    /* osrs1, listed and not the tree's revision: still a labelled revision,
+     * frozen; it is named for what it reads and its server-only saves. */
     world_case(root, "pack_revconfig_osrs1.ini", EDITOR_ALLOC_WORLD_FROZEN, "osrs1", "osrs1");
     /* A labelled name the tree has no pack revconfig for is frozen too. */
     world_case(root, "pack_revconfig_osrs2.ini", EDITOR_ALLOC_WORLD_FROZEN, "", "osrs2");
-    /* Not labelled, no `.revision`: a world not made, never torirs (the first
-     * world its configs line names). */
+    /* Not labelled, not in meta.ini's [worlds] list: a world not made, never
+     * torirs (the first world its configs line names). */
     world_case(root, "pack_revconfig_half.ini", EDITOR_ALLOC_WORLD_UNMADE, "", "half");
     world_case(root, "pack_revconfig_nopack.ini", EDITOR_ALLOC_WORLD_UNMADE, "", "nopack");
 
     Editor_AllocSetPackRevconfig("pack_revconfig_half.ini");
     check(Editor_AllocWorldDescribe(root, line, sizeof(line)) == EDITOR_ALLOC_WORLD_UNMADE
-              && strstr(line, "configs/half/.revision") && strstr(line, "not made"),
-        "world half: the refusal names its missing marker");
+              && strstr(line, "[worlds] list does not name it") && strstr(line, "not made"),
+        "world half: the refusal says meta.ini's [worlds] list does not name it");
     Editor_AllocSetPackRevconfig("pack_revconfig_nopack.ini");
     check(Editor_AllocWorldDescribe(root, line, sizeof(line)) == EDITOR_ALLOC_WORLD_UNMADE
               && strstr(line, "pack/nopack/pack_revconfig_nopack.ini is missing"),
@@ -1253,8 +1253,8 @@ test_world(const char* scratch_dir)
         "no pack revconfig: the line says no world, and the tree's files it writes");
     Editor_AllocSetPackRevconfig("pack_revconfig_torirs_extras.ini");
     check(Editor_AllocWorldDescribe(root, line, sizeof(line)) == EDITOR_ALLOC_WORLD_OWN
-              && strstr(line, "torirs_extras (OWN") && strstr(line, "maps/torirs_extras/"),
-        "torirs_extras: the line names the world and its folders");
+              && strstr(line, "torirs_extras (OWN") && strstr(line, "its own files"),
+        "torirs_extras: the line names the world and where its saves go");
     Editor_AllocSetPackRevconfig("pack_revconfig_osrs1.ini");
     check(Editor_AllocWorldDescribe(root, line, sizeof(line)) == EDITOR_ALLOC_WORLD_FROZEN
               && strstr(line, "osrs1 (FROZEN"),
@@ -1334,7 +1334,7 @@ test_world_name(const char* scratch_dir)
     }
 
     /* A world of the longest name, made as the tool makes one: its pack
-     * revconfig and its folders' markers. The editor serves it under its
+     * revconfig and its line in meta.ini. The editor serves it under its
      * whole name, and what it makes there is keyed whole. */
     memset(name40, 'w', sizeof(name40) - 1);
     name40[sizeof(name40) - 1] = '\0';
@@ -1344,14 +1344,13 @@ test_world_name(const char* scratch_dir)
     memcpy(name41, "long_", 5);
     snprintf(root, sizeof(root), "%s/world40", scratch_dir);
     fixture_tree(root);
-    snprintf(rel, sizeof(rel), "configs/%s/.revision", name40);
-    write_text(root, rel, "x\n");
-    snprintf(rel, sizeof(rel), "server/scripts/%s/.revision", name40);
-    write_text(root, rel, "x\n");
+    {
+        char meta[400];
+        snprintf(meta, sizeof(meta), "[cache]\nrev_name = t\n\n[worlds]\nlist = t %s %s\n", name40, name41);
+        write_text(root, "meta.ini", meta);
+    }
     snprintf(rel, sizeof(rel), "pack/%s/pack_revconfig_%s.ini", name40, name40);
     write_text(root, rel, "[sources]\nconfigs = configs/t\n");
-    snprintf(rel, sizeof(rel), "configs/%s/.revision", name41);
-    write_text(root, rel, "x\n");
     snprintf(rel, sizeof(rel), "pack/%s/pack_revconfig_%s.ini", name41, name41);
     write_text(root, rel, "[sources]\nconfigs = configs/t\n");
 

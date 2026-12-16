@@ -712,7 +712,7 @@ lists_check_list(
                 check->errors++;
                 snprintf(message, sizeof(message),
                     "%s is under a replaces/ folder: there is none any more. A world's file is at its own path and "
-                    "its list names it there (`// version of <file>` above the line when it is its version of "
+                    "its list names it there (`// version of <file>` above the line when it was made from "
                     "another's)",
                     subject);
                 check->problem(check->context, 1, rel, line, subject, message);
@@ -996,7 +996,7 @@ list_note_file(
     {
         if( write_file_atomic(host, list_path, edited, edited_length) == EDITOR_HOST_OK )
             TORIRS_LOG("editor: %s %s %s%s%s\n", list_rel, created ? "names" : "no longer names", rel,
-                created && version_of[0] ? ", its version of " : "", created && version_of[0] ? version_of : "");
+                created && version_of[0] ? ", made from " : "", created && version_of[0] ? version_of : "");
         ToriMem_Free(ToriMem_Editor(), edited);
     }
     Editor_HostBlobFree(&blob);
@@ -1954,22 +1954,24 @@ Editor_HostServerRoot(
  *            `cachepack unpack --organized` regenerates; a new record goes to
  *            its home (the export, while the list names one).
  *     on a world (THE RULE, the owner's 2026-12-15): the record's file is
- *            the one its lists name that states it. When no other
- *            revconfig's list names that file (Editor_RecordsShared, the
- *            lists alone: never its folder), the save writes into it. When
- *            another's list does -- the revision's or another world's -- the
- *            save makes the world a new file with that whole file's blocks
- *            (`whole_copy`, Editor_WorldFileNew: the first of its paths that
- *            is not that file, that no other list names, and that is either
- *            free or already the world's), and its list line takes that
- *            file's, with the version note above it (provenance only); the
- *            other worlds never change. When the world's list already names
- *            the new path, the other file's blocks join it (`append`) and the
- *            other file's line goes. A record in the revision's raw dump or
- *            old export (every record of its type) is refused: organize it
- *            in the revision first. A record no listed file states is the
- *            world's new record (EDITOR_WORLDFILE_RECORD). Never a write into
- *            a file another revconfig builds, never a second statement of one
+ *            the one its lists name that states it. When that file is in the
+ *            world's place (editor_worldfile.h Editor_WorldFileInPlace, the
+ *            layout's one rule) the save writes into it, whoever else's lists
+ *            name it (they name it, so they get the change). When it is in
+ *            another world's place -- the revision's or another world's --
+ *            the save makes the world a new file with that whole file's
+ *            blocks (`whole_copy`, Editor_WorldFileNew: the same relative
+ *            path in the world's place, or the next of its paths when that
+ *            one is taken by a file the world's list does not name), and its
+ *            list line takes that file's, with the version note above it
+ *            (provenance only); the other world's file and lists never
+ *            change. When the world's list already names the new path, the
+ *            other file's blocks join it (`append`) and the other file's line
+ *            goes. A record in the revision's raw dump or old export (every
+ *            record of its type) is refused: organize it in the revision
+ *            first. A record no listed file states is the world's new record
+ *            (EDITOR_WORLDFILE_RECORD). Never a write into another world's
+ *            file, never a second statement of one
  *            name.
  */
 struct cfg_base
@@ -2019,9 +2021,9 @@ cfg_base_files(
         }
         return Editor_RecordsHomeFor(content_dir, type, name, out->write, sizeof(out->write));
     }
-    /* The world's alone (no other list names it): in place. */
+    /* A file in the world's place: in place, whoever else's lists name it. */
     for( int i = 0; i < count; i++ )
-        if( !places[i].shared )
+        if( Editor_WorldFileInPlace(places[i].rel, world) )
         {
             snprintf(out->from, sizeof(out->from), "%s", places[i].rel);
             snprintf(out->write, sizeof(out->write), "%s", places[i].rel);
@@ -2039,16 +2041,16 @@ cfg_base_files(
                 key, rel, world, rev);
             return 0;
         }
-        /* Another revconfig builds that file: the world gets a new one. The
-         * first path that is not that file, that no other list names, and
-         * that is the world's own listed file (its blocks join it) or free. */
+        /* A file in another world's place: the world gets a new one in its
+         * own place. The first path that is the world's listed file (its
+         * blocks join it) or free. */
         for( int attempt = 0; attempt < 10; attempt++ )
         {
             char path[2200];
 
             if( !Editor_WorldFileNew(world, rel, attempt, out->write, sizeof(out->write)) )
                 break;
-            if( strcmp(out->write, rel) == 0 || Editor_RecordsShared(content_dir, out->write) )
+            if( strcmp(out->write, rel) == 0 )
                 continue;
             if( Editor_RecordsListed(content_dir, out->write) )
             {
@@ -2063,8 +2065,8 @@ cfg_base_files(
             return 1;
         }
         out->write[0] = '\0';
-        TORIRS_ERR("editor: %s is stated in %s, which another revconfig's list names too, and %s has no free path "
-                   "for a file of its own beside it\n",
+        TORIRS_ERR("editor: %s is stated in %s, in another world's place, and %s has no free path for a file of "
+                   "its own\n",
             key, rel, world);
         return 0;
     }
@@ -2298,9 +2300,9 @@ cfg_block_extent(
  *
  * Only what the server of the world being edited spawns is read: the files
  * its pack/<world>/spawn.packsources names, so a square edited on torirs is never
- * previewed on osrs243. With no pack revconfig (the tree itself) the whole
- * server/scripts is walked except a folder that is a revision's or a world's
- * own (it holds a `.revision`), as the server's text loader walks it.
+ * previewed on osrs243. With no pack revconfig (the tree itself) the tree's
+ * revision's list is read (pack/<rev>/spawn.packsources): no folder is
+ * walked, and no marker file in one decides anything.
  */
 struct scripted_spawns_skip
 {
@@ -2339,59 +2341,6 @@ scripted_spawns_file(
     Editor_HostBlobFree(&blob);
 }
 
-static void
-scripted_spawns_walk(
-    const struct local_host* host,
-    const char* rel,
-    const struct scripted_spawns_skip* skip,
-    struct Editor_SpawnFile* out)
-{
-    char dir_path[2200];
-    DIR* dir;
-    struct dirent* entry;
-
-    snprintf(dir_path, sizeof(dir_path), "%s/server/scripts/%s", host->content_dir, rel);
-    dir = opendir(dir_path);
-    if( !dir )
-        return;
-    while( (entry = readdir(dir)) != NULL )
-    {
-        char child[1024];
-        char path[2600];
-        struct stat st;
-        size_t name_length = strlen(entry->d_name);
-
-        if( entry->d_name[0] == '.' )
-            continue;
-        if( snprintf(child, sizeof(child), "%s%s%s", rel, rel[0] ? "/" : "", entry->d_name) >= (int)sizeof(child) )
-            continue;
-        /* The generated file and the edited one are documents of their own.
-         * Another folder's edited file (osrs243's, read on torirs, which
-         * lists that folder) is read-only here: shown, its suppressions too,
-         * because the server spawns it. */
-        if( strcmp(child, skip->generated) == 0 || strcmp(child, skip->edited) == 0 )
-            continue;
-        snprintf(path, sizeof(path), "%s/%s", dir_path, entry->d_name);
-        if( stat(path, &st) != 0 )
-            continue;
-        if( S_ISDIR(st.st_mode) )
-        {
-            char marker[2700];
-            struct stat marker_st;
-
-            /* A revision's or a world's own folder holds that one's spawns,
-             * read only by the worlds whose spawn.packsources names them. */
-            snprintf(marker, sizeof(marker), "%s/.revision", path);
-            if( stat(marker, &marker_st) != 0 )
-                scripted_spawns_walk(host, child, skip, out);
-            continue;
-        }
-        if( name_length > 6 && strcmp(entry->d_name + name_length - 6, ".spawn") == 0 )
-            scripted_spawns_file(path, out);
-    }
-    closedir(dir);
-}
-
 /** 1 when `rel` (under server/scripts) is `folder` or inside it. */
 static int
 spawns_rel_under(
@@ -2404,10 +2353,10 @@ spawns_rel_under(
 }
 
 /** The .spawn files the open revconfig's pack/<world>/spawn.packsources names
- *  (it names every file the world spawns from), read into `out`; the
- *  generated and the edited documents of `skip` are documents of their own.
- *  -1 when no pack revconfig is named (the tree is walked as before worlds),
- *  else the number of files read. */
+ *  (it names every file the world spawns from; with no pack revconfig the
+ *  tree's revision's list), read into `out`; the generated and the edited
+ *  documents of `skip` are documents of their own. Returns the number of
+ *  files read. */
 static int
 scripted_spawns_listed(
     const struct local_host* host,
@@ -2415,14 +2364,15 @@ scripted_spawns_listed(
     struct Editor_SpawnFile* out)
 {
     static const char k_prefix[] = "server/scripts/";
-    char const* name;
+    char name[EDITOR_HOST_SERVER_ROOT_MAX];
     char path[1400];
     struct EditorHost_Blob list = { NULL, 0 };
     int count = 0;
 
-    if( !Editor_AllocPackRevconfig()[0] )
-        return -1;
-    name = Editor_AllocPackRevconfigLabel();
+    if( Editor_AllocPackRevconfig()[0] )
+        snprintf(name, sizeof(name), "%s", Editor_AllocPackRevconfigLabel());
+    else if( !Editor_HostTreeRevision(host->content_dir, name, sizeof(name)) )
+        return 0;
     snprintf(path, sizeof(path), "%s/pack/%s/spawn.packsources", host->content_dir, name);
     if( read_whole_file(path, &list) != EDITOR_HOST_OK )
     {
@@ -2485,8 +2435,7 @@ scripted_spawns_run(struct local_host* host)
     }
 
     clock_gettime(CLOCK_MONOTONIC, &t0);
-    if( scripted_spawns_listed(host, &skip, &host->spawns.fresh) < 0 )
-        scripted_spawns_walk(host, "", &skip, &host->spawns.fresh);
+    (void)scripted_spawns_listed(host, &skip, &host->spawns.fresh);
     clock_gettime(CLOCK_MONOTONIC, &t1);
     if( ToriTelemetry_DebugEnv("TORIRS_EDITOR_HOST_TRACE") )
         fprintf(stderr, "editor: scripted spawns walk of %s took %.1f ms (%d lines)\n", host->content_dir,
@@ -2992,8 +2941,8 @@ cfg_base_save(
             if( status != EDITOR_HOST_OK )
                 return status;
             list_note_file(host, base.write, 1, base.from);
-            TORIRS_LOG("editor: %s is %s's own file in place of %s, which another revconfig's list names too (its "
-                       "list line takes that file's; the other lists are unchanged)\n",
+            TORIRS_LOG("editor: %s is %s's own file for %s, which is in another world's place (its list line takes "
+                       "that file's; the other world's file and lists are unchanged)\n",
                 base.write, Editor_RecordsWorld(), base.from);
         }
     }

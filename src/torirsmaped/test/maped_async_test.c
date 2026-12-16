@@ -1239,7 +1239,7 @@ test_world_and_links(
     CHECK(ready == 0, "world: HELLO answered, but not ready until the world is");
     CHECK(srv_read_request(server) == TORIRSMAPED_REQ_WORLD, "world: the client asked REQ_WORLD after HELLO");
     length = world_body(body, 1, "torirs", "torirs", "osrs243", "/srv/content",
-        "serving world torirs (OWN, writable): saves go to configs/torirs/");
+        "serving world torirs (OWN, writable): saves go to its own files");
     srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_WORLD, body, length));
     for( int i = 0; i < 200 && ready == 0; i++ )
     {

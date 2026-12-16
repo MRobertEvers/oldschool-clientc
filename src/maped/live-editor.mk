@@ -39,12 +39,16 @@ MAPED_CLIENT_SRCS += $(LIVE_HOST_SRCS)
 # non-empty when $1 is one.
 maped_no_digits = $(subst 0,,$(subst 1,,$(subst 2,,$(subst 3,,$(subst 4,,$(subst 5,,$(subst 6,,$(subst 7,,$(subst 8,,$(subst 9,,$1))))))))))
 maped_labelled = $(if $(filter osrs%,$1),$(if $(patsubst osrs%,%,$1),$(if $(call maped_no_digits,$(patsubst osrs%,%,$1)),,yes),),)
+# The tree's worlds: meta.ini's [worlds] list (no folder or marker file says
+# which names are worlds).
+MAPED_TREE_WORLDS := $(if $(MAPED_PACK_REVCONFIG),$(shell awk '/^\[/{s=($$0=="[worlds]")} s&&/^list[ \t]*=/{sub(/^list[ \t]*=[ \t]*/,"");print}' $(TORIRSSERVER_CONTENT_DIR)/meta.ini 2>/dev/null),)
 # MAPED_WORLD is MAPED_PACK_REVCONFIG when it names a pair the tree can build:
-# a world (configs/<name>/.revision) or a labelled revision with a pack
-# revconfig (pack/<name>/pack_revconfig_<name>.ini); else empty.
-MAPED_WORLD := $(if $(MAPED_PACK_REVCONFIG),$(if $(wildcard $(TORIRSSERVER_CONTENT_DIR)/configs/$(MAPED_PACK_REVCONFIG)/.revision),$(MAPED_PACK_REVCONFIG),$(if $(call maped_labelled,$(MAPED_PACK_REVCONFIG)),$(if $(wildcard $(TORIRSSERVER_CONTENT_DIR)/pack/$(MAPED_PACK_REVCONFIG)/pack_revconfig_$(MAPED_PACK_REVCONFIG).ini),$(MAPED_PACK_REVCONFIG),),)),)
-# A name the tree builds no pair of: a world not made yet (no
-# configs/<name>/.revision), or a labelled revision with no pack revconfig.
+# a world (meta.ini's [worlds] list names it) or a labelled revision with a
+# pack revconfig (pack/<name>/pack_revconfig_<name>.ini); else empty.
+MAPED_WORLD := $(if $(MAPED_PACK_REVCONFIG),$(if $(filter $(MAPED_PACK_REVCONFIG),$(MAPED_TREE_WORLDS)),$(MAPED_PACK_REVCONFIG),$(if $(call maped_labelled,$(MAPED_PACK_REVCONFIG)),$(if $(wildcard $(TORIRSSERVER_CONTENT_DIR)/pack/$(MAPED_PACK_REVCONFIG)/pack_revconfig_$(MAPED_PACK_REVCONFIG).ini),$(MAPED_PACK_REVCONFIG),),)),)
+# A name the tree builds no pair of: a world not made yet (meta.ini's
+# [worlds] list does not name it), or a labelled revision with no pack
+# revconfig.
 # The editor refuses to serve the first (Editor_AllocWorld
 # EDITOR_ALLOC_WORLD_UNMADE); the build refuses both.
 MAPED_PACK_UNMADE := $(if $(MAPED_PACK_REVCONFIG),$(if $(MAPED_WORLD),,$(MAPED_PACK_REVCONFIG)),)
@@ -59,7 +63,7 @@ maped-client-cache maped-live-packs maped-run-build: maped-world-pair
 .PHONY: maped-world-named
 maped-world-named:
 	@test -n "$(MAPED_PACK_REVCONFIG)" || { echo "maped-world-pair: MAPED_PACK_REVCONFIG (the pair's name: a world, or a labelled revision such as osrs243) is required" >&2; exit 2; }
-	@test -z "$(MAPED_PACK_UNMADE)" || { echo "maped-world-pair: $(MAPED_PACK_UNMADE) is not a world (no $(TORIRSSERVER_CONTENT_DIR)/configs/$(MAPED_PACK_UNMADE)/.revision) nor a labelled revision with a pack revconfig: refused" >&2; exit 2; }
+	@test -z "$(MAPED_PACK_UNMADE)" || { echo "maped-world-pair: $(MAPED_PACK_UNMADE) is not a world (meta.ini [worlds] list does not name it) nor a labelled revision with a pack revconfig: refused" >&2; exit 2; }
 
 #
 # Every build writes a NEW folder, MAPED_PAIR_OUT (the editor gives
@@ -155,7 +159,7 @@ print-maped-world:
 	@echo "world=$(MAPED_WORLD) unmade=$(MAPED_PACK_UNMADE)"
 test-maped-world:
 	@d="$(abspath $(OBJ_DIR))/tmp/maped_world"; rm -rf "$$d"; \
-	for w in torirs torirs_extras osrs1; do mkdir -p "$$d/configs/$$w" && echo "$$w" > "$$d/configs/$$w/.revision"; done; \
+	mkdir -p "$$d" && printf '[cache]\nrev_name = osrs243\n\n[worlds]\nlist = osrs243 torirs torirs_extras osrs1\n' > "$$d/meta.ini"; \
 	for w in osrs1 osrs243; do mkdir -p "$$d/pack/$$w" && : > "$$d/pack/$$w/pack_revconfig_$$w.ini"; done; \
 	mkdir -p "$$d/configs/osrs243" "$$d/configs/half" "$$d/configs/osrs7"; fail=0; \
 	expect() { got=$$($(MAKE) -s --no-print-directory print-maped-world TORIRSSERVER_CONTENT_DIR="$$d" MAPED_PACK_REVCONFIG="$$1"); \
@@ -171,8 +175,8 @@ test-maped-world:
 	expect "" "world= unmade="; \
 	if $(MAKE) -s --no-print-directory maped-world-named TORIRSSERVER_CONTENT_DIR="$$d" MAPED_PACK_REVCONFIG=half \
 		> "$$d/half.log" 2>&1; then echo "FAIL: maped-world-pair would build the unmade world half"; fail=1; \
-	elif grep -q "configs/half/.revision" "$$d/half.log"; then echo "ok: an unmade world is refused, naming its marker"; \
-	else echo "FAIL: the refusal does not name configs/half/.revision: $$(cat "$$d/half.log")"; fail=1; fi; \
+	elif grep -q "meta.ini .worlds. list does not name it" "$$d/half.log"; then echo "ok: an unmade world is refused, naming meta.ini's list"; \
+	else echo "FAIL: the refusal does not name meta.ini's [worlds] list: $$(cat "$$d/half.log")"; fail=1; fi; \
 	if $(MAKE) -s --no-print-directory maped-world-named TORIRSSERVER_CONTENT_DIR="$$d" MAPED_PACK_REVCONFIG= \
 		> "$$d/none.log" 2>&1; then echo "FAIL: maped-world-pair would build with no name"; fail=1; \
 	else echo "ok: a build that names no pair is refused"; fi; \

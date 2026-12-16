@@ -15,13 +15,16 @@
  *
  * What the header answers:
  *   Editor_WorldFile          the path of a new file of a world
- *   Editor_WorldFileNew       the path of the world's new file in place of a
- *                             file another revconfig's list names too (the
- *                             owner's 2026-12-15 rule: a save writes in place
- *                             only into a file no other world's list names;
- *                             which files those are the caller asks the
- *                             lists, never a folder: no code may decide
- *                             anything by whose folder a file is in)
+ *   Editor_WorldFileInPlace   whether a file is in a world's place, the one
+ *                             path rule the editor's save asks (the owner's
+ *                             2026-12-15 rule: a file in this world's place is
+ *                             edited in place, whoever else's lists name it;
+ *                             a file in another world's place gets this world
+ *                             a new file in its own place). Only the save
+ *                             asks it: never a build (the packer reads only
+ *                             what the lists name)
+ *   Editor_WorldFileNew       the path of the world's new file in its own
+ *                             place for a file in another world's place
  *   Editor_WorldFileRoot      the folders new files of a world go to (the
  *                             lists check reports a file there that no list
  *                             names)
@@ -216,16 +219,55 @@ Editor_WorldFile(
 }
 
 /**
- * The world's new file in place of `of`, a file another revconfig's list also
- * names (a save never writes into such a file: the other worlds never change;
- * the caller asks the lists which files those are, never a folder). Attempt
+ * Whether `rel` is in `world`'s place: under one of the world's folders
+ * (today configs/<world>/ and server/scripts/<world>/; once the layout moves,
+ * <asset>/<world>/ or <asset>/<feature>/<world>/). A path under no root this
+ * header knows is in the world's place when one of its folders below the top
+ * one is named for the world (where Editor_WorldFileNew puts a new file for
+ * such a path; a top folder is an asset's, never a world's). The
+ * one path rule the editor's save asks: a file in the open world's place is
+ * edited in place; any other gets the world a new file (Editor_WorldFileNew).
+ */
+static inline int
+Editor_WorldFileInPlace(
+    const char* rel,
+    const char* world)
+{
+    size_t const length = strlen(world);
+    size_t root = 0;
+
+    assert(rel);
+    assert(world);
+    assert(length > 0);
+    if( editor_worldfile_rest(rel, &root) )
+        return strncmp(rel + root, world, length) == 0 && rel[root + length] == '/';
+    if( strncmp(rel, EDITOR_WORLDFILE_SCRIPTS, sizeof(EDITOR_WORLDFILE_SCRIPTS) - 1) == 0
+        || strncmp(rel, EDITOR_WORLDFILE_CONFIGS, sizeof(EDITOR_WORLDFILE_CONFIGS) - 1) == 0 )
+        return 0;
+    if( !strchr(rel, '/') )
+        return 0;
+    for( const char* at = strchr(rel, '/') + 1; *at; )
+    {
+        const char* slash = strchr(at, '/');
+
+        if( !slash )
+            return 0;
+        if( (size_t)(slash - at) == length && strncmp(at, world, length) == 0 )
+            return 1;
+        at = slash + 1;
+    }
+    return 0;
+}
+
+/**
+ * The world's new file for `of`, a file in another world's place (a save
+ * never writes into another world's file: that world never changes). Attempt
  * 0 is `of`'s place in the world's tree: today the same path with the world's
  * folder in place of the owner's (EDITOR_WORLDFILE_VERSION); a path under no
  * root this header knows, the world's folder beside the file
- * ("<dir>/<world>/<file>"). Attempt n >= 1 is that with "_<world>" (n > 1:
- * "_<world><n>") before the extension, for when that path is `of` itself or
- * taken. The caller tries attempts until its lists say one is free. 0 (out
- * "") when it does not fit.
+ * ("<dir>/<world>/<file>"; a file at the content root has no place: 0). Attempt n >= 1 is that with "_<world>" (n > 1:
+ * "_<world><n>") before the extension, for when that path is taken by a file
+ * no list of the world names. 0 (out "") when it does not fit.
  */
 static inline int
 Editor_WorldFileNew(
@@ -251,8 +293,9 @@ Editor_WorldFileNew(
     if( !Editor_WorldFile(world, EDITOR_WORLDFILE_VERSION, of, NULL, base, sizeof(base)) )
     {
         slash = strrchr(of, '/');
-        written = slash ? snprintf(base, sizeof(base), "%.*s/%s/%s", (int)(slash - of), of, world, slash + 1)
-                        : snprintf(base, sizeof(base), "%s/%s", world, of);
+        if( !slash )
+            return 0;
+        written = snprintf(base, sizeof(base), "%.*s/%s/%s", (int)(slash - of), of, world, slash + 1);
         if( written <= 0 || (size_t)written >= sizeof(base) )
             return 0;
     }

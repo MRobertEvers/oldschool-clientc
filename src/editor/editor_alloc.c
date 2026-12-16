@@ -1601,6 +1601,22 @@ Editor_AllocWorldNameCheck(
     return 1;
 }
 
+/** 1 when meta.ini's `[worlds] list` names `name` (RSCache_TreeWorlds): the
+ *  tree's one statement of its worlds; no folder or marker file says it. */
+static int
+alloc_world_listed(
+    const char* content_dir,
+    const char* name)
+{
+    char worlds[64][RSCACHE_WORLD_NAME_MAX];
+    int const count = RSCache_TreeWorlds(content_dir, worlds, 64);
+
+    for( int w = 0; w < count; w++ )
+        if( strcmp(worlds[w], name) == 0 )
+            return 1;
+    return 0;
+}
+
 enum Editor_AllocWorldKind
 Editor_AllocWorld(
     const char* content_dir,
@@ -1611,8 +1627,9 @@ Editor_AllocWorld(
 {
     char name[128];
     char path[4400];
+    char rev[128];
     struct stat st;
-    int has_folder;
+    int listed;
 
     char why[160];
 
@@ -1627,14 +1644,10 @@ Editor_AllocWorld(
     /* The world is the pack revconfig's OWN name, ".../pack_revconfig_<name>.ini"
      * -> <name>, as the build's MAPED_WORLD (src/maped/live-editor.mk) and the
      * server's boot world (torirs_server_content.c content_boot_world) read
-     * it. Not the first `.revision` folder its [sources] configs lists: that
-     * made torirs_extras (configs = configs/osrs243 configs/torirs
-     * configs/torirs_extras ...) save into torirs while RUN built and booted
-     * torirs_extras, and made osrs1 an editable world. */
+     * it. A world is one meta.ini's [worlds] list names (the tree's one
+     * statement of its worlds; never a folder or a marker file in one). */
     snprintf(name, sizeof(name), "%s", Editor_AllocPackRevconfigLabel());
     snprintf(label, label_size, "%s", name);
-    snprintf(path, sizeof(path), "%s/configs/%s/.revision", content_dir, name);
-    has_folder = stat(path, &st) == 0;
     /* A name past the most a world's may have is served under no name: cut
      * to fit a buffer it would save into another world's folder. */
     if( strlen(name) > EDITOR_WORLD_NAME_LEN_MAX )
@@ -1642,17 +1655,19 @@ Editor_AllocWorld(
     if( Editor_AllocIsLabelledRevision(name) )
     {
         /* Its client half is its cache: frozen whatever the tree holds. A
-         * revision with a folder of its own (configs/osrs1) still names it,
-         * so its server-only saves, its catalog and RUN's pair are its own;
-         * osrs243's layout is the tree's. */
-        if( has_folder )
+         * listed revision that is not the tree's own (osrs1) still names
+         * itself, so its server-only saves, its catalog and RUN's pair are
+         * its own; the tree's revision's (osrs243) are the tree's. */
+        if( alloc_world_listed(content_dir, name)
+            && !(RSCache_TreeRev(content_dir, rev, sizeof(rev)) && strcmp(rev, name) == 0) )
             snprintf(world, world_size, "%s", name);
         return EDITOR_ALLOC_WORLD_FROZEN;
     }
     if( !Editor_AllocWorldNameCheck(name, why, sizeof(why)) )
         return EDITOR_ALLOC_WORLD_UNMADE;
+    listed = alloc_world_listed(content_dir, name);
     snprintf(path, sizeof(path), "%s/pack/%s/pack_revconfig_%s.ini", content_dir, name, name);
-    if( stat(path, &st) != 0 || !has_folder )
+    if( stat(path, &st) != 0 || !listed )
         return EDITOR_ALLOC_WORLD_UNMADE;
     snprintf(world, world_size, "%s", name);
     return EDITOR_ALLOC_WORLD_OWN;
@@ -1688,16 +1703,16 @@ Editor_AllocWorldDescribe(
     }
     else if( kind == EDITOR_ALLOC_WORLD_OWN )
         snprintf(out, out_size,
-            "serving world %s (OWN, writable): saves go to configs/%s/, maps/%s/ and server/scripts/%s/", world,
-            world, world, world);
+            "serving world %s (OWN, writable): saves go to its own files; a file in another world's place gets "
+            "it a file of its own",
+            world);
     else if( kind == EDITOR_ALLOC_WORLD_FROZEN )
     {
         if( world[0] )
             snprintf(out, out_size,
                 "serving %s (FROZEN, a labelled revision): saves that change its client (squares, interfaces, "
-                "client fields, new records) are refused; server-only saves go to configs/%s/ and "
-                "server/scripts/%s/",
-                label, world, world);
+                "client fields, new records) are refused; server-only saves go to %s's own files",
+                label, world);
         else
             snprintf(out, out_size,
                 "serving %s (FROZEN, a labelled revision): saves that change its client (squares, interfaces, "
@@ -1726,9 +1741,9 @@ Editor_AllocWorldDescribe(
                 label, path);
         else
             snprintf(out, out_size,
-                "world %s is not made: %s/configs/%s/.revision is missing (the marker that gives a world its own "
-                "folder); refusing to serve it rather than save its work into another world",
-                label, content_dir, label);
+                "world %s is not made: %s/meta.ini's [worlds] list does not name it; refusing to serve it rather "
+                "than save its work into another world",
+                label, content_dir);
     }
     return kind;
 }

@@ -252,7 +252,9 @@ for bin in torirsmaped torirsmapedctl torirsserver js5_server sscompile; do
 done
 # What a world needs before an editor can RUN on it at all: said as the
 # blocker, not run into.
-for need in "configs/$world/.revision" "pack/$world/pack_revconfig_$world.ini" \
+grep -Eq "^list *=.*( |=)$world( |\$)" "$content_src/meta.ini" \
+    || { say "BLOCKED: world $world is not on meta.ini's [worlds] list"; exit 2; }
+for need in "pack/$world/pack_revconfig_$world.ini" \
     "pack/$world/server_revconfig_$world.ini" "pack/$world/script.packsources"; do
     [ -e "$content_src/$need" ] || { say "BLOCKED: world $world has no $need"; exit 2; }
 done
@@ -306,7 +308,7 @@ stop_early() {
 }
 wait_for "$dir/maped.log" "serving $dir/content" 60 || { say "torirsmaped did not come up"; cat "$dir/maped.log"; exit 1; }
 check "the editor serves world $world, own and writable" \
-    $(ok $(grep -q "serving world $world (OWN, writable): saves go to configs/$world/, maps/$world/ and server/scripts/$world/" "$dir/maped.log"; echo $?)) \
+    $(ok $(grep -q "serving world $world (OWN, writable): saves go to its own files" "$dir/maped.log"; echo $?)) \
     "$(grep 'serving world' "$dir/maped.log")"
 
 # ---- run: the session down; RUN builds the world's pair and launches it ----

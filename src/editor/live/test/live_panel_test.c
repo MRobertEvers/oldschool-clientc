@@ -668,9 +668,11 @@ main(
         test_mkdir(path);
         snprintf(path, sizeof(path), "%s/configs/tw", content);
         test_mkdir(path);
-        snprintf(path, sizeof(path), "%s/configs/tw/.revision", content);
+        /* tw is a world: meta.ini's [worlds] list names it. */
+        snprintf(path, sizeof(path), "%s/meta.ini", content);
         f = fopen(path, "wb");
         assert(f);
+        fputs("[cache]\nrev_name = osrs243\n\n[worlds]\nlist = osrs243 tw\n", f);
         fclose(f);
         snprintf(path, sizeof(path), "%s/pack", content);
         test_mkdir(path);

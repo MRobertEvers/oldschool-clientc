@@ -255,7 +255,6 @@ make_tree(
     put(root, "pack/wt/overlay.pack", "2=overlay_2\n");
     put(root, "pack/wt/loc.pack", "1=marker_shop\n2=barrel\n");
     put(root, "pack/wt/mapelement.pack", "5=mapelement_5\n");
-    put(root, "configs/wt/.revision", "w\n");
     /* The world's tables restate every name it packs (pack/<world>/<type>.pack). */
     put(root, "pack/wt/underlay.pack", "4=underlay_4\n");
     put(root, "pack/wt/overlay.pack", "2=overlay_2\n");

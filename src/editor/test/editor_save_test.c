@@ -126,7 +126,7 @@ write_text_file(
  * the folder the world being edited compiles, never the bare server/scripts
  * no world compiles; and the scripted spawns a world previews are only the
  * folders its [sources] spawns lists. The fixture names its revision t
- * (meta.ini) and has the world w1 (configs/w1/.revision).
+ * (meta.ini) and has the world w1 (meta.ini's [worlds] list).
  */
 static void
 test_server_root(const char* content)
@@ -176,10 +176,6 @@ test_server_root(const char* content)
             snprintf(path, sizeof(path), "%s/%s", content, k_dirs[i]);
             mkdir_p(path);
         }
-        snprintf(path, sizeof(path), "%s/server/scripts/w1/.revision", content);
-        write_text_file(path, "w1\n");
-        snprintf(path, sizeof(path), "%s/server/scripts/w2/.revision", content);
-        write_text_file(path, "w2\n");
         snprintf(path, sizeof(path), "%s/server/scripts/t/quest/base.spawn", content);
         write_text_file(path, "==== NPC ====\nsheep_base 3201 3201 0\n");
         snprintf(path, sizeof(path), "%s/server/scripts/w1/quest/w1.spawn", content);
@@ -196,14 +192,16 @@ test_server_root(const char* content)
         Editor_HostBlobFree(&blob);
         Editor_HostClose(&second);
 
-        /* The tree itself walks every folder but a world's own. */
+        /* The tree itself reads its revision's list: no folder is walked. */
+        snprintf(path, sizeof(path), "%s/pack/t/spawn.packsources", content);
+        write_text_file(path, "// t\nserver/scripts/t/quest/base.spawn\n");
         Editor_AllocSetPackRevconfig(NULL);
         Editor_AllocSetActiveWorld(NULL);
         Editor_HostOpenLocal(&second, content, NULL);
         check(second.vtable->doc_load(second.user_data, EDITOR_DOC_TEXT, "spawns:m50_50", 0, &blob) == EDITOR_HOST_OK
                   && blob.data && strstr(blob.data, "sheep_base") && !strstr(blob.data, "sheep_w1")
                   && !strstr(blob.data, "sheep_w2"),
-            "scripted spawns: the tree previews no world's own folder");
+            "scripted spawns: the tree previews the files its revision's list names, no world's");
         Editor_HostBlobFree(&blob);
         Editor_HostClose(&second);
     }
@@ -276,10 +274,12 @@ test_long_world(
     mkdir_p(path);
     snprintf(path, sizeof(path), "%s/pack/%s/pack_revconfig_%s.ini", content, world, world);
     write_text_file(path, "[sources]\nconfigs = configs configs/w\n");
-    snprintf(path, sizeof(path), "%s/configs/%s", content, world);
-    mkdir_p(path);
-    snprintf(path, sizeof(path), "%s/configs/%s/.revision", content, world);
-    write_text_file(path, "x\n");
+    {
+        char meta[200];
+        snprintf(path, sizeof(path), "%s/meta.ini", content);
+        snprintf(meta, sizeof(meta), "[cache]\nrev_name = t\n[worlds]\nlist = w1 %s\n", world);
+        write_text_file(path, meta);
+    }
     snprintf(path, sizeof(path), "pack_revconfig_%s.ini", world);
     Editor_AllocSetPackRevconfig(path);
     check(Editor_AllocSetActiveWorld(content) == EDITOR_ALLOC_WORLD_OWN, "long world: a 40-character world is OWN");
@@ -575,15 +575,9 @@ main(
         f = fopen(path, "wb");
         fputs("// the revision's: the cache's locs\n1234=jagex_crate\n", f);
         fclose(f);
-        /* The world w1: its folder (a `.revision` marks it), its table (which
+        /* The world w1 (meta.ini's [worlds] list names it): its table (which
          * restates every name it packs, t's included), and the pack
          * revconfig that names it the active world. */
-        snprintf(path, sizeof(path), "%s/configs/w1", argv[1]);
-        mkdir_p(path);
-        snprintf(path, sizeof(path), "%s/configs/w1/.revision", argv[1]);
-        f = fopen(path, "wb");
-        fputs("w1\n", f);
-        fclose(f);
         snprintf(path, sizeof(path), "%s/pack/w1", argv[1]);
         mkdir_p(path);
         snprintf(path, sizeof(path), "%s/pack/w1/loc.pack", argv[1]);
