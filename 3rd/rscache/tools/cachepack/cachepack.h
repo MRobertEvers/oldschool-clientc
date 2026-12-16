@@ -302,8 +302,10 @@ cp_reference_ensure(
     struct CP_Ctx* ctx,
     int table_id);
 
-/** `<statedir>/<file>`, or `<srcdir>/pack/<rev>/<file>` when no statedir is set:
- *  the path of one of this revision's statement files (CP_Ctx.statedir). */
+/** The path of one of this revision's statement files: the revconfig's
+ *  `[statements]` line named `file` (an empty `out` when it has none), or,
+ *  with no such section, `<statedir>/<file>`, or `<srcdir>/pack/<rev>/<file>`
+ *  when no statedir is set (CP_Ctx.statedir: an unpack writes there). */
 void
 cp_state_path(
     const struct CP_Ctx* ctx,
@@ -760,6 +762,15 @@ struct CP_Ctx
      *  that revision's pack_revconfig_<rev>.ini goes; a pack revconfig's own
      *  directory otherwise (cp_rev_open). Read it through cp_state_path. */
     char statedir[1024];
+    /** A pack revconfig's `[statements]` (cp_rev_open): every statement file
+     *  the build reads, one line each, `<name> = <path>`, the name what the
+     *  build asks cp_state_path for (`2_configs.groups`, `8_sprites.encoding`,
+     *  `config_18.memberpack`). While `statements_stated`, a name the section
+     *  does not hold is no file, wherever statedir is. */
+    int statements_stated;
+    int statement_count;
+    char (*statement_names)[128];
+    char (*statement_paths)[1024];
     /** The open world's folder (the pack revconfig's, pack/<world>/): its
      *  lists. A labelled revision is the world whose folder is named for its
      *  revision (pack/osrs243 builds osrs243). */
@@ -1662,6 +1673,16 @@ cp_tree_meta(
  *  tree revision's pack folder (cp_tree_dir "pack"). NULL resets to that. */
 void
 cp_tables_dir(const char* dir);
+
+/** The folder a build reads the world's names from: its id tables, its
+ *  asset index pack files and its server-only name tables (stat, category).
+ *  The world's own folder (cp_tables_dir), else the tree revision's pack
+ *  folder. A world's pack files are its own, never another world's. */
+void
+cp_world_names_dir(
+    char* out,
+    size_t out_size,
+    const char* srcdir);
 
 /** Path of a config type's id table, `<tables>/<type>.pack` (cp_tables_dir). */
 void

@@ -536,6 +536,21 @@ cp_state_path(
     assert(ctx);
     assert(file);
     assert(out);
+    if( ctx->statements_stated )
+    {
+        /* The revconfig names each statement file it reads (`[statements]`):
+         * one it does not name is no file, wherever it would sit. */
+        out[0] = '\0';
+        for( int i = 0; i < ctx->statement_count; i++ )
+        {
+            if( strcmp(ctx->statement_names[i], file) == 0 )
+            {
+                snprintf(out, cap, "%s", ctx->statement_paths[i]);
+                return;
+            }
+        }
+        return;
+    }
     if( ctx->statedir[0] )
         snprintf(out, cap, "%s/%s", ctx->statedir, file);
     else

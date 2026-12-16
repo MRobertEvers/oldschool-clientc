@@ -8,7 +8,7 @@ gives the server descriptive component names for the replacement behaviour.
 
 Binary models/sequences belong to ``import_rs2012``.  This tool owns the two
 interface archives and their 32 sprite archives.  It merges its rows into the
-torirs_extras world's index packs (configs/torirs_extras/3_interfaces.pack and
+torirs_extras world's pack files (pack/torirs_extras/3_interfaces.pack and
 8_sprites.pack, beside the material-bake rows already there); its files are
 interfaces/torirs_extras/ and sprites/torirs_extras/.
 """
@@ -32,7 +32,6 @@ DEFAULT_CACHEPACK = REPO_ROOT / "3rd/rscache/tools/cachepack/cachepack"
 # torirs_extras"): its index packs, and the folder name its files sit under in
 # each kind's directory.
 WORLD = "torirs_extras"
-WORLD_CONFIGS = Path("configs") / WORLD
 
 INTERFACES = {
     1284: "rs2012_qbd_coffer",
@@ -327,7 +326,7 @@ def port(
         if not list(directory.glob("*.bmp")):
             raise fail(f"source sprite {source} has no decoded frames")
 
-    world_interface_pack = tree / WORLD_CONFIGS / "3_interfaces.pack"
+    world_interface_pack = tree / "pack" / WORLD / "3_interfaces.pack"
     interface_rows = parse_pack(world_interface_pack)
     for ident, name in INTERFACES.items():
         if ident in interface_rows and interface_rows[ident] != name:
@@ -336,7 +335,7 @@ def port(
             raise fail(f"interface name {name} already has another id")
         interface_rows[ident] = name
 
-    world_sprite_pack = tree / WORLD_CONFIGS / "8_sprites.pack"
+    world_sprite_pack = tree / "pack" / WORLD / "8_sprites.pack"
     sprite_rows = parse_pack(world_sprite_pack)
     for source, destination in sprite_map.items():
         name = f"rs2012_qbd_sprite_{source}"

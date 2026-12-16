@@ -55,6 +55,20 @@ cp_tables_dir(const char* dir)
  * else the tree revision's pack folder.
  */
 void
+cp_world_names_dir(
+    char* out,
+    size_t out_size,
+    const char* srcdir)
+{
+    assert(out);
+    assert(srcdir);
+    if( g_tables_dir[0] )
+        snprintf(out, out_size, "%s", g_tables_dir);
+    else
+        cp_tree_dir(out, out_size, srcdir, "pack");
+}
+
+void
 cp_config_member_index(
     char* out,
     size_t out_size,
@@ -63,10 +77,7 @@ cp_config_member_index(
 {
     char dir[1100];
 
-    if( g_tables_dir[0] )
-        snprintf(dir, sizeof(dir), "%s", g_tables_dir);
-    else
-        cp_tree_dir(dir, sizeof(dir), srcdir, "pack");
+    cp_world_names_dir(dir, sizeof(dir), srcdir);
     snprintf(out, out_size, "%s/%s.pack", dir, type);
 }
 
@@ -244,7 +255,7 @@ cp_names_load(
         const struct CP_Asset* asset = cp_asset(i);
         char path[1200];
         char dir[1100];
-        cp_tree_dir(dir, sizeof(dir), srcdir, "pack");
+        cp_world_names_dir(dir, sizeof(dir), srcdir);
         snprintf(path, sizeof(path), "%s/%s.pack", dir, asset->pack);
         if( !lc_pack_load(&names->asset_packs[i], path, asset->filler, 1) )
         {
@@ -260,7 +271,7 @@ cp_names_load(
     {
         char path[1200];
         char dir[1100];
-        cp_tree_dir(dir, sizeof(dir), srcdir, "pack");
+        cp_world_names_dir(dir, sizeof(dir), srcdir);
         snprintf(path, sizeof(path), "%s/category.pack", dir);
         lc_pack_load(&names->category, path, "category", 1);
     }

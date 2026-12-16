@@ -214,6 +214,19 @@ def world_tables(root, world, own):
         write(os.path.join(root, "pack", world, "%s.pack" % t), table_text(world, t, lines))
 
 
+def statement_lines(root):
+    """A world's [statements] over the revision (docs/PACK_REVCONFIG.md):
+    every `<n>_<kind>.groups` of pack/<rev>/ by n, then the client.crcs when
+    the revision's folder has it, each named by its path from the world's
+    folder. No raw config group here, so no .memberpack line."""
+    d = os.path.join(root, "pack", REV)
+    groups = sorted((f for f in os.listdir(d) if re.match(r"^\d+_[a-z]+\.groups$", f)),
+                    key=lambda f: int(f.split("_", 1)[0]))
+    extra = [f for f in ("5_maps.xteas.json", "8_sprites.encoding", "12_clientscripts.long.vars", "client.crcs")
+             if os.path.isfile(os.path.join(d, f))]
+    return "".join("%s = ../%s/%s\n" % (f, REV, f) for f in groups + extra)
+
+
 def revconfig(root, world, statements):
     d = os.path.join(root, "pack", world)
     for half in ("client", "server"):
@@ -221,10 +234,10 @@ def revconfig(root, world, statements):
               "".join("%d = %s @ %s.pack\n" % (g, t, t) for t, g, _ in TYPES))
     write(os.path.join(d, "pack_revconfig_%s.ini" % world),
           "[pack]\nrevision = 243\nepoch = dat2\n\n[ids]\nwide = none\n\n"
-          "[sources]\ncontent = ../..\nrev = %s\n%s\n"
+          "[sources]\ncontent = ../..\nrev = %s\n\n%s"
           "[dat2_pack:client]\nmaster_index = 255\n2 = 2_configs.client.pack\n\n"
           "[dat2_pack:server]\nmaster_index = 255\n2 = 2_configs.server.pack\n"
-          % (REV, "statements = ../%s\n" % REV if statements else ""))
+          % (REV, "[statements]\n%s\n" % statement_lines(root) if statements else ""))
     write(os.path.join(d, "script.packsources"), "// scripts\n")
     write(os.path.join(d, "spawn.packsources"), "// spawns\n")
 

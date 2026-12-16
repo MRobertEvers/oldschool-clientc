@@ -27,8 +27,8 @@
 # there, 236,000 hard links, took minutes per case): each case keeps a
 # snapshot of the tree as it stood, hard links of every file but the compiled
 # scripts (copied: sscompile rewrites them in place). Every edit and put-back
-# replaces a file (sed -i, cp --remove-destination, `append`; the pack folder
-# is unlinked before it is regenerated), never writing into a linked one. A
+# replaces a file (sed -i, cp --remove-destination, `append`, `pin`), never
+# writing into a linked one. A
 # second run on the same content takes the kept references (REF_CACHE below)
 # and builds nothing from nothing, on every platform. CASES: quick (one case
 # per edit kind and the record cases: the full tier), records (the record
@@ -77,27 +77,6 @@ compile() {
 	"$SSC" --sources "$TREE/pack/$WORLD/script.packsources" --out "$TREE/server/scripts/build_$WORLD" \
 		--pack "$TREE/pack/$WORLD" \
 		--content-root "$TREE" > "$S/ssc.log" 2>&1 || { echo "FAIL: sscompile (see $S/ssc.log)"; exit 1; }
-}
-
-# regen: the world's pack folder regenerated from the tree, as a Submit does
-# before its build (tools/pack_revconfig_init.py): a record's new name, or a
-# world's first copy of a revision record, moves its tables and pack lines.
-# REGEN_REPO is the repository (the makefile passes it); without it the record
-# cases that need it are skipped.
-regen() {
-	local args
-	# The snapshots (pair) hard-link the tree, and the generator writes the
-	# pack folder in place: the folder gets files of its own first.
-	cp -a "$TREE/pack/$WORLD" "$TREE/pack/$WORLD.unlinked"
-	rm -rf "${TREE:?}/pack/${WORLD:?}"
-	mv "$TREE/pack/$WORLD.unlinked" "$TREE/pack/$WORLD"
-	args="$(cd "$REGEN_REPO" && python3 tools/revconfig_new.py --content "$TREE" make-args "$WORLD" pack)" ||
-		{ echo "FAIL: revconfig_new.py make-args"; exit 1; }
-	(cd "$REGEN_REPO" && python3 tools/pack_revconfig_init.py --content "$TREE" --name "$WORLD" --pure \
-		--base "${REGEN_BASE:-$REGEN_REPO/cache.$REV}" \
-		--client-revconfig "$REGEN_REPO/revconfig/$WORLD/client_revconfig_$WORLD.ini" \
-		--scripts "$TREE/server/scripts/build_$WORLD" $args --force) > "$S/regen.log" 2>&1 ||
-		{ echo "FAIL: pack_revconfig_init.py (see $S/regen.log)"; exit 1; }
 }
 
 # pin <id table> <name>: a new record's line, as Copy to new writes it: the
@@ -152,10 +131,6 @@ records() {
 	case_ "a shop's stock (an inv record)" \
 		"server/scripts/$REV/minigames/minigame_motherlode/configs/motherlode_shop.inv" \
 		's/^stock1=motherlode_reward_hat,100,1$/stock1=motherlode_reward_hat,99,1/'
-	if [ -z "${REGEN_REPO:-}" ]; then
-		echo "skip the record cases that regenerate the pack folder: no REGEN_REPO"
-		return
-	fi
 	# Copy to new of an npc as the editor saves it (torirsmapedctl cfg-copy):
 	# the client section a new file of the world's records, the server section
 	# a new file under edited/, the name pinned; the copy renamed; deleted.
@@ -177,15 +152,15 @@ records() {
 	else
 		snew=""
 	fi
-	regen; pair "Copy to new of an npc (a new name, new files)"
+	pair "Copy to new of an npc (a new name, new files)"
 	sed -i 's/^\[thistle_elder_p5\]$/[thistle_elder_p6]/' "$TREE/$cnew" ${snew:+"$TREE/$snew"}
 	sed -i 's/=thistle_elder_p5$/=thistle_elder_p6/' "$TREE/pack/$WORLD/npc.pack"
-	regen; pair "a record renamed"
+	pair "a record renamed"
 	rm -rf "$TREE/$cnew" "$TREE/server/scripts/$WORLD/edited/thistle_elder_p5"
 	list_del "$cnew"; [ -z "$snew" ] || list_del "$snew"
 	rmdir "$TREE/server/scripts/$WORLD/edited" 2>/dev/null
 	cp -p --remove-destination "$S/saved_npc.pack" "$TREE/pack/$WORLD/npc.pack"
-	regen; pair "a record deleted"
+	pair "a record deleted"
 	# Copy to new of a loc, deleted by the next case's put-back: the block in
 	# every file that states it (one whole block once the world's records are
 	# organized, tools/organize_worlds.py; a client and a server section before).
@@ -198,7 +173,7 @@ records() {
 		append "$TREE/$f" "$(echo; block "$TREE/$f" thistle_cellar_door | sed 's/^\[thistle_cellar_door\]$/[thistle_cellar_door_p5]/')"
 	done
 	pin "$TREE/pack/$WORLD/loc.pack" thistle_cellar_door_p5
-	regen; pair "Copy to new of a loc (a new name)"
+	pair "Copy to new of a loc (a new name)"
 	for f in "${holds[@]}" "pack/$WORLD/loc.pack"; do
 		cp -p --remove-destination "$S/saved_$(basename "$f")" "$TREE/$f"
 	done
@@ -217,10 +192,9 @@ records() {
 	awk '/^\[/ { on = $0 == "[underlay_63]" } on && /^colour=/ { print "colour=0x4060E0"; next } { print }' \
 		"$TREE/$official" > "$TREE/$copy"
 	list_del "$official"; list_add "$copy"
-	regen; pair "a floor recoloured (the world's own file of the revision's records)"
+	pair "a floor recoloured (the world's own file of the revision's records)"
 	rm -f "$TREE/$copy"; rmdir -p "$(dirname "$TREE/$copy")" 2>/dev/null
 	list_del "$copy"; list_add "$official"
-	regen
 }
 
 # build <dir> [previous dir] [tree]: the pair into <dir>, timed.

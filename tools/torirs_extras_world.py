@@ -42,7 +42,7 @@ def content(path: Path | str | None = None) -> Path:
 
 
 def configs(root: Path = DEFAULT_CONTENT) -> Path:
-    """configs/torirs_extras/: records, the world's index packs."""
+    """configs/torirs_extras/: the world's records."""
     return root / "configs" / WORLD
 
 
@@ -86,30 +86,30 @@ def ids(root: Path, ns: str) -> dict[str, int]:
 _PACK_LINE = re.compile(r'^(\d+)\s*=\s*(\S+)(?:\s+file\("([^"]+)"\))?')
 
 
-def pack_rows(root: Path, pack: str) -> dict[int, str]:
-    """{archive id: name} of the world's own index pack
-    (configs/torirs_extras/<pack>: `id = name file("torirs_extras/<name>")`)."""
-    rows: dict[int, str] = {}
-    path = configs(root) / pack
+def _own_lines(root: Path, pack: str):
+    """(id, name, file) of each line of the world's pack file
+    (pack/torirs_extras/<pack>) that names one of the world's own asset files
+    (`file("torirs_extras/...")`). The world's pack file names every group it
+    packs; the other lines name other worlds' files."""
+    path = pack_dir(root) / pack
     for raw in path.read_text(encoding="utf-8").splitlines():
         line = raw.split("//", 1)[0].split(";", 1)[0].strip()
         match = _PACK_LINE.match(line)
-        if match:
-            rows[int(match.group(1))] = match.group(2)
-    return rows
+        if match and match.group(3) and match.group(3).startswith(WORLD + "/"):
+            yield int(match.group(1)), match.group(2), match.group(3)
+
+
+def pack_rows(root: Path, pack: str) -> dict[int, str]:
+    """{archive id: name} of the lines of the world's pack file
+    (pack/torirs_extras/<pack>) that name its own files
+    (`id = name file("torirs_extras/<name>")`)."""
+    return {ident: name for ident, name, _file in _own_lines(root, pack)}
 
 
 def pack_files(root: Path, pack: str) -> dict[int, str]:
-    """{archive id: file stem} of the world's index pack: the `file("...")`
-    path (relative to the kind's folder), or the name where it states none."""
-    rows: dict[int, str] = {}
-    path = configs(root) / pack
-    for raw in path.read_text(encoding="utf-8").splitlines():
-        line = raw.split("//", 1)[0].split(";", 1)[0].strip()
-        match = _PACK_LINE.match(line)
-        if match:
-            rows[int(match.group(1))] = match.group(3) or match.group(2)
-    return rows
+    """{archive id: file stem} of the same lines: the `file("...")` path
+    (relative to the kind's folder)."""
+    return {ident: file for ident, _name, file in _own_lines(root, pack)}
 
 
 def script_sources(root: Path = DEFAULT_CONTENT) -> dict[str, str]:

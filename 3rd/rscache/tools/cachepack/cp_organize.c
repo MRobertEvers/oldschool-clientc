@@ -2437,7 +2437,13 @@ crcs_path(
     char* out,
     size_t out_size)
 {
-    snprintf(out, out_size, "%s/pack/%s/client.crcs", ctx->srcdir, ctx->rev_name);
+    /* A statement of the revision's cache: the revconfig's `[statements]`
+     * line when it names its statements, else beside the unpack's pack files
+     * (where `cachepack unpack` writes it). */
+    if( ctx->statements_stated )
+        cp_state_path(ctx, "client.crcs", out, out_size);
+    else
+        snprintf(out, out_size, "%s/pack/%s/client.crcs", ctx->srcdir, ctx->rev_name);
 }
 
 int

@@ -12,12 +12,14 @@
  *   1. the world's scripts: sscompile of pack/<world>/script.packsources into
  *      --scripts (default <session>/scripts), against the revision's and the
  *      world roots' names;
- *   2. the world map's regeneration (tools/worldmap_regen.py), and
- *   3. the pack folder's (tools/pack_revconfig_init.py): each under an
+ *   2. the world map (tools/worldmap_regen.py: the world's geography files
+ *      and its lines in pack/<world>/18_worldmapgeography.pack), under an
  *      --unchanged-stamp in the session folder, which this program checks
  *      itself first (tools/unchanged_stamp.py's format and racy rule): a
- *      Submit that moved nothing either reads starts no python;
- *   4. `torirspack build --exact` of the pair into --pair-out, following
+ *      Submit that moved nothing it reads starts no python. The pack folder
+ *      is hand-kept source: no step writes it but the tools that make a file
+ *      the world packs, each writing the world's line itself;
+ *   3. `torirspack build --exact` of the pair into --pair-out, following
  *      --pair-previous when it holds a complete pair, in this process, then
  *      the stamp check. A failed build removes --pair-out.
  * The tools are not built here: a Submit runs the session's tools, which
@@ -35,9 +37,9 @@ typedef int (*TorirsPack_CommandFn)(int argc, char** argv);
  *  status. `command` runs the build and the stamp check in this process. */
 int TorirsPack_Submit(int argc, char** argv, TorirsPack_CommandFn command);
 
-/** `torirspack stamp-unchanged ...` and `torirspack world-args ...` (argv[1]):
- *  the two halves of the driver tools/test_unchanged_stamp.py holds to their
- *  python twins. */
+/** `torirspack stamp-unchanged ...`, `torirspack world-args <content> <world>
+ *  scripts`, `reads-unchanged` and `compiler-reads` (argv[1]): the halves of
+ *  the driver tools/test_unchanged_stamp.py holds to their python twins. */
 int TorirsPack_SubmitTool(int argc, char** argv);
 
 /* 1 when sscompile reads `path` (a content-relative or absolute path): a

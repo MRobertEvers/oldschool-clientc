@@ -4502,7 +4502,7 @@ rs2012-bake: rs2012-material-bake
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/rs2012_material_bake \
 		--cache $(RS2012_SRC_CACHE) --tree $(TORIRSSERVER_CONTENT_DIR) \
 		--matte $(RS2012_BAKE_MATTE) --apply
-	@echo "rs2012-bake: wrote $(TORIRSSERVER_CONTENT_DIR); now run make -C src pack-revconfig-torirs_extras torirsserver-servcache-torirs_extras"
+	@echo "rs2012-bake: wrote $(TORIRSSERVER_CONTENT_DIR); now run make -C src torirsserver-servcache-torirs_extras"
 
 # Determinism gate. Two bakes into disposable directories must be byte-identical;
 # if they are not, the bake has picked up uninitialised or address-dependent
@@ -9592,7 +9592,7 @@ test-torirspack-incremental: torirspack sscompile
 	if [ -n "$$(git -C $(TORIRSSERVER_CONTENT_DIR) status --porcelain 2>/dev/null | head -1)" ]; then \
 		echo "test-torirspack-incremental: the content checkout has changes: no kept references"; key=; fi; \
 	[ -n "$$key" ] && key="$$key $(word 1,$(INCREMENTAL_CHECK_ARGS))"; \
-	CASES=$(INCREMENTAL_CASES) REGEN_REPO=$(REPO_ROOT) REGEN_BASE=$(TORIRSSERVER_CACHE_BASE) \
+	CASES=$(INCREMENTAL_CASES) \
 		REF_CACHE=$(INCREMENTAL_REF_CACHE) REF_KEY="$$key" \
 		bash $(REPO_ROOT)/tools/torirspack_incremental_check.sh $(abspath $(TORIRSPACK_BIN)) \
 		$(abspath $(SSC_BIN)) $(word 1,$(INCREMENTAL_CHECK_ARGS)) $(SERVCACHE_WORLD_NAME) \
@@ -10806,9 +10806,9 @@ test-wasm-link-recipe:
 # no other. Any other goal beside them, or no goal at all, reads everything.
 PACK_ONLY_GOALS := maped-run-build maped-run-tools maped-live-seed maped-live-packs \
 	maped-client-cache maped-script-check torirsserver-packs sscompile \
-	maped-world-pair torirsserver-scripts-% pack-revconfig-% torirspack torirspack-lib
+	maped-world-pair torirsserver-scripts-% torirspack torirspack-lib
 # The last line: the goals maped-world-pair gives the makes under it (a
-# world's scripts, its pack revconfig, the packer). The packer is built from
+# world's scripts, the packer). The packer is built from
 # its sources in one command and its library by its own makefile, so none
 # reads an object's .d: on Windows each of those makes read all of them, a
 # second of every RUN on a world apiece (2026-12-13).
@@ -10998,13 +10998,11 @@ SERVCACHE_WORLD_OUT ?= $(REPO_ROOT)/build/servcache/$(SERVCACHE_WORLD_NAME)
 # server/scripts/torirs_extras, <kind>/torirs_extras). Never the live world.
 SERVCACHE_EXTRAS_NAME ?= torirs_extras
 SERVCACHE_EXTRAS_OUT ?= $(REPO_ROOT)/build/servcache/$(SERVCACHE_EXTRAS_NAME)
-PACK_REVCONFIG_INIT = cd $(REPO_ROOT) && python3 tools/pack_revconfig_init.py \
-	--content $(TORIRSSERVER_CONTENT_DIR)
 
 # Both pairs are built from a COMMITTED pack revconfig and never write one
-# (docs/PACK_REVCONFIG.md, "The pure client"): `pack-revconfig-<name>`
-# regenerates a layout, `check-pack-revconfigs` fails when a committed one is
-# not what the generator writes.
+# (docs/PACK_REVCONFIG.md, "The pure client"). Every file of pack/<name>/ is
+# hand-kept source: nothing regenerates it, and `check-pack-revconfigs` holds
+# each line to a file that exists (tools/check_world_files.py).
 #
 #   torirsserver-servcache         pack/osrs243: the 243 cache and nothing else,
 #                                  byte for byte.
@@ -11048,9 +11046,8 @@ test-client-ids: torirspack-lib
 	./$(OBJ_DIR)/torirspack_clientids_test
 
 # Any world: a folder pack/<name>/ that is not a labelled revision (osrs<n>;
-# docs/PACK_REVCONFIG.md, "Creating a world") builds with the same three
+# docs/PACK_REVCONFIG.md, "Creating a world") builds with the same two
 # targets, and no world is named here:
-#   pack-revconfig-<name>            regenerate pack/<name>/ (then commit it)
 #   torirsserver-scripts-<name>      compile pack/<name>/script.packsources into
 #                                    server/scripts/build_<name>
 #   torirsserver-servcache-<name>    the world's pair into build/servcache/<name>
@@ -11108,10 +11105,10 @@ check-script-pack-inputs:
 # A world's pair, built from its COMMITTED pack revconfig with --exact (no base
 # cache) and stamp-checked. The live world's build compiles and checks the
 # tree's own scripts first, as it always has (torirsserver-scripts runs
-# check-content-staleness). A build from the committed pack first holds the
-# pack to the world's own files (tools/check_world_files.py: a square the
-# editor saved whose line still names the revision's file would build the OLD
-# square); ~0.5 s warm on Windows, most of it python starting.
+# check-content-staleness). A build from the committed pack first holds every
+# pack line to a file that exists (tools/check_world_files.py: each line parses,
+# is stated once and names a file a build can read); no hashing, so it stays
+# fast enough to run before every build.
 WORLD_FILES_CHECK = cd $(REPO_ROOT) && $(if $(filter Windows_NT,$(OS)),python,python3) \
 	tools/check_world_files.py --content $(TORIRSSERVER_CONTENT_DIR)
 torirsserver-servcache-torirs: torirsserver-scripts
@@ -11135,44 +11132,14 @@ torirsserver-servcache-%:
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(REPO_ROOT)/build/servcache/$*/client \
 		$(REPO_ROOT)/build/servcache/$*/server
 
-# The committed layouts, regenerated (then commit what changed). Each is the
-# generator with every argument that reproduces the committed files byte for
-# byte; the check runs the same with --check and writes nothing.
-PACK_REVCONFIG_OSRS243_ARGS = --name $(OSRS_REV) --pure \
-	--base $(TORIRSSERVER_CACHE_BASE) --scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build
-# A world's (any world; see "Any world" above): the fixed half here, the
-# derived half (--wire, each --world, --wide) from `make-args <world> pack`.
-PACK_REVCONFIG_WORLD_ARGS = --name $(1) --pure --base $(TORIRSSERVER_CACHE_BASE) \
-	--client-revconfig $(REPO_ROOT)/revconfig/$(1)/client_revconfig_$(1).ini \
-	--scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$(1)
-PACK_REVCONFIG_OSRS1_ARGS = --name osrs1
-.PHONY: pack-revconfigs pack-revconfig-$(OSRS_REV) pack-revconfig-osrs1 check-pack-revconfigs
-pack-revconfigs: pack-revconfig-$(OSRS_REV) pack-revconfig-osrs1
-	@worlds="$$($(WORLD_LIST))" || exit 1; for w in $$worlds; do \
-		$(MAKE) --no-print-directory pack-revconfig-$$w || exit 1; done
-pack-revconfig-$(OSRS_REV):
-	$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS243_ARGS) --force
-pack-revconfig-%:
-	@args="$$($(WORLD_ARGS) $* pack)" || exit 1; set -x; \
-	$(PACK_REVCONFIG_INIT) $(call PACK_REVCONFIG_WORLD_ARGS,$*) $$args --force
-pack-revconfig-osrs1:
-	$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS1_ARGS) --force
-# The pure layouts are held to the base cache, and the OS1 one is read from its
-# unpack: each is checked when its input is there and says so when it is not.
-# Every world under pack/ is checked; none is listed here.
+# Every world's pack files are valid (tools/check_world_files.py, every world
+# meta.ini's [worlds] list names): each pack file the revconfig names exists,
+# each line parses, names a file that exists and is stated once, the client
+# group list agrees, each [statements] file exists. Nothing is regenerated and
+# no base cache is read: the files are hand-kept source (docs/PACK_REVCONFIG.md).
+.PHONY: check-pack-revconfigs
 check-pack-revconfigs:
 	@$(WORLD_FILES_CHECK)
-	@if [ -f $(TORIRSSERVER_CACHE_BASE)/main_file_cache.dat2 ]; then \
-		worlds="$$($(WORLD_LIST))" || exit 1; \
-		$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS243_ARGS) --check || exit 1; \
-		for w in $$worlds; do \
-			args="$$($(WORLD_ARGS) $$w pack)" || exit 1; \
-			$(PACK_REVCONFIG_INIT) $(call PACK_REVCONFIG_WORLD_ARGS,$$w) $$args --check || exit 1; \
-		done; \
-	else echo "check-pack-revconfigs: pack/$(OSRS_REV) and its worlds not checked: no $(TORIRSSERVER_CACHE_BASE)"; fi
-	@if [ -f $(TORIRSSERVER_CONTENT_DIR)/configs/osrs1/groups.pack ]; then \
-		$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS1_ARGS) --check; \
-	else echo "check-pack-revconfigs: pack/osrs1 not checked: no configs/osrs1 (its unpack: tools/content_assets.py --rev osrs1)"; fi
 
 # A revision's own world, the same pair for a cache that is not the tree's:
 #   make -C src torirsserver-servcache-world WORLD=osrs1
@@ -11185,8 +11152,8 @@ check-pack-revconfigs:
 # tree that is at the committed state. In order: the scripts
 # pack/$(WORLD)/script.packsources lists, compiled against the revision's names
 # into world.ini's `scripts` directory; `torirspack build` of the COMMITTED
-# pack/$(WORLD) revconfig (regenerated only by make pack-revconfig-$(WORLD);
-# check-pack-revconfigs holds it to the generator) with --exact: no base
+# pack/$(WORLD) revconfig (hand-kept; check-pack-revconfigs holds each line
+# to a file that exists) with --exact: no base
 # cache, the client packed from the tree alone and equal to cache.$(WORLD)
 # byte for byte; the stamp check; and `torirsserver
 # --check-world` (an engine name the world neither has nor states absent

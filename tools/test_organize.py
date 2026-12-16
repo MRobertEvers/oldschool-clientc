@@ -178,7 +178,8 @@ def tree(root):
               "[sources]\ncontent = ../..\nrev = %s\n%s\n"
               "[dat2_pack:client]\nmaster_index = 255\n2 = 2_configs.client.pack\n\n"
               "[dat2_pack:server]\nmaster_index = 255\n2 = 2_configs.server.pack\n"
-              % (REV, "statements = ../%s\n" % REV if world == "fxw" else ""))
+              % (REV, "\n[statements]\n2_configs.groups = ../%s/2_configs.groups\n" % REV
+                 if world == "fxw" else ""))
     write(os.path.join(root, "server/scripts/fxw/fxw.inv"), "// The world's own bag.\n\n"
                                                          "[fx_world_bag]\nsize=4\nparam=default\n"
                                                          "scope=perm\nrestock=no\nallstock=no\n"

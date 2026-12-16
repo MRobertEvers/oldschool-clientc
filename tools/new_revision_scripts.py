@@ -34,9 +34,9 @@ a directory line reaches (a `.constant`, `.varp`, `.dbtable`, or a server
 section, `.npc`, `.loc`, ...) is refused: the builds read those by folder and
 would read both versions.
 
-Then make the change in the copies, and regenerate the new world's layout
-(tools/pack_revconfig_init.py takes its spawn and server-section folders from
-the list's directory lines). Exit 0 when every PATH was copied (or already
+Then make the change in the copies. The new world's pack files
+(pack/<new>/) are hand-kept: nothing regenerates them, and a script or spawn
+file is named by the list alone. Exit 0 when every PATH was copied (or already
 was), 2 on a refusal; nothing is written unless every PATH is accepted.
 """
 import argparse
@@ -231,7 +231,7 @@ def main(argv=None):
     with open(new_path, "w", encoding="utf-8") as f:
         f.write(out.text())
     print("new_revision_scripts: %d file(s) in server/scripts/%s/, named by %s; make the change "
-          "there, then regenerate pack/%s (tools/pack_revconfig_init.py)"
+          "there (pack/%s/'s pack files are hand-kept; the list names the copies)"
           % (len(copies), args.new, os.path.relpath(new_path, content), args.new))
     return 0
 

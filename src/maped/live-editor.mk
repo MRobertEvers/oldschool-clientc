@@ -105,19 +105,14 @@ maped-live-seed:
 	seed "$(SERVPACK_OUT)" "$(TORIRSSERVER_CONTENT_DIR)/server/pack" "server pack"; \
 	seed "$(TORIRSSERVER_SCRIPT_OUT)" "$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build" "script pack"
 
-# The manifest's pack revconfig, regenerated from the session's tree before
-# anything packs (the owner's ruling of 2026-12-11): a Save that adds a name
-# (New quest) or a world's own record or square leaves pack/<name>/'s
-# generated files stale, and check-pack-revconfigs stays strict. The same
-# generator `make pack-revconfig-<name>` runs; MAPED_PACK_REVCONFIG is the
-# name (torirs, osrs243), empty for a session that named none.
+# The manifest's pack revconfig must be a made world's before anything packs.
+# Nothing regenerates it: a world's pack files are hand-kept source (the
+# editor's Save sets the line of a file it writes; docs/PACK_REVCONFIG.md "A
+# world's pack files are its own"). MAPED_PACK_REVCONFIG is the name (torirs,
+# osrs243), empty for a session that named none.
 .PHONY: maped-pack-revconfig
 maped-pack-revconfig:
 	@test -z "$(MAPED_PACK_UNMADE)" || { echo "maped-pack-revconfig: $(MAPED_PACK_UNMADE) is not a world yet: no $(TORIRSSERVER_CONTENT_DIR)/configs/$(MAPED_PACK_UNMADE)/.revision (refused, not built as the tree's layout)" >&2; exit 2; }
-	@if [ -n "$(MAPED_PACK_REVCONFIG)" ]; then \
-		$(MAKE) --no-print-directory pack-revconfig-$(MAPED_PACK_REVCONFIG) > /dev/null && \
-		echo "maped-pack-revconfig: pack/$(MAPED_PACK_REVCONFIG) regenerated"; \
-	fi
 
 # On a WORLD (the owner's ruling of 2026-12-12) RUN builds the world's own
 # pair, as torirsserver-servcache-<world> does: `torirspack build
@@ -132,7 +127,7 @@ maped-pack-revconfig:
 # Every build writes a NEW folder, MAPED_PAIR_OUT (the editor gives
 # <live>/pair/<generation>): client/, server/ and its build state pack.state
 # inside it, nothing outside it but the world's scripts (MAPED_WORLD_SCRIPTS,
-# the session's scripts/) and pack/<world>/'s regenerated files. A cache cannot be
+# the session's scripts/) and the world map's files. A cache cannot be
 # replaced under a running server on Windows; the editor switches the server
 # to the new folder and deletes the old (torirs_maped_live.h). A failed build
 # removes its folder. The folder must not hold a cache yet.
@@ -149,12 +144,12 @@ MAPED_PAIR_PREVIOUS ?=
 # and the game server read them there (--scripts-dir, TORIRSSERVER_SCRIPTS_DIR).
 MAPED_WORLD_SCRIPTS ?= $(if $(MAPED_PAIR_OUT),$(abspath $(MAPED_PAIR_OUT)/../..)/scripts,)
 # The session folder (MAPED_PAIR_OUT is <session>/pair/<generation>): where
-# the pack folder's regeneration keeps what it read (pack_revconfig_init.py
+# the world map's regeneration keeps what it read (worldmap_regen.py
 # --unchanged-stamp: a Submit that moved none of it skips the regeneration).
 MAPED_SESSION_DIR ?= $(if $(MAPED_PAIR_OUT),$(abspath $(MAPED_PAIR_OUT)/../..),$(abspath $(OBJ_DIR))/tmp)
 #
-# The steps (the scripts' compile, the world map's and the pack folder's
-# regeneration, the pair build and its stamp check) are ONE program,
+# The steps (the scripts' compile, the world map's regeneration, the pair
+# build and its stamp check) are ONE program,
 # `torirspack submit` (src/torirspack/torirspack_submit.h), which the editor
 # server runs itself for every Submit after the session's first: on Windows
 # this make's parse, its tools' sub-make and its shell lines were ~7 s of a
@@ -234,9 +229,9 @@ test-maped-world:
 test-editor: test-maped-world
 
 # The Submit driver's two checks against their python twins
-# (tools/test_unchanged_stamp.py): the generators' stamp (held and not held
-# alike, the racy rule) and each world's arguments (tools/revconfig_new.py
-# make-args).
+# (tools/test_unchanged_stamp.py): the generator's stamp (held and not held
+# alike, the racy rule) and each world's scripts arguments
+# (tools/revconfig_new.py make-args).
 .PHONY: test-torirspack-submit
 test-torirspack-submit: torirspack
 	cd $(REPO_ROOT) && $(if $(filter Windows_NT,$(OS)),python,python3) tools/test_unchanged_stamp.py \

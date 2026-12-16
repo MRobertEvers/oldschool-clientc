@@ -263,11 +263,54 @@ cp_rev_open(
         else
             snprintf(ctx->statedir, sizeof(ctx->statedir), ".");
     }
-    /* `statements = <dir>`: a world over a revision's cache reads that
-     * revision's statements (its sprite encodings, long script vars), not
-     * its own folder's: pack/torirs names ../osrs243. */
-    if( statements && statements->value[0] )
-        rv_path(statements, statements->value, ctx->statedir, sizeof(ctx->statedir));
+    /* `statements = <dir>` named a folder whose statement files a world
+     * read. A revconfig names each file it reads instead. */
+    if( statements )
+        return rv_fail(err, statements->revconfig, statements->line,
+                       "[sources] statements is gone: name each statement file the world reads "
+                       "in [statements], `<name> = <path>`; delete the line");
+    /* `[statements]`: every statement file the build reads, one line each
+     * (`2_configs.groups = ../osrs243/2_configs.groups`), named by what the
+     * build asks for (cp_state_path). A name stated twice is refused. With
+     * no such section the statements are the revconfig's own folder's (an
+     * unpack's tree, which writes them there). */
+    free(ctx->statement_names);
+    free(ctx->statement_paths);
+    ctx->statement_names = NULL;
+    ctx->statement_paths = NULL;
+    ctx->statement_count = 0;
+    ctx->statements_stated = 0;
+    for( int i = 0; i < config->value_count; i++ )
+    {
+        const struct RSCache_PackRevValue* value = &config->values[i];
+        char* grown;
+
+        if( strcmp(value->section, "statements") != 0 )
+            continue;
+        if( strlen(value->key) >= sizeof(ctx->statement_names[0]) )
+            return rv_fail(err, value->revconfig, value->line, "[statements] %s: too long a name",
+                           value->key);
+        for( int j = 0; j < ctx->statement_count; j++ )
+        {
+            if( strcmp(ctx->statement_names[j], value->key) == 0 )
+                return rv_fail(err, value->revconfig, value->line,
+                               "[statements] %s is stated twice", value->key);
+        }
+        grown = realloc(ctx->statement_names,
+                        (size_t)(ctx->statement_count + 1) * sizeof(ctx->statement_names[0]));
+        assert(grown);
+        ctx->statement_names = (char(*)[128])grown;
+        grown = realloc(ctx->statement_paths,
+                        (size_t)(ctx->statement_count + 1) * sizeof(ctx->statement_paths[0]));
+        assert(grown);
+        ctx->statement_paths = (char(*)[1024])grown;
+        snprintf(ctx->statement_names[ctx->statement_count], sizeof(ctx->statement_names[0]), "%s",
+                 value->key);
+        rv_path(value, value->value, ctx->statement_paths[ctx->statement_count],
+                sizeof(ctx->statement_paths[0]));
+        ctx->statement_count++;
+        ctx->statements_stated = 1;
+    }
     /* `client_keys = <file>` listed the client keys a server section stated
      * against the cache's record: there are no sections any more (a record
      * is stated once, whole), so there is nothing such a list could name. */
@@ -431,6 +474,12 @@ cp_rev_close(struct CP_Ctx* ctx)
     RSCache_EntryKindsFree(ctx->entry_kinds);
     ctx->entry_kinds = NULL;
     cp_ctx_fields_free(ctx);
+    free(ctx->statement_names);
+    free(ctx->statement_paths);
+    ctx->statement_names = NULL;
+    ctx->statement_paths = NULL;
+    ctx->statement_count = 0;
+    ctx->statements_stated = 0;
     g_rv.open = 0;
 }
 
@@ -674,8 +723,10 @@ rv_raw_group(
     int* ids;
     int count = 0;
 
-    /* A config group's bytes sit with the revision's records (cp_tree_dir). */
-    if( strcmp(dir, "configs") == 0 )
+    /* A group's line names its file (`file("osrs243/config_18")`, under the
+     * kind's folder, configs/ or gamevals/). A config group's line with none
+     * is the revision's records' folder's (cp_tree_dir: an unpack's tree). */
+    if( strcmp(dir, "configs") == 0 && !group->file )
     {
         char cfg_dir[1100];
 
@@ -689,7 +740,32 @@ rv_raw_group(
     if( !rv_read_file(path, &g->whole, &g->whole_size) )
         return rv_fail(&b->pending, group->pack, group->line, "%s: no %s/%s.bin to carry",
                        group->name, dir, group->name);
-    ids = rv_member_ids(stem, &count);
+    if( b->ctx->statements_stated )
+    {
+        /* Its member ids are a statement of the revision's cache: the
+         * revconfig's `[statements]` line `<file>.memberpack`; none, none. */
+        const char* base = strrchr(stem, '/');
+        char key[200];
+        char members[1100];
+
+        snprintf(key, sizeof(key), "%s.memberpack", base ? base + 1 : stem);
+        cp_state_path(b->ctx, key, members, sizeof(members));
+        ids = NULL;
+        if( members[0] )
+        {
+            size_t length = strlen(members);
+            size_t suffix = strlen(".memberpack");
+
+            if( length <= suffix || strcmp(members + length - suffix, ".memberpack") != 0 )
+                return rv_fail(&b->pending, group->pack, group->line,
+                               "%s: [statements] %s names %s, not a .memberpack file", group->name,
+                               key, members);
+            members[length - suffix] = '\0';
+            ids = rv_member_ids(members, &count);
+        }
+    }
+    else
+        ids = rv_member_ids(stem, &count);
     if( !cp_reference_sync(b->ctx, b->table_id, (int)group->id, g->whole, (int)g->whole_size,
                            ids, count, dirty) )
     {

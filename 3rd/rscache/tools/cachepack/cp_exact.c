@@ -2228,7 +2228,10 @@ cp_exact_finish(
     {
         char where[1100];
         cp_state_path(ctx, "*.groups", where, sizeof(where));
-        printf("Re-stating the cache from %s\n", where);
+        if( ctx->statements_stated )
+            printf("Re-stating the cache from the revconfig's [statements]\n");
+        else
+            printf("Re-stating the cache from %s\n", where);
     }
 
     for( int t = 0; ok && t < CP_EXACT_TABLES; t++ )

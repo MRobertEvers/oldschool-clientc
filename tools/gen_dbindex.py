@@ -10,10 +10,14 @@ A world (docs/PACK_REVCONFIG.md, "No root: one folder per world") that adds
 rows to a cache table has its own index for that table: the tree's rows (the
 files pack/<rev>/dbrow.packsources names) plus the files its own
 pack/<world>/dbrow.packsources adds, at the ids its own pack/<world>/dbrow.pack pins,
-written to `dbindex/<world>/dbindex_<table>.{dbi,compack}`.
-tools/pack_revconfig_init.py names that file on the world's index-21 line, so
-the world's client finds its rows with DB_FIND as the cache's own. A table the
-world adds nothing to has no world file. With no --world the tree and every
+written to `dbindex/<world>/dbindex_<table>.{dbi,compack}`. --write names
+that file on the world's line itself (nothing regenerates a world's pack
+files): pack/<world>/21_dbtableindex.pack's `dbindex_<table>` line keeps its
+id, name and hash and says file("<world>/dbindex_<table>"), so the world's
+client finds its rows with DB_FIND as the cache's own; when the world adds
+nothing to the table any more its file goes and the line says
+file("<rev>/dbindex_<table>") again (tools/pack_lines.py set_file). --check
+reports a line that does not say so. With no --world the tree and every
 listed world are checked or written.
 """
 
@@ -26,6 +30,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import config_text
+import pack_lines
 
 
 HEADER = """// A dbtable's inverted indexes — what DB_FIND scans.
@@ -435,6 +440,23 @@ def main() -> int:
             if args.write:
                 path.unlink()
                 path.with_suffix(".compack").unlink(missing_ok=True)
+        # The world's lines: its file named while it has one, the revision's
+        # again once it has none.
+        pack_path = content / "pack" / world / "21_dbtableindex.pack"
+        lines = pack_lines.read_files(str(pack_path)) if pack_path.is_file() else {}
+        rev = records(content).name
+        want_lines = {path.stem: f"{world}/{path.stem}" for path in wanted}
+        for name, (_ident, value) in lines.items():
+            if name not in want_lines and value == f"{world}/{name}":
+                want_lines[name] = f"{rev}/{name}"
+        missing = sorted(name for name in want_lines if name not in lines)
+        if missing:
+            raise ValueError(f"{pack_path} has no line for {', '.join(missing)}: "
+                             "the group's line is the world's to write")
+        if any(lines[name][1] != value for name, value in want_lines.items()):
+            stale.append(pack_path)
+            if args.write:
+                pack_lines.set_files(str(pack_path), want_lines)
 
     if checked == 0:
         print("gen_dbindex: ERROR: checked zero indexes", file=sys.stderr)
