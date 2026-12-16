@@ -424,8 +424,24 @@ if part client; then
     if [ -n "$wf" ]; then
         mkdir -p "$dir/content/$(dirname "$moved")"
         cp "$dir/content/$wf" "$dir/content/$moved" && rm "$dir/content/$wf"
-        sed "s#^$wf\$#$moved#" "$dir/content/pack/$world/loc.packsources" > "$dir/list.tmp" \
-            && rm "$dir/content/pack/$world/loc.packsources" && mv "$dir/list.tmp" "$dir/content/pack/$world/loc.packsources"
+        # The line moves to the new path's sorted place (the lists are sorted
+        # by path), the notes just above it going with it.
+        python3 -c 'import sys
+path, old, new = sys.argv[1:4]
+lines = open(path, encoding="utf-8").read().split("\n")
+at = lines.index(old)
+top = at
+while top > 0 and lines[top - 1].startswith("// version of "):
+    top -= 1
+block = lines[top:at] + [new]
+del lines[top:at + 1]
+where = next((i for i, l in enumerate(lines) if l and not l.startswith("//") and l > new),
+             len(lines) - 1 if lines[-1] == "" else len(lines))
+while where > 0 and lines[where - 1].startswith("// version of "):
+    where -= 1
+lines[where:where] = block
+open(path, "w", encoding="utf-8", newline="\n").write("\n".join(lines))' \
+            "$dir/content/pack/$world/loc.packsources" "$wf" "$moved"
     fi
     run client_moved
     client_first_again "the world's file at another path"
