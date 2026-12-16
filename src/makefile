@@ -11305,6 +11305,7 @@ test-torirspack-mapspawns: torirspack-lib
 	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/torirspack_mapspawns_test \
 		torirspack/test/torirspack_mapspawns_test.c torirspack/torirspack_server.c \
 		torirspack/torirspack_format.c torirspack/torirspack_policy.c $(TORIRSPACK_SPAWNS_SRCS) \
+		torirsserver/torirs_pack_inputs.c \
 		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
 	./$(OBJ_DIR)/torirspack_mapspawns_test
 
