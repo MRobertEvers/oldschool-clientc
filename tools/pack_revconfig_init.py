@@ -94,7 +94,6 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import revconfig_lists  # noqa: E402  (the one reader of a pack's sources)
 
 # cachepack's CP_Type.gameval_archive and CP_Asset.gameval_archive for the
 # dat2 OldSchool revisions: which gameval group names which namespace.
@@ -289,6 +288,8 @@ def listed_spawns(out_dir):
     path = os.path.join(out_dir, SPAWN_LIST)
     if not os.path.isfile(path):
         return None
+    import revconfig_lists  # noqa: E402  (the one reader of a pack's sources; here, so
+    # tools/revconfig_new.py's plans need only this file for scripts_place)
     try:
         return revconfig_lists.read_packsources(path, (".spawn",))
     except ValueError as e:
