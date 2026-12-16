@@ -10,7 +10,7 @@
  *   TORIRS_WORLD_JOB_WINDOW_FRAMES=<n>
  *       The window's length in App_RunOnce frames, not in wall time. The
  *       job's gather and staging build are finished unsliced at its first
- *       poll (the deadline promotion's own path), so no frame of the window
+ *       poll (App_TaskJobFinish, as a full window's job is), so no frame of the window
  *       depends on how much a 2 ms floor slice got done; the commit then
  *       waits until n frames have run since the REBUILD. Under --unlocked
  *       (one logic cycle a frame) the window is n logic cycles, n/30 server

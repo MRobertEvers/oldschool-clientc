@@ -471,10 +471,8 @@ struct AppRebuildWindow
     int commit_seq_lag;
     int holds;
     int loc_anim_count;
-    /* The pending job's swap: the latest it waits for the renderer, on the
-     * job's deadline clock (app_world_job_swap_now), and why it happened
-     * (enum AppWorldSwap, for the commit's report). */
-    uint64_t swap_by_us;
+    /* Why the pending job's swap happened (enum WorldRebuildSwap, for the
+     * commit's report; app_world_job_swap_now). */
     int swap;
     /* Packets the pump executed while the job was out, and the times it
      * stopped for a full window (App_WorldWindowFull): the commit's report. */
@@ -1677,9 +1675,9 @@ struct App
      * how a server REBUILD is done, and the job in progress, if any.
      *
      * The mode is the world's `[features:boot] world_rebuild` (background
-     * unless it says blocking), TORIRS_WORLD_REBUILD over that, and the
-     * deadline TORIRS_WORLD_JOB_DEADLINE_MS (default 600), resolved when the
-     * features are bound (App_WorldRebuildModeInit).
+     * unless it says blocking), TORIRS_WORLD_REBUILD over that, resolved when
+     * the features are bound (App_WorldRebuildModeInit). A job has no
+     * deadline in any run (app_world_job.c NO DEADLINE).
      *
      * Blocking, the default: the packet task awaits the whole load inline and
      * the scene is rebuilt in place inside that packet -- the least memory,
@@ -3127,8 +3125,7 @@ App_WorldRebuildBegin(
     int force,
     int background);
 
-/** Resolve the rebuild mode and the job deadline (App::world_job), once,
- *  at init. */
+/** Resolve the rebuild mode (App::world_job), once, at init. */
 void
 App_WorldRebuildModeInit(struct App* app);
 
@@ -3257,13 +3254,6 @@ App_WorldJobPoll(struct App* app);
 void
 App_WorldJobSupersede(struct App* app);
 
-/* THE STUCK-WORLD WATCHDOG (app/app_world_stuck.h), once a frame from the
- * world hold: a world left pending behind the loading box for 10 s is
- * reported (black box world_stuck, stderr) and recovered -- the held picture
- * let go and the current zone built again, in place. */
-void
-App_WorldStuckFrame(struct App* app);
-
 /** The pending job's new scene once its staging build has ended (its
  *  collision maps in the tiles the server addresses), else NULL. */
 struct World const*
@@ -3271,8 +3261,9 @@ App_WorldJobBuiltScene(struct App const* app);
 
 /** Must the open rebuild window end now: at its bound (struct
  *  AppRebuildWindow), or the local player has walked off the old scene?
- *  Then the job is finished at the next poll, as one past its deadline is,
- *  and the pump pops nothing until it has committed. */
+ *  Then the pump pops nothing until the job has committed; a frame-locked
+ *  run's job is finished at the next poll, a real-time one's floor slice
+ *  boosted (app_world_job.c). */
 int
 App_WorldWindowFull(struct App const* app);
 

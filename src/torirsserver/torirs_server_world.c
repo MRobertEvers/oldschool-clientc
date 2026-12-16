@@ -22618,7 +22618,15 @@ ToriRSServer_MusicClockTick(struct ToriRSServerPlayer* player)
 }
 
 /*
- * A jingle has started: when it ends, the track the music tab names THEN comes
+ * A jingle: the music silenced, then the jingle, on the same tick, every time.
+ * RSProx, every transcript cached on 2026-12-13: 11,600 of 11,600 MIDI_JINGLEs
+ * come straight after MIDI_SONG 147 (silence) with fades 0/0/0/0 -- two
+ * jingles on one tick each get their own (index 1095, jingles 254 and 256),
+ * and a script's own faded silence earlier on the tick (fade-out 50, 32 times)
+ * is followed by this one regardless. Index 4753 [950] (Giants' Foundry's
+ * gf_perfect_sword_jingle) and [960] (advance smithing2) are two of them.
+ *
+ * When it ends, the track the music tab names THEN comes
  * back from the top, cut (fades 0/0/0/0), whatever silenced it for the jingle.
  * RSProx index 4368: Doric's two jingles at [221] (5,869 ms) and [225]
  * (5,908 ms), song 54 cut at [230] and [235]; the fortress's 35,050 ms jingle
@@ -22641,14 +22649,20 @@ ToriRSServer_MusicClockTick(struct ToriRSServerPlayer* player)
  * the jingle.
  */
 void
-ToriRSServer_MusicJingleStarted(
+ToriRSServer_MusicJingle(
     struct ToriRSServerPlayer* player,
+    int id,
     int length_ms)
 {
     struct ToriRSServer* srv = player->world;
+    static const int k_cut[4] = { 0, 0, 0, 0 };
 
     assert(srv);
+    assert(id >= 0);
     assert(length_ms >= 0);
+    ToriRSServer_MusicPlay(player, MUSIC_SILENCE_SONG, k_cut, TORIRSSERVER_TICKLOG_MUSIC_SCRIPT);
+    ToriRSServer_SendMidiJingle(player, id, length_ms);
+    ToriRSServer_TicklogJingle(srv, player, id, length_ms);
     /* A jingle still running keeps its own comeback (Doric's [230] under the
      * jingle of [225], 4368; the ending's at [5303] under the completion's of
      * [5301], 4646). */

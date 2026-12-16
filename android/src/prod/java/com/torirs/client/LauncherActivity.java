@@ -55,7 +55,10 @@ public final class LauncherActivity extends Activity
     private Button retry;
     private Button signOut;
     private Button getApp;
+    private Button play;
     private boolean working;
+    /** Touched while working: wait for Play (onUserInteraction). */
+    private boolean held;
 
     @Override
     protected void onCreate(Bundle savedInstanceState)
@@ -96,8 +99,10 @@ public final class LauncherActivity extends Activity
             return;
         }
         working = true;
+        held = false;
         refreshAccountLine();
         retry.setVisibility(View.GONE);
+        play.setVisibility(View.GONE);
         getApp.setVisibility(View.GONE);
         status.setTextColor(Color.rgb(120, 200, 255));
         setStatus("Checking for updates…", null);
@@ -172,10 +177,16 @@ public final class LauncherActivity extends Activity
                 public void run()
                 {
                     working = false;
-                    Intent intent = new Intent(LauncherActivity.this, ClientActivity.class);
-                    intent.putExtra(ClientActivity.EXTRA_MANIFEST, manifest.getAbsolutePath());
-                    startActivity(intent);
-                    finish();
+                    /* Touched while it worked -- the low memory box, most
+                     * likely: wait for Play rather than start under the finger. */
+                    if( held )
+                    {
+                        setStatus("Ready.", null);
+                        play.setTag(manifest.getAbsolutePath());
+                        play.setVisibility(View.VISIBLE);
+                        return;
+                    }
+                    startClient(manifest.getAbsolutePath());
                 }
             });
         }
@@ -223,6 +234,31 @@ public final class LauncherActivity extends Activity
             Log.e(TAG, "launcher", e);
             fail("The game could not start: " + e);
         }
+    }
+
+    private void startClient(String manifest)
+    {
+        /* Low memory mode changed after this process already ran the client,
+         * which read it once: only a new process applies it. */
+        if( LowMemorySetting.staleInThisProcess(this) )
+        {
+            setStatus("Restarting for low memory mode…", null);
+            RestartActivity.restart(this);
+            return;
+        }
+        Intent intent = new Intent(this, ClientActivity.class);
+        intent.putExtra(ClientActivity.EXTRA_MANIFEST, manifest);
+        startActivity(intent);
+        finish();
+    }
+
+    /** Any touch while the steps run holds the start for a Play tap. */
+    @Override
+    public void onUserInteraction()
+    {
+        super.onUserInteraction();
+        if( working )
+            held = true;
     }
 
     /** plugin_prefs.mobile.ini (in the data zip) seeds plugin_prefs.ini once;
@@ -277,6 +313,17 @@ public final class LauncherActivity extends Activity
             }
         });
         retry.setVisibility(View.GONE);
+        play = button("Play", new View.OnClickListener()
+        {
+            @Override
+            public void onClick(View v)
+            {
+                if( working )
+                    return;
+                startClient((String)v.getTag());
+            }
+        });
+        play.setVisibility(View.GONE);
         getApp = button("Get the new app", new View.OnClickListener()
         {
             @Override
@@ -315,10 +362,12 @@ public final class LauncherActivity extends Activity
                 }).start();
             }
         });
+        buttons.addView(play);
         buttons.addView(retry);
         buttons.addView(getApp);
         buttons.addView(signOut);
         root.addView(buttons);
+        root.addView(LowMemorySetting.view(this));
         refreshAccountLine();
         return root;
     }

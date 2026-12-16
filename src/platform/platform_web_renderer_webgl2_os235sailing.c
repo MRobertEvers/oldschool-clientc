@@ -728,24 +728,23 @@ es3_os235_bake_into_arena(
     return vertex_base;
 }
 
-/* A world-build record: taken, baked in this vertex, classified into the
- * build's material table. What this renderer hands es3_world_prefill. */
+/* A zone's record (core/trspk_zone.h): baked in this vertex at its zone-local
+ * position into the zone's scratch, classified into the zone table. */
 static void
-es3_os235_world_record_bake(
+es3_os235_zone_record_bake(
     struct TRSPK_Renderer_ES3* renderer,
-    struct TRSPK_WorldSlot* slot,
-    int record)
+    uint32_t zone,
+    int record,
+    struct TRSPK_VBO* vbo,
+    struct TRSPK_Triangles* triangles,
+    uint32_t vertex_base)
 {
-    struct TRSPK_WorldRecord const* baking;
-    struct TRSPK_Batch32Reservation reservation;
+    struct TRSPK_ZoneRecord const* baking;
     assert(renderer);
-    assert(slot);
-    baking = &slot->records[record];
-    trspk_world_record_take(slot, record, &reservation);
-    (void)es3_os235_bake_pose(renderer, reservation.vbo, reservation.triangles,
-        reservation.vertex_base, baking->model, &baking->world_position);
-    es3_zbuffer_batch_pose_baked(
-        renderer, slot, baking->element_id, baking->anim_index, baking->pose_id, baking->model);
+    (void)zone;
+    baking = trspk_zone_record(renderer->bake.zones, record);
+    (void)es3_os235_bake_pose(renderer, vbo, triangles, vertex_base, baking->model, &baking->position);
+    es3_zbuffer_zone_pose_baked(renderer, record, baking->model);
 }
 
 /* An announced track's pose for this draw (es3_track_pose_model), baked into
@@ -817,18 +816,13 @@ es3_os235_place_model(
     int const pose_id = placement->pose_id;
     uint32_t binding = group;
     uint32_t vertex_base = UINT32_MAX;
-    int world;
 
     if( !placement->dynamic && trspk_bake_hold(&renderer->bake, command->element_id, anim_index, pose_id) )
         return false;
     if( placement->dynamic )
         vertex_base = es3_os235_bake_dynamic(renderer, &renderer->groups[group], command, anim_index, pose_id);
-    else if( (world = es3_zbuffer_place_static_world(renderer, command, placement, &vertex_base)) != 0 )
-    {
-        if( world < 0 )
-            return false;
+    else if( es3_zbuffer_place_zone(renderer, command, placement, &vertex_base) )
         binding = placement->binding;
-    }
     else if( !trspk_pose_table_get(
                  &renderer->poses, command->element_id, anim_index, pose_id, &vertex_base) )
     {
@@ -985,10 +979,7 @@ TRSPK_Renderer_ES3_Os235SailingRenderFrame(
         return;
     ToriRS_FrameBegin(frame);
     while( ToriRS_FrameNextCommand(frame, &command) )
-    {
-        es3_prefetch_ahead(renderer, frame);
         es3_os235_dispatch(renderer, &command);
-    }
     ToriRS_FrameEnd(frame);
     if( renderer->in3d )
         es3_os235_end_3d(renderer);
@@ -998,7 +989,7 @@ TRSPK_Renderer_ES3_Os235SailingRenderFrame(
         es3_scale_target_present(renderer);
     es3_frame_census_end(renderer);
     es3_frame_readback(renderer);
-    es3_world_prefill(renderer, render_start_us, es3_os235_world_record_bake);
+    trspk_bake_frame(&renderer->bake, render_start_us);
 }
 
 /*
@@ -1028,7 +1019,8 @@ TRSPK_Renderer_ES3_Os235SailingInit(
         return false;
     es3_os235_create(renderer);
     es3_set_world_shaders(renderer, &es3_world_shaders_os235sailing);
-    if( !es3_init_gl(renderer, window, scene, 24, "Sailing OSRS", ES3_WORLD_COPY_RELEASED) )
+    es3_zone_set_bake(renderer, es3_os235_zone_record_bake, es3_zbuffer_zone_dropped);
+    if( !es3_init_gl(renderer, window, scene, 24, "Sailing OSRS") )
     {
         es3_os235sailing_destroy(renderer);
         es3_zbuffer_destroy(renderer);

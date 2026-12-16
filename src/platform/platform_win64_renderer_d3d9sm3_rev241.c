@@ -41,6 +41,10 @@ enum
 
 _Static_assert(
     D3D9_VS_TEXTURE_SCROLL_REGISTER == 5u, "rev241.hlsl reads the scroll from c5");
+/* The core re-sends these translated by a zone's origin (d3d9_draw_range):
+ * the static world's vertices are zone-local (core/trspk_zone.h). */
+_Static_assert(D3D9_VS_VIEW_PROJ_REGISTER == D3D9SM3_C_VIEW_PROJ, "the core's view-projection register");
+_Static_assert(D3D9_VS_PROJECTOR_REGISTER == D3D9SM3_C_PROJECTOR, "the core's projector register");
 
 static IDirect3DVertexShader9*
 d3d9sm3_vs(struct ToriPlatformWin32_Renderer_D3D9* renderer, int which)
@@ -133,6 +137,9 @@ d3d9sm3_rev241_begin_3d(
     d3d9_rev241_multiply(&view, &proj, &view_proj);
     IDirect3DDevice9_SetVertexShaderConstantF(
         renderer->device, D3D9SM3_C_VIEW_PROJ, &view_proj.m[0][0], 4u);
+    /* A zone's draws read it translated by the zone's origin. */
+    renderer->vs_view_proj = view_proj;
+    renderer->vs_zone_constants = true;
     depth[0] = d3d9sm3_keyed(renderer) ? 1.0f : 0.0f;
     depth[1] = 0.0f;
     d3d9_rev241_depth_mapping(renderer, &depth[2], &depth[3]);
@@ -188,7 +195,12 @@ d3d9sm3_draw_run(
                 rows.m[r][c] = run->projector[r][c];
         rows.m[3][3] = 1.0f;
         IDirect3DDevice9_SetVertexShaderConstantF(device, D3D9SM3_C_PROJECTOR, &rows.m[0][0], 4u);
+        /* Over (x, y, z, 1) of the scene: a zone's draws read the rows
+         * translated by its origin, as they read the view-projection. */
+        renderer->vs_projector = rows;
+        renderer->vs_projector_bound = true;
         d3d9_draw_ranges_bound(renderer);
+        renderer->vs_projector_bound = false;
     }
     else
     {

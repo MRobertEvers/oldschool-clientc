@@ -22,16 +22,16 @@
 #include "core/trspk_atlas.h"
 #include "platform/platform_gl_world_hold.h"
 #include "platform/platform_gl_world_overlay.h"
+#include "core/trspk_zone_lane.h"
 #include "core/trspk_bake.h"
 #include "core/trspk_bake_profiling.h"
-#include "core/trspk_batch32.h"
-#include "core/trspk_element_mask.h"
+#include "core/trspk_anim_track.h"
 #include "core/trspk_drawrangeex.h"
 #include "core/trspk_drawrangelist.h"
 #include "core/trspk_ibo.h"
 #include "core/trspk_modelarena.h"
 #include "core/trspk_pose.h"
-#include "core/trspk_world_build.h"
+#include "core/trspk_prep.h"
 #include "core/trspk_triangles.h"
 #include "core/trspk_vbo.h"
 #include "opengl3/opengl3_2d_shaders.h"
@@ -360,9 +360,9 @@ struct GL3Batch2DState
     bool scissor_set;
 };
 
-/* Where a Post-TFA world record's PROJECTOR faces are (opengl3_os241tfa_vertex.h):
- * `faces` of them from vertex `first` of the build's projector stream (the
- * build's buffer read at the projector stride), and per face its rank among
+/* Where a Post-TFA zone record's PROJECTOR faces are (opengl3_os241tfa_vertex.h):
+ * `faces` of them from vertex `first` of its zone's projector stream (the
+ * zone's buffer read at the projector stride), and per face its rank among
  * them (face f with rank r is vertices first + 3r) or
  * GL3_PROJECTOR_RANK_NONE for a face in the common stream. faces 0: none,
  * rank NULL. */
@@ -383,19 +383,54 @@ struct GL3ModelGroup
     struct TRSPK_Triangles triangles;
     GLuint vao;
     bool reset_each_frame;
-    /* A Post-TFA world build's group (the drawn one and the stage) only: the
-     * same buffer read as PROJECTOR vertices (TRSPK_VBO_GROUP_WORLD_PROJECTOR
-     * draws with it), and per pose entry of the build (its Batch32 entry
-     * index) where its projector faces are. They go with the group when the
-     * stage is swapped in. */
-    GLuint projector_vao;
-    struct GL3WorldProjector* projectors;
-    uint32_t projector_cap;
 };
 
-/* The groups the renderer owns a buffer for: the arenas and the world build.
- * TRSPK_VBO_GROUP_WORLD_PROJECTOR is a second view of the world build's. */
-#define GL3_GROUP_COUNT (TRSPK_VBO_GROUP_WORLD + 1u)
+/* The groups the renderer owns a buffer for: the arenas (STATIC, DYNAMIC).
+ * The static world's buffers are the zones' (GL3ZoneBuffer, below). */
+#define GL3_GROUP_COUNT TRSPK_VBO_GROUP_COUNT
+
+/*
+ * THE ZONED WORLD (core/trspk_zone.h; every GL3 renderer): the static world
+ * is zones, each in a GL buffer of its own. A draw names where its vertices
+ * are by a BINDING: the groups above (below GL3_GROUP_COUNT), or zone slot
+ * z's buffer, GL3_ZONE_BINDING + z, or
+ * -- Post-TFA OSRS -- the same buffer read as projector vertices,
+ * GL3_ZONE_PROJECTOR_BINDING + z. An index is relative to the zone's buffer,
+ * and the world program adds the zone's origin to every vertex
+ * (u_zone_origin, gl3_bind_draw_binding). The IBO chain and its draw ranges
+ * know only the four groups (core/trspk_drawrangeex.c asserts it): a zone's
+ * indices ride as group WORLD (or WORLD_PROJECTOR) with the chain node's
+ * offset the zone slot + 1, 1 .. TRSPK_ZONE_CAP (gl3_ibo_push,
+ * gl3_range_binding; the offset is a uint32_t); a node of group WORLD or
+ * WORLD_PROJECTOR is always a zone's. Nothing in this lane reads a node's
+ * offset as a vertex base: every index is absolute.
+ */
+#define GL3_ZONE_BINDING TRSPK_DRAW_GROUP_COUNT
+#define GL3_ZONE_PROJECTOR_BINDING (GL3_ZONE_BINDING + TRSPK_ZONE_CAP)
+#define GL3_BINDING_COUNT (GL3_ZONE_PROJECTOR_BINDING + TRSPK_ZONE_CAP)
+
+static inline bool
+gl3_binding_is_zone(uint32_t binding)
+{
+    return binding >= GL3_ZONE_BINDING && binding < GL3_ZONE_PROJECTOR_BINDING;
+}
+
+static inline bool
+gl3_binding_is_zone_projector(uint32_t binding)
+{
+    return binding >= GL3_ZONE_PROJECTOR_BINDING && binding < GL3_BINDING_COUNT;
+}
+
+/* A zone's GL buffer (the bake's buffer name is its index here + 1): the
+ * buffer, its vertex array in the world vertex and -- Post-TFA OSRS -- in the
+ * projector vertex. vbo 0: the entry is free. */
+struct GL3ZoneBuffer
+{
+    GLuint vbo;
+    GLuint vao;
+    GLuint projector_vao;
+    uint32_t vertices;
+};
 
 struct ToriPlatformSDL2_Renderer_GL3
 {
@@ -531,15 +566,13 @@ struct ToriPlatformSDL2_Renderer_GL3
     uint16_t tex_slot_info[TRSPK_GL3_TEX_CAP_MAX];
     bool tex_slot_info_dirty;
 
-    /* One buffer per draw binding, indexed by it:
+    /* One buffer per group binding, indexed by it:
      *   STATIC   retained models (MODEL_LOAD, ANIM_LOAD's prebaked poses),
      *            unloaded per element and compacted between frames
-     *   DYNAMIC  the per-frame buffer, reset at BEGIN_3D
-     *   WORLD    the world build; vbo_cpu is `world`'s VBO (not owned, no
-     *            arena), uploaded once per build */
+     *   DYNAMIC  the per-frame buffer, reset at BEGIN_3D */
     struct GL3ModelGroup groups[GL3_GROUP_COUNT];
     uint32_t gpu_ibo_capacity;
-    /* The model groups' vertex (STATIC and DYNAMIC): the world's, except on
+    /* The model groups' vertex (STATIC and DYNAMIC): the zones', except on
      * Post-TFA OSRS, whose groups take its PROJECTOR vertex for every face. */
     enum TRSPK_VertexFormat group_vertex_format;
     uint32_t group_vertex_size;
@@ -547,48 +580,44 @@ struct ToriPlatformSDL2_Renderer_GL3
      * model group's vertex has no texcoord). Every other handle bakes its
      * widget models into the DYNAMIC group. */
     struct GL3ModelGroup widget_group;
-    /* Post-TFA OSRS: world-record faces baked into the common and the
-     * projector stream, for TORIRS_REBUILD_TIMING's whole-world line. */
-    uint64_t os241_common_faces;
-    uint64_t os241_projector_faces;
-    uint64_t os241_reported_common;
-    uint64_t os241_reported_projector;
 
     struct TRSPK_PoseTable poses;
 
-    /* The world build: written by TORIRSRC_BATCH3D_* and left alone until the
-     * next build or clear -- never unloaded from, never compacted. A script's
-     * loc is not in it (world_builder spawns runtime locs off the batch path).
-     * GL3 used to keep the world build and every retained model in one arena,
-     * and each loc a script added leaked its poses there and re-uploaded the
-     * whole world (Ocellus phase 2, 2026-10-22). See TRSPK_WorldSlot.
-     *
-     * `build.world` is the one drawn, its GPU side
-     * groups[TRSPK_VBO_GROUP_WORLD]. `build.stage` is the next one, prepared
-     * beside it during a background rebuild (TORIRSRC_BATCH3D_STAGE_BEGIN ..
-     * _SWAP), its GPU side stage_group; it and stage_group are allocated by
-     * the first STAGE_BEGIN, so a client that only ever rebuilds blocking
-     * never holds a second build. The swap exchanges the two slots and the
-     * two groups. The records, the slots, the prefill's order and budget are
-     * the shared core's (core/trspk_world_build.h); the bake, the buffers and
-     * the upload are this file's. */
-    struct TRSPK_WorldBuild build;
-    struct GL3ModelGroup stage_group;
-    /* When the builds are baked and sent, and when a pose of the drawn one
-     * may be drawn: the policy every retained renderer shares
-     * (core/trspk_bake.h); this lane supplies the mechanism (gl3_bake_*). */
+    /* The after-frame bake's budget (core/trspk_prep.h): the host's work
+     * this frame (SetFrameElapsed) against the target. */
+    struct TRSPK_PrepBudget prep;
+    /* When the zones are baked and sent, and when a record of one may be
+     * drawn: the policy every retained renderer shares (core/trspk_bake.h);
+     * this lane supplies the mechanism (gl3_bake_*). */
     struct TRSPK_Bake bake;
-    /* The record bake of the renderer drawing this frame (gl3_world_prefill
-     * says which), for the scheduler's backend.bake. */
-    void (*world_record_bake)(struct ToriPlatformSDL2_Renderer_GL3* renderer, struct TRSPK_WorldSlot* w, int r);
+    /* THE ZONED WORLD (core/trspk_zone.h). The renderer's record bake into a
+     * zone's scratch, at the record's zone-local position (os1 unless the
+     * handle names its own: gl3_renderer_new, _NewOs241Tfa). The zones' GL
+     * buffers (struct GL3ZoneBuffer), named to the bake by their slot
+     * (core/trspk_zone_lane.h, TRSPK_Slots). Post-TFA OSRS: per zone RECORD,
+     * where its projector run is in its zone's buffer (projector vertices
+     * from the buffer's start). u_zone_origin: the world program's placement
+     * uniform, and the value it holds now (zone_origin). */
+    void (*zone_record_bake)(struct ToriPlatformSDL2_Renderer_GL3* renderer, uint32_t zone, int record,
+        struct TRSPK_VBO* vbo, struct TRSPK_Triangles* triangles, uint32_t vertex_base);
+    /* MODEL_LOAD in the handle's own vertex (gl3_model_load_os1, or Post-TFA
+     * OSRS's): gl3_dispatch takes it through this, so a command that reaches
+     * the handle outside its frame (ToriPlatformSDL2_Renderer_GL3_Execute, a
+     * replay seek's held frame) bakes what its frame would have. */
+    void (*model_load)(struct ToriPlatformSDL2_Renderer_GL3* renderer, struct ToriRS_RenderCommand* command);
+    struct TRSPK_Slots zone_buffers;
+    struct GL3WorldProjector* zone_projectors;
+    uint32_t zone_projector_cap;
+    GLint u_zone_origin;
+    struct TRSPK_ZoneOriginCache zone_origin;
 
-    /* ANIM_LOAD's tracks (core/trspk_world_build.h): a track's pose is baked
+    /* ANIM_LOAD's tracks (core/trspk_anim_track.h): a track's pose is baked
      * when a draw first asks for it (gl3_bake_track_pose). */
     struct TRSPK_AnimTracks anim_tracks;
 
     /* TORIRS_REBUILD_TIMING: where one frame's renderer time went, reported
      * (ToriPlatformSDL2_Renderer_GL3_TimingReport) for a frame that carried
-     * world-build commands, the few after it, and any slow frame. Times are
+     * a world clear or present, the few after it, and any slow frame. Times are
      * SDL performance-counter ticks. */
     struct
     {
@@ -603,15 +632,16 @@ struct ToriPlatformSDL2_Renderer_GL3
         uint64_t anim_scan_ticks;
         uint64_t anim_bake_ticks;
         uint32_t anim_poses;
-        uint64_t swap_ticks;
         uint64_t record_ticks;
         uint64_t lazy_bake_ticks;
         uint32_t lazy_bakes;
         uint32_t lazy_faces;
         uint32_t world_hits;
-        uint64_t upload_ticks[4];
-        uint64_t upload_bytes[4];
-        uint32_t upload_grew[4];
+        uint64_t upload_ticks[GL3_GROUP_COUNT];
+        uint64_t upload_bytes[GL3_GROUP_COUNT];
+        uint32_t upload_grew[GL3_GROUP_COUNT];
+        /* The zones' uploads (gl3_bake_zone_upload). */
+        uint64_t zone_upload_bytes;
         uint64_t ibo_ticks;
         uint64_t draw_ticks;
         uint32_t ibo_indices;
@@ -751,7 +781,7 @@ gl3_ensure_gpu_ibo(
 
 #define GL3_TICKS(r_) ((r_)->dbg_timing.on ? SDL_GetPerformanceCounter() : 0u)
 
-/** A handle whose arenas and builds hold `format` vertices. */
+/** A handle whose zones hold `format` vertices (its arenas, the groups'). */
 struct ToriPlatformSDL2_Renderer_GL3*
 gl3_renderer_new(
     int width,
@@ -871,7 +901,7 @@ gl3_model_pose_ids(
 
 /* The bake: a renderer's chain is its vertex writer over these steps. The os1
  * chain (painter, depth pass, Sailing OSRS) is gl3_model_vertices_os1,
- * gl3_model_load_os1 and gl3_world_prefill_os1. */
+ * gl3_model_load_os1 and gl3_zone_record_bake_os1. */
 bool
 gl3_bake_face(
     struct ToriPlatformSDL2_Renderer_GL3* renderer,
@@ -935,15 +965,7 @@ void
 gl3_model_load_forget(
     struct ToriPlatformSDL2_Renderer_GL3* renderer,
     int element_id);
-/* The world build's pose for this draw, or NULL: the build does not describe
- * the element as it is now, or the pose is not baked and uploaded yet (the
- * bake scheduler holds it back; core/trspk_bake.h). Never bakes. */
-const struct TRSPK_Batch32Entry*
-gl3_world_pose_entry(
-    struct ToriPlatformSDL2_Renderer_GL3* renderer,
-    struct ToriRS_RenderCommand_Model const* mcmd,
-    int anim_index,
-    int pose_id);
+/* A zone record's faces into TORIRS_REBUILD_TIMING's count. */
 void
 gl3_world_record_count(
     struct ToriPlatformSDL2_Renderer_GL3* renderer,
@@ -959,31 +981,62 @@ gl3_texture_cell(
     struct ToriPlatformSDL2_Renderer_GL3* renderer,
     int tex_id);
 
-/** The group whose buffer holds `w`'s build: the drawn one's or the stage's. */
-struct GL3ModelGroup*
-gl3_world_group_of(
-    struct ToriPlatformSDL2_Renderer_GL3* renderer,
-    const struct TRSPK_WorldSlot* w);
-
-/** Where pose entry `entry_index` of the group's build keeps its projector
- *  faces (grown to hold it). */
-struct GL3WorldProjector*
-gl3_world_projector_slot(
-    struct GL3ModelGroup* g,
-    uint32_t entry_index);
-
-/** A drawn world pose's projector faces, or NULL when it has none. */
-const struct GL3WorldProjector*
-gl3_world_projector_of(
-    struct ToriPlatformSDL2_Renderer_GL3* renderer,
-    const struct TRSPK_Batch32Entry* entry);
-
-/** The vertex array a draw range or run of `group` binds:
- *  TRSPK_VBO_GROUP_WORLD_PROJECTOR is the world build's projector view. */
+/** The vertex array a draw range or run of binding `group` binds: a group's,
+ *  or a zone binding's, its zone's buffer's (the projector view for a zone
+ *  projector binding). */
 GLuint
 gl3_group_vao(
     const struct ToriPlatformSDL2_Renderer_GL3* renderer,
     uint32_t group);
+
+/* ---- the zoned world (core/trspk_zone.h) ------------------------------------ */
+
+/** Binding `binding`'s vertex array bound (unless it is `*bound_vao`
+ *  already) and its vertices placed: u_zone_origin set to a zone's origin
+ *  less the presented window's base, or zero for any other binding. The world
+ *  program is current. */
+void
+gl3_bind_draw_binding(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    uint32_t binding,
+    GLuint* bound_vao);
+
+/** `count` indices of binding `binding` onto the frame's IBO chain. */
+void
+gl3_ibo_push(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    uint32_t binding,
+    const uint32_t* indices,
+    uint32_t count);
+
+/** A static draw of (element, track, pose) from a presented zone, its model
+ *  `face_count` faces: true with the zone's binding and the record's first
+ *  vertex in the zone's buffer (and *out_record, the zone record); false when
+ *  no zone holds it as it is drawn now (the other paths). Asked after
+ *  trspk_bake_hold, which held it if its zone is not up. */
+bool
+gl3_zone_place(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    int element_id,
+    int anim_index,
+    int pose_id,
+    int face_count,
+    uint32_t* out_binding,
+    uint32_t* out_vertex_base,
+    int* out_record);
+
+/** Where Post-TFA zone record `record` keeps its projector run (grown to
+ *  hold it). */
+struct GL3WorldProjector*
+gl3_zone_projector_slot(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    int record);
+
+/** A drawn zone record's projector faces, or NULL when it has none. */
+const struct GL3WorldProjector*
+gl3_zone_projector_of(
+    const struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    int record);
 
 /* The os1 chain. */
 bool
@@ -998,17 +1051,21 @@ void
 gl3_model_load_os1(
     struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand* command);
+/* A zone's record in the os1 vertex, at its zone-local position, into the
+ * zone's scratch (core/trspk_zone.h). */
 void
-gl3_world_record_bake_os1(
+gl3_zone_record_bake_os1(
     struct ToriPlatformSDL2_Renderer_GL3* renderer,
-    struct TRSPK_WorldSlot* w,
-    int r);
-/* After the frame is drawn: the bake scheduler's step (core/trspk_bake.h)
- * with this renderer's record bake. */
+    uint32_t zone,
+    int record,
+    struct TRSPK_VBO* vbo,
+    struct TRSPK_Triangles* triangles,
+    uint32_t vertex_base);
+/* After the frame is drawn: the bake scheduler's step (core/trspk_bake.h),
+ * which bakes zones through the handle's zone_record_bake. */
 void
-gl3_world_prefill(
+gl3_bake_frame(
     struct ToriPlatformSDL2_Renderer_GL3* gl3,
-    const struct GL3FrameState* state,
-    void (*bake)(struct ToriPlatformSDL2_Renderer_GL3* renderer, struct TRSPK_WorldSlot* w, int r));
+    const struct GL3FrameState* state);
 
 #endif

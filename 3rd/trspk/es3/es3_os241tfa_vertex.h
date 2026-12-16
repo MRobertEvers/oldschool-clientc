@@ -116,12 +116,11 @@ _Static_assert(
     "the projector's ten int16 are contiguous from byte 12 (read as short4 + short4 + short2)");
 
 /*
- * A world build's projector faces live in the same arena as its common ones:
+ * A zone's projector faces live in the same buffer as its common ones:
  * appended after the record that owns them, a projector vertex taking two
- * common slots, the run starting on an even slot so the arena's buffer reads
- * it at a 32 byte stride from offset 0. One buffer per arena, two vertex
- * streams in it: nothing is made for an arena with none, and both go with the
- * arena (staged, swapped, shrunk and freed together).
+ * common slots, the run starting on an even slot so the zone's buffer reads
+ * it at a 32 byte stride from offset 0. One buffer per zone, two vertex
+ * streams in it: both go with the zone.
  */
 #define TRSPK_ES3_OS241_PROJECTOR_SLOTS 2u
 

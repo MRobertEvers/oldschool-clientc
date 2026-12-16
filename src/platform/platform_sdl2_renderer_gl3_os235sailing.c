@@ -92,6 +92,6 @@ ToriPlatformSDL2_Renderer_GL3_Os235SailingRenderFrame(
         gl3_frame_command_timed(gl3, &state, &command);
     }
     gl3_frame_present(gl3, frame, &state);
-    gl3_world_prefill(gl3, &state, gl3_world_record_bake_os1);
+    gl3_bake_frame(gl3, &state);
     gl3_frame_finish(gl3, &state);
 }

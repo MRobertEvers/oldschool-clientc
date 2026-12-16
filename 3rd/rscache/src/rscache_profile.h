@@ -266,22 +266,6 @@ RSCache_ProfileWiden(
 uint32_t
 RSCache_ProfileWide(const struct RSCache* cache);
 
-/*
- * A profile crossing into another module: a web worker is its own
- * WebAssembly instance, with the same revision tables at OTHER addresses, so
- * the `rev` pointer a profile carries means nothing there -- read as one, it
- * is a garbage table and its forms' function pointers garbage indexes
- * ("function signature mismatch", 2026-12-13). On the wire a profile names
- * its table by position instead: ToWire before the bytes leave (in the copy
- * that is sent), FromWire where they are read (also in the same process,
- * whose threads read the same bytes). NULL stays NULL.
- */
-void
-RSCache_ProfileToWire(struct RSCache* cache);
-
-void
-RSCache_ProfileFromWire(struct RSCache* cache);
-
 /** True when game and epoch are both stated (revision may still be unknown). */
 static inline bool
 RSCache_ProfileIsIdentified(const struct RSCache* cache)

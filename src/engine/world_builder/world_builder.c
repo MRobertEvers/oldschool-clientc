@@ -101,15 +101,15 @@ WorldBuilder_TimingOn(void)
 static _Thread_local struct WorldBuilder const* g_wb_build_inflight;
 
 /*
- * The stepped build holding the SCENE BATCH open across steps, NULL when none
- * is. Every view builds into one shared ToriDraw_Scene, and while a batch is
- * open every element model assigned anywhere -- another view's deck, a loc
- * change -- is routed into the root's static batch arena instead of loading on
- * its own. So while this is set no other build may run and no loc change may
- * land, and the blocking entry points and WorldBuilder_ApplyLocChange assert
- * it.
+ * The stepped build holding the scene's BUILD IN PLACE open across steps
+ * (ToriDraw_SceneWorldBegin .. End), NULL when none is. Every view builds
+ * into one shared ToriDraw_Scene, and while a build is open every element
+ * model assigned anywhere -- another view's deck, a loc change -- waits for
+ * the End instead of loading on its own. So while this is set no other build
+ * may run and no loc change may land, and the blocking entry points and
+ * WorldBuilder_ApplyLocChange assert it.
  *
- * Only a build into view 0's static pool opens the batch
+ * Only a build into view 0's static pool opens the build
  * (world_builder_batch_begin). A build into any other pool -- a deck, or the
  * background rebuild's staging scene -- never does, and leaves every other
  * builder free to work while it steps: the live scene's loc lane, its varp
@@ -338,6 +338,7 @@ WorldBuilder_LowmemLevelBuilt(struct WorldBuilder const* builder)
 #include "edit/world_edit_hooks.h"
 
 // clang-format off
+#include "world_zone_facts.u.c"
 #include "world_terrain.u.c"
 #include "world_collision.u.c"
 #include "world_scenery.u.c"
@@ -603,7 +604,10 @@ world_builder_claim_element(
         *element_id_field = -1;
         return;
     }
-    if( claimed_by[index] >= 0 )
+    /* Claimed already: during the claims, keep[] is set only by a claim
+     * (the foreign marks come after them), so it says so, and claimed_by[]
+     * is read only where a claim wrote it -- the table is not cleared. */
+    if( keep[index] )
     {
         TORIRS_LOG("world_builder: element %d claimed by entities %#x and %#x - the second is "
             "cleared (they would fight over its model, animation and position)\n",
@@ -633,11 +637,12 @@ world_builder_reconcile_dynamic_elements(struct WorldBuilder* builder)
 
     keep = (uint8_t*)ToriMem_Calloc(ToriMem_Scene(), (size_t)TORIDRAW_SCENE_MAX_ELEMENTS, 1);
     assert(keep && "world_builder_reconcile_dynamic_elements: keep bitmap");
+    /* Written by each claim and read only where one wrote it
+     * (world_builder_claim_element): no fill of its 131,072 entries in the
+     * commit's frame. */
     claimed_by =
         (int*)ToriMem_Alloc(ToriMem_Scene(), (size_t)TORIDRAW_SCENE_MAX_ELEMENTS * sizeof(int));
     assert(claimed_by && "world_builder_reconcile_dynamic_elements: claim map");
-    for( int ci = 0; ci < TORIDRAW_SCENE_MAX_ELEMENTS; ci++ )
-        claimed_by[ci] = -1;
 
     pool = &world->entities.player;
     for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL;
@@ -746,6 +751,9 @@ WorldBuilder_NewWithSource(
     builder->assets = *assets;
     builder->note_texture_wants = 1;
     builder->scene = scene;
+    /* The zone reuse rule is the builder's: it is what knows what a build
+     * read (world_zone_facts.u.c). */
+    ToriDraw_SceneSetZoneReuseRule(scene, WorldZoneFacts_Reusable);
     builder->paint = WorldPaint_New(world, scene);
     builder->varp = varp;
     /* The root view's pair until told otherwise (WorldBuilder_SetSceneView) —
@@ -848,13 +856,11 @@ WorldBuilder_SetSceneView(
 }
 
 /*
- * Batching is a retained-arena upload for view 0's static geometry, and only
- * view 0's clear drops that arena (ToriDraw_SceneClearPool). A boat deck lives
- * in its own pool and is unloaded element by element, so batching it would
- * leave its geometry in the arena after the elements are gone — stale hulls
- * that only a mainland rebuild could clear. Off the batch path, a deck's
- * elements emit MODEL_LOAD and draw through the per-element route entities
- * already use, which is what a few hundred tiles wants anyway.
+ * The zones are view 0's static geometry, by WORLD zone coordinate, and only
+ * view 0's clear drops them (ToriDraw_SceneClearPool). A boat deck lives in
+ * its own pool, with its own scene base, and is unloaded element by element:
+ * a deck's elements emit MODEL_LOAD and draw through the per-element route
+ * entities already use, which is what a few hundred tiles wants anyway.
  */
 static int
 world_builder_batch_begin(struct WorldBuilder* builder)
@@ -862,7 +868,14 @@ world_builder_batch_begin(struct WorldBuilder* builder)
     assert(builder);
     if( builder->static_pool != TORIDRAW_SCENE_POOL_STATIC )
         return 0;
-    ToriDraw_SceneBatchBegin(builder->scene);
+    /* The window a retained renderer is sent this scene's static world in:
+     * zones are named by world coordinate, from the scene's base. */
+    ToriDraw_SceneSetZoneWindow(builder->scene,
+        builder->static_pool,
+        builder->world->_base_tile_x,
+        builder->world->_base_tile_z,
+        builder->world->_scene_size);
+    ToriDraw_SceneWorldBegin(builder->scene);
     return 1;
 }
 
@@ -870,9 +883,12 @@ static void
 world_builder_batch_end(struct WorldBuilder* builder)
 {
     assert(builder);
+    /* What the build read, for the zone reuse rules: before the End, which
+     * decides its window's keeps from it. */
+    world_zone_facts_publish(builder);
     if( builder->static_pool != TORIDRAW_SCENE_POOL_STATIC )
         return;
-    ToriDraw_SceneBatchEnd(builder->scene);
+    ToriDraw_SceneWorldEnd(builder->scene);
 }
 
 /*
@@ -960,6 +976,7 @@ world_builder_begin_maps_centerzone(
     int zone_center_z)
 {
     world_builder_alloc_build_maps(builder);
+    world_zone_facts_begin(builder, WORLD_BUILD_CENTERZONE);
     if( builder->edit )
         world_edit_on_bake_begin(builder, zone_center_x, zone_center_z, NULL, 0);
 }
@@ -1066,6 +1083,10 @@ world_builder_square_scenery_step(
         if( !config_loc )
         {
             cur->dbg_no_config++;
+            world_zone_facts_missing(builder,
+                World_ToSceneX(world, mapx, map_loc->chunk_pos_x),
+                World_ToSceneZ(world, mapz, map_loc->chunk_pos_z),
+                WORLD_ZONE_FACTS_MISSING_LOC);
             continue;
         }
 
@@ -1073,6 +1094,9 @@ world_builder_square_scenery_step(
         config_loc = world_builder_resolve_loc_for_place(builder, config_loc, &resolved_loc);
         int scene_x = World_ToSceneX(world, mapx, map_loc->chunk_pos_x);
         int scene_z = World_ToSceneZ(world, mapz, map_loc->chunk_pos_z);
+        /* A multiloc child not supplied yet: hidden here, placed by a build
+         * that has it. */
+        world_zone_facts_take_missing(builder, scene_x, scene_z);
         if( !config_loc )
         {
             /* Hidden by its multiloc, not gone: a varp change re-places it. */
@@ -1109,6 +1133,8 @@ world_builder_square_scenery_step(
             continue;
         world_collision_add_loc(builder, map_loc, config_loc, scene_x, scene_z);
         scenery_add(builder, map_loc, config_loc, scene_x, scene_z);
+        /* A model not resident: the loc was skipped. */
+        world_zone_facts_take_missing(builder, scene_x, scene_z);
     }
     cur->loc_index = end;
     if( cur->loc_index < map_locs->locs_count )
@@ -1216,9 +1242,13 @@ WorldBuilder_RebuildInstanceZoneScenery(
 
         config_loc = WorldAssets_Location(&builder->assets, placed.loc_id);
         if( !config_loc )
+        {
+            world_zone_facts_missing(builder, dst_zone_x * 8 + 4, dst_zone_z * 8 + 4, WORLD_ZONE_FACTS_MISSING_LOC);
             continue;
+        }
         struct ToriRS_Location* base_loc = config_loc;
         config_loc = world_builder_resolve_loc_for_place(builder, config_loc, &resolved_loc);
+        world_zone_facts_take_missing(builder, dst_zone_x * 8 + 4, dst_zone_z * 8 + 4);
         if( !config_loc )
         {
             /* Hidden by its multiloc: remember it where the copied zone puts
@@ -1274,6 +1304,7 @@ WorldBuilder_RebuildInstanceZoneScenery(
             continue;
         world_collision_add_loc(builder, &placed, config_loc, scene_x, scene_z);
         scenery_add(builder, &placed, config_loc, scene_x, scene_z);
+        world_zone_facts_take_missing(builder, scene_x, scene_z);
         /* `placed` already carries the rotated angle and the destination level,
          * and `scene_x/scene_z` is the copied zone's real position — everything
          * the minimap registration needs, which is why it belongs here and not
@@ -1489,6 +1520,7 @@ WorldBuilder_RebuildInstance(
     assert(zone_count <= WORLD_INSTANCE_ZONES);
 
     WorldBuilder_RebuildCenterzoneBegin(builder, zone_center_x, zone_center_z, scene_size);
+    world_zone_facts_instance(builder, zones);
     if( builder->edit )
         world_edit_on_bake_instance(builder);
 
@@ -1984,6 +2016,7 @@ world_builder_begin_maps_chunklist(
     int count)
 {
     world_builder_alloc_build_maps(builder);
+    world_zone_facts_begin(builder, WORLD_BUILD_CHUNKLIST);
     if( builder->edit )
         world_edit_on_bake_begin(builder, -1, -1, chunks_xz, count);
 }
@@ -2287,6 +2320,8 @@ world_builder_build_unit(struct WorldBuilder* builder)
             world_builder_begin_maps_chunklist(builder, b->chunks_xz, b->chunk_count);
         else
             world_builder_begin_maps_centerzone(builder, b->zone_center_x, b->zone_center_z);
+        if( b->kind == WORLD_BUILD_INSTANCE )
+            world_zone_facts_instance(builder, b->zones);
         /* RebuildInstance's order: Begin, the instance hook, the batch. */
         if( b->kind == WORLD_BUILD_INSTANCE && builder->edit )
             world_edit_on_bake_instance(builder);
@@ -2347,6 +2382,10 @@ world_builder_build_unit(struct WorldBuilder* builder)
     case WORLD_BUILD_STAGE_BATCH_END:
         if( b->batch_open )
             world_builder_batch_close(builder);
+        else
+            /* A build into another pool (a stage's, a deck's): its facts all
+             * the same, for the stage that sends it. */
+            world_zone_facts_publish(builder);
         b->stage = WORLD_BUILD_STAGE_DONE;
         return;
 
@@ -2632,17 +2671,15 @@ WorldBuilder_HotSwap(
 
     /*
      * The elements. The old scene's static set goes first -- for view 0 that
-     * clear is also the retained renderers' BATCH_CLEAR, the event a rebuild
-     * in place opens with -- then the new scene's elements join the live pool
+     * clear is also the retained renderers' ZONE_DROPs of the drawn window
+     * and its WORLD_CLEAR -- then the new scene's elements join the live pool
      * under the ids they were built with, which the swapped scenery and
      * terrain records and the swapped painter already name. Their renderer
      * loads were withheld while they were built (ToriDraw_SceneSetDeferredPool)
-     * and go out now, for view 0 as one batch: the stream a retained renderer
-     * sees is BATCH_CLEAR, BATCH_BEGIN, a BATCH_MODEL_ADD per element (each
-     * animated loc's ANIM_LOAD after its add), BATCH_END -- a blocking
-     * rebuild's, in one frame as that is. A renderer that staged the batch
-     * already (ToriDraw_SceneStageBatchBegin) sees BATCH_CLEAR, the adds it
-     * lacks, the ANIM_LOADs and BATCH_SWAP instead.
+     * and go out now, for view 0 as its window's zones: a stage's that were
+     * not sent yet and its WORLD_PRESENT (ToriDraw_SceneStageBegin), or -- no
+     * stage -- every zone of it and the present, as a build in place's (each
+     * animated loc's ANIM_LOAD after the zones).
      */
     /* The old scene's ~18k models are freed over the next frames
      * (ToriDraw_SceneGraveyardDrain, app_run_background_floor): both scenes
@@ -2650,6 +2687,13 @@ WorldBuilder_HotSwap(
      * of the swap's frame. */
     ToriDraw_SceneClearPoolDeferFree(live->scene, live->static_pool);
     t_clear = wb_timing_on() ? wb_now_ms() : 0.0;
+    /* The live pool's zone window is the new scene's from here (the world's
+     * base swapped above): the adoption presents it. */
+    ToriDraw_SceneSetZoneWindow(live->scene,
+        live->static_pool,
+        live->world->_base_tile_x,
+        live->world->_base_tile_z,
+        live->world->_scene_size);
     ToriDraw_SceneAdoptPool(live->scene, staged->static_pool, live->static_pool);
     t_adopt = wb_timing_on() ? wb_now_ms() : 0.0;
 
@@ -2674,6 +2718,11 @@ WorldBuilder_WireHiddenPut(
     ToriDraw_WirePutI32(out, builder->hidden_loc_count);
     ToriDraw_WirePut(
         out, builder->hidden_locs, (size_t)builder->hidden_loc_count * sizeof(struct WorldBuilderHiddenLoc));
+    /* The build's zone facts: plain data (no address crosses to the web
+     * worker's own memory), published by the build that made them. */
+    ToriDraw_WirePutI32(out, builder->zone_facts.magic == WORLD_ZONE_FACTS_MAGIC ? 1 : 0);
+    if( builder->zone_facts.magic == WORLD_ZONE_FACTS_MAGIC )
+        ToriDraw_WirePut(out, &builder->zone_facts, sizeof(builder->zone_facts));
 }
 
 void
@@ -2689,14 +2738,24 @@ WorldBuilder_WireHiddenGet(
     assert(builder->hidden_loc_count == 0);
     count = ToriDraw_WireGetI32(in);
     assert(count >= 0);
-    if( count == 0 )
-        return;
-    builder->hidden_locs = ToriMem_Realloc(
-        ToriMem_Scene(), builder->hidden_locs, (size_t)count * sizeof(struct WorldBuilderHiddenLoc));
-    assert(builder->hidden_locs);
-    builder->hidden_loc_capacity = count;
-    ToriDraw_WireGet(in, builder->hidden_locs, (size_t)count * sizeof(struct WorldBuilderHiddenLoc));
-    builder->hidden_loc_count = count;
+    if( count > 0 )
+    {
+        builder->hidden_locs = ToriMem_Realloc(
+            ToriMem_Scene(), builder->hidden_locs, (size_t)count * sizeof(struct WorldBuilderHiddenLoc));
+        assert(builder->hidden_locs);
+        builder->hidden_loc_capacity = count;
+        ToriDraw_WireGet(in, builder->hidden_locs, (size_t)count * sizeof(struct WorldBuilderHiddenLoc));
+        builder->hidden_loc_count = count;
+    }
+    /* The build's zone facts, given to the scene for this builder's pool as
+     * the build's own end would have (world_zone_facts_publish). */
+    if( ToriDraw_WireGetI32(in) )
+    {
+        ToriDraw_WireGet(in, &builder->zone_facts, sizeof(builder->zone_facts));
+        assert(builder->zone_facts.magic == WORLD_ZONE_FACTS_MAGIC);
+        builder->zone_facts_open = 1;
+        world_zone_facts_publish(builder);
+    }
 }
 
 /* Client-TS locChangeUnchecked (Client.ts:7733): a zone LOC_ADD_CHANGE/LOC_DEL
@@ -2837,13 +2896,13 @@ world_builder_apply_loc_change(
                 .chunk_pos_z = scene_z,
                 .chunk_pos_level = level,
             };
-            /* No scene batch: a runtime loc is not world build. Its elements
-             * emit MODEL_LOAD/ANIM_LOAD and leave with MODEL_UNLOAD, which
-             * every renderer retains and frees per element. As a batch of its
-             * own, each spawn's geometry joined the static world build and
-             * nothing ever cleared it -- the scene clears batches only on a
-             * map rebuild -- so a fight that re-adds locs every round (Ocellus
-             * phase 2, 2026-10-22) grew the world build without bound. */
+            /* No build in place: a runtime loc is not the static world. Its
+             * elements emit MODEL_LOAD/ANIM_LOAD and leave with MODEL_UNLOAD,
+             * which every renderer retains and frees per element. As a build
+             * of its own, each spawn's geometry joined the static world and
+             * nothing ever cleared it -- only a map rebuild clears it -- so a
+             * fight that re-adds locs every round (Ocellus phase 2,
+             * 2026-10-22) grew the static world without bound. */
             builder->scenery_runtime_spawn = 1;
             /* Reuse the build path for correct per-shape model/orientation/size,
              * but suppress its single-slot painter registration (it would assert
@@ -2956,7 +3015,6 @@ WorldBuilder_LocChangeCollisionInto(
 {
     struct World* world;
     struct World_EntityPool* pool;
-    int layer = World_LocShapeToLayer(shape);
 
     assert(builder);
     assert(maps);
@@ -2965,18 +3023,19 @@ WorldBuilder_LocChangeCollisionInto(
 
     /* 1. Undo what stands in the layer now: every pool entry of it (both
      *    halves of an L-shaped wall), each through the rung it was stamped
-     *    with, as ApplyLocChange's removal loop does. */
+     *    with, as ApplyLocChange's removal loop does -- in pool order, by the
+     *    tile index (the pool does not change in this loop). A shape with no
+     *    layer matches nothing, as the walk's layer test did. */
     pool = &world->entities.scenery;
-    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = World_EntityPoolNext(pool, i) )
+    for( int i = World_LocShapeToLayer(shape) < 0 ? -1 : World_SceneryFindAt(world, scene_x, scene_z, level, shape);
+         i >= 0;
+         i = World_SceneryFindAtAfter(world, scene_x, scene_z, level, shape, i) )
     {
-        struct WorldEntity_Scenery* old = World_EntityPoolGet(pool, i);
+        struct WorldEntity_Scenery* old = World_EntityPoolAt(pool, i);
         struct ToriRS_Location old_resolved;
         struct ToriRS_Location* old_base;
         struct ToriRS_Location* old_cfg;
 
-        if( !old || old->grid_position.x != scene_x || old->grid_position.z != scene_z ||
-            old->grid_position.level != level || World_LocShapeToLayer(old->shape) != layer )
-            continue;
         old_base = WorldAssets_Location(&builder->assets, old->loc_id);
         old_cfg = old_base ? world_builder_resolve_loc_for_place(builder, old_base, &old_resolved)
                            : NULL;

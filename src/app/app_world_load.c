@@ -31,6 +31,7 @@ struct WevDeckBox;
 static void
 app_bake_mapscenes(
     struct App* app,
+    struct World* world,
     uint32_t* argb,
     int pw,
     int ph,
@@ -77,6 +78,7 @@ app_bind_configured_overlays(struct App* app)
 static void
 app_bake_mapscenes(
     struct App* app,
+    struct World* world,
     uint32_t* argb,
     int pw,
     int ph,
@@ -86,7 +88,6 @@ app_bake_mapscenes(
     int clip_x1,
     int clip_y1)
 {
-    struct World* world = app->world;
     int mapscene_scene;
     int count = 0;
     struct ToriDraw_Sprite** frames;
@@ -207,6 +208,77 @@ app_world_map_publish(
  *
  * The bake is per level (reference minimapBuildBuffer(minusedlevel)), so it has
  * to be redone whenever the local player changes floor — app_world_map_poll. */
+/* `world`'s minimap at `level`, tiles and walls then the mapscene icons, as
+ * an image to publish (TORIDRAW_MALLOC'd). The dirty list is left alone:
+ * whoever consumes it clears it (the game's map here, the editor's Minimap
+ * view in app_editor_minimap.c). */
+static uint32_t*
+app_world_map_bake(
+    struct App* app,
+    struct World* world,
+    int level,
+    int* out_w,
+    int* out_h)
+{
+    uint32_t* argb;
+
+    assert(world->minimap);
+    argb = minimap_bake_argb(world->minimap, level, world->tile_flags, out_w, out_h);
+    assert(argb);
+    /* Reference drawDetail plots loc mapscene sprites (trees, rocks, altars, …)
+     * into the same minimap image as the tiles/walls. */
+    app_bake_mapscenes(app, world, argb, *out_w, *out_h, level, 0, 0, *out_w, *out_h);
+    return argb;
+}
+
+/*
+ * THE PREBAKE. A background rebuild's commit baked the whole minimap of the
+ * scene it swapped in, in the commit frame (0.4-1.1 ms unthrottled, 4-9 ms at
+ * 6x CPU throttle). The staged World is whole once the job's tasks have
+ * ended, and nothing writes it before the swap (the window's packets go to
+ * the old scene), so the job bakes it while it waits for the renderer
+ * (App_WorldMapPrebake) and the commit publishes that image if it is for the
+ * World swapped in and the level the player is on. What the commit's finish
+ * changes on the map afterwards (a carried-over loc change's wall) marks the
+ * map dirty and is redrawn tile by tile (app_world_map_poll), as any loc
+ * change is.
+ */
+static struct
+{
+    struct World const* world;
+    int level;
+    int w;
+    int h;
+    uint32_t* argb;
+} s_premap;
+
+void
+App_WorldMapPrebakeDrop(void)
+{
+    if( s_premap.argb )
+        TORIDRAW_FREE(s_premap.argb);
+    memset(&s_premap, 0, sizeof(s_premap));
+}
+
+void
+App_WorldMapPrebake(
+    struct App* app,
+    struct World* world)
+{
+    struct WorldEntity_Player* local;
+
+    assert(app);
+    assert(world);
+    if( !world->minimap || (s_premap.argb && s_premap.world == world) )
+        return;
+    App_WorldMapPrebakeDrop();
+    local = app_local_player(app);
+    s_premap.level = app_minimap_level(app, local);
+    s_premap.argb = app_world_map_bake(app, world, s_premap.level, &s_premap.w, &s_premap.h);
+    minimap_dirty_clear(world->minimap);
+    s_premap.world = world;
+}
+
 static void
 app_rebuild_world_map(
     struct App* app,
@@ -220,11 +292,25 @@ app_rebuild_world_map(
     assert(app->world);
 
     if( !app->world->minimap )
+    {
+        App_WorldMapPrebakeDrop();
         return;
-
-    argb = app_minimap_bake_level(app, level, &pixel_w, &pixel_h);
-    minimap_dirty_clear(app->world->minimap);
-
+    }
+    if( s_premap.argb && s_premap.world == app->world && s_premap.level == level )
+    {
+        /* Baked ahead of the commit: the sprite takes it. */
+        argb = s_premap.argb;
+        pixel_w = s_premap.w;
+        pixel_h = s_premap.h;
+        s_premap.argb = NULL;
+        App_WorldMapPrebakeDrop();
+    }
+    else
+    {
+        App_WorldMapPrebakeDrop();
+        argb = app_world_map_bake(app, app->world, level, &pixel_w, &pixel_h);
+        minimap_dirty_clear(app->world->minimap);
+    }
     app_world_map_publish(app, argb, pixel_w, pixel_h, level);
 }
 
@@ -251,10 +337,7 @@ app_minimap_bake_level(
     assert(app->world->minimap);
     assert(out_w);
     assert(out_h);
-    argb = minimap_bake_argb(app->world->minimap, level, app->world->tile_flags, out_w, out_h);
-    assert(argb);
-    app_bake_mapscenes(app, argb, *out_w, *out_h, level, 0, 0, *out_w, *out_h);
-    return argb;
+    return app_world_map_bake(app, app->world, level, out_w, out_h);
 }
 
 /* One tile of a map app_minimap_bake_level drew, from the tile as it is now:
@@ -282,7 +365,7 @@ app_minimap_redraw_tile(
     x = sx * 4;
     y = (mm->height - sz) * 4;
     minimap_bake_redraw_tile(mm, argb, pw, ph, level, app->world->tile_flags, sx, sz);
-    app_bake_mapscenes(app, argb, pw, ph, level, x, y, x + 4, y + 4);
+    app_bake_mapscenes(app, app->world, argb, pw, ph, level, x, y, x + 4, y + 4);
 }
 
 /*
@@ -488,7 +571,7 @@ app_world_local_load_start(
      * that shows it, and the background queue gets its floor every frame. */
     /* The job's root on the deferred queue (the background runner); its poll
      * gives it a slice of its own (App_TaskJobStep). */
-    ToriRS_TaskJob_Start(&ll->job, &app->background_runner, ll->gather, 0);
+    ToriRS_TaskJob_Start(&ll->job, &app->background_runner, ll->gather);
 }
 
 void

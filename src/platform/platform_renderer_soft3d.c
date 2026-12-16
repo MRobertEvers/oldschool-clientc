@@ -2241,13 +2241,15 @@ ToriPlatform_Renderer_Soft3D_Execute(
     case TORIRSRC_SPRITE_LOAD:
     case TORIRSRC_FONT_LOAD:
     case TORIRSRC_FONT_UNLOAD:
-    case TORIRSRC_BATCH3D_BEGIN:
+    /* The static world's zones: Soft3D reads the scene itself. The scene
+     * queues none while it runs, but a scene reset's WORLD_CLEAR. */
     case TORIRSRC_BATCH3D_MODEL_ADD:
-    case TORIRSRC_BATCH3D_ANIM_ADD:
-    case TORIRSRC_BATCH3D_END:
-    case TORIRSRC_BATCH3D_CLEAR:
-    case TORIRSRC_BATCH3D_STAGE_BEGIN:
-    case TORIRSRC_BATCH3D_SWAP:
+    case TORIRSRC_ZONE_BEGIN:
+    case TORIRSRC_ZONE_END:
+    case TORIRSRC_ZONE_DROP:
+    case TORIRSRC_ZONE_KEEP:
+    case TORIRSRC_WORLD_PRESENT:
+    case TORIRSRC_WORLD_CLEAR:
     case TORIRSRC_TEX_BEGIN:
     case TORIRSRC_TEX_END:
     case TORIRSRC_SPRITE_BEGIN:

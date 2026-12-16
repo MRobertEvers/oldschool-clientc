@@ -29,6 +29,15 @@
  * Framerate row and the Client Settings renderer would store. So the in-game
  * settings show the choice, and keep it.
  *
+ * Low memory mode is the third choice here (owner, 2026-12-14: a toggle, never
+ * inferred from "this is a phone"). The check SUGGESTS it -- ticked, with the
+ * reason -- when this browser reports LOWMEM_SUGGEST_GB or less, or a session
+ * here died of memory; the player keeps or clears the tick. What OK writes is
+ * the player's choice in localStorage `torirs.lowmem` (lowMemoryAnswer; the
+ * record is described at torirs_host.js lowMemoryDecide), before the host
+ * loads, so it applies to this very boot. Nothing is written when there was
+ * nothing to answer: no suggestion and the box left as it was ("nobody chose").
+ *
  * When it asks: once per tab (a reload in the same tab, such as the host's
  * own abort recovery, does not ask again), unless the player ticked "Don't
  * ask again" -- kept in localStorage under STORE_KEY, which the site's
@@ -96,6 +105,13 @@
     } catch (err) { /* private mode: this boot still knows */ }
   };
   const rendererByKind = kind => RENDERERS.find(r => r.kind === kind) || null;
+
+  /* Low memory mode: torirs_host.js lowMemoryDecide reads what this writes. */
+  const LOWMEM_KEY = 'torirs.lowmem';
+  /* navigator.deviceMemory at or below which the check suggests it. A
+   * browser that says nothing (Safari, Firefox) is never suggested it on
+   * size alone: only a session that died of memory speaks for those. */
+  const LOWMEM_SUGGEST_GB = 2;
   const record = (kind, detail, urgent) => {
     if (window.ToriRS_Telemetry) { window.ToriRS_Telemetry.record(kind, detail, !!urgent); }
   };
@@ -304,6 +320,42 @@
     return { kind: 0, why: 'This browser has no WebGL.' };
   }
 
+  /* torirs.lowmem as a v2 record (torirs_host.js lowMemoryDecide reads the
+   * same three shapes: v2, a v1 death, an older page's bare string). */
+  function lowMemoryStored(text) {
+    if (!text) { return { v: 2 }; }
+    let parsed = null;
+    try { parsed = JSON.parse(text); } catch (err) { parsed = null; }
+    if (parsed && typeof parsed === 'object' && parsed.v === 2) { return parsed; }
+    if (parsed && typeof parsed === 'object' && parsed.v === 1) { return { v: 2, death: parsed }; }
+    return { v: 2, death: { why: `an older page kept "${String(text).slice(0, 40)}"`, memory: null, legacy: true } };
+  }
+
+  /* Why the check suggests low memory mode here, or null. A death the host is
+   * about to forget (another build, enough clean sessions) is still named
+   * this once: the suggestion is a suggestion. */
+  function lowMemorySuggestion(memoryGb, deathDetail, rec) {
+    if (deathDetail && deathDetail.memory) { return `the last session here ran out of memory (${deathDetail.why})`; }
+    if (rec.death && typeof rec.death === 'object') { return `a session here ran out of memory (${rec.death.why})`; }
+    if (memoryGb && memoryGb <= LOWMEM_SUGGEST_GB) { return `this device reports ${memoryGb} GB of memory`; }
+    return null;
+  }
+
+  /* What OK writes: the record with the player's answer, or null to write
+   * nothing. Ticked is "on" (accepting the suggestion, if there was one);
+   * cleared is "off" -- a decline when it was suggested, a change when it was
+   * on -- and nothing at all when nobody had chosen and nothing was
+   * suggested, so "nobody chose" stays distinct from "off". */
+  function lowMemoryAnswer(rec, suggestion, ticked, now) {
+    const user = rec.user === 'on' || rec.user === 'off' ? rec.user : null;
+    const want = ticked ? 'on' : 'off';
+    if (user === want) { return null; }
+    if (!ticked && user === null && !suggestion) { return null; }
+    const next = Object.assign({}, rec, { v: 2, user: want, user_at: now, user_where: 'device check' });
+    if (suggestion) { next.suggested = suggestion; } else { delete next.suggested; }
+    return next;
+  }
+
   /* Rough by construction: one CPU score, a renderer, and whether the
    * device runs on a battery. The black box records the score beside the
    * frame rate the session then reaches, which is how these get tuned. */
@@ -422,7 +474,7 @@
     return facts;
   }
 
-  function showChoice(wasm, found, rec, fps, onOk) {
+  function showChoice(wasm, found, rec, fps, lowmem, onOk) {
     const box = panel();
     box.appendChild(el('h2', { id: 'device-check-title', text: 'Device check' }));
     box.appendChild(factList(wasm, found));
@@ -450,11 +502,22 @@
     box.appendChild(el('p', { class: 'why', text: rec.why }));
     box.appendChild(el('label', {}, [el('span', { text: 'Limit framerate' }), fpsSelect]));
     box.appendChild(el('p', { class: 'why', text: fps.why }));
+    box.appendChild(el('p', { class: 'why', text: 'Both can be changed later in the game’s Settings.' }));
+
+    const lowMem = el('input', { type: 'checkbox', id: 'device-check-lowmem' });
+    lowMem.checked = lowmem.initial;
+    box.appendChild(el('label', { class: 'check' }, [lowMem, el('span', {
+      text: lowmem.suggestion ? 'Low memory mode (suggested)' : 'Low memory mode' })]));
+    if (lowmem.suggestion) {
+      box.appendChild(el('p', { class: 'lock',
+        text: `Suggested because ${lowmem.suggestion}.` }));
+    }
+    box.appendChild(el('p', { class: 'why', text: 'Uses less memory, but the game may pause for a moment '
+      + 'when the scene changes. Applies from this load; the Account page can change it later.' }));
 
     const dontAsk = el('input', { type: 'checkbox', id: 'device-check-dont-ask' });
     box.appendChild(el('label', { class: 'check' }, [dontAsk, el('span', {
       text: 'Don’t ask again in this browser (the Account page can turn the check back on)' })]));
-    box.appendChild(el('p', { class: 'why', text: 'Both can be changed later in the game’s Settings.' }));
 
     const ok = el('button', { type: 'button', id: 'device-check-ok', text: 'OK' });
     box.appendChild(el('div', { class: 'actions' }, [ok]));
@@ -462,6 +525,7 @@
       onOk({
         renderer: parseInt(rendererSelect.value, 10),
         fps: parseInt(fpsSelect.value, 10),
+        low_memory: lowMem.checked,
         dont_ask: dontAsk.checked,
       });
     };
@@ -542,11 +606,19 @@
           + 'flat colours, no textures, no plugins, and only the game on the page.' }
       : recommendRenderer(found.gl2, found.gl1, found.memory_gb);
     const fps = recommendFps(found.cpu.score, rec.kind, mobile);
+    const lowRec = lowMemoryStored(read('localStorage', LOWMEM_KEY));
+    const lowSuggestion = lowMemorySuggestion(found.memory_gb,
+      window.ToriRS_Telemetry ? window.ToriRS_Telemetry.previousDeathDetail : null, lowRec);
+    /* The box starts as the player left it; when they never chose, as suggested. */
+    const lowUser = lowRec.user === 'on' || lowRec.user === 'off' ? lowRec.user : null;
+    const lowmem = { suggestion: lowSuggestion, initial: lowUser ? lowUser === 'on' : !!lowSuggestion };
 
     return new Promise(resolve => {
-      showChoice(wasm, found, rec, fps, picked => {
+      showChoice(wasm, found, rec, fps, lowmem, picked => {
         hide();
         write('sessionStorage', TAB_KEY, '1');
+        const lowAnswer = lowMemoryAnswer(lowRec, lowSuggestion, picked.low_memory, Date.now());
+        if (lowAnswer) { write('localStorage', LOWMEM_KEY, JSON.stringify(lowAnswer)); }
         if (picked.dont_ask) {
           write('localStorage', STORE_KEY, JSON.stringify({
             v: 1, dont_ask: true, at: Date.now(), renderer: picked.renderer, fps: picked.fps }));
@@ -557,7 +629,10 @@
         write('localStorage', 'torirs.renderer_fallback', null);
         record('device_check', {
           verdict: 'ok', found: reported,
-          suggested: { renderer: rec.kind, fps: fps.fps }, picked,
+          suggested: { renderer: rec.kind, fps: fps.fps, low_memory: lowSuggestion }, picked,
+          /* What the low memory box began as, and what OK recorded: 'on',
+           * 'off', or null (nothing to answer, nothing written). */
+          low_memory: { shown: lowmem.initial, recorded: lowAnswer ? lowAnswer.user : null },
         }, true);
         if (picked.renderer === COMPAT) {
           write('localStorage', COMPAT_KEY, '1');

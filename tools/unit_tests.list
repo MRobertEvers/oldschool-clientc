@@ -370,7 +370,6 @@ test-tree-refresh
 test-trig-tables-share
 test-trspk-bake
 test-trspk-bake-profile
-test-trspk-batch32
 test-trspk-color-simd
 test-trspk-modelarena-index
 test-trspk-order-sort
@@ -401,7 +400,6 @@ test-wev-seq-wants
 test-wev-visibility
 test-wire-player-info
 test-worker-io-exec needs=cache.osrs242,cache.osrs231
-test-app-world-stuck
 test-world
 test-world-builder needs=cache.osrs243
 test-world-camera

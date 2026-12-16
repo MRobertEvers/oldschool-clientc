@@ -150,15 +150,16 @@ main(void)
     /* A frame drawn into pixels of its own (a plugin panel's custom frame,
      * the chrome's widgets) leaves the scene's events to the frame the
      * renderer presents. Live sid d77d9ce7 (2026-12-04): a panel frame took
-     * a rebuild's BATCH3D_BEGIN, the WebGL2 renderer never saw it, and the
-     * world stayed pending until the stuck-world watchdog. */
+     * a rebuild's world, the WebGL2 renderer never saw it, and the world
+     * stayed pending: black behind the loading box. */
     {
         int begins = 0;
 
-        ToriDraw_SceneSetBatchStaging(scene, true);
-        ToriDraw_SceneBatchBegin(scene);
-        ToriDraw_SceneBatchEnd(scene);
-        CHECK(ToriDraw_SceneWorldPending(scene), "a retained BEGIN leaves the world pending");
+        ToriDraw_SceneSetStageSupported(scene, true);
+        ToriDraw_SceneSetZoneWindow(scene, TORIDRAW_SCENE_POOL_STATIC, 3200, 3200, 104);
+        ToriDraw_SceneWorldBegin(scene);
+        ToriDraw_SceneWorldEnd(scene);
+        CHECK(ToriDraw_SceneWorldPending(scene), "a build in place leaves the world pending");
 
         ToriRS_FrameInit(&frame);
         ToriRS_FrameSetScene(&frame, scene);
@@ -167,23 +168,23 @@ main(void)
         ToriRS_FrameSetEmit(&frame, &desc, 1);
         ToriRS_FrameBegin(&frame);
         while( ToriRS_FrameNextCommand(&frame, &cmd) )
-            if( cmd.kind == TORIRSRC_BATCH3D_BEGIN )
+            if( cmd.kind == TORIRSRC_WORLD_PRESENT )
                 begins++;
         ToriRS_FrameEnd(&frame);
-        CHECK(begins == 0, "a frame that leaves the scene's events took a BATCH3D_BEGIN");
+        CHECK(begins == 0, "a frame that leaves the scene's events took the WORLD_PRESENT");
 
-        /* The presenting frame still has the batch; without the call above it
-         * is that frame (this one) that takes it. */
+        /* The presenting frame still has the window; without the call above
+         * it is that frame (this one) that takes it. */
         ToriRS_FrameInit(&frame);
         ToriRS_FrameSetScene(&frame, scene);
         ToriRS_FrameSetCanvas(&frame, 320, 200);
         ToriRS_FrameSetEmit(&frame, &desc, 1);
         ToriRS_FrameBegin(&frame);
         while( ToriRS_FrameNextCommand(&frame, &cmd) )
-            if( cmd.kind == TORIRSRC_BATCH3D_BEGIN )
+            if( cmd.kind == TORIRSRC_WORLD_PRESENT )
                 begins++;
         ToriRS_FrameEnd(&frame);
-        CHECK(begins == 1, "the presenting frame did not get the world's BATCH3D_BEGIN");
+        CHECK(begins == 1, "the presenting frame did not get the world's WORLD_PRESENT");
     }
 
     ToriDraw_SceneFree(scene);

@@ -793,6 +793,12 @@ app_pump_net_packets(struct App* app)
          * packets wait in the link until the job, finishing now, commits. */
         if( App_WorldJobPending(app) && App_WorldWindowFull(app) )
         {
+            /* The server is heard while its packets wait: the job has no
+             * deadline (app_world_job.c NO DEADLINE), and a wait longer than
+             * the link's silence bound (NET_LINK_TIMEOUT_MS) must not read as
+             * a server gone quiet. */
+            if( app->net && ToriRS_Network_HasPacket(app->net) )
+                NetLinkWatch_NotePacket(&app->net_link, FrameClockSerial_LastFrameMs(&app->frame_clock.serial));
             app->rebuild_window.pump_waits++;
             TaskRunner_SetHadWork(&app->packet_runner, 1);
             break;

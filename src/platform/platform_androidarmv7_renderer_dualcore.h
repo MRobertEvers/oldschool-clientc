@@ -164,8 +164,6 @@ struct ToriPlatformAndroid_Renderer_DualCore_Ops
     void (*frame_prefill)(void* renderer, uint64_t render_start_us);
     /* One command through the renderer's dispatch (PainterExecute). */
     void (*execute)(void* renderer, struct ToriRS_RenderCommand const* command);
-    /* The renderer's prefetch pipeline, fed the element ids ahead. */
-    void (*prefetch_ahead_ids)(void* renderer, int id_plus1, int id_plus2, int id_plus3);
     void (*inputs)(void* renderer, struct ToriPlatformAndroid_Renderer_DualCore_Inputs* out);
     /* Install the adapter's stage source on the core (`on`), or remove it. */
     void (*install_source)(void* renderer, void* adapter, bool on);

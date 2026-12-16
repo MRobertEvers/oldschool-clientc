@@ -71,19 +71,13 @@ es3dc_painter_frame_end(void* renderer)
 static void
 es3dc_painter_frame_prefill(void* renderer, uint64_t render_start_us)
 {
-    es3p_render_frame_prefill(renderer, render_start_us);
+    es3p_render_frame_bake(renderer, render_start_us);
 }
 
 static void
 es3dc_painter_execute(void* renderer, struct ToriRS_RenderCommand const* command)
 {
     TRSPK_Renderer_ES3_PainterExecute(renderer, command);
-}
-
-static void
-es3dc_prefetch_ahead_ids(void* renderer, int id_plus1, int id_plus2, int id_plus3)
-{
-    es3_prefetch_ahead_ids(renderer, id_plus1, id_plus2, id_plus3);
 }
 
 static void
@@ -134,7 +128,6 @@ static const struct ToriPlatformAndroid_Renderer_DualCore_Ops es3dc_painter_ops 
     .frame_end = es3dc_painter_frame_end,
     .frame_prefill = es3dc_painter_frame_prefill,
     .execute = es3dc_painter_execute,
-    .prefetch_ahead_ids = es3dc_prefetch_ahead_ids,
     .inputs = es3dc_inputs,
     .install_source = es3dc_install_source,
     .set_poses_prepared = es3dc_set_poses_prepared,

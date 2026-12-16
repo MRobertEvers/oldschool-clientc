@@ -317,19 +317,7 @@ one pinned hardware event with full running coverage. This is a measurement
 tool, not a recommendation to enable `-mcpu=krait`: the initial shared-library
 comparison found that blanket change slower.
 
-## Retained-placement pipeline
-
-`placement_chain.py capture` records the actual retained pose table, batch
-entries, page mappings, and the ordered prefetch/lookup calls in a rendered
-frame. `placement_chain.py run` replays those same CPU functions with ABBA
-hardware counters. Use `make -f tools/perf/model_chain.mk placement-chain
-placement-tests` to build the ARM harness and invalidation checks.
-
-The active descriptor path uses a 32-byte row and a small validity/eligibility
-bitmap. It is refreshed on batch lifecycle changes, checks the full element
-ID at lookup, and leaves resident-ring serial checks intact. Its coordinated
-prefetch path matters: the lookup-only prototype did not improve the app.
-`TORIRS_GLES2_STATIC_PRIMARY=0` restores the old lookup and prefetch ladder.
+## Probe builds
 
 `build_android_renderer.py --probe MODE --install --serial T062809L3Z` rebuilds
 all translation units containing the selected probe, so returning to `normal`

@@ -80,6 +80,105 @@ check_all(const struct TRSPK_ModelArena* arena, const char* what)
     }
 }
 
+/* Every vertex of a live slot carries its slot's mark (written at load): a
+ * move that lost or crossed data shows here. */
+static void
+mark_slot(
+    struct TRSPK_ModelArena* arena,
+    uint32_t slot_index)
+{
+    const struct TRSPK_ModelSlot* slot = &arena->slots[slot_index];
+    for( uint32_t k = 0u; k < slot->vertex_count; k++ )
+    {
+        uint32_t const mark = 0x5a000000u | slot_index;
+        memcpy(trspk_vbo_at(arena->vbo, slot->vertex_base + k), &mark, sizeof(mark));
+    }
+}
+
+static int
+marks_whole(const struct TRSPK_ModelArena* arena)
+{
+    for( uint32_t i = 0u; i < arena->slot_count; i++ )
+    {
+        const struct TRSPK_ModelSlot* slot = &arena->slots[i];
+        if( !trspk_modelslot_is_alive(slot) )
+            continue;
+        for( uint32_t k = 0u; k < slot->vertex_count; k++ )
+        {
+            uint32_t mark;
+            memcpy(&mark, trspk_vbo_at(arena->vbo, slot->vertex_base + k), sizeof(mark));
+            if( mark != (0x5a000000u | i) )
+                return 0;
+        }
+    }
+    return 1;
+}
+
+/* A compaction a step at a time (trspk_modelarena_gc_budget): each step moves
+ * about its budget, the arena is whole after every step, the next step goes on
+ * though the holes are under a quarter by then, and the end is the packing one
+ * whole gc makes. Run twice, stepped and whole, from the same arena. */
+static void
+test_stepped_compaction(void)
+{
+    uint32_t end_whole = 0u;
+    printf("  stepped compaction\n");
+    for( int stepped = 0; stepped < 2; stepped++ )
+    {
+        struct TRSPK_VBO* svbo = trspk_vbo_create(1024u, TRSPK_VERTEX_FORMAT_D3D9);
+        struct TRSPK_Triangles stri;
+        struct TRSPK_ModelArena* sarena;
+        uint32_t ids[400];
+        int steps = 0;
+        int whole_each = 1;
+        int over = 0;
+        memset(&stri, 0, sizeof(stri));
+        sarena = trspk_modelarena_create(svbo, &stri, TRSPK_PAGE_VERTICES, 64u);
+        /* Past a page, so the quarter rule is in play: 400 slots of 600. */
+        for( int i = 0; i < 400; i++ )
+        {
+            ids[i] = trspk_modelarena_load(sarena, i, 0, 600u);
+            mark_slot(sarena, ids[i]);
+        }
+        /* A third of them go, spread through the arena: past the quarter. */
+        for( int i = 0; i < 400; i += 3 )
+            trspk_modelarena_unload(sarena, ids[i]);
+        if( !stepped )
+        {
+            (void)trspk_modelarena_gc(sarena);
+            end_whole = sarena->write_cursor;
+            check(marks_whole(sarena) && !sarena->compacting, "a whole gc packs and keeps every slot's data");
+        }
+        else
+        {
+            do
+            {
+                uint32_t bases[400];
+                uint32_t moved = 0u;
+                for( uint32_t i = 0u; i < sarena->slot_count; i++ )
+                    bases[i] = sarena->slots[i].vertex_base;
+                (void)trspk_modelarena_gc_budget(sarena, 6000u);
+                for( uint32_t i = 0u; i < sarena->slot_count; i++ )
+                    if( trspk_modelslot_is_alive(&sarena->slots[i]) && sarena->slots[i].vertex_base != bases[i] )
+                        moved += sarena->slots[i].vertex_count;
+                over += moved > 6000u + 600u ? 1 : 0;
+                whole_each &= marks_whole(sarena);
+                steps++;
+            } while( sarena->compacting && steps < 1000 );
+            check(steps > 3, "the compaction took several steps");
+            check(over == 0, "no step moved more than its budget and one slot");
+            check(whole_each, "every step left every live slot's data whole");
+            check(!sarena->compacting && sarena->orphaned_vertices == 0u, "the last step ended the compaction");
+            check(sarena->write_cursor == end_whole, "the stepped end packs as a whole gc does");
+            /* Nothing left to move: a further gc moves nothing. */
+            check(!trspk_modelarena_gc_budget(sarena, 6000u).did_compact, "a packed arena does not move");
+        }
+        trspk_modelarena_free(sarena);
+        trspk_triangles_free(&stri);
+        trspk_vbo_free(svbo);
+    }
+}
+
 int
 main(void)
 {
@@ -278,6 +377,8 @@ main(void)
         trspk_vbo_free(pvbo);
         trspk_pose_table_free(&table);
     }
+
+    test_stepped_compaction();
 
     if( g_failures )
     {

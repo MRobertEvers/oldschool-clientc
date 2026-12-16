@@ -127,8 +127,8 @@ say_long_line(void)
 static void
 say_event(void)
 {
-    ToriTelemetry_SetSinks(TORI_TELEM_SRC_WORLD_STUCK, TORI_TELEM_SINK_EVENT_STDERR);
-    TORI_TELEM_EVENT(WORLD_STUCK, "world_stuck", "{\"pending_s\":%d}", 10);
+    ToriTelemetry_SetSinks(TORI_TELEM_SRC_WORLD_WATCH, TORI_TELEM_SINK_EVENT_STDERR);
+    TORI_TELEM_EVENT(WORLD_WATCH, "gpu_frame_black", "{\"frames\":%d}", 10);
 }
 
 static void
@@ -162,7 +162,7 @@ test_defaults(void)
     CHECK(ToriTelemetry_SourceFind("rebuild_timing") == TORI_TELEM_SRC_REBUILD_TIMING, "find by name");
     CHECK(ToriTelemetry_SourceFind("nope") == -1, "an unknown name is -1");
     CHECK(strcmp(ToriTelemetry_SourceName(TORI_TELEM_SRC_GL_CENSUS), "gl_census") == 0, "name");
-    CHECK(ToriTelemetry_SourceClass(TORI_TELEM_SRC_WORLD_STUCK) == TORI_TELEM_WATCHDOG, "class");
+    CHECK(ToriTelemetry_SourceClass(TORI_TELEM_SRC_WORLD_WATCH) == TORI_TELEM_WATCHDOG, "class");
     CHECK(strcmp(ToriTelemetry_ClassName(TORI_TELEM_SCOPE), "scope") == 0, "class name");
 }
 
@@ -295,7 +295,7 @@ test_output(void)
     CHECK(said[n - 1] == '\n' && said[n - 2] == 'x', "to its end");
 
     capture_stderr(say_event, said, sizeof(said));
-    CHECK(strcmp(said, "world_stuck: {\"pending_s\":10}\n") == 0, "an event on stderr: '%s'", said);
+    CHECK(strcmp(said, "gpu_frame_black: {\"frames\":10}\n") == 0, "an event on stderr: '%s'", said);
 
     /* No sink, no format. */
     ToriTelemetry_SetSinks(TORI_TELEM_SRC_FPS, 0);
@@ -547,7 +547,7 @@ test_compiled_out(void)
     CHECK(counter == 0, "a counter is nothing");
     CHECK(ToriTelemetry_Now(TORI_TELEM_SRC_FPS) == 0, "a scope is nothing");
     TORI_TELEM_LINE(FPS, "[fps] %d\n", evaluated(1));
-    TORI_TELEM_EVENT(WORLD_STUCK, "world_stuck", "{%d}", evaluated(2));
+    TORI_TELEM_EVENT(WORLD_WATCH, "gpu_frame_black", "{%d}", evaluated(2));
     CHECK(g_evaluated == 0, "no argument evaluated");
     CHECK(g_clock_reads == 0, "no clock read");
     CHECK(ToriTelemetry_SourceFind("fps") == TORI_TELEM_SRC_FPS, "the registry is still readable");

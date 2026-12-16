@@ -393,8 +393,8 @@ gl3_osrs_face_key_cmp(const void* lhs, const void* rhs)
 
 /*
  * One model's faces, written as runs in the order given. Face f is vertices
- * vertex_base + 3f of `group`, except a Post-TFA world record's projector
- * face, which is in its build's projector stream (GL3WorldProjector): a run
+ * vertex_base + 3f of `group`, except a Post-TFA zone record's projector
+ * face, which is in its zone's projector stream (GL3WorldProjector): a run
  * ends where the stream changes and the next goes on after it, so the order
  * holds across the two. A run goes to the opaque chain, or is queued as a run
  * of `kind` for the ordered pass.
@@ -441,8 +441,7 @@ gl3_run_flush(struct GL3RunWriter* writer)
     if( writer->written == 0u )
         return;
     if( writer->chain )
-        trspk_ibochain_push32(
-            writer->renderer->ibo_chain, writer->run_group, 0u, writer->renderer->model_indices, writer->written);
+        gl3_ibo_push(writer->renderer, writer->run_group, writer->renderer->model_indices, writer->written);
     else
         (void)gl3_queue_alpha_submission(writer->renderer, writer->run_group, 0, writer->kind,
             writer->renderer->model_indices, writer->written);
@@ -460,7 +459,10 @@ gl3_run_face(
     uint32_t* destination;
     if( writer->projector && writer->projector->rank[face] != GL3_PROJECTOR_RANK_NONE )
     {
-        group = TRSPK_VBO_GROUP_WORLD_PROJECTOR;
+        /* Only a zone's record has a projector run, in its zone's buffer
+         * (core/trspk_zone.h). */
+        assert(gl3_binding_is_zone(writer->group));
+        group = GL3_ZONE_PROJECTOR_BINDING + (writer->group - GL3_ZONE_BINDING);
         first = writer->projector->first + 3u * (uint32_t)writer->projector->rank[face];
     }
     if( writer->written > 0u && group != writer->run_group )
@@ -687,7 +689,7 @@ GL3ZB_SubmitModel(
     }
     if( written > 0u )
     {
-        trspk_ibochain_push32(renderer->ibo_chain, group, 0u, renderer->model_indices, written);
+        gl3_ibo_push(renderer, group, renderer->model_indices, written);
     }
 
     if( material->blended_count == 0u )
@@ -884,7 +886,6 @@ GL3ZB_DrawRuns(
         uint32_t count = first->index_count;
         const void* offset =
             (const void*)(uintptr_t)((index_base + first->staged_start) * sizeof(uint32_t));
-        GLuint vao;
 
         oi++;
         if( first->osrs_kind == GL3_OSRS_RUN_TRANSLUCENT )
@@ -898,12 +899,7 @@ GL3ZB_DrawRuns(
                 count += next->index_count;
             }
         }
-        vao = gl3_group_vao(renderer, first->group);
-        if( vao != bound_vao )
-        {
-            glBindVertexArray(vao);
-            bound_vao = vao;
-        }
+        gl3_bind_draw_binding(renderer, first->group, &bound_vao);
         if( first->osrs_kind == GL3_OSRS_RUN_TRANSLUCENT )
         {
             glDepthMask(GL_TRUE);
@@ -948,7 +944,6 @@ GL3ZB_DrawAlphaPass(
         const struct GL3AlphaSubmission* first =
             &renderer->alpha_submissions[renderer->alpha_order[oi]];
         uint32_t count = first->index_count;
-        GLuint vao;
 
         for( oi++; oi < renderer->alpha_submission_count; oi++ )
         {
@@ -958,12 +953,7 @@ GL3ZB_DrawAlphaPass(
                 break;
             count += next->index_count;
         }
-        vao = gl3_group_vao(renderer, first->group);
-        if( vao != bound_vao )
-        {
-            glBindVertexArray(vao);
-            bound_vao = vao;
-        }
+        gl3_bind_draw_binding(renderer, first->group, &bound_vao);
         glDrawElements(
             GL_TRIANGLES,
             (GLsizei)count,

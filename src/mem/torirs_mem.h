@@ -800,6 +800,13 @@ struct ToriMem_Rollup
 void
 ToriMem_Rollup(struct ToriMem_Rollup* out);
 
+/** Every group's live bytes summed (ToriMem_Rollup's `live_bytes`) in one walk
+ *  of the registry, without the rows: the tracked heap in use, cheap enough to
+ *  read every frame of a world rebuild (the background stage's decision and
+ *  its peaks, app_world_job.c). */
+intptr_t
+ToriMem_LiveTotal(void);
+
 /** The group tree with live and peak bytes per node, children rolled into
  *  their parents. Siblings with the same name are folded ("task:x  x12"). */
 void

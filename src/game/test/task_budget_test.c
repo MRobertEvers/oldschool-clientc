@@ -17,7 +17,7 @@
  *   3. A pass with no deadline -- every pass of a drained queue -- never
  *      reads the clock and never stops for it, even for a task that asks.
  *   4. A fan-out joined on the given-time queue completes across several
- *      slices, and a job past its deadline is finished in one unlimited run.
+ *      slices, and a job its owner promotes is finished in one unlimited run.
  *      A timed pass caps the reads it queues, for the tasks that have had
  *      their turn this pump.
  *   5. A parent cancelled mid-fan-out detaches its loaders, which run to
@@ -475,7 +475,7 @@ test_a_joined_fanout_completes_across_slices(void)
 
     runner_init(&runner, &px, &clock);
     gather = new_gather(runner.queue, &clock, 40, &finished);
-    ToriRS_TaskJob_Start(&job, &runner, &gather->task, clock.now_us + 1000000);
+    ToriRS_TaskJob_Start(&job, &runner, &gather->task);
     TEST_CHECK(!ToriRS_TaskJob_Done(&job));
 
     /* 2 ms slices against 40 x 0.5 ms of decode plus the reads. */
@@ -502,15 +502,14 @@ test_a_joined_fanout_completes_across_slices(void)
     /* Promotion: the same job finished by one unlimited run. */
     finished = -1;
     gather = new_gather(runner.queue, &clock, 40, &finished);
-    ToriRS_TaskJob_Start(&job, &runner, &gather->task, clock.now_us + 1);
+    ToriRS_TaskJob_Start(&job, &runner, &gather->task);
     TaskRunner_RunUntil(&runner, clock.now_us + 2000);
     TEST_CHECK(!ToriRS_TaskJob_Done(&job));
-    TEST_CHECK(clock.now_us >= job.must_finish_by_us);
     job.promoted = 1;
     TaskRunner_RunUntil(&runner, 0);
     TEST_CHECK(ToriRS_TaskJob_Done(&job));
     TEST_CHECK(finished == 40);
-    printf("ok - a job past its deadline is finished by one unlimited run\n");
+    printf("ok - a promoted job is finished by one unlimited run\n");
     runner_free(&runner);
 }
 
@@ -642,7 +641,7 @@ test_a_cancelled_parent_detaches_its_loaders(void)
 
     runner_init(&runner, &px, &clock);
     gather = new_gather(runner.queue, &clock, 10, &finished);
-    ToriRS_TaskJob_Start(&job, &runner, &gather->task, clock.now_us + 1000000);
+    ToriRS_TaskJob_Start(&job, &runner, &gather->task);
     /* The fan-out is queued and every loader has issued its read. */
     TaskRunner_Step(&runner);
     TEST_CHECK(gather->pending == 10);

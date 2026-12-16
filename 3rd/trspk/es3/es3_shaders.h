@@ -97,6 +97,15 @@
     "}\n"
 
 /*
+ * Where a ZONE's vertices are placed (core/trspk_zone.h): its origin less the
+ * presented window's base, a constant attribute (ES3_ATTRIB_ZONE_ORIGIN,
+ * never enabled) the renderer sets as it binds a zone's buffer and zeroes for
+ * every other binding. The position stays an exact integer: the origin is a
+ * multiple of 1,024.
+ */
+#define ES3_WORLD_ZONE_ORIGIN "layout(location = 8) in vec3 a_zone_origin;\n"
+
+/*
  * The painter's and the depth renderer's world vertex: the 16-byte one the
  * WebGL1 / GLES2 renderer bakes (struct TRSPK_VertexGLES2V16, gles2/
  * gles2_os1_vertex.h). a_pos is x, y, z and the atlas tile (row * 16 + col,
@@ -111,13 +120,14 @@ static const char* const es3_world_vertex_shader =
     "layout(location = 0) in ivec4 a_pos;\n"
     "layout(location = 1) in vec2 a_texcoord;\n"
     "layout(location = 2) in vec4 a_color;\n"
+    ES3_WORLD_ZONE_ORIGIN
     ES3_WORLD_BLOCK
     "out vec4 v_color;\n"
     "out vec2 v_texcoord;\n"
     "out vec2 v_tile;\n"
     "out vec2 v_wrap;\n"
     "void main() {\n"
-    "    gl_Position = u_matrix * vec4(vec3(a_pos.xyz), 1.0);\n"
+    "    gl_Position = u_matrix * vec4(vec3(a_pos.xyz) + a_zone_origin, 1.0);\n"
     "    v_color = a_color;\n"
     "    uint tile = uint(a_pos.w) & 255u;\n"
     "    vec2 anim = es3_cell_anim(tile);\n"
@@ -225,6 +235,7 @@ static const char* const es3_world_os235sailing_vertex_shader =
     "layout(location = 2) in vec4 a_color;\n"
     "layout(location = 3) in uvec4 a_texinfo;\n"
     "layout(location = 4) in int a_bias;\n"
+    ES3_WORLD_ZONE_ORIGIN
     ES3_WORLD_BLOCK
     "out vec4 v_color;\n"
     "out vec2 v_texcoord;\n"
@@ -232,7 +243,7 @@ static const char* const es3_world_os235sailing_vertex_shader =
     "out vec2 v_wrap;\n"
     "const float KEY_MAX = 150.75377 / 1.0100503 + 1.0100503;\n"
     "void main() {\n"
-    "    gl_Position = u_matrix * vec4(a_position, 1.0);\n"
+    "    gl_Position = u_matrix * vec4(a_position + a_zone_origin, 1.0);\n"
     "    if (u_clock_pad.y > 0.5) {\n"
     "        float depth = gl_Position.w - 2.0 * float(a_bias);\n"
     "        float scaled = (depth - 75.0) * 1.0100503;\n"
@@ -309,6 +320,7 @@ static const char* const es3_world_os241tfa_vertex_shader =
     "layout(location = 5) in vec4 a_proj_a;\n"
     "layout(location = 6) in vec4 a_proj_b;\n"
     "layout(location = 7) in vec2 a_proj_c;\n"
+    ES3_WORLD_ZONE_ORIGIN
     ES3_WORLD_OS241TFA_BLOCK
     "out vec4 v_color;\n"
     "out vec2 v_texcoord;\n"
@@ -318,7 +330,7 @@ static const char* const es3_world_os241tfa_vertex_shader =
     "out vec3 v_ray_anim;\n"
     "const float KEY_MAX = 150.75377 / 1.0100503 + 1.0100503;\n"
     "void main() {\n"
-    "    vec3 position = vec3(a_pos.xyz);\n"
+    "    vec3 position = vec3(a_pos.xyz) + a_zone_origin;\n"
     "    int bias = (a_pos.w << 24) >> 24;\n"
     "    uint cell = uint(a_pos.w >> 8) & 255u;\n"
     "    vec3 a_proj_p = a_proj_a.xyz;\n"

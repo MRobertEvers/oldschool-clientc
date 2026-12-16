@@ -58,8 +58,15 @@ world_builder_resolve_loc(struct WorldBuilder* builder, struct ToriRS_Location* 
         if( id < 0 ) return NULL;
         if( id == resolved->id ) return resolved;
         resolved = WorldAssets_Location(&builder->assets, id);
-        if( !resolved ) return NULL; /* async loader has not supplied this variant yet */
+        if( !resolved )
+        {
+            /* The async loader has not supplied this variant yet: a build
+             * that has it places the loc (world_zone_facts.u.c). */
+            builder->zone_facts_missing_hit = 1;
+            return NULL;
+        }
     }
+    builder->zone_facts_missing_hit = 1;
     return NULL; /* malformed cyclic transform chain */
 }
 
@@ -948,7 +955,9 @@ scenery_build_loc_model(
         struct ToriRS_Model* rs_model = WorldAssets_Model(&builder->assets, model_ids[i]);
         if( !rs_model )
         {
-            /* Model not preloaded into the cache: skip this scenery loc. */
+            /* Model not preloaded into the cache: skip this scenery loc (and
+             * say so to the zone reuse rules: world_zone_facts.u.c). */
+            builder->zone_facts_missing_hit = 1;
             if( WB_ENV_SCENERY_DEBUG() )
                 fprintf(
                     stderr,
@@ -1414,6 +1423,10 @@ scenery_load_model(
          * shape whose models were selected: scenery_add_normal loads shape 10's
          * model list for a shape-11 diagonal centrepiece, and registering 10
          * there would misreport the placed loc. */
+        /* Its footprint, for the zone reuse rules: a large or edge-bound
+         * loc's reach makes the zones it touches not kept
+         * (world_zone_facts.u.c; nothing while no build is recording). */
+        world_zone_facts_loc(builder, scene_x, scene_z, size_x, size_z);
         pool_idx = World_SceneryRegister(
             world,
             SceneryElement_Slot(element_id),
@@ -1436,6 +1449,8 @@ scenery_load_model(
                 World_EntityPoolGet(&world->entities.scenery, pool_idx);
             if( sc )
             {
+                /* The child the varps picked for this placement. */
+                sc->shown_loc_id = config_loc->id;
                 /* A runtime LOC_ADD_CHANGE spawn: the painter's static set is
                  * already baked, so flag this entry for per-frame painter
                  * re-registration (world_cycle) instead of relying on the
@@ -1583,6 +1598,10 @@ scenery_load_animation(
     element = ToriDraw_SceneElementGet(builder->scene, element_id);
     if( !anim || anim->frame_count <= 0 || ((!anim->frames || !anim->base) && !anim->skeletal) )
     {
+        /* Drawn in its rest pose until the sequence lands: not what a build
+         * that had it sent (world_zone_facts.u.c). */
+        if( element )
+            world_zone_facts_rest_pose(builder, element->world_position.x / 128, element->world_position.z / 128);
         /* Not here yet (bound when it lands, WorldBuilder_BindLocSequence),
          * or never: drawn meanwhile in its static form, the rest pose the
          * bind gives it. The model holds its AUTHORED pose with the map's

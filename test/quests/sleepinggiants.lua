@@ -451,12 +451,15 @@ return {
 
             t.exec("enterFoundryToRefine", t.player.click_loc, "giants_foundry_entrance", 1)
             t.ticks(8)
-            -- The preform is gripped fast in the hands; the storage is where it leaves and re-enters them (sg_refine.rs2:399).
-            t.exec("storePreform", t.player.click_loc, "giants_foundry_preform_storage", 1)
-            t.ticks(2)
+            -- The preform is gripped fast in the hands; the storage is where it leaves and re-enters them. Leaving the
+            -- foundry with it in hand stored it already (4754 [558]); a run that starts from a save holding it stores it here.
+            if sv("varbit_giants_foundry_preform_stored") ~= 1 then
+                t.exec("storePreform", t.player.click_loc, "giants_foundry_preform_storage", 1)
+                t.ticks(3)
+            end
             t.check("storePreform.read", sv("varbit_giants_foundry_preform_stored") == 1, "stored flag " .. sv("varbit_giants_foundry_preform_stored"))
             t.exec("getPreform", t.player.click_loc, "giants_foundry_preform_storage", 1)
-            t.ticks(2)
+            t.ticks(3)
             t.check("getPreform.read", sv("varbit_giants_foundry_preform_stored") == 0 and select(2, t.world.tile()) ~= nil, state("held again, stored flag " .. sv("varbit_giants_foundry_preform_stored")))
 
             local lo0, hi0 = band(0)

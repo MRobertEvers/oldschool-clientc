@@ -17,9 +17,10 @@
  * A REBUILD is wanted in the background only when the mode says so, the
  * editor is not the one asking, there is a loaded scene to keep on screen, the
  * server tick it belongs to is not open on anything but varps, no clientscript
- * is held, and no job is pending already. A job past its deadline (the
- * configured one, counted from its start) is promoted: finished there and
- * then.
+ * is held, and no job is pending already. A job has no deadline: it goes on
+ * until it is done (app_world_job.c NO DEADLINE). One the owner needs now --
+ * a frame-locked run's full window, the rig's framed window -- is promoted:
+ * finished there and then.
  *
  * Every slice the job is given is counted, summed and its longest kept, and
  * the staging build's slices again on their own, for the timing report at the
@@ -28,7 +29,7 @@
  * live manager's type tables and owns only its values.
  *
  * Nothing here reads a clock, runs a task, touches a scene or prints. The
- * caller reads the environment for the mode and the deadline, passes the time,
+ * caller reads the environment for the mode, passes the time,
  * answers the wanted rule's questions about the editor, the scene, the server
  * tick and the held scripts, creates and starts the gather and stage tasks on
  * its runner, builds and swaps the scene, cancels the tasks a cancelled job
@@ -56,6 +57,14 @@ enum
     WORLD_REBUILD_JOB_STAGE = 2,
 };
 
+/* How the last job ended (WorldRebuildJob::ended). */
+enum
+{
+    WORLD_REBUILD_JOB_ENDED_NOT = 0,
+    WORLD_REBUILD_JOB_ENDED_COMMITTED = 1,
+    WORLD_REBUILD_JOB_ENDED_CANCELLED = 2,
+};
+
 /* The square list a job keeps: (mapx, mapz) pairs. */
 #define WORLD_REBUILD_JOB_MAX_CHUNKS 64
 /* The instance grid a job keeps: PKT_MAP_REBUILD_ZONES descriptors. */
@@ -65,8 +74,6 @@ struct WorldRebuildJob
 {
     /** Is a REBUILD done in the background at all? */
     int background;
-    /** A job still gathering past this long after its start is promoted. */
-    uint64_t deadline_us;
 
     int pending;
     struct ToriRS_TaskJob job;
@@ -129,6 +136,18 @@ struct WorldRebuildJob
     int build_units;
     /* Frames the job waited for the renderer's staged batch. */
     int prep_frames;
+    /** The last stage decision (WorldRebuildJob_StageDecide's gate), and why
+     *  the job is not threaded ("" when it is); the per-rebuild summary reads
+     *  them (main_long_frame.c). Static strings. */
+    int stage_gate;
+    char const* thread_why;
+    /** The tracked heap (the memory tree's process total) at the job's start,
+     *  and just before the commit freed the old scene: the stage's cost. */
+    uint64_t heap_at_start;
+    uint64_t heap_both;
+    /** How the last job ended (WORLD_REBUILD_JOB_ENDED_*): kept while idle,
+     *  for the summary of its frames after the present. */
+    int ended;
     /** The job listed in the pending index as the rebuild of the root view
      *  (RS_PENDING_KIND_REBUILD), from its start to its commit or cancel, so a
      *  continuation waits on it by name (PT_APP_CONTINUATION_AWAIT_VIEW_REBUILT). The
@@ -136,16 +155,15 @@ struct WorldRebuildJob
     struct RS_Continuation rebuild;
 };
 
-/** No job, nothing counted, blocking mode, no deadline. */
+/** No job, nothing counted, blocking mode. */
 void
 WorldRebuildJob_Reset(struct WorldRebuildJob* job);
 
-/** The mode (background or blocking) and the deadline a job is given. */
+/** The mode: background or blocking. */
 void
 WorldRebuildJob_Configure(
     struct WorldRebuildJob* job,
-    int background,
-    uint64_t deadline_us);
+    int background);
 
 int
 WorldRebuildJob_Background(struct WorldRebuildJob const* job);
@@ -202,12 +220,6 @@ WorldRebuildJob_Begin(
     int32_t const* zones,
     uint64_t now_us);
 
-/** The deadline for a job started at `now_us`. */
-uint64_t
-WorldRebuildJob_MustFinishBy(
-    struct WorldRebuildJob const* job,
-    uint64_t now_us);
-
 /**
  * The gather `gather` was started on `job`: the job is pending, in phase
  * GATHER.
@@ -241,13 +253,8 @@ WorldRebuildJob_ThreadAbandoned(
 void
 WorldRebuildJob_ClientStaging(struct WorldRebuildJob* job);
 
-/** Is `now_us` past the job's deadline? */
-int
-WorldRebuildJob_Overdue(
-    struct WorldRebuildJob const* job,
-    uint64_t now_us);
-
-/** Promote the job. Returns 1 the first time, 0 when it already was. */
+/** Promote the job: the owner finishes it now. Returns 1 the first time, 0
+ *  when it already was. */
 int
 WorldRebuildJob_Promote(struct WorldRebuildJob* job);
 
@@ -284,21 +291,18 @@ enum WorldRebuildSwap
     WORLD_REBUILD_SWAP_PREPARED,
     WORLD_REBUILD_SWAP_FORCED_RIG, /* the rig's framed window has ended */
     WORLD_REBUILD_SWAP_FORCED_WINDOW, /* full, or the local player left the old scene */
-    WORLD_REBUILD_SWAP_FORCED_DEADLINE, /* `now_us` reached `swap_by_us` */
 };
 
 /** `staged`: a stage is open on the renderer for this job; `prepared`: the
  *  renderer says it is whole and up; `forced` (the rig) and `window_full` end
- *  the wait now; so does `now_us` >= `swap_by_us`, on the job's deadline
- *  clock. Pure. */
+ *  the wait now. No clock ends it: a background rebuild swaps when it is
+ *  ready, however long that takes (the owner, 2026-12-14). Pure. */
 enum WorldRebuildSwap
 WorldRebuildJob_SwapWhen(
     int staged,
     int prepared,
     int forced,
-    int window_full,
-    uint64_t now_us,
-    uint64_t swap_by_us);
+    int window_full);
 
 /** "prepared", "forced_window", ...: the reports' name. */
 char const*
@@ -307,6 +311,104 @@ WorldRebuildJob_SwapName(enum WorldRebuildSwap swap);
 /** The staging scene cannot be held beside the live one. */
 void
 WorldRebuildJob_MarkCrowded(struct WorldRebuildJob* job);
+
+/*
+ * THE STAGE DECISION: may the next scene be built beside the drawn one (the
+ * background stage), or must the commit build it in place (one long frame)?
+ * Asked on what is MEASURED, each gate protecting one thing, in this order:
+ *
+ *   config    [memory] world_stage_mb=0: the revision never holds two scenes
+ *             (a 64 MB client). A statement, not a measurement.
+ *   elements  the scene's element id space (TORIDRAW_SCENE_MAX_ELEMENTS):
+ *             live + the stage's estimate + the headroom one build unit and
+ *             the live scene's spawns need <= the limit. Running out mid-
+ *             build is not recoverable; it is an id space, not memory, so it
+ *             is the same whatever the memory mode.
+ *   heap      the heap's fixed budget (the web page's reservation; 0 where
+ *             the heap is not a fixed reservation): the heap in use (the
+ *             memory tree's process total, or the web allocator's break when
+ *             higher) + the estimated CPU bytes of
+ *             the second scene <= budget - margin. The margin covers what the
+ *             tree does not track (the allocator's holes and headers, bare
+ *             mallocs) and is larger in low memory mode. The absolute
+ *             protection against growing the heap past what was reserved.
+ *   device    a device that states its memory and has no fixed heap
+ *             (Android): the world bytes two scenes hold <= the device's
+ *             share (heap and GPU are one RAM there).
+ *
+ * The GPU's cap is NOT a gate: kept zones cost nothing and the renderer
+ * bounds the stage's prebake by the cap itself, zone by zone
+ * (trspk_bake.h, THE STAGE); what does not fit is baked after the present.
+ * Pure: the caller measures, this compares.
+ */
+enum WorldRebuildStageGate
+{
+    WORLD_REBUILD_STAGE_FITS = 0,
+    WORLD_REBUILD_STAGE_GATE_CONFIG,
+    WORLD_REBUILD_STAGE_GATE_ELEMENTS,
+    WORLD_REBUILD_STAGE_GATE_HEAP,
+    WORLD_REBUILD_STAGE_GATE_DEVICE,
+};
+
+struct WorldRebuildStageAsk
+{
+    /** [memory] world_stage_mb=0. */
+    int config_off;
+    int elements_live;
+    int elements_estimate;
+    int elements_headroom;
+    int elements_limit;
+    /** Tracked heap in use (the memory tree's process total). */
+    uint64_t heap_in_use;
+    /** The heap's fixed budget; 0: none (the heap gate is not asked). */
+    uint64_t heap_budget;
+    uint64_t heap_margin;
+    /** The second scene's estimated CPU bytes. */
+    uint64_t heap_need;
+    /** The device's rule; `device_cap` 0: none (not asked). */
+    uint64_t device_in_use;
+    uint64_t device_need;
+    uint64_t device_cap;
+};
+
+enum WorldRebuildStageGate
+WorldRebuildJob_StageDecide(struct WorldRebuildStageAsk const* ask);
+
+/** "fits", "config", "elements", "heap", "device": the reports' name. */
+char const*
+WorldRebuildJob_StageGateName(enum WorldRebuildStageGate gate);
+
+/*
+ * The CPU bytes a staged scene costs, per element, as the session measured
+ * it: the tracked heap just before the commit freed the old scene less the
+ * tracked heap at the job's start (the second scene's elements, models,
+ * world and whatever its gather made resident), over the staged scene's
+ * elements. The decision uses the largest of the last few measured, or
+ * `seed` before any (a figure measured offline; app_world_job.c says where).
+ */
+#define WORLD_REBUILD_STAGE_COST_KEPT 4
+
+struct WorldRebuildStageCost
+{
+    uint32_t per_element[WORLD_REBUILD_STAGE_COST_KEPT];
+    int count;
+    int next;
+};
+
+void
+WorldRebuildJob_StageCostNote(
+    struct WorldRebuildStageCost* cost,
+    uint64_t heap_start,
+    uint64_t heap_both,
+    int elements);
+
+/** Bytes an element, the largest kept; `seed` with none. `*out_measured`: 1
+ *  when it is a measurement. */
+uint32_t
+WorldRebuildJob_StageCostPerElement(
+    struct WorldRebuildStageCost const* cost,
+    uint32_t seed,
+    int* out_measured);
 
 /**
  * Copy `live`'s values for the staging build. The copy shares `live`'s type

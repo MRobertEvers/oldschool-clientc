@@ -285,6 +285,168 @@ App_ClientTriggerNpcAdd(
         app_client_trigger_npc(app, npc, RS_TRIGGER_NPC_ADD);
 }
 
+/*
+ * The LOC_ADD pass's type memo: the script a loc's trigger runs is a function
+ * of its type alone, and a region's few thousand locs are a few hundred
+ * types: each type is resolved once (three name-hash lookups and a type
+ * fetch) and remembered for the pass.
+ */
+enum
+{
+    APP_TRIGGER_MEMO_CAP = 4096
+};
+
+struct AppTriggerMemo
+{
+    int loc_id_plus1;
+    int category;
+    int script_id;
+};
+
+/* The memo's slot for `loc_id`, resolved on its first asking; NULL when the
+ * memo is full (no region has this many types: the caller resolves it). */
+static struct AppTriggerMemo*
+app_client_trigger_memo(
+    struct App* app,
+    struct AppTriggerMemo* memo,
+    int loc_id)
+{
+    unsigned slot = ((unsigned)loc_id * 2654435761u) & (APP_TRIGGER_MEMO_CAP - 1);
+    int probes = 0;
+
+    while( memo[slot].loc_id_plus1 != 0 && memo[slot].loc_id_plus1 != loc_id + 1 && probes < APP_TRIGGER_MEMO_CAP )
+    {
+        slot = (slot + 1u) & (APP_TRIGGER_MEMO_CAP - 1);
+        probes++;
+    }
+    if( probes >= APP_TRIGGER_MEMO_CAP )
+        return NULL;
+    if( memo[slot].loc_id_plus1 == 0 )
+    {
+        struct ToriRS_Location* type = CacheProvider_LocationGet(app->provider, loc_id);
+        memo[slot].loc_id_plus1 = loc_id + 1;
+        memo[slot].category = type ? type->category : 0;
+        memo[slot].script_id = app_client_trigger_script(app, RS_TRIGGER_LOC_ADD, loc_id, memo[slot].category);
+    }
+    return &memo[slot];
+}
+
+/*
+ * A STAGED SCENE'S LOC_ADDs, resolved before its swap
+ * (App_ClientTriggersPrepare): which of its locs have a LOC_ADD script, in
+ * pool order, with the script and the category. A rebuild's commit fired the
+ * pass over all ~15,000 locs, and resolving their types was 2.3 ms of the
+ * commit frame on a desktop (WebGL2, 2026-12-14); the swap's wait frames do
+ * it now, APP_TRIGGER_PREPARE_LOCS locs a frame, and the commit fires the few
+ * that have a script. The staged pool is whole and nothing writes it before
+ * the swap; World_SwapScene moves it whole, in its order, so the list names
+ * the same entities after the swap (its node table is the same block).
+ */
+#define APP_TRIGGER_PREPARE_LOCS 4096
+
+struct AppTriggerStaged
+{
+    /* The job whose staged pool this is (its start, t_begin_us), and that pool's node
+     * table and live count; `armed` once its commit swapped it in whole. */
+    uint64_t job;
+    void const* nodes;
+    int active;
+    int armed;
+    /* Where the walk is (the next pool index; WORLD_ENTITY_NIL: done). */
+    int cursor;
+    int started;
+    struct AppTriggerMemo memo[APP_TRIGGER_MEMO_CAP];
+    /* The locs with a script, in pool order. */
+    int* index;
+    int* category;
+    int* script;
+    int count;
+    int cap;
+};
+
+static struct AppTriggerStaged g_app_trigger_staged;
+
+static void
+app_client_trigger_staged_reset(struct AppTriggerStaged* st)
+{
+    st->job = 0;
+    st->nodes = NULL;
+    st->active = 0;
+    st->armed = 0;
+    st->cursor = WORLD_ENTITY_NIL;
+    st->started = 0;
+    st->count = 0;
+    memset(st->memo, 0, sizeof(st->memo));
+}
+
+void
+App_ClientTriggersPrepare(
+    struct App* app,
+    struct World* staged,
+    uint64_t job)
+{
+    struct AppTriggerStaged* st = &g_app_trigger_staged;
+    struct World_EntityPool* pool;
+    int n = 0;
+
+    assert(app);
+    assert(staged);
+    if( !app->provider || torirs_env_trigger_debug() )
+        return;
+    pool = &staged->entities.scenery;
+    if( !st->started || st->job != job || st->nodes != pool->nodes || st->active != pool->active_count )
+    {
+        app_client_trigger_staged_reset(st);
+        st->job = job;
+        st->nodes = pool->nodes;
+        st->active = pool->active_count;
+        st->cursor = World_EntityPoolHead(pool);
+        st->started = 1;
+    }
+    for( ; st->cursor != WORLD_ENTITY_NIL && n < APP_TRIGGER_PREPARE_LOCS;
+         st->cursor = World_EntityPoolNext(pool, st->cursor), n++ )
+    {
+        struct WorldEntity_Scenery* loc = World_EntityPoolAt(pool, st->cursor);
+        struct AppTriggerMemo const* m = app_client_trigger_memo(app, st->memo, loc->loc_id);
+        struct AppTriggerMemo direct;
+
+        if( !m )
+        {
+            struct ToriRS_Location* type = CacheProvider_LocationGet(app->provider, loc->loc_id);
+            direct.category = type ? type->category : 0;
+            direct.script_id = app_client_trigger_script(app, RS_TRIGGER_LOC_ADD, loc->loc_id, direct.category);
+            m = &direct;
+        }
+        if( m->script_id < 0 )
+            continue;
+        if( st->count == st->cap )
+        {
+            int const cap = st->cap ? st->cap * 2 : 256;
+            st->index = ToriMem_Realloc(ToriMem_Scene(), st->index, (size_t)cap * sizeof(*st->index));
+            assert(st->index);
+            st->category = ToriMem_Realloc(ToriMem_Scene(), st->category, (size_t)cap * sizeof(*st->category));
+            assert(st->category);
+            st->script = ToriMem_Realloc(ToriMem_Scene(), st->script, (size_t)cap * sizeof(*st->script));
+            assert(st->script);
+            st->cap = cap;
+        }
+        st->index[st->count] = st->cursor;
+        st->category[st->count] = m->category;
+        st->script[st->count] = m->script_id;
+        st->count++;
+    }
+}
+
+void
+App_ClientTriggersSwapped(uint64_t job)
+{
+    struct AppTriggerStaged* st = &g_app_trigger_staged;
+
+    st->armed = st->started && st->job == job && st->cursor == WORLD_ENTITY_NIL;
+    if( !st->armed )
+        app_client_trigger_staged_reset(st);
+}
+
 /**
  * Fire LOC_ADD for every loc in the freshly built scene.
  *
@@ -295,14 +457,18 @@ App_ClientTriggerNpcAdd(
  * The reference fires this from `Client::OnLoadLocation`, one loc at a time as
  * the builder places it. This client's builder does not have a seam there, and
  * the observable difference is only WHEN inside one build the script runs --
- * every loc in the scene still gets exactly one.
+ * every loc in the scene still gets exactly one. A staged scene's were
+ * resolved before its swap (App_ClientTriggersPrepare): only the locs with a
+ * script are visited, in the same pool order.
  */
 void
 app_client_triggers_world_loaded(
     struct App* app,
     struct World* world)
 {
+    struct AppTriggerStaged* st = &g_app_trigger_staged;
     struct World_EntityPool* pool;
+    struct AppTriggerMemo* memo;
 
     assert(app);
     assert(world);
@@ -310,57 +476,37 @@ app_client_triggers_world_loaded(
     if( !app->provider )
         return;
     pool = &world->entities.scenery;
+    if( st->armed && st->nodes == pool->nodes && st->active == pool->active_count && !torirs_env_trigger_debug() )
     {
-        /*
-         * The script a loc's trigger runs is a function of its type alone, and
-         * a region's few thousand locs are a few hundred types: each type is
-         * resolved once (three name-hash lookups and a type fetch) and
-         * remembered for the pass. Every loc still fires, in pool order.
-         */
-        enum
-        {
-            MEMO_CAP = 4096
-        };
-        struct
-        {
-            int loc_id_plus1;
-            int category;
-            int script_id;
-        } memo[MEMO_CAP];
-        memset(memo, 0, sizeof(memo));
-        for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL;
-             i = World_EntityPoolNext(pool, i) )
-        {
-            struct WorldEntity_Scenery* loc = World_EntityPoolGet(pool, i);
-            unsigned slot;
-            int probes = 0;
-            if( !loc )
-                continue;
-            slot = ((unsigned)loc->loc_id * 2654435761u) & (MEMO_CAP - 1);
-            while( memo[slot].loc_id_plus1 != 0 && memo[slot].loc_id_plus1 != loc->loc_id + 1 &&
-                   probes < MEMO_CAP )
-            {
-                slot = (slot + 1u) & (MEMO_CAP - 1);
-                probes++;
-            }
-            if( probes >= MEMO_CAP )
-            {
-                /* Full (no region has this many types): unmemoised. */
-                app_client_trigger_loc(app, world, loc, RS_TRIGGER_LOC_ADD);
-                continue;
-            }
-            if( memo[slot].loc_id_plus1 == 0 )
-            {
-                struct ToriRS_Location* type = CacheProvider_LocationGet(app->provider, loc->loc_id);
-                memo[slot].loc_id_plus1 = loc->loc_id + 1;
-                memo[slot].category = type ? type->category : 0;
-                memo[slot].script_id = app_client_trigger_script(
-                    app, RS_TRIGGER_LOC_ADD, loc->loc_id, memo[slot].category);
-            }
-            app_client_trigger_loc_fire(
-                app, world, loc, RS_TRIGGER_LOC_ADD, memo[slot].category, memo[slot].script_id);
-        }
+        for( int i = 0; i < st->count; i++ )
+            app_client_trigger_loc_fire(app,
+                world,
+                World_EntityPoolAt(pool, st->index[i]),
+                RS_TRIGGER_LOC_ADD,
+                st->category[i],
+                st->script[i]);
+        app_client_trigger_staged_reset(st);
+        return;
     }
+    app_client_trigger_staged_reset(st);
+    memo = ToriMem_Calloc(ToriMem_Scene(), APP_TRIGGER_MEMO_CAP, sizeof(*memo));
+    assert(memo);
+    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = World_EntityPoolNext(pool, i) )
+    {
+        struct WorldEntity_Scenery* loc = World_EntityPoolGet(pool, i);
+        struct AppTriggerMemo const* m;
+        if( !loc )
+            continue;
+        m = app_client_trigger_memo(app, memo, loc->loc_id);
+        if( !m )
+        {
+            /* Full (no region has this many types): unmemoised. */
+            app_client_trigger_loc(app, world, loc, RS_TRIGGER_LOC_ADD);
+            continue;
+        }
+        app_client_trigger_loc_fire(app, world, loc, RS_TRIGGER_LOC_ADD, m->category, m->script_id);
+    }
+    ToriMem_Free(ToriMem_Scene(), memo);
 }
 
 /**

@@ -33,6 +33,7 @@
  */
 
 #include "taskworker/taskworker.h"
+#include "taskworker/taskworker_profile.h"
 
 #include <rscache.h>
 
@@ -63,7 +64,7 @@ enum TaskWorker_SoundRenderStatus
 /* The start. */
 struct TaskWorker_SoundRenderStart
 {
-    struct RSCache profile;
+    struct TaskWorker_WireProfile profile;
     int32_t sound_id;
     int32_t reserved;
 };

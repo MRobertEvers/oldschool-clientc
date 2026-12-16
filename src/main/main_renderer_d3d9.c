@@ -161,6 +161,28 @@ d3d9_present_frame(
     }
 }
 
+/*
+ * A held frame (a replay seek's) on a renderer that learns its scene from its
+ * draws: what the draw would have handed it, without the draw. Without this
+ * the held frame's ToriDraw_SceneFrameEnd spent the scene's load events
+ * unread: the seek's keyframe world never reached this lane (no world until
+ * the next rebuild), and once the static world went out as zones the scene's
+ * next ZONE_DROP named a zone the renderer was never sent
+ * (core/trspk_zone.h). Only resource commands come out of the queue, and
+ * every D3D9 renderer takes those through the core's dispatch.
+ */
+static void
+d3d9_learn_held_frame(struct MainHost* host)
+{
+    struct ToriRS_RenderCommand command;
+    int cursor = 0;
+
+    assert(host);
+    assert(host->renderer.d3d9);
+    while( ToriRS_SceneNextResourceCommand(host->app.scene, &cursor, &command) )
+        ToriPlatformWin32_Renderer_D3D9_Execute(host->renderer.d3d9, &command);
+}
+
 #if TORIRS_CLIENT_MONITOR
 static void
 d3d9_monitor(
@@ -192,7 +214,7 @@ struct MainRendererBackend const MainRenderer_D3D9 = {
     .set_viewport = d3d9_set_viewport,
     .present_frame = d3d9_present_frame,
     .present_retained = NULL,
-    .learn_held_frame = NULL,
+    .learn_held_frame = d3d9_learn_held_frame,
     .monitor = MAIN_RENDERER_MONITOR(d3d9_monitor),
 };
 

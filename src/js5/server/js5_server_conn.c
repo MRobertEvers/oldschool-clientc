@@ -122,17 +122,12 @@ js5_conn_deframe(
     return 0;
 }
 
-/* One piece of a read that fits the inbound buffer: framed and handed on. */
+/* Act on what is buffered: pick the framing, finish the handshake, deframe. */
 static int
-js5_conn_feed_piece(
+js5_conn_process(
     struct Js5ServerConn* conn,
-    const uint8_t* data,
-    int size,
     uint64_t now_ms)
 {
-    memcpy(conn->in + conn->in_len, data, (size_t)size);
-    conn->in_len += size;
-
     if( conn->framing == JS5_FRAMING_UNKNOWN )
     {
         if( conn->in_len == 0 )
@@ -173,16 +168,6 @@ js5_conn_feed_piece(
     return js5_conn_deframe(conn, now_ms);
 }
 
-/*
- * A read is taken a buffer's worth at a time: every piece is deframed before
- * the next is copied in, so the buffer only ever holds the frame in progress.
- * The whole read at once used to be refused when it did not fit -- and a
- * client that pipelines its requests (the browser's cold fill: ~11,000 at
- * once, 10 bytes a frame) fills a 16 KB read, so the connection was dropped
- * about every 1,900 requests and every outstanding request sent again
- * (2026-12-13, WP wb). What is still refused is a single frame larger than
- * the whole buffer: nothing a client legitimately sends is that large.
- */
 int
 Js5ServerConn_Feed(
     struct Js5ServerConn* conn,
@@ -193,17 +178,29 @@ Js5ServerConn_Feed(
     assert(conn);
     if( !conn->session || (!data && size > 0) || size < 0 )
         return -1;
+
+    /*
+     * A read can be bigger than the buffer: the reactor reads up to
+     * JS5_SERVER_IO_BYTES at once, and a browser asks for a cold cache's
+     * every group in one burst (thousands of 10-byte masked frames). Take it
+     * a buffer at a time; each pass consumes every whole frame, so only a
+     * partial frame stays behind. What is refused is one frame (or a
+     * handshake) bigger than the buffer: nothing a client legitimately sends
+     * is that large.
+     */
     while( size > 0 )
     {
-        int const room = (int)sizeof(conn->in) - conn->in_len;
-        int const piece = size < room ? size : room;
+        int room = (int)sizeof(conn->in) - conn->in_len;
+        int take = size < room ? size : room;
 
-        if( piece <= 0 )
+        if( take <= 0 )
             return -1;
-        if( js5_conn_feed_piece(conn, data, piece, now_ms) != 0 )
+        memcpy(conn->in + conn->in_len, data, (size_t)take);
+        conn->in_len += take;
+        data += take;
+        size -= take;
+        if( js5_conn_process(conn, now_ms) != 0 )
             return -1;
-        data += piece;
-        size -= piece;
     }
     return 0;
 }

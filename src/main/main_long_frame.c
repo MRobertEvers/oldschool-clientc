@@ -24,12 +24,27 @@
  * The event -- the only string built -- is made on a long frame only, at
  * most LONG_FRAME_BURST in a row and LONG_FRAME_PER_S a second after that,
  * and LONG_FRAME_CAP a session; every one not sent is counted in the next
- * one's `dropped`.
+ * one's `dropped`. A stall (LONG_FRAME_STALL_US) is sent whatever the rate
+ * and the cap say, up to LONG_FRAME_STALL_CAP of them.
+ *
+ * A WORLD REBUILD'S WINDOW (the background job's frames from its start to
+ * its present, and LONG_FRAME_RB_AFTER after): every frame whose own work is
+ * over a 60 Hz frame (LONG_FRAME_RB_OVER_US, 16.7 ms) is sent, on a budget of
+ * its own (LONG_FRAME_RB_SENT a window, LONG_FRAME_RB_SESSION a session),
+ * with `rbw` saying where it fell (before | commit | after). When the window
+ * ends, ONE `world_job_summary` event says the rebuild: how it was decided
+ * (staged or in place and the gate, threaded or why not), its frames to the
+ * present, the frames over 16.7 ms, the worst with its top phase, and the
+ * tracked heap's and the GPU world's start and peak (main_rebuild_summary).
+ * TORIRS_LONG_FRAME_OVER_MS=<ms> sends every frame over that much work
+ * anywhere (a loc-change burst), at the ordinary rate; a measurement switch.
  */
 #include "main/main_internal.h"
 
 #include "engine/world_builder/world_rebuild_job.h"
+#include "mem/torirs_mem.h"
 #include "perf/long_frame.h"
+#include "toridraw_scene.h"
 #include "platform/platform_web_telemetry.h"
 
 #include <stdio.h>
@@ -42,11 +57,27 @@
 #define LONG_FRAME_CAP 300
 #define LONG_FRAME_BURST 20
 #define LONG_FRAME_PER_S 4
+/* A stall: a frame this long is what a player calls lag, and the page's own
+ * `stall` event (torirs_telemetry.js STALL_RECORD_MS) says only that it
+ * happened. Its long_frame is the one that names the phase, so it is sent
+ * past the session cap and the rate, on a budget of its own. The cap had
+ * been spent five minutes before the seven 427..458 ms stalls of the live
+ * world's iPhone session of 2026-12-13 (1d23692197ead745: 300 sent, 167
+ * dropped), and none of them said what it was doing. */
+#define LONG_FRAME_STALL_US 250000u
+#define LONG_FRAME_STALL_CAP 100
 /* The floor and the multiple of the display period. */
 #define LONG_FRAME_FLOOR_US 25000u
 #define LONG_FRAME_PERIODS 2u
 /* How many phases and asset kinds an event names. */
 #define LONG_FRAME_TOP_PHASES 6
+/* A rebuild's window: over a 60 Hz frame of work is a dropped frame; the
+ * events a window and a session may send for it; the frames after the
+ * present the window still counts. */
+#define LONG_FRAME_RB_OVER_US 16667u
+#define LONG_FRAME_RB_SENT 40
+#define LONG_FRAME_RB_SESSION 600
+#define LONG_FRAME_RB_AFTER 10
 
 /* JSON keys of enum LongFrameCount, in order. */
 static char const* const k_long_frame_count_keys[] = {
@@ -60,6 +91,8 @@ struct MainLongFrame
     uint64_t start_us;    /* the frame being kept */
     uint64_t work_end_us; /* ...and the end of its callback, 0 if it never got there */
     int sent;
+    /* Of `sent`, the stalls sent on their own budget (LONG_FRAME_STALL_CAP). */
+    int stall_sent;
     /* Long frames not sent (the rate or the cap), this session. */
     int dropped;
     int dropped_said;
@@ -68,6 +101,38 @@ struct MainLongFrame
     int tokens;
     long frames;
     char line[1024];
+    struct MainHost* host;
+    /* The job was pending at the end of the frame being kept, and of the one
+     * before it (the frame a job ends in is pending at its start). */
+    int pending_end;
+    int pending_before;
+    /* TORIRS_LONG_FRAME_OVER_MS, in us (0: not set). */
+    uint64_t over_us;
+    /* Rebuild-window events sent this session. */
+    int rb_session_sent;
+    struct MainRebuildWindow
+    {
+        int open;
+        int after_left;
+        int frames;          /* job start to present, the commit frame included */
+        int after_frames;
+        int over;            /* frames over LONG_FRAME_RB_OVER_US, all of the window */
+        int over_before;
+        int over_after;
+        int sent;
+        int restarts;        /* another job began inside the window */
+        uint64_t start_us;
+        uint64_t present_us;
+        uint64_t worst_us;
+        char const* worst_at;
+        char worst_ph[32];
+        uint64_t worst_ph_us;
+        uint64_t heap_start;
+        uint64_t heap_peak;
+        uint64_t gpu_start;
+        uint64_t gpu_peak;
+        uint64_t commit_us;  /* the commit frame's work */
+    } rb;
 };
 
 static struct MainLongFrame g_main_long_frame;
@@ -94,7 +159,7 @@ long_frame_take_token(
 {
     uint64_t const per_us = 1000000u / LONG_FRAME_PER_S;
 
-    if( lf->sent >= LONG_FRAME_CAP )
+    if( lf->sent - lf->stall_sent - lf->rb_session_sent >= LONG_FRAME_CAP )
         return 0;
     if( lf->tokens_at_us == 0 )
     {
@@ -212,7 +277,8 @@ long_frame_send(
     uint64_t threshold_us,
     uint64_t period_us,
     int paced_timer_ms,
-    int hidden)
+    int hidden,
+    char const* rbw)
 {
     struct LongFrameNow const* now = &g_long_frame;
     struct LongFramePhase phases[LONG_FRAME_MARKS];
@@ -279,6 +345,8 @@ long_frame_send(
     rebuild = long_frame_rebuild(&host->app);
     if( rebuild )
         LF_PUT(",\"rb\":\"%s\"", rebuild);
+    if( rbw )
+        LF_PUT(",\"rbw\":\"%s\"", rbw);
     LF_PUT(",\"up_s\":%.1f", (double)(now_us - lf->boot_us) / 1e6);
     if( g_long_frame_login_us )
         LF_PUT(",\"login_s\":%.1f", (double)(now_us - g_long_frame_login_us) / 1e6);
@@ -306,7 +374,7 @@ long_frame_say_dropped(
 {
     char line[64];
 
-    if( lf->sent < LONG_FRAME_CAP || lf->dropped == lf->dropped_said )
+    if( lf->sent - lf->stall_sent - lf->rb_session_sent < LONG_FRAME_CAP || lf->dropped == lf->dropped_said )
         return;
     if( lf->dropped_said_us != 0 && now_us - lf->dropped_said_us < 60000000u )
         return;
@@ -314,6 +382,155 @@ long_frame_say_dropped(
     lf->dropped_said_us = now_us;
     snprintf(line, sizeof(line), "{\"dropped\":%d,\"cap\":%d}", lf->dropped, LONG_FRAME_CAP);
     long_frame_emit("long_frame_dropped", line);
+}
+
+/* The tracked heap and the GPU world now (the memory tree's process total;
+ * the drawn and staged zones' filled bytes, as the renderer last said). */
+static void
+main_rebuild_sample(
+    struct MainHost* host,
+    uint64_t* out_heap,
+    uint64_t* out_gpu)
+{
+    intptr_t const live = ToriMem_LiveTotal();
+    uint64_t cap;
+
+    *out_heap = live > 0 ? (uint64_t)live : 0u;
+    *out_gpu = 0u;
+    if( host->app.scene )
+        ToriDraw_SceneStageGpu(host->app.scene, out_gpu, &cap);
+}
+
+/* The rebuild's one line (world_job_summary), as its window ends. */
+static void
+main_rebuild_summary(
+    struct MainHost* host,
+    struct MainLongFrame* lf)
+{
+    struct MainRebuildWindow const* rb = &lf->rb;
+    struct WorldRebuildJob const* job = &host->app.world_job;
+    char line[900];
+    char const* end = job->ended == WORLD_REBUILD_JOB_ENDED_COMMITTED   ? "committed"
+                      : job->ended == WORLD_REBUILD_JOB_ENDED_CANCELLED ? "cancelled"
+                                                                         : "pending";
+    char const* gate = WorldRebuildJob_StageGateName((enum WorldRebuildStageGate)job->stage_gate);
+
+    /* Built in place for a reason no gate names: the worker refused the
+     * scene's size, the store lacked a record. */
+    if( job->stage_crowded && job->stage_gate == WORLD_REBUILD_STAGE_FITS )
+        gate = "other";
+    snprintf(line, sizeof(line),
+        "{\"zone\":\"%d,%d\",\"end\":\"%s\",\"outcome\":\"%s\",\"gate\":\"%s\",\"threaded\":%d,"
+        "\"thread_why\":\"%s\",\"swap\":\"%s\",\"prep_frames\":%d,\"frames\":%d,\"ms\":%.1f,\"after\":%d,"
+        "\"over16\":%d,\"over16_before\":%d,\"over16_after\":%d,\"commit_ms\":%.1f,\"worst_ms\":%.1f,"
+        "\"worst_at\":\"%s\",\"worst_ph\":\"%s\",\"worst_ph_ms\":%.1f,\"heap_start_mb\":%.1f,"
+        "\"heap_peak_mb\":%.1f,\"gpu_start_mb\":%.1f,\"gpu_peak_mb\":%.1f,\"restarts\":%d,\"sent\":%d}",
+        job->zone_x, job->zone_z, end, job->stage_crowded ? "in_place" : "staged",
+        job->stage_crowded ? gate : "fits", job->threaded && !job->thread_abandoned ? 1 : 0,
+        job->thread_why ? job->thread_why : "",
+        WorldRebuildJob_SwapName((enum WorldRebuildSwap)host->app.rebuild_window.swap), job->prep_frames,
+        rb->frames, rb->present_us > rb->start_us ? (double)(rb->present_us - rb->start_us) / 1000.0 : 0.0,
+        rb->after_frames, rb->over, rb->over_before, rb->over_after, (double)rb->commit_us / 1000.0,
+        (double)rb->worst_us / 1000.0, rb->worst_at ? rb->worst_at : "", rb->worst_ph,
+        (double)rb->worst_ph_us / 1000.0, (double)rb->heap_start / 1048576.0, (double)rb->heap_peak / 1048576.0,
+        (double)rb->gpu_start / 1048576.0, (double)rb->gpu_peak / 1048576.0, rb->restarts, rb->sent);
+    long_frame_emit("world_job_summary", line);
+}
+
+/* Where the frame being judged falls in a rebuild's window: "before" (the
+ * job pending at its end: the frame it started in and every one to the
+ * commit), "commit" (pending at its start, not at its end: the swap and the
+ * finish, or a cancel), "after" (the window's frames after the present), or
+ * NULL outside a window. Opens, advances and closes the window. */
+static char const*
+main_rebuild_window_frame(
+    struct MainHost* host,
+    struct MainLongFrame* lf,
+    uint64_t app_us)
+{
+    struct MainRebuildWindow* rb = &lf->rb;
+    struct WorldRebuildJob const* job = &host->app.world_job;
+    char const* at;
+
+    if( lf->pending_end )
+    {
+        at = "before";
+        if( rb->open && rb->after_left > 0 )
+        {
+            /* A new job inside the frames after the last one's present: that
+             * one is said as far as it got, and this one opens. */
+            main_rebuild_summary(host, lf);
+            rb->open = 0;
+        }
+        if( !rb->open )
+        {
+            memset(rb, 0, sizeof(*rb));
+            rb->open = 1;
+            rb->start_us = lf->start_us;
+            main_rebuild_sample(host, &rb->heap_start, &rb->gpu_start);
+            if( job->heap_at_start )
+                rb->heap_start = job->heap_at_start;
+            rb->heap_peak = rb->heap_start;
+            rb->gpu_peak = rb->gpu_start;
+        }
+        else if( !lf->pending_before )
+            rb->restarts++;
+        rb->frames++;
+    }
+    else if( lf->pending_before && rb->open )
+    {
+        at = "commit";
+        rb->frames++;
+        rb->present_us = lf->start_us + app_us;
+        rb->commit_us = app_us;
+        rb->after_left = LONG_FRAME_RB_AFTER;
+        if( job->heap_both > rb->heap_peak )
+            rb->heap_peak = job->heap_both;
+    }
+    else if( rb->open && rb->after_left > 0 )
+    {
+        at = "after";
+        rb->after_frames++;
+        rb->after_left--;
+    }
+    else
+        return NULL;
+    if( app_us > LONG_FRAME_RB_OVER_US )
+    {
+        rb->over++;
+        rb->over_before += at[0] == 'b' ? 1 : 0;
+        rb->over_after += at[0] == 'a' ? 1 : 0;
+    }
+    if( app_us > rb->worst_us )
+    {
+        struct LongFramePhase phases[LONG_FRAME_MARKS];
+        int const n = long_frame_phases(&g_long_frame, lf->start_us, phases, LONG_FRAME_MARKS);
+
+        rb->worst_us = app_us;
+        rb->worst_at = at;
+        rb->worst_ph[0] = '\0';
+        rb->worst_ph_us = 0;
+        if( n > 0 )
+        {
+            snprintf(rb->worst_ph, sizeof(rb->worst_ph), "%s", phases[0].name);
+            rb->worst_ph_us = phases[0].us;
+        }
+    }
+    return at;
+}
+
+/* After the window's frame was judged: the window's last frame says it. */
+static void
+main_rebuild_window_close(
+    struct MainHost* host,
+    struct MainLongFrame* lf,
+    char const* at)
+{
+    if( at && at[0] == 'a' && lf->rb.after_left == 0 )
+    {
+        main_rebuild_summary(host, lf);
+        lf->rb.open = 0;
+    }
 }
 
 void
@@ -341,7 +558,13 @@ MainLongFrame_Begin(struct MainHost* host)
         paced_timer_ms = host->pacing.paced_value > 0 ? host->pacing.paced_value : 0;
 #endif
     if( lf->boot_us == 0 )
+    {
+        char const* over = getenv("TORIRS_LONG_FRAME_OVER_MS");
+
         lf->boot_us = now_us;
+        lf->over_us = over && over[0] ? (uint64_t)(atof(over) * 1000.0) : 0u;
+    }
+    lf->host = host;
     lf->frames++;
     if( lf->start_us != 0 && now_us > lf->start_us )
     {
@@ -351,6 +574,8 @@ MainLongFrame_Begin(struct MainHost* host)
         uint64_t threshold_us = LONG_FRAME_PERIODS * period_us;
         uint64_t interval_threshold_us;
         int const hidden = g_long_frame.hidden;
+        char const* const rbw = main_rebuild_window_frame(host, lf, app_us);
+        int const over = lf->over_us > 0u && app_us > lf->over_us;
 
         if( threshold_us < LONG_FRAME_FLOOR_US )
             threshold_us = LONG_FRAME_FLOOR_US;
@@ -360,17 +585,38 @@ MainLongFrame_Begin(struct MainHost* host)
          * frame changes it. */
         if( paced_timer_ms > 0 && (uint64_t)paced_timer_ms * 1000u * LONG_FRAME_PERIODS > threshold_us )
             interval_threshold_us = (uint64_t)paced_timer_ms * 1000u * LONG_FRAME_PERIODS;
-        if( app_us > threshold_us || (!hidden && interval_us > interval_threshold_us) )
+        if( app_us > threshold_us || (!hidden && interval_us > interval_threshold_us) || over )
         {
-            if( long_frame_take_token(lf, now_us) )
+            /* A hidden tab's interval is the browser's, not a stall. */
+            int const stall = !hidden && (app_us >= LONG_FRAME_STALL_US || interval_us >= LONG_FRAME_STALL_US) &&
+                              lf->stall_sent < LONG_FRAME_STALL_CAP;
+
+            if( stall )
+            {
+                lf->stall_sent++;
                 long_frame_send(host, lf, now_us, interval_us, app_us, threshold_us, period_us, paced_timer_ms,
-                    hidden);
+                    hidden, rbw);
+            }
+            else if( long_frame_take_token(lf, now_us) )
+                long_frame_send(host, lf, now_us, interval_us, app_us, threshold_us, period_us, paced_timer_ms,
+                    hidden, rbw);
             else
             {
                 lf->dropped++;
                 long_frame_say_dropped(lf, now_us);
             }
         }
+        else if( rbw && app_us > LONG_FRAME_RB_OVER_US && lf->rb.sent < LONG_FRAME_RB_SENT &&
+                 lf->rb_session_sent < LONG_FRAME_RB_SESSION )
+        {
+            /* Over a 60 Hz frame inside a rebuild's window: sent on the
+             * window's own budget. */
+            lf->rb.sent++;
+            lf->rb_session_sent++;
+            long_frame_send(host, lf, now_us, interval_us, app_us, threshold_us, period_us, paced_timer_ms, hidden,
+                rbw);
+        }
+        main_rebuild_window_close(host, lf, rbw);
     }
     LongFrame_FrameReset();
 #if defined(TORIRS_PLATFORM_WEB)
@@ -383,9 +629,28 @@ MainLongFrame_Begin(struct MainHost* host)
 void
 MainLongFrame_End(void)
 {
+    struct MainLongFrame* lf = &g_main_long_frame;
+
     if( !LongFrame_On() )
         return;
-    g_main_long_frame.work_end_us = ToriTelemetry_Now(TORI_TELEM_SRC_LONG_FRAME);
+    lf->work_end_us = ToriTelemetry_Now(TORI_TELEM_SRC_LONG_FRAME);
+    if( !lf->host )
+        return;
+    lf->pending_before = lf->pending_end;
+    lf->pending_end = WorldRebuildJob_Pending(&lf->host->app.world_job);
+    /* The window's memory, at each of its frames' ends (the commit's
+     * two-scene moment is the job's own reading, heap_both). */
+    if( lf->pending_end || lf->rb.open )
+    {
+        uint64_t heap;
+        uint64_t gpu;
+
+        main_rebuild_sample(lf->host, &heap, &gpu);
+        if( heap > lf->rb.heap_peak )
+            lf->rb.heap_peak = heap;
+        if( gpu > lf->rb.gpu_peak )
+            lf->rb.gpu_peak = gpu;
+    }
 }
 
 #endif /* TORIRS_LONG_FRAME */

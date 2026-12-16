@@ -5326,15 +5326,15 @@ torirs_web_gl_lost(int lost)
 
 /*
  * The GL refused a world buffer (the renderer's gpu_world_alloc ok:0) and the
- * context is not lost: the GPU is out of memory. The world is already in
- * fixed 13 MiB arenas (core/trspk_bake.h THE GPU POOL), so no smaller split
- * would help; what a desktop renderer holds beyond the drawn world is a
- * second scene -- the stage it prebakes beside it, spare arenas for the next
- * rebuild, the retired build until its frames are done. So the renderer is
- * re-made as itself holding one build (PlatformWindow_WebGpuLowMemory), every
- * buffer of the old one given back first, and the scene replayed into it.
- * 1: done; 0: it already holds one build, and the page counts the refusal as
- * the renderer's failure.
+ * context is not lost: the GPU is out of memory. The world is already a
+ * buffer a zone (core/trspk_zone.h), so no smaller split would help; what a
+ * renderer holds beyond the drawn window is the free list it keeps for the
+ * next rebuild and the prebake its GPU cap allows. So the renderer is re-made
+ * as itself in low memory mode (PlatformWindow_WebGpuLowMemory: the smaller
+ * free list and GPU cap, as the player's toggle gives), every buffer of the
+ * old one given back first, and the scene replayed into it. 1: done; 0: it is
+ * already in low memory mode, and the page counts the refusal as the
+ * renderer's failure.
  */
 EMSCRIPTEN_KEEPALIVE int
 torirs_web_gpu_degrade(void)
@@ -5343,8 +5343,8 @@ torirs_web_gpu_degrade(void)
         return 0;
     s_web_gpu_low_memory = 1;
     s_web_rebake_asked = 1;
-    fprintf(stderr, "renderer: the GL refused a world buffer; re-making the renderer to hold one world build "
-            "(no background stage, spare arenas given back)\n");
+    fprintf(stderr, "renderer: the GL refused a world buffer; re-making the renderer in low memory mode "
+            "(the smaller free list and GPU cap)\n");
     return 1;
 }
 

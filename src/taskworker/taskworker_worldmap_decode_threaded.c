@@ -403,14 +403,13 @@ TaskWorker_Threaded_WorldMapDecode_Create(
     assert(start_size == (int)sizeof(start) + sizes[0] + files[0] * (int)sizeof(int32_t) + sizes[1] +
                              files[1] * (int)sizeof(int32_t));
     (void)start_size;
-    assert(!RSCache_IsDat1(&start.profile));
+    assert(start.profile.epoch != RSCACHE_EPOCH_DAT1);
     tail = (char const*)start_bytes + sizeof(start);
     self = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*self));
     assert(self);
     self->half.task.vtable = &TaskWorker_Threaded_WorldMapDecode_VTable;
     strcpy(self->half.task.name, "TW_Threaded_WorldMapDecode");
-    self->profile = start.profile;
-    RSCache_ProfileFromWire(&self->profile);
+    self->profile = TaskWorker_WireProfile_Bind(&start.profile);
     self->disk_table = RSCache_Dat2DiskTableForGame(self->profile.game, RSCACHE_DAT2_TABLE_WORLDMAP);
     self->archive_ids[0] = start.composite_archive;
     self->archive_ids[1] = start.texture_archive;

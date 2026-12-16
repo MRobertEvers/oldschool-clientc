@@ -988,6 +988,20 @@ app_client_triggers_world_loaded(
     struct App* app,
     struct World* world);
 
+/* The LOC_ADD pass of a staged scene, resolved a slice a call while its swap
+ * waits (APP_TRIGGER_PREPARE_LOCS locs a call): the commit's pass then fires
+ * only the locs with a script. */
+void
+App_ClientTriggersPrepare(
+    struct App* app,
+    struct World* staged,
+    uint64_t job);
+
+/* Job `job`'s staged scene was swapped in whole (WorldBuilder_HotSwap): the
+ * commit's LOC_ADD pass may use what was prepared for it, if all of it was. */
+void
+App_ClientTriggersSwapped(uint64_t job);
+
 void
 app_client_triggers_refire(struct App* app);
 
@@ -1049,7 +1063,7 @@ app_background_runner_init(struct App* app);
 void
 app_background_runner_free(struct App* app);
 
-/* Finish a job of the deferred queue now, past its deadline: only its own
+/* Finish a job of the deferred queue now, unsliced: only its own
  * tree of tasks (the job's root and what it awaits, selected by parent
  * links), pumping the parallel queue for the table loads they wait on; the
  * rest of the deferred queue is left alone (app_continuation.c). */
@@ -3491,9 +3505,9 @@ app_world_hold_op(struct App* app);
 struct UITreeEmitBuffer const*
 app_emit_with_loading_box(struct App* app);
 
-/* The clock the held world picture's box and deadline are counted on: the
- * world job's deadline clock (frames, 20 ms each, when App_FrameLocked; the
- * background queue's otherwise). app_world_job.c. */
+/* The clock the held world picture's box and its limit are counted on: the
+ * frames App_RunOnce has run, 20 ms each, when App_FrameLocked; the
+ * background queue's clock otherwise. app_world_job.c. */
 uint64_t
 App_WorldHoldClockUs(struct App* app);
 
@@ -3774,6 +3788,17 @@ app_minimap_redraw_tile(
     int level,
     int sx,
     int sz);
+
+/* A background rebuild's staged World is whole: bake its minimap now, for the
+ * commit to publish (app_world_load.c, THE PREBAKE). Once per World. */
+void
+App_WorldMapPrebake(
+    struct App* app,
+    struct World* world);
+
+/* Forget a prebaked minimap (a cancelled job; the commit's own use). */
+void
+App_WorldMapPrebakeDrop(void);
 
 void
 app_world_load_begin(

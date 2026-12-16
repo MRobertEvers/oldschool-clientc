@@ -14,7 +14,7 @@
  *     uint64_t const t0 = ToriTelemetry_Now(TORI_TELEM_SRC_REBUILD_TIMING);
  *     ... elapsed = ToriTelemetry_Since(TORI_TELEM_SRC_REBUILD_TIMING, t0);
  *     TORI_TELEM_LINE(SCAN_METER, "uitree: ...\n", ...);
- *     TORI_TELEM_EVENT(WORLD_STUCK, "world_stuck", "{\"s\":%d}", s);
+ *     TORI_TELEM_EVENT(WORLD_SWAP, "world_swap", "{\"s\":%d}", s);
  *     if( TORI_TELEM_ON(FPS) ) { ...a block that only measures... }
  *
  * THREE SWITCHES.
@@ -49,9 +49,8 @@
  * (ToriTelemetry_LineOut / _EventOut).
  *
  * WHAT IS NOT HERE. A decision the client acts on is not telemetry even when
- * it was born as a measurement: the stuck-world watchdog's recovery, the
- * black-world watch's verdict and the web host's takedown of a renderer that
- * draws black, the pacer's adaptation, the UI scan meter's assert in a debug
+ * it was born as a measurement: the black-world watch's verdict and the web
+ * host's takedown of a renderer that draws black, the pacer's adaptation, the UI scan meter's assert in a debug
  * or strict build, ToriMem's big-block check, the device score's policy, the
  * frame history the frame-time panel reads. Those keep the counters their
  * decision needs, always on; only what they SAY goes through here.

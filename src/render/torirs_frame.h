@@ -229,10 +229,10 @@ ToriRS_FrameSetScene(
 /*
  * A frame that draws an emit list into pixels of its own (a plugin panel's
  * custom frame, the chrome's widgets) beside the frame the renderer presents.
- * The scene's event queue -- world batches, model, animation and texture loads
- * -- belongs to the renderer that presents the scene, and a frame that takes
- * it hands those events to a renderer that throws them away: the presenting
- * renderer never sees the world's BATCH3D_BEGIN and the world stays pending
+ * The scene's event queue -- the static world's zones, model, animation and
+ * texture loads -- belongs to the renderer that presents the scene, and a
+ * frame that takes it hands those events to a renderer that throws them away:
+ * the presenting renderer never sees the world's zones and the world stays pending
  * (live sid d77d9ce7, 2026-12-04: a plugin panel's frame took Fortis's rebuild).
  * Call after ToriRS_FrameSetScene, before ToriRS_FrameBegin.
  */

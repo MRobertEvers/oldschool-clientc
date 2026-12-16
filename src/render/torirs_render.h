@@ -61,42 +61,106 @@ enum ToriRS_RenderCommandKind
     TORIRSRC_POLYGON_POINT,
     TORIRSRC_POLYGON_END,
 
-    /* --- BATCHING (3D) — reserved for GPU; Soft3D no-ops --- */
-    TORIRSRC_BATCH3D_BEGIN,
-    TORIRSRC_BATCH3D_MODEL_ADD,
-    TORIRSRC_BATCH3D_ANIM_ADD,
-    TORIRSRC_BATCH3D_END,
-    TORIRSRC_BATCH3D_CLEAR,
     /*
-     * A STAGED world batch, for a renderer that can hold two (the GL3,
-     * WebGL2, GLES3, WebGL1, GLES2 and D3D9 lanes, on
-     * core/trspk_world_build.h; each says so with
-     * ToriDraw_SceneSetBatchStaging, and no other lane -- soft3d, which
-     * prepares nothing -- is ever sent these). The background rebuild builds the next scene beside
-     * the one on screen; these let the renderer prepare its batch over the
-     * frames before the swap instead of all in the swap's frame:
+     * THE STATIC WORLD, AS ZONES -- the only way view 0's static scenery
+     * reaches a GPU renderer (3rd/trspk/core/trspk_zone.h has the renderer's
+     * side and the rules). It is a set of ZONES, 8 x 8 tiles on every level,
+     * each named by its WORLD zone coordinate (world tile >> 3); a 104-tile
+     * scene is a 13 x 13 window of them.
      *
-     *   BATCH3D_STAGE_BEGIN(id)  open batch `id` beside the live batch; the
-     *                            live one keeps drawing.
-     *   BATCH3D_MODEL_ADD(id,..) as ever, routed by batch_id: an add naming
-     *                            the stage goes into the stage. They arrive
-     *                            a few hundred a frame (ToriDraw_SceneStage-
-     *                            BatchStep); the renderer bakes them in its
-     *                            own per-frame slice.
-     *   BATCH3D_SWAP(id)         the stage becomes the live batch (as if its
-     *                            END had come) and the old live batch is
-     *                            dropped. Sent by the adoption, after the
-     *                            BATCH3D_CLEAR(clear_all) of the old static
-     *                            pool, which must therefore leave a stage
-     *                            alone unless scene_reset is set.
-     *   BATCH3D_CLEAR(id)        with the stage's id: the stage is dropped
-     *                            (the rebuild was cancelled).
+     *   ZONE_BEGIN(zone_x, zone_z, tag)   open a zone. `tag` names it among
+     *                                     the zones sent at that coordinate (a
+     *                                     serial, never 0; it says nothing of
+     *                                     what the zone holds). The
+     *                                     BATCH3D_MODEL_ADDs that follow, up to
+     *                                     its ZONE_END, are its records: each
+     *                                     names the zone (zone_x / zone_z), and
+     *                                     its world_position is relative to the
+     *                                     ZONE'S ORIGIN (its south-west corner,
+     *                                     level 0 height), not the scene base.
+     *   BATCH3D_MODEL_ADD                 one record of the open zone: an
+     *                                     element's model, baked once.
+     *   ZONE_END(zone_x, zone_z)          the zone is complete: the renderer
+     *                                     may bake it and upload it. It is
+     *                                     never written again.
+     *   ZONE_DROP(zone_x, zone_z, tag)    the zone will not be drawn again;
+     *                                     its GPU buffer goes back to a pool
+     *                                     once no frame in flight draws from
+     *                                     it. `tag` says which one: until a
+     *                                     WORLD_PRESENT two zones of one
+     *                                     coordinate can be live (the drawn
+     *                                     scene's and the next one's).
+     *   ZONE_KEEP(zone_x, zone_z, tag,    a zone the renderer holds, under that
+     *     keep, keep_count)               tag, is the window to come's too: it
+     *                                     is not sent again. `keep` names its
+     *                                     records' elements now, in the order
+     *                                     its adds came (the scene keeps a zone
+     *                                     only when the new members match its
+     *                                     records one for one); an
+     *                                     entry whose face_count the adds would
+     *                                     not have made a record of is skipped,
+     *                                     one with element_id -1 is a record
+     *                                     drawn no more. Its runtime hides go:
+     *                                     the new scene's elements are as
+     *                                     built (hides after it are theirs).
+     *                                     Ids and models only: nothing baked or
+     *                                     uploaded (a zone with a record never
+     *                                     baked -- hidden before its bake -- is
+     *                                     baked again). Begun-last for the
+     *                                     present.
+     *   WORLD_PRESENT(base_zone_x,        from this frame, draw the zones in
+     *     base_zone_z, size_zones)        that window (of each coordinate the
+     *                                     live zone begun or kept last). The
+     *                                     only swap. Zones the window does not
+     *                                     keep are dropped after it.
+     *   WORLD_CLEAR(scene_reset)          view 0's static pool was cleared (a
+     *                                     rebuild, or with scene_reset the
+     *                                     whole scene): every RETAINED
+     *                                     per-element model of it goes -- the
+     *                                     pose table, the announced tracks, the
+     *                                     retained group -- and the drawn
+     *                                     zones' records name no element any
+     *                                     more (their elements are gone; a
+     *                                     ZONE_KEEP names the new ones). Zones
+     *                                     go by their own ZONE_DROP; with
+     *                                     scene_reset every zone goes too,
+     *                                     pending or drawn, unnamed.
      *
-     * A blocking rebuild, or a lane that never asked, sees BEGIN / ADD.. /
-     * END exactly as before.
+     * Zones begun since the last WORLD_PRESENT are the PENDING window. A
+     * build in place sends its window's zones and presents them at once: it
+     * is drawn when all of it is up (the replace path, the loading box
+     * meanwhile). A background rebuild sends them a few at a time
+     * (ToriDraw_SceneStageBegin / _Step, nearest the scene's centre first)
+     * while the drawn window is drawn; the renderer says "every pending zone
+     * is uploaded" (ToriDraw_SceneStageMarkPrepared), the job's swap waits on
+     * it, and the adoption presents them. A window presented before its zones
+     * are up takes the replace path.
+     *
+     * A rebuild sends only the zones it cannot keep: a zone of the next
+     * window that the renderer holds at its coordinate is kept (ZONE_KEEP, at
+     * the adoption or a build in place's END, before the present), not begun
+     * again, when the reuse rules allow (3rd/toridraw/toridraw_scene.c: the
+     * world builder's rule on what the two builds read -- the scene edge,
+     * locs reaching across zones, missing assets, build options, instance
+     * templates -- and what happened to the zone since: a varp-driven
+     * multiloc re-resolved, an add lost). A stage's "prepared" counts its
+     * kept zones as ready.
+     *
+     * Only view 0's static pool is zoned. A world-entity view's scenery (a
+     * boat's deck) is loaded and drawn per element (MODEL_LOAD), as every
+     * runtime change is: a changed or removed element hides its zone record
+     * (MODEL_UNLOAD, ANIM_LOAD, a MODEL_LOAD's bake) and is drawn on the
+     * retained per-element path.
+     *
+     * Soft3D reads the scene itself and ignores every command here.
      */
-    TORIRSRC_BATCH3D_STAGE_BEGIN,
-    TORIRSRC_BATCH3D_SWAP,
+    TORIRSRC_BATCH3D_MODEL_ADD,
+    TORIRSRC_ZONE_BEGIN,
+    TORIRSRC_ZONE_END,
+    TORIRSRC_ZONE_DROP,
+    TORIRSRC_ZONE_KEEP,
+    TORIRSRC_WORLD_PRESENT,
+    TORIRSRC_WORLD_CLEAR,
 
     /* --- BATCHING (2D) --- */
     TORIRSRC_TEX_BEGIN,
@@ -245,19 +309,38 @@ struct ToriRS_RenderCommand_AnimLoad
     struct ToriDraw_Position world_position;
 };
 
+/* BATCH3D_MODEL_ADD: a record of the open zone (zone_x, zone_z), its
+ * element's model placed at world_position, relative to the zone's origin. */
 struct ToriRS_RenderCommand_Batch
 {
-    int batch_id;
-    bool clear_all;
-    /* BATCH3D_CLEAR from a whole-scene reset: a staged batch goes too. A
-     * clear_all without it (view 0's static pool cleared for a rebuild)
-     * leaves the stage to be swapped in. */
-    bool scene_reset;
     int element_id;
-    int pose_id;
-    int anim_index;
     struct ToriDraw_ModelHandle model;
     struct ToriDraw_Position world_position;
+    int zone_x;
+    int zone_z;
+};
+
+/* ZONE_BEGIN / ZONE_END / ZONE_DROP / ZONE_KEEP (zone_x, zone_z: the zone;
+ * tag: which zone sent at that coordinate, a serial; ZONE_KEEP's
+ * keep[keep_count]: its records' elements, the scene's until the frame ends)
+ * and WORLD_PRESENT (zone_x, zone_z: the window's south-west zone;
+ * size_zones: its side). */
+struct ToriRS_RenderCommand_Zone
+{
+    int zone_x;
+    int zone_z;
+    uint32_t tag;
+    int size_zones;
+    const struct ToriDraw_ZoneKeepEntry* keep;
+    int keep_count;
+};
+
+/* WORLD_CLEAR: scene_reset, every zone goes as well (the whole scene was
+ * reset); without it only the retained per-element models of view 0's
+ * static pool (a rebuild). */
+struct ToriRS_RenderCommand_WorldClear
+{
+    bool scene_reset;
 };
 
 struct ToriRS_RenderCommand_TexLoad
@@ -435,6 +518,8 @@ struct ToriRS_RenderCommand
         struct ToriRS_RenderCommand_ModelLoad model_load;
         struct ToriRS_RenderCommand_AnimLoad anim_load;
         struct ToriRS_RenderCommand_Batch batch;
+        struct ToriRS_RenderCommand_Zone zone;
+        struct ToriRS_RenderCommand_WorldClear world_clear;
         struct ToriRS_RenderCommand_TexLoad tex_load;
         struct ToriRS_RenderCommand_SpriteLoad sprite_load;
         struct ToriRS_RenderCommand_FontLoad font_load;

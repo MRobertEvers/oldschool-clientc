@@ -17645,9 +17645,7 @@ script_command(
         length_ms = (id < TORIRSSERVER_JINGLE_LENGTH_COUNT) ? k_ToriRSServer_JingleLengthMs[id] : 0;
         if( player != NULL )
         {
-            ToriRSServer_SendMidiJingle(player, id, length_ms);
-            ToriRSServer_TicklogJingle(srv, player, id, length_ms);
-            ToriRSServer_MusicJingleStarted(player, length_ms);
+            ToriRSServer_MusicJingle(player, id, length_ms);
         }
         return 1;
     }

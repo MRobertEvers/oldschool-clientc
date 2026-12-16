@@ -1347,9 +1347,6 @@ App_ViewSplitDrawRunner(
     struct App_WorldView* saved_view;
     struct PaintersBuffer* saved_buffer;
     struct ToriDraw_Scene* scene;
-    struct ToriDraw_ScenePendingPose* saved_poses;
-    int saved_pose_count;
-    int saved_pose_cap;
     int saved_event_count;
     int saved_in_viewport;
     int const width = UITREE_LAYOUT_ROOT_W;
@@ -1378,15 +1375,9 @@ App_ViewSplitDrawRunner(
     saved_view = app->world_views.frame;
     saved_buffer = app->painter_buffer;
     saved_in_viewport = runner->world_mouse_in_viewport;
-    /* What the presented frame owes its lane (held poses, queued load events)
-     * is set aside: the offscreen frame's ToriRS_FrameEnd must not spend it. */
-    saved_poses = scene->pending_poses;
-    saved_pose_count = scene->pending_pose_count;
-    saved_pose_cap = scene->pending_pose_cap;
+    /* What the presented frame owes its lane (queued load events) is set
+     * aside: the offscreen frame's ToriRS_FrameEnd must not spend it. */
     saved_event_count = scene->event_queue.count;
-    scene->pending_poses = NULL;
-    scene->pending_pose_count = 0;
-    scene->pending_pose_cap = 0;
 
     app->world_views.frame = runner;
     if( !pick )
@@ -1396,13 +1387,6 @@ App_ViewSplitDrawRunner(
     App_Render(app, target, width, height);
     split->offscreen = 0;
 
-    /* Its FrameEnd freed what it held itself; the array is ours to drop,
-     * and toridraw grew it (lib:toridraw). */
-    assert(scene->pending_pose_count == 0);
-    TORIDRAW_FREE(scene->pending_poses);
-    scene->pending_poses = saved_poses;
-    scene->pending_pose_count = saved_pose_count;
-    scene->pending_pose_cap = saved_pose_cap;
     scene->event_queue.count = saved_event_count;
     app->painter_buffer = saved_buffer;
     runner->world_mouse_in_viewport = saved_in_viewport;

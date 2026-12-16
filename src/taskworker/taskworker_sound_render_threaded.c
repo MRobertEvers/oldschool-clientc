@@ -224,8 +224,7 @@ TaskWorker_Threaded_SoundRender_Create(
     assert(self);
     self->half.task.vtable = &TaskWorker_Threaded_SoundRender_VTable;
     strcpy(self->half.task.name, "TaskWorker_Threaded_SoundRender");
-    self->profile = start.profile;
-    RSCache_ProfileFromWire(&self->profile);
+    self->profile = TaskWorker_WireProfile_Bind(&start.profile);
     self->sound_id = start.sound_id;
     self->disk_table = RSCache_IsDat1(&self->profile)
                            ? -1

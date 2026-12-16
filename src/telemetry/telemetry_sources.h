@@ -72,7 +72,7 @@
     X(REBUILD_TIMING,  "rebuild_timing",  SCOPE,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
     X(GL_CENSUS,       "gl_census",       COUNTER,  TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
     X(WORLD_WATCH,     "world_watch",     WATCHDOG, TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STDERR | TORI_TELEM_SINK_WEB) \
-    X(WORLD_STUCK,     "world_stuck",     WATCHDOG, TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STDERR | TORI_TELEM_SINK_WEB) \
+    X(RETIRED_15,      "retired_15",      WATCHDOG, 0,                    0,                    0)                      \
     X(MEM,             "mem",             WATCHDOG, TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STDERR | TORI_TELEM_SINK_WEB) \
     X(BAKE_PROFILE,    "bake_profile",    SCOPE,    TORI_TELEM_P_ALL,     TORI_TELEM_BAKE_PROFILE_DEFAULT, TORI_TELEM_SINK_STDERR | TORI_TELEM_SINK_WEB) \
     X(CS2_PROFILE,     "cs2_profile",     SCOPE,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \

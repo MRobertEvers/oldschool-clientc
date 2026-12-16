@@ -15,12 +15,10 @@ WorldRebuildJob_Reset(struct WorldRebuildJob* job)
 void
 WorldRebuildJob_Configure(
     struct WorldRebuildJob* job,
-    int background,
-    uint64_t deadline_us)
+    int background)
 {
     assert(job);
     job->background = background;
-    job->deadline_us = deadline_us;
 }
 
 int
@@ -113,15 +111,11 @@ WorldRebuildJob_Begin(
     job->build_units = 0;
     job->prep_frames = 0;
     job->stage_crowded = 0;
-}
-
-uint64_t
-WorldRebuildJob_MustFinishBy(
-    struct WorldRebuildJob const* job,
-    uint64_t now_us)
-{
-    assert(job);
-    return now_us + job->deadline_us;
+    job->stage_gate = WORLD_REBUILD_STAGE_FITS;
+    job->thread_why = "";
+    job->heap_at_start = 0u;
+    job->heap_both = 0u;
+    job->ended = WORLD_REBUILD_JOB_ENDED_NOT;
 }
 
 void
@@ -200,15 +194,6 @@ WorldRebuildJob_StageBegin(struct WorldRebuildJob* job)
 }
 
 int
-WorldRebuildJob_Overdue(
-    struct WorldRebuildJob const* job,
-    uint64_t now_us)
-{
-    assert(job);
-    return now_us >= job->job.must_finish_by_us;
-}
-
-int
 WorldRebuildJob_Promote(struct WorldRebuildJob* job)
 {
     assert(job);
@@ -260,9 +245,7 @@ WorldRebuildJob_SwapWhen(
     int staged,
     int prepared,
     int forced,
-    int window_full,
-    uint64_t now_us,
-    uint64_t swap_by_us)
+    int window_full)
 {
     if( !staged )
         return WORLD_REBUILD_SWAP_NOTHING_STAGED;
@@ -272,8 +255,6 @@ WorldRebuildJob_SwapWhen(
         return WORLD_REBUILD_SWAP_FORCED_RIG;
     if( window_full )
         return WORLD_REBUILD_SWAP_FORCED_WINDOW;
-    if( now_us >= swap_by_us )
-        return WORLD_REBUILD_SWAP_FORCED_DEADLINE;
     return WORLD_REBUILD_SWAP_WAIT;
 }
 
@@ -281,7 +262,7 @@ char const*
 WorldRebuildJob_SwapName(enum WorldRebuildSwap swap)
 {
     static char const* const names[] = {
-        "wait", "nothing_staged", "prepared", "forced_rig", "forced_window", "forced_deadline",
+        "wait", "nothing_staged", "prepared", "forced_rig", "forced_window",
     };
     assert((unsigned)swap < sizeof(names) / sizeof(names[0]));
     return names[swap];
@@ -299,6 +280,73 @@ WorldRebuildJob_MarkCrowded(struct WorldRebuildJob* job)
 {
     assert(job);
     job->stage_crowded = 1;
+}
+
+enum WorldRebuildStageGate
+WorldRebuildJob_StageDecide(struct WorldRebuildStageAsk const* ask)
+{
+    assert(ask);
+    assert(ask->elements_limit > 0);
+    assert(ask->elements_headroom >= 0);
+    if( ask->config_off )
+        return WORLD_REBUILD_STAGE_GATE_CONFIG;
+    if( (int64_t)ask->elements_live + ask->elements_estimate + ask->elements_headroom > ask->elements_limit )
+        return WORLD_REBUILD_STAGE_GATE_ELEMENTS;
+    if( ask->heap_budget > 0u &&
+        (ask->heap_budget <= ask->heap_margin ||
+            ask->heap_in_use + ask->heap_need > ask->heap_budget - ask->heap_margin) )
+        return WORLD_REBUILD_STAGE_GATE_HEAP;
+    if( ask->device_cap > 0u &&
+        (ask->device_need > ask->device_cap || ask->device_in_use > ask->device_cap - ask->device_need) )
+        return WORLD_REBUILD_STAGE_GATE_DEVICE;
+    return WORLD_REBUILD_STAGE_FITS;
+}
+
+char const*
+WorldRebuildJob_StageGateName(enum WorldRebuildStageGate gate)
+{
+    static char const* const names[] = { "fits", "config", "elements", "heap", "device" };
+    assert((unsigned)gate < sizeof(names) / sizeof(names[0]));
+    return names[gate];
+}
+
+void
+WorldRebuildJob_StageCostNote(
+    struct WorldRebuildStageCost* cost,
+    uint64_t heap_start,
+    uint64_t heap_both,
+    int elements)
+{
+    uint64_t per;
+
+    assert(cost);
+    /* Nothing staged, or the heap fell meanwhile (a trim): nothing learnt. */
+    if( elements <= 0 || heap_both <= heap_start )
+        return;
+    per = (heap_both - heap_start) / (uint64_t)elements;
+    cost->per_element[cost->next] = per > UINT32_MAX ? UINT32_MAX : (uint32_t)per;
+    cost->next = (cost->next + 1) % WORLD_REBUILD_STAGE_COST_KEPT;
+    if( cost->count < WORLD_REBUILD_STAGE_COST_KEPT )
+        cost->count++;
+}
+
+uint32_t
+WorldRebuildJob_StageCostPerElement(
+    struct WorldRebuildStageCost const* cost,
+    uint32_t seed,
+    int* out_measured)
+{
+    uint32_t most = 0u;
+
+    assert(cost);
+    assert(out_measured);
+    *out_measured = cost->count > 0;
+    if( cost->count == 0 )
+        return seed;
+    for( int i = 0; i < cost->count; i++ )
+        if( cost->per_element[i] > most )
+            most = cost->per_element[i];
+    return most;
 }
 
 void
@@ -354,6 +402,7 @@ WorldRebuildJob_Committed(struct WorldRebuildJob* job)
     job->pending = 0;
     job->stalled = 0;
     job->phase = WORLD_REBUILD_JOB_IDLE;
+    job->ended = WORLD_REBUILD_JOB_ENDED_COMMITTED;
 }
 
 int
@@ -368,6 +417,7 @@ WorldRebuildJob_Cancelled(struct WorldRebuildJob* job)
     job->gather = NULL;
     job->pending = 0;
     job->phase = WORLD_REBUILD_JOB_IDLE;
+    job->ended = WORLD_REBUILD_JOB_ENDED_CANCELLED;
     stalled = job->stalled;
     job->stalled = 0;
     return stalled;

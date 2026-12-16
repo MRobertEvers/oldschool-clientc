@@ -689,6 +689,9 @@ world_terrain_build_tile(
             texture_id = -1;
             overlay_hsl = terrain_adjust_lightness(
                 (int)overlay_tile->texture_avg_hsl16, 96);
+            /* Not resident: its colour is baked into the tile, which a build
+             * that had it does not (world_zone_facts.u.c). */
+            world_zone_facts_missing(builder, x, z, WORLD_ZONE_FACTS_MISSING_TEXTURE);
         }
     }
     else if( (overlay_tile->rgb_color & 0xFFFFFFu) == 0xFF00FFu )

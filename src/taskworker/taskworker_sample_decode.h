@@ -46,6 +46,7 @@
  */
 
 #include "taskworker/taskworker.h"
+#include "taskworker/taskworker_profile.h"
 
 #include <rscache.h>
 
@@ -85,7 +86,7 @@ enum TaskWorker_SampleDecodeStatus
 /* The start; `setup_size` then `sample_size` bytes follow. */
 struct TaskWorker_SampleDecodeStart
 {
-    struct RSCache profile;
+    struct TaskWorker_WireProfile profile;
     int32_t source; /* enum TaskWorker_SampleDecodeSource */
     int32_t sample_id;
     int32_t setup_id; /* VORBIS: the setup's archive in the music-samples table */

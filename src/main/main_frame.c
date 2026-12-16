@@ -59,10 +59,10 @@ main_boot_bar_report(struct MainHost* host, int committed)
  * May this frame go undrawn because nobody can see it? Only on the web lane,
  * only while the document is hidden, and only where a frame that is not drawn
  * still spends what the draw would have: Soft3D (ToriDraw_SceneFrameEnd, as a
- * render-skipped frame does) and WebGL2, which is handed the scene's load
- * events without a draw (MainRenderer_LearnHeldFrame). WebGL1 has no such path,
- * so a hidden WebGL1 tab keeps drawing -- at the hidden timer's rate -- rather
- * than let its scene events pile up against the queue's cap. A content test's
+ * render-skipped frame does) and every GPU lane, which is handed the scene's
+ * load events without a draw (MainRenderer_LearnHeldFrame) -- WebGL2 and WebGL1
+ * here. A lane without such a path would keep drawing -- at the hidden timer's
+ * rate -- rather than let its scene events pile up against the queue's cap. A content test's
  * forced draw is always drawn. TORIRS_QUEUE_CONTRACT_TRACE prints how many
  * frames ran hidden, and how many of them were drawn, when the tab is shown.
  */

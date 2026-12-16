@@ -12,7 +12,7 @@
 
 /*
  * One config per triangle, in pages, for the same reason a VBO's vertices are
- * (core/trspk_vbo.h): a world build's table is millions of entries, and one
+ * (core/trspk_vbo.h): a scene's table is millions of entries, and one
  * block per build left holes the next build's did not fit.
  *
  * Triangle t is entry t & TRSPK_TRI_PAGE_MASK of page t >> TRSPK_TRI_PAGE_SHIFT;

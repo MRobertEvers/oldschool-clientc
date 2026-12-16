@@ -36,8 +36,9 @@
  * that answers the question a browser asks -- it pays a JavaScript call per
  * GL entry point, so the frame's cost is the number of calls:
  *
- *   - geometry is BAKED ONCE and never rebuilt per frame (Batch16 for the
- *     scene, an arena for everything else), and drawn WHERE IT WAS BAKED;
+ *   - geometry is BAKED ONCE and never rebuilt per frame (a buffer a zone
+ *     for the scene, an arena for everything else), and drawn WHERE IT WAS
+ *     BAKED;
  *   - the per-frame cost of the static world is an index stream and nothing
  *     else -- six bytes a face, no vertex traffic -- and on the depth path
  *     most of it does not even pay that: a pose whose faces are all opaque is
@@ -196,9 +197,9 @@ TRSPK_Renderer_ES3_SetClientScaling(
 void
 TRSPK_Renderer_ES3_SetPick(struct TRSPK_Renderer_ES3* renderer, int mouse_x, int mouse_y);
 
-/** The host's work this frame before the render, in microseconds: the world
- *  build's prefill takes what the frame has left of its budget after it
- *  (core/trspk_world_build.h). Told once a frame, before RenderFrame. */
+/** The host's work this frame before the render, in microseconds: the
+ *  zones' after-frame bake takes what the frame has left of its budget after
+ *  it (core/trspk_prep.h). Told once a frame, before RenderFrame. */
 void
 TRSPK_Renderer_ES3_SetFrameElapsed(struct TRSPK_Renderer_ES3* renderer, uint64_t elapsed_us);
 

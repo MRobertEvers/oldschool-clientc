@@ -148,6 +148,52 @@ extern const struct WorldBuilderOps g_world_builder_ops_edit;
  * stamps its pair on the record (WorldBuilder_HiddenLocSetOps), and the
  * re-placement hands it back to the loc-change path.
  */
+/*
+ * A build's ZONE FACTS (world_zone_facts.u.c): what the zone reuse rules read
+ * of it -- its window, kind and options, which of its 13 x 13 zones are safe
+ * to keep (off the edge ring, reached by no large or edge-bound loc, nothing
+ * missing about them), and an instance's templates. Plain data, no address:
+ * it crosses the world rebuild's wire as bytes, and the scene keeps a copy.
+ */
+struct WorldZoneFacts
+{
+    uint32_t magic;
+    int32_t kind; /* enum WorldBuildKind */
+    int32_t base_tile_x;
+    int32_t base_tile_z;
+    int32_t size_tiles;
+    /* Zones a side. */
+    int32_t size;
+    struct ToriRS_LowMem lowmem;
+    int32_t lowmem_level_only;
+    int32_t lowmem_level;
+    /* Marks made, for the telemetry: locs that made zones unsafe (large,
+     * edge-bound), and what the build missed (a loc's config, multiloc
+     * child or model; a sequence; an overlay texture). */
+    int32_t unsafe_large;
+    int32_t unsafe_edge;
+    int32_t missing_loc;
+    int32_t missing_seq;
+    int32_t missing_texture;
+    /* By zone, zx + zz * size: safe to keep, from or into this window; and
+     * not to be kept INTO this window (a loc drawn in its rest pose because
+     * its sequence was not resident: a window that had the sequence sent
+     * the model posed by it). */
+    uint8_t safe[13 * 13];
+    uint8_t not_into[13 * 13];
+    int32_t templates[4][13 * 13];
+};
+
+/** The zone reuse rule (ToriDraw_ZoneReuseRule) on two builds' facts: may the
+ *  zone at world zone (zone_x, zone_z), drawn as `drawn_facts` built it, be
+ *  kept by the window `next_facts` built? */
+bool
+WorldZoneFacts_Reusable(
+    const void* drawn_facts,
+    const void* next_facts,
+    int zone_x,
+    int zone_z);
+
 struct WorldBuilderHiddenLoc
 {
     int scene_x;
@@ -462,6 +508,15 @@ struct WorldBuilder
     struct WorldBuilderHiddenLoc* hidden_locs;
     int hidden_loc_count;
     int hidden_loc_capacity;
+
+    /** This build's zone facts (world_zone_facts.u.c), recorded from its
+     *  begin while `zone_facts_open` and published to the scene at its end;
+     *  a world rebuild's worker sends them with the scene's last part. */
+    struct WorldZoneFacts zone_facts;
+    int zone_facts_open;
+    /** Raised by an asset lookup under a placement that found nothing
+     *  resident; the placement loop takes it (world_zone_facts_take_missing). */
+    int zone_facts_missing_hit;
 
     /** The layout's table (WorldBuilder_SetLayout); never NULL. */
     const struct WorldBuilderOps* ops;
@@ -922,8 +977,10 @@ WorldBuilder_HotSwap(
     struct WorldBuilder* live,
     struct WorldBuilder* staged);
 
-/* The placements a finished build found hidden, as bytes (the world rebuild's
- * scene part), and back into a builder that has not built. */
+/* The placements a finished build found hidden, and its zone facts, as bytes
+ * (the world rebuild's scene part), and back into a builder that has not
+ * built -- whose scene is then given the facts for its static pool
+ * (ToriDraw_SceneSetZoneFacts), as a build of its own publishes them. */
 struct ToriDraw_WireOut;
 struct ToriDraw_WireIn;
 

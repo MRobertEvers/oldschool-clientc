@@ -21,7 +21,7 @@ import sys
 
 # Prefixes of lines a ported source says: printed only through TORI_TELEM_LINE.
 LINE_PREFIXES = (
-    "uitree: steady", "scan_meter:", "scan_meter_site:", "es2_frame:", "es3_frame:", "world_stuck:",
+    "uitree: steady", "scan_meter:", "scan_meter_site:", "es2_frame:", "es3_frame:",
     "rebuild_timing:", "rebuild_after:", "rebuild_marks", "rebuild_series:", "rebuild_frames:",
     "world_rebuild_pair:", "world_rebuild_timeline:", "world_load_timing:", "world_swap:", "io_budget: slow read",
     "io_budget: %s run_once", "[fps]", "[pacer]", "pacer: %s", "draw: %d of", "[damage]", "hotkey_edges:",

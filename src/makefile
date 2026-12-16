@@ -1033,7 +1033,6 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	app/app_ui_host.c \
 	app/app_varp_transforms.c \
 	app/app_viewport.c \
-	app/app_world_stuck.c \
 	app/app_wev.c \
 	app/app_world_apply.c \
 	app/app_world_click.c \
@@ -1827,7 +1826,7 @@ endif
 .PHONY: test-server-clean test-painters-terrain-levels test-wire-if-inbound test-wire-runclientscript test-osrs239-interface-setters test-osrs239-varp test-torirsserver-interface-state rsprot test-rsprot test-pktexec test-pktpackets test-pktsweep test-net-out-resume test-midi-packets test-cs2-target-verb test-cs2-world-click-responsiveness test-summoning-phase4d test-summoning-phase4e test-summoning-phase4f test-summoning-phase5b test-summoning-scroll-assets test-summoning-pet-guide-assets test-summoning-phase5b-runtime test-summoning-phase6 test-summoning-phase6-cache test-summoning-phase7d test-summoning-phase7f summoning-texture-review test-preview-state
 .PHONY: test-summoning-specials test-summoning-source-provenance test-summoning-interact test-summoning-leash test-summoning-instance summoning-dialogue
 .PHONY: check-dks-contract check-boss-contract check-stronghold-contract
-.PHONY: bench-trspk-bake test-trspk-color-simd test-trspk-swizzle-simd test-trspk-modelarena-index test-trspk-order-sort test-trspk-batch32 test-es3-index-pack
+.PHONY: bench-trspk-bake test-trspk-color-simd test-trspk-swizzle-simd test-trspk-modelarena-index test-trspk-order-sort test-es3-index-pack
 .PHONY: check-gauntlet-contract test-poh-menagerie test-poh-league-hall test-poh-house-styles
 .PHONY: check-design-colours check-design-panel
 .PHONY: test-wev test-wev-rebuild test-painters-world-entity test-painters-dynamic-pool
@@ -2662,6 +2661,16 @@ WB_TEST_SRCS = engine/world_builder/test/world_builder_test_unit.c \
 	engine/world_builder/test/world_builder_test_cache.c \
 	engine/world_builder/test/world_builder_test_main.c
 
+# The zone reuse rules' facts (engine/world_builder/world_zone_facts.u.c), from
+# real builds of a synthetic map: the edge ring, two windows' overlap, a large
+# loc, a model not resident, a wide contoured model, build options, instance
+# templates -- judged as the scene judges a keep.
+.PHONY: test-zone-facts
+test-zone-facts: $(OBJ_DIR) $(WB_TEST_OBJS)
+	$(CC) $(CFLAGS) -I$(SRC_DIR)/engine/world_builder -o $(OBJ_DIR)/zone_facts_test \
+		engine/world_builder/test/zone_facts_test.c $(WB_TEST_OBJS) $(LDFLAGS)
+	./$(OBJ_DIR)/zone_facts_test
+
 test-world-builder: $(OBJ_DIR) $(WB_TEST_OBJS)
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/painters -I$(SRC_DIR)/engine/world_builder \
 		-I$(SRC_DIR)/engine/world_builder/test -I$(SRC_DIR)/world \
@@ -2694,13 +2703,6 @@ test-world-load-state: $(OBJ_DIR)
 # them, the slice counts, the wanted rule, the staged varps, the commit and
 # the cancel. A wrong one is a job built for the wrong zone, a held packet
 # stream that never lifts, or a timing report that lies.
-# The stuck-world watchdog's decision (app/app_world_stuck.h): when a world
-# left pending behind the loading box is stuck (the client then aborts).
-.PHONY: test-app-world-stuck
-test-app-world-stuck: $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/app_world_stuck_test app/app_world_stuck.c app/test/app_world_stuck_test.c
-	./$(OBJ_DIR)/app_world_stuck_test
-
 .PHONY: test-world-rebuild-job
 test-world-rebuild-job: $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/world_rebuild_job_test$(PLATFORM_EXE_SUFFIX) \
@@ -7618,11 +7620,10 @@ test-trspk-modelarena-index: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/t
 		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
 	./$(OBJ_DIR)/trspk_modelarena_index_test
 
-# The 32-bit world build: contiguous bases, key lookup, rebuild and clear.
-# The bake scheduler (3rd/trspk/core/trspk_bake.h) against a fake back end:
-# budget, hold-back, staging after the adds, the replace path, in place,
-# cancel, release, the heap rule, determinism, the GPU pool.
-# test-trspk-batch32 and test-trspk-modelarena-index link the same toridraw
+# The bake scheduler (3rd/trspk/core/trspk_bake.h) beside its zones, against a
+# fake back end: the after-frame budget, the frame-locked rule, a withheld
+# frame, the retained group's page pool, the stage decision's rules.
+# test-trspk-modelarena-index links the same toridraw
 # objects: the trspk unity's bake module talks to the scene (ToriDraw_Scene*),
 # which an OPT=0 link needs (LTO dropped the calls at OPT=1).
 test-trspk-bake: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o $(ASAN_DYLD_SHIM)
@@ -7631,21 +7632,26 @@ test-trspk-bake: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_mode
 		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
 	./$(OBJ_DIR)/trspk_bake_test
 
+# The static world's zones (3rd/trspk/core/trspk_zone.h) against a fake back
+# end: the table, the queue under the budget, prepared and present, the
+# buffers' frames in flight and their bound, held records, kept zones and
+# hides, a GPU loss, determinism, the largest window; and the scene's side
+# (toridraw_scene.c) fed to it.
+.PHONY: test-trspk-zone
+test-trspk-zone: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o $(ASAN_DYLD_SHIM)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/trspk_zone_test $(TORIMEM_SRCS) \
+		render/test/trspk_zone_test.c $(TRSPK_UNITY_SRC) \
+		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
+	./$(OBJ_DIR)/trspk_zone_test
+
 # The same tests in a BAKE_PROFILING build (the telemetry source bake_profile):
-# its reports, every test's, byte for byte against the ones the profile made
-# before the port (render/test/trspk_bake_profile_golden.txt).
+# every report one well-formed JSON object, and the captures closed whole.
 .PHONY: test-trspk-bake-profile
 test-trspk-bake-profile: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o $(ASAN_DYLD_SHIM)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -DTORIRS_BAKE_PROFILING=1 -o $(OBJ_DIR)/trspk_bake_profile_test $(TORIMEM_SRCS) \
 		render/test/trspk_bake_test.c $(TRSPK_UNITY_SRC) \
 		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
 	./$(OBJ_DIR)/trspk_bake_profile_test
-
-test-trspk-batch32: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/trspk_batch32_test $(TORIMEM_SRCS) \
-		render/test/trspk_batch32_test.c $(TRSPK_UNITY_SRC) \
-		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
-	./$(OBJ_DIR)/trspk_batch32_test
 
 # The ES 3.0 painter's index packer. Header-only and GL-free, so it builds and
 # runs natively whatever lane the core it belongs to is linked into.
