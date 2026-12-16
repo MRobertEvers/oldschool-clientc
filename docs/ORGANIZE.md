@@ -109,9 +109,10 @@ cachepack organize <tree>/pack/<world>/pack_revconfig_<world>.ini \
   trailing `// comment`; a dropped line's becomes a comment above its key. Each is
   written once per record and place. The dump holds none: a comment of a record
   whose home is the dump is reported.
-- The six PARKED contradictions (`pack/<rev>/server_client_keys.txt`): the home
-  block holds the cache's value, and `<home>.parked.<type>` the server's (rank 3
-  over the home, as the server section was over the export), until the owner rules.
+- There are no parked contradictions any more: the six of
+  `pack/<rev>/server_client_keys.txt` went with the 18 server lines package ov's
+  engine fixes made unnecessary, and the list with them. A home block holds the
+  cache's value for every client key.
 - `--missed`: a record that leaves a server field the revision's table
   (`pack/<rev>/<type>.serverfields`) states unstated (`key=default` or no line).
   `effective` (the policy the apply uses) writes the value the engine EFFECTIVELY
