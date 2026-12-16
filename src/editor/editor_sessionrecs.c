@@ -266,23 +266,6 @@ Editor_SessionRecords_Define(
     written = snprintf(key, sizeof(key), "%s:%s", k_sessionrec_types[kind], name);
     if( written <= 0 || (size_t)written >= sizeof(key) || strlen(name) >= sizeof(rec->name) )
         return 0;
-    /* A world's own record lives in its own file (editor_alloc.h): the one
-     * open here, else the active world's, which this window may not have
-     * opened yet (Copy to new made it on the server). */
-    if( !Editor_DocRecordKey(&g_sessionrecs.editor->doc, k_sessionrec_types[kind], name, key, sizeof(key))
-        && Editor_AllocActiveWorld() )
-    {
-        char world_key[EDITOR_DOC_KEY_MAX];
-
-        Editor_AllocRecordKey(k_sessionrec_types[kind], name, Editor_AllocActiveWorld(), world_key, sizeof(world_key));
-        g_sessionrecs.coming = 0;
-        doc = sessionrecs_doc(EDITOR_DOC_CFG, world_key);
-        /* Which file holds it is not known until the world's copy is in. */
-        if( g_sessionrecs.coming )
-            return 0;
-        if( doc && doc->length > 0 )
-            snprintf(key, sizeof(key), "%s", world_key);
-    }
     doc = sessionrecs_doc(EDITOR_DOC_CFG, key);
     if( !doc || !sessionrecs_decode(kind, id, doc, report) )
         return 0;

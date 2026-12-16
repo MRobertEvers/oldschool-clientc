@@ -482,11 +482,20 @@ golden_model(
     }
     Builder_BufFree(&buf);
 
-    Builder_BufInit(&buf);
-    Builder_EmitConfig(model, &buf, &issues);
-    snprintf(name, sizeof(name), "%s.%s", stem, model->subject == BUILDER_SUBJECT_NPC ? "npc" : "loc");
-    golden(dir, name, Builder_BufText(&buf), buf.length);
-    Builder_BufFree(&buf);
+    /* The record's fields: lines of its one block, not a file of their own. */
+    {
+        struct Builder_Field fields[BUILDER_FIELDS_MAX];
+        int const count = Builder_EmitFields(model, fields, &issues);
+        char text[BUILDER_FIELDS_MAX * (16 + 2 * BUILDER_NAME_MAX + 3)];
+        size_t at = 0;
+
+        text[0] = '\0';
+        for( int i = 0; i < count; i++ )
+            at += (size_t)snprintf(text + at, sizeof(text) - at, "%s=%s%s%s\n", fields[i].key, fields[i].sub,
+                fields[i].sub[0] ? "," : "", fields[i].value);
+        snprintf(name, sizeof(name), "%s.fields", stem);
+        golden(dir, name, text, at);
+    }
 
     Builder_BufInit(&buf);
     Builder_EmitDbrow(model, &buf, &issues);
@@ -1598,7 +1607,7 @@ test_authority(const char* tmp)
         free(back);
     }
 
-    /* Nothing is on disk before Save; Save writes all four files. */
+    /* Nothing is on disk before Save; Save writes each of the subject's files. */
     snprintf(path, sizeof(path), "%s/scripts/edited/%s/osrs243/%s.rs2", content, model->name, model->name);
     disk = slurp(path, &disk_size);
     check(disk == NULL, "nothing is written before a save");
@@ -2431,7 +2440,7 @@ test_movement_panel(void)
           "the Movement tab holds the three patrol rows as a route");
     check(route.legs[0] == 4 && route.legs[1] == -1 && route.legs[2] == -1,
           "legs: 4 steps, then NO PATH across the wall both ways");
-    check(strcmp(route.target, "scripts/areas/area_lumbridge/osrs243/lumbridge.npc") == 0, "the write target is the authored file");
+    check(strcmp(route.target, "scripts/areas/area_lumbridge/osrs243/lumbridge.npc") == 0, "the write target is the record's file");
     check(route.effective->lap_pause == 10 && route.effective->unused_wanderrange,
           "the lap carries the pause; wanderrange 5 is dead data");
     {
@@ -2995,11 +3004,6 @@ put_model(
     Builder_EmitScript(model, &buf, &issues);
     Builder_FilePath("osrs243", model->subject, model->name, BUILDER_FILE_SCRIPT, path, sizeof(path));
     check(Builder_SscPut(ssc, path, Builder_BufText(&buf), buf.length), "the generated script is staged");
-    Builder_BufFree(&buf);
-    Builder_BufInit(&buf);
-    Builder_EmitConfig(model, &buf, &issues);
-    Builder_FilePath("osrs243", model->subject, model->name, BUILDER_FILE_CONFIG, path, sizeof(path));
-    Builder_SscPut(ssc, path, Builder_BufText(&buf), buf.length);
     Builder_BufFree(&buf);
 }
 

@@ -2437,15 +2437,13 @@ palette_new_done(
      * saved and the unsaved list counts both. (Opening "<type>:<name>"
      * counted neither: Save all wrote two files the window called saved, and
      * the colour, planned against the wrong document, was refused.) */
+    Editor_AllocRecordKey(type, name, self->pend_key, sizeof(self->pend_key));
     if( Editor_AllocActiveWorld() && Editor_AllocActiveWorldKind() == EDITOR_ALLOC_WORLD_OWN )
     {
         char names_key[EDITOR_DOC_KEY_MAX];
-        Editor_AllocRecordKey(type, name, Editor_AllocActiveWorld(), self->pend_key, sizeof(self->pend_key));
         if( Editor_AllocDocKey(type, "names", names_key, sizeof(names_key)) )
             (void)Editor_OpenDocAsync(ui->editor, EDITOR_DOC_TEXT, names_key);
     }
-    else
-        snprintf(self->pend_key, sizeof(self->pend_key), "%s:%s", type, name);
     palette_new_finish(ui, self);
 }
 

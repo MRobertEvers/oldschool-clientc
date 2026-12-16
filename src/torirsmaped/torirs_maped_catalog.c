@@ -110,8 +110,8 @@ enum cat_src_type
     /** pack/<rev>/<ns>.pack: our names, numbered by RSCache_NameIdsLoad. */
     CAT_SRC_NAMES,
     CAT_SRC_COMPACK,
+    /** A listed record file: each record's one block. */
     CAT_SRC_CONFIG,
-    CAT_SRC_OVERLAY,
     CAT_SRC_NPC_STATS,
     CAT_SRC_NPC_COMBAT,
     CAT_SRC_IF_COMPACK,
@@ -137,8 +137,8 @@ struct cat_contrib
     uint32_t display;
     /** "key\0value\0key\0value\0\0", or CAT_NONE. */
     uint32_t fields;
-    /** The block's byte range in the file (config and overlay blocks, the
-     *  whole file for stats); what a record view reads back. */
+    /** The block's byte range in the file (a record's block, the whole
+     *  file for stats); what a record view reads back. */
     uint32_t off;
     uint32_t len;
     uint32_t line;
@@ -467,8 +467,8 @@ struct ToriRSMapEdCatalog
     struct cat_source* sources;
     int source_count;
     int source_cap;
-    /** The record files the open revconfig's lists name, with their merge
-     *  rank (editor_records.h), taken by cat_world_note before every walk:
+    /** The record files the open revconfig's lists name, with their types
+     *  (editor_records.h), taken by cat_world_note before every walk:
      *  a config record source is one of these and nothing else. */
     struct Editor_RecordsSnapshot lists;
     /** The scripts and spawn files the open revconfig's script.packsources
@@ -1359,8 +1359,9 @@ cat_block_close(
 }
 
 /**
- * `[name]` blocks of `key=value` lines: a listed record file of base blocks
- * (only whitelisted summary fields kept) and a server overlay (`keep_all`).
+ * `[name]` blocks of `key=value` lines: a listed record file (only
+ * whitelisted summary fields kept; a record view reads its block whole from
+ * disk).
  * `default` values say nothing and are dropped; repeated multi slots and
  * per-kind repeated families (seq frames, enum vals, ...) are counted.
  *
@@ -1379,7 +1380,6 @@ cat_parse_blocks_at(
     uint32_t* line,
     int kind,
     int prov,
-    int keep_all,
     double deadline_ms)
 {
     const char* const* whitelist = cat_whitelist(kind);
@@ -1452,7 +1452,7 @@ cat_parse_blocks_at(
                     at = cat_pool_add(src, v, (size_t)(ve - v));
                     src->contribs[block.index].display = at;
                 }
-                else if( keep_all || cat_listed(whitelist, k, family) )
+                else if( cat_listed(whitelist, k, family) )
                 {
                     uint32_t at;
                     cat_pool_add(src, k, klen);
@@ -1477,11 +1477,10 @@ cat_parse_blocks(
     const char* text,
     size_t size,
     int kind,
-    int prov,
-    int keep_all)
+    int prov)
 {
     uint32_t line = 0;
-    (void)cat_parse_blocks_at(src, text, size, 0, &line, kind, prov, keep_all, 0.0);
+    (void)cat_parse_blocks_at(src, text, size, 0, &line, kind, prov, 0.0);
 }
 
 /** npc_stats/<x>.stats and npc_combat/<x>.combat: `key = value  // note`
@@ -2177,7 +2176,7 @@ cat_parse_source(
         c->id = src->mem_id;
         c->line = 1;
         c->name = cat_pool_str(src, name + 1);
-        cat_parse_blocks(src, src->mem, src->mem_len, src->kind, TORIRSMAPED_PROV_CACHE, 0);
+        cat_parse_blocks(src, src->mem, src->mem_len, src->kind, TORIRSMAPED_PROV_CACHE);
         return;
     }
     if( src->type == CAT_SRC_NPC_COMBAT )
@@ -2218,10 +2217,7 @@ cat_parse_source(
         cat_parse_idname(src, text, size, src->kind, TORIRSMAPED_PROV_COMPACK, NULL);
         break;
     case CAT_SRC_CONFIG:
-        cat_parse_blocks(src, text, size, src->kind, TORIRSMAPED_PROV_CACHE, 0);
-        break;
-    case CAT_SRC_OVERLAY:
-        cat_parse_blocks(src, text, size, src->kind, TORIRSMAPED_PROV_OVERLAY, 1);
+        cat_parse_blocks(src, text, size, src->kind, TORIRSMAPED_PROV_CACHE);
         break;
     case CAT_SRC_NPC_STATS:
         cat_parse_keyvalue_file(src, text, size, stem, stats_keep);
@@ -2770,12 +2766,11 @@ cat_listed_count(const struct ToriRSMapEdCatalog* catalog)
 }
 
 /** The kind of source listed file `rel` is: a record file of the record
- *  lists (`record` >= 0, its snapshot index) is CONFIG when it holds base
- *  blocks, else OVERLAY, its kind its extension's; a listed script RS2, a
- *  listed spawn file SPAWN. 0 for none of those. */
+ *  lists (`record` >= 0, its snapshot index) is CONFIG, its kind its
+ *  extension's; a listed script RS2, a listed spawn file SPAWN. 0 for none
+ *  of those. */
 static int
 cat_listed_kind(
-    const struct ToriRSMapEdCatalog* catalog,
     const char* rel,
     int record,
     int* out_type,
@@ -2790,7 +2785,7 @@ cat_listed_kind(
 
         if( kind < 0 )
             return 0;
-        *out_type = catalog->lists.bases[record] ? CAT_SRC_CONFIG : CAT_SRC_OVERLAY;
+        *out_type = CAT_SRC_CONFIG;
         *out_kind = kind;
         return 1;
     }
@@ -2820,7 +2815,7 @@ cat_listed_one(
     int type = 0;
     int kind = -1;
 
-    if( strlen(rel) >= CAT_PATH_MAX || !cat_listed_kind(catalog, rel, record, &type, &kind) )
+    if( strlen(rel) >= CAT_PATH_MAX || !cat_listed_kind(rel, record, &type, &kind) )
         return;
     catalog->counters.stats++;
     snprintf(full, sizeof(full), "%s/%s", catalog->content_dir, rel);
@@ -2832,12 +2827,9 @@ cat_listed_one(
 /*
  * A record file is a source only when the open revconfig's lists name it
  * (editor_records.h): a file in no list is read by no build, and one of
- * another world's folders is not this world's. What the lists say it is
- * decides its kind of source: a file of base blocks (Editor_RecordsIsBase:
- * the revision's base -- its export, or once organized its homes and its
- * dump -- a world's own record files, a world's version of a revision
- * file) is CONFIG, a server section over them an OVERLAY. 0 when `rel` is no
- * source of either kind.
+ * another world's folders is not this world's. Every listed record file is a
+ * CONFIG source: each record is stated once, whole, in one of them. 0 when
+ * `rel` is a record file no list names.
  */
 static int
 cat_list_source(
@@ -2847,13 +2839,10 @@ cat_list_source(
 {
     int at;
 
-    if( *type != CAT_SRC_CONFIG && *type != CAT_SRC_OVERLAY )
+    if( *type != CAT_SRC_CONFIG )
         return 1;
     at = Editor_RecordsSnapshotFind(&catalog->lists, rel);
-    if( at < 0 )
-        return 0;
-    *type = catalog->lists.bases[at] ? CAT_SRC_CONFIG : CAT_SRC_OVERLAY;
-    return 1;
+    return at >= 0;
 }
 
 static int
@@ -3277,7 +3266,7 @@ cat_source_path_cmp(
 
 /**
  * The sources in path order, the order every merge takes them in. A record's
- * field is the LAST contribution that states it, so two overlays restating
+ * field is the LAST contribution that states it, so two sources restating
  * one field gave whichever the directory listed last -- the file system's
  * order (hash order on ext4), and a file found after the warm build
  * (appended) merged after every older one. In path order the index is one
@@ -3536,7 +3525,7 @@ cat_merge_contrib(
 }
 
 /** A summary field of a record: the LAST contribution stating it wins, and
- *  contributions are merged cache first, overlays after. */
+ *  contributions are merged ids first, record blocks, then stats. */
 static const char*
 cat_record_field(
     const struct ToriRSMapEdCatalog* catalog,
@@ -3968,7 +3957,7 @@ cat_merge_derived(struct ToriRSMapEdCatalog* catalog)
 static const int k_cat_merge_order[][5] = {
     { CAT_SRC_COMPACK, CAT_SRC_PACK, CAT_SRC_NAMES, CAT_SRC_IF_COMPACK, CAT_SRC_CS2 },
     { CAT_SRC_CONFIG, CAT_SRC_JM2, CAT_SRC_JL2, CAT_SRC_IF, CAT_SRC_CS2B },
-    { CAT_SRC_OVERLAY, CAT_SRC_NPC_STATS, CAT_SRC_NPC_COMBAT, -1, -1 },
+    { CAT_SRC_NPC_STATS, CAT_SRC_NPC_COMBAT, -1, -1, -1 },
     { CAT_SRC_RS2, CAT_SRC_PENDING, -1, -1, -1 },
 };
 #define CAT_MERGE_PASSES ((int)(sizeof(k_cat_merge_order) / sizeof(k_cat_merge_order[0])))
@@ -4382,7 +4371,7 @@ cat_finish(
     {
         /* TORIRS_CATALOG_TRACE=1: where the parse time went, by source type */
         static const char* const type_names[] = { "pack", "names",
-            "compack", "config", "overlay", "npc_stats", "npc_combat", "if_compack", "if",
+            "compack", "config", "npc_stats", "npc_combat", "if_compack", "if",
             "cs2", "cs2b", "rs2", "spawn", "jm2", "jl2", "wma", "wmc" };
         double type_ms[sizeof(type_names) / sizeof(type_names[0])];
         int type_n[sizeof(type_names) / sizeof(type_names[0])];
@@ -4748,7 +4737,7 @@ cat_warm_queue(struct ToriRSMapEdCatalog* catalog)
     catalog->revision++;
 }
 
-/** A record file, a .compack or an overlay at least this big is
+/** A record file or a .compack at least this big is
  *  parsed in parts, so the slice's deadline holds inside it. */
 #define CAT_PART_MIN_BYTES (64 * 1024)
 
@@ -4757,13 +4746,13 @@ cat_warm_parted(
     const struct cat_source* src,
     int started)
 {
-    if( src->type != CAT_SRC_CONFIG && src->type != CAT_SRC_OVERLAY && src->type != CAT_SRC_COMPACK )
+    if( src->type != CAT_SRC_CONFIG && src->type != CAT_SRC_COMPACK )
         return 0;
     return started || src->size >= CAT_PART_MIN_BYTES;
 }
 
 /**
- * One part of a large record file, .compack or overlay: at most
+ * One part of a large record file or .compack: at most
  * `slice_bytes` from where the last part stopped, cut before the last `[`
  * header in it (a compack: after the last whole line) so nothing spans two
  * parts (a block longer than the window widens it), and stopped at the
@@ -4777,7 +4766,6 @@ cat_warm_parse_part(
 {
     struct cat_job* job = &catalog->job;
     size_t window = catalog->slice_bytes;
-    int const overlay = src->type == CAT_SRC_OVERLAY;
     int const compack = src->type == CAT_SRC_COMPACK;
 
     const char* text;
@@ -4830,7 +4818,7 @@ cat_warm_parse_part(
             deadline_ms);
     else
         used = cat_parse_blocks_at(src, text, size, job->part_off, &job->part_line, src->kind,
-            overlay ? TORIRSMAPED_PROV_OVERLAY : TORIRSMAPED_PROV_CACHE, overlay, deadline_ms);
+            TORIRSMAPED_PROV_CACHE, deadline_ms);
     job->part_off += used;
     catalog->counters.parts++;
     if( (long)used > catalog->counters.part_bytes_max )
@@ -5458,7 +5446,7 @@ cat_classify_path(
             || (catalog->script_count > 0
                 && bsearch(&probe, catalog->scripts, (size_t)catalog->script_count, sizeof(*catalog->scripts),
                        cat_scripts_cmp)) )
-            return cat_listed_kind(catalog, rel, record, out_type, out_kind);
+            return cat_listed_kind(rel, record, out_type, out_kind);
     }
     for( int r = 0; r < CAT_ROOT_COUNT; r++ )
     {
@@ -5646,7 +5634,7 @@ cat_refresh_paths(
             for( int i = 0; i < catalog->lists.count; i++ )
             {
                 int const was = Editor_RecordsSnapshotFind(&before, catalog->lists.paths[i]);
-                if( was < 0 || before.ranks[was] != catalog->lists.ranks[i] )
+                if( was < 0 || before.types[was] != catalog->lists.types[i] )
                     more[more_count++] = catalog->lists.paths[i];
             }
             changed_lists = cat_refresh_paths_listed(catalog, more, more_count, force);
@@ -5833,11 +5821,13 @@ cat_pending_source(
         const char* world = Editor_AllocActiveWorld();
         char home[EDITOR_RECORDS_PATH_MAX] = "";
 
-        /* A world's new record is its own file (editor_alloc.h); a
-         * revision's goes to its home (Editor_RecordsHomeFor). */
-        if( world )
-            (void)Editor_WorldFile(world, EDITOR_WORLDFILE_RECORD, name, type, home, sizeof(home));
-        else if( t < 0 || !Editor_RecordsHomeFor(catalog->content_dir, t, name, home, sizeof(home)) )
+        char rev[128] = "";
+
+        /* A new record is the world's own file (editor_worldfile.h RECORD),
+         * on a revision the revision's. */
+        if( !world && t >= 0 && Editor_RecordsRevision(catalog->content_dir, rev, sizeof(rev)) )
+            world = rev;
+        if( !world || !Editor_WorldFile(world, EDITOR_WORLDFILE_RECORD, name, type, home, sizeof(home)) )
             snprintf(home, sizeof(home), "%s", type);
         snprintf(path, path_size, "(unsaved)/%s#%s", home, name);
     }
@@ -5911,8 +5901,7 @@ ToriRSMapEdCatalog_PendingSync(
         int saved;
 
         /* The file the record's save will make (cat_pending_source). */
-        if( !Editor_DocRecordKey(doc, ToriRSMapEdCatalog_KindName(pending.kind), pending.name, key, sizeof(key)) )
-            snprintf(key, sizeof(key), "%s:%s", ToriRSMapEdCatalog_KindName(pending.kind), pending.name);
+        snprintf(key, sizeof(key), "%s:%s", ToriRSMapEdCatalog_KindName(pending.kind), pending.name);
         if( Editor_DocFind(doc, EDITOR_DOC_CFG, key, &handle) && handle.text && handle.text->loaded )
             text = handle.text;
         index = cat_pending_source(catalog, pending.kind, pending.name, path, sizeof(path));
@@ -5985,49 +5974,11 @@ ToriRSMapEdCatalog_PendingSync(
 }
 
 int
-ToriRSMapEdCatalog_RecordOverlays(
-    struct ToriRSMapEdCatalog* catalog,
-    uint32_t kind,
-    const char* name,
-    char (*out)[TORIRSMAPED_CATALOG_OVERLAY_MAX],
-    int max)
-{
-    int record;
-    int count = 0;
-
-    assert(catalog);
-    assert(kind < TORIRSMAPED_CATALOG_KIND_COUNT);
-    assert(name);
-    assert(out);
-    assert(max > 0);
-    if( catalog->job.thread_live && cat_warm_thread_done(catalog) )
-        cat_warm_thread_join(catalog);
-    if( catalog->job.thread_live || !catalog->built )
-        return -1;
-    record = cat_find_exact(catalog, (int)kind, name);
-    if( record < 0 )
-        return 0;
-    for( int32_t r = catalog->records[record].first_ref; r >= 0 && count < max; r = catalog->refs[r].next )
-    {
-        const struct cat_source* src = &catalog->sources[catalog->refs[r].source];
-        int known = 0;
-
-        if( src->type != CAT_SRC_OVERLAY || strlen(src->path) >= TORIRSMAPED_CATALOG_OVERLAY_MAX )
-            continue;
-        for( int i = 0; i < count && !known; i++ )
-            known = strcmp(out[i], src->path) == 0;
-        if( !known )
-            snprintf(out[count++], TORIRSMAPED_CATALOG_OVERLAY_MAX, "%s", src->path);
-    }
-    return count;
-}
-
-int
 ToriRSMapEdCatalog_RecordLines(
     struct ToriRSMapEdCatalog* catalog,
     const char* type,
     const char* name,
-    char (*rels)[TORIRSMAPED_CATALOG_OVERLAY_MAX * 2],
+    char (*rels)[TORIRSMAPED_CATALOG_RECORD_PATH_MAX],
     int* lines,
     int max)
 {
@@ -6053,8 +6004,7 @@ ToriRSMapEdCatalog_RecordLines(
         {
             const struct cat_source* src = &catalog->sources[catalog->refs[r].source];
             const struct cat_contrib* c = &src->contribs[catalog->refs[r].contrib];
-            if( (src->type != CAT_SRC_CONFIG && src->type != CAT_SRC_OVERLAY)
-                || strlen(src->path) >= sizeof(rels[0]) || c->kind != kind )
+            if( src->type != CAT_SRC_CONFIG || strlen(src->path) >= sizeof(rels[0]) || c->kind != kind )
                 continue;
             snprintf(rels[count], sizeof(rels[0]), "%s", src->path);
             lines[count] = (int)c->line;
@@ -6177,8 +6127,7 @@ cat_loc_layer(int shape)
 static const char* const k_cat_loc_layer_names[4] = { "wall", "decor", "main", "ground" };
 
 /**
- * The derived loc summary, from the merged fields (so an overlay's restated
- * model rows win): `shapes` (the placeable shapes, the Locs panel's rule --
+ * The derived loc summary, from the merged fields: `shapes` (the placeable shapes, the Locs panel's rule --
  * a `shape<n>=<shape>,<model>...` row with a model gives that shape, decor
  * 5..8 draw 4's models and 11 draws 10's, and a loc with `models=` and no
  * shape rows is a centrepiece, 10 and 11), `size` ("<width>x<length>",
@@ -7303,8 +7252,6 @@ struct cat_rec_field
     uint32_t key;
     uint32_t value;
     uint32_t source;
-    uint32_t old_value;
-    uint32_t old_source;
 };
 
 struct cat_rec_build
@@ -7355,11 +7302,6 @@ cat_rec_put(
         if( strlen(build->text + field->key) == key_len
             && memcmp(build->text + field->key, key, key_len) == 0 )
         {
-            if( field->source != source )
-            {
-                field->old_value = field->value;
-                field->old_source = field->source;
-            }
             field->value = cat_rec_text(build, value, value_len);
             field->source = source;
             return;
@@ -7370,8 +7312,6 @@ cat_rec_put(
     field->key = cat_rec_text(build, key, key_len);
     field->value = cat_rec_text(build, value, value_len);
     field->source = source;
-    field->old_value = CAT_NONE;
-    field->old_source = TORIRSMAPED_CATALOG_NO_SOURCE;
 }
 
 /** Every `key=value` (or `key = value // note`) line of a block read back
@@ -7491,9 +7431,7 @@ cat_refresh_record(
 
 /** A source's place in a record view's order (see HandleRecord). */
 static int
-cat_view_order(
-    const struct ToriRSMapEdCatalog* catalog,
-    const struct cat_source* src)
+cat_view_order(const struct cat_source* src)
 {
     switch( src->type )
     {
@@ -7503,14 +7441,8 @@ cat_view_order(
     case CAT_SRC_NPC_COMBAT:
         return 2;
     case CAT_SRC_CONFIG:
-    case CAT_SRC_OVERLAY:
-    {
-        /* What the lists say the file is (Editor_RecordsRank): the
-         * revision's 0, the world's alone 1, another world's too 2, a
-         * server section over the old export 3. */
-        int const at = Editor_RecordsSnapshotFind(&catalog->lists, src->path);
-        return at >= 0 ? catalog->lists.ranks[at] : 3;
-    }
+        /* The record's one block (a record is stated once, whole). */
+        return 1;
     default:
         return -1;
     }
@@ -7657,10 +7589,9 @@ cat_handle_record(
     memset(&build, 0, sizeof(build));
     rec = &catalog->records[record];
     /* The contributions in a fixed order: index files first (-1), the
-     * record's block (a record is stated once, in one listed file: cachepack
-     * refuses a second; Editor_RecordsRank says what that file is), the
-     * stats sources (2), then path order; later contributions win in
-     * cat_rec_put. */
+     * record's block (1: a record is stated once, in one listed file;
+     * cachepack refuses a second), the stats sources (2), then path order;
+     * later contributions win in cat_rec_put. */
     {
         int32_t order[256];
         int order_count = 0;
@@ -7669,13 +7600,13 @@ cat_handle_record(
         for( int i = 1; i < order_count; i++ )
         {
             int32_t moving = order[i];
-            int const rank = cat_view_order(catalog, &catalog->sources[catalog->refs[moving].source]);
+            int const rank = cat_view_order(&catalog->sources[catalog->refs[moving].source]);
             const char* path = catalog->sources[catalog->refs[moving].source].path;
             int j = i;
             while( j > 0 )
             {
                 const struct cat_source* prev = &catalog->sources[catalog->refs[order[j - 1]].source];
-                int const prev_rank = cat_view_order(catalog, prev);
+                int const prev_rank = cat_view_order(prev);
                 if( prev_rank < rank || (prev_rank == rank && strcmp(prev->path, path) <= 0) )
                     break;
                 order[j] = order[j - 1];
@@ -7709,8 +7640,7 @@ cat_handle_record(
             cat_rec_put_text(&build, src->mem + c->off, c->len, source);
         }
         else if( c->len > 0
-            && (src->type == CAT_SRC_CONFIG || src->type == CAT_SRC_OVERLAY
-                || src->type == CAT_SRC_NPC_STATS || src->type == CAT_SRC_NPC_COMBAT) )
+            && (src->type == CAT_SRC_CONFIG || src->type == CAT_SRC_NPC_STATS || src->type == CAT_SRC_NPC_COMBAT) )
         {
             char full[CAT_PATH_MAX * 2];
             FILE* file;
@@ -7786,8 +7716,6 @@ cat_handle_record(
         ToriRSMapEd_PutString(out, build.text + field->key);
         ToriRSMapEd_PutString(out, build.text + field->value);
         ToriRSMapEd_PutU32(out, field->source);
-        ToriRSMapEd_PutString(out, field->old_value == CAT_NONE ? "" : build.text + field->old_value);
-        ToriRSMapEd_PutU32(out, field->old_source);
     }
     ToriMem_Free(ToriMem_Editor(), build.text);
     ToriMem_Free(ToriMem_Editor(), build.fields);
@@ -8415,7 +8343,9 @@ ToriRSMapEdCatalog_HandleUses(
             use = TORIRSMAPED_USE_INTERFACE;
         else if( src->type == CAT_SRC_CS2 )
             use = TORIRSMAPED_USE_CS2;
-        else if( src->type == CAT_SRC_OVERLAY )
+        else if( src->type == CAT_SRC_CONFIG )
+            /* Every listed record file: another record's field naming it
+             * (a block's own header is skipped). */
             use = TORIRSMAPED_USE_CONFIG;
         if( !use )
             continue;

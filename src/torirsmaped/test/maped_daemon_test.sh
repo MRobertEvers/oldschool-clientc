@@ -26,8 +26,8 @@
 #      one line of a hand-written .spawn in place (its comment kept), a kind
 #      change is a delete + add, undo + save puts the file back byte for
 #      byte, a row the file does not hold is refused; cfg-set edits a record
-#      block of the world's record file (scripts/npcs/t/npcs.npc) and of an
-#      overlay ("<type>:<name>@<content path>") and save writes exactly that.
+#      block of each of two record files the list names (one listed file
+#      states a record, whole) and save writes exactly that.
 #   9. The named areas (editor/areas.txt): area-set marks an area (rectangles,
 #      level, quoted name with a space), a second area-set of the same name
 #      replaces it keeping its colour and note, `rename` renames it, a taken
@@ -162,8 +162,8 @@ LONG_VALUE=$(printf 'x%.0s' $(seq 1 240))
     printf '[other_loc]\nname=Other\n'
 } > "$SCRATCH/scripts/props/t/props.loc"
 
-# A hand-written edited spawn file, an npc record and an overlay for 8 (a
-# second listed file stating [guard], after its home in merge order). The
+# A hand-written edited spawn file and two npc record files for 8 (each
+# record stated by one listed file). The
 # spawn file is in the tree revision's place of the edited spawns (t: the
 # daemon names no pack revconfig), scripts/areas/edited/t/, where
 # Editor_HostServerRoot and EDITOR_WORLDFILE_SPAWN send a spawn save.
@@ -172,8 +172,8 @@ printf '// hand-written\n==== NPC ====\ngoblin   3205  3210 0   // keep me\nrat 
     > "$SCRATCH/scripts/areas/edited/t/m50_50.spawn"
 cp "$SCRATCH/scripts/areas/edited/t/m50_50.spawn" "$SCRATCH/m50_50.spawn.before"
 printf '[guard]\nname=Guard\n' > "$SCRATCH/scripts/npcs/t/npcs.npc"
-printf '0=guard\n' > "$SCRATCH/pack/t/npc.pack"
-printf '// authored\n[guard]\nwanderrange=2\n\n[other]\nwanderrange=1\n' > "$SCRATCH/scripts/shops/t/guards.npc"
+printf '0=guard\n1=warden\n2=other\n' > "$SCRATCH/pack/t/npc.pack"
+printf '// authored\n[warden]\nwanderrange=2\n\n[other]\nwanderrange=1\n' > "$SCRATCH/scripts/shops/t/guards.npc"
 # The tree revision's id table (pack/<rev>/<type>.pack).
 printf '// Our loc ids.\n0=src_loc\n1=other_loc\n' > "$SCRATCH/pack/t/loc.pack"
 # Its record lists (editor/editor_records.h: records are found through them;
@@ -339,20 +339,20 @@ else
     check 1 "moving a row the file does not hold fails"
 fi
 contains "$SCRATCH/snone.log" "was refused" "and says the authority refused it"
-"$CTL" --port "$PORT" cfg-set npc:guard@scripts/shops/t/guards.npc wanderrange 6 > "$SCRATCH/cfgset.log" 2>&1 || true
-contains "$SCRATCH/cfgset.log" "wanderrange: '2' -> '6'" "cfg-set edits the overlay block"
+"$CTL" --port "$PORT" cfg-set npc:warden wanderrange 6 > "$SCRATCH/cfgset.log" 2>&1 || true
+contains "$SCRATCH/cfgset.log" "wanderrange: '2' -> '6'" "cfg-set edits the [warden] block of guards.npc"
 "$CTL" --port "$PORT" cfg-set npc:guard op1 Talk-to > "$SCRATCH/cfgset2.log" 2>&1 || true
 contains "$SCRATCH/cfgset2.log" "op1: '' -> 'Talk-to'" "cfg-set adds a field to the npcs.npc block"
 "$CTL" --port "$PORT" save > "$SCRATCH/cfgset_save.log" 2>&1 || true
-contains "$SCRATCH/cfgset_save.log" "npc:guard@scripts/shops/t/guards.npc" "save names the overlay key"
-check "$( [ "$(cat "$SCRATCH/scripts/shops/t/guards.npc")" = "$(printf '// authored\n[guard]\nwanderrange=6\n\n[other]\nwanderrange=1')" ] && echo 1 )" \
-    "the overlay file changes in [guard] only"
+contains "$SCRATCH/cfgset_save.log" "npc:warden" "save names the record's key"
+check "$( [ "$(cat "$SCRATCH/scripts/shops/t/guards.npc")" = "$(printf '// authored\n[warden]\nwanderrange=6\n\n[other]\nwanderrange=1')" ] && echo 1 )" \
+    "guards.npc changes in [warden] only"
 check "$( [ "$(cat "$SCRATCH/scripts/npcs/t/npcs.npc")" = "$(printf '[guard]\nname=Guard\nop1=Talk-to')" ] && echo 1 )" \
     "scripts/npcs/t/npcs.npc gains op1"
 if "$CTL" --port "$PORT" cfg-set 'npc:guard@../t.npc' wanderrange 1 > "$SCRATCH/cfgbad.log" 2>&1; then
-    check 0 "an overlay key with .. is refused"
+    check 0 "a key naming a file ('@') is refused: a record's key is <type>:<name>"
 else
-    check 1 "an overlay key with .. is refused"
+    check 1 "a key naming a file ('@') is refused: a record's key is <type>:<name>"
 fi
 
 # 9. The named areas and square collections.

@@ -192,53 +192,65 @@ edp_ensure_record(
     struct EditorHost_CatalogRecord* out_record);
 
 /**
- * A record's LAYERS, from the server's answer (CATALOG_RECORD): the client's
- * one reading of "where is this record", shared by the Record panel, the NPC
+ * A record's FILE, from the server's answer (CATALOG_RECORD): the client's one
+ * reading of "where is this record", shared by the Record panel, the NPC
  * editor and the encounter builder. The server's catalog sources are exactly
- * the files the open revconfig's lists name (editor_records.h), in merge order.
+ * the files the open revconfig's lists name (editor_records.h). A record is
+ * stated once, whole, by one of them; its CFG document is "<type>:<name>".
  *
- *   base     the file of the record's base block: the first source in
- *            merge order, opened by the plain key "<type>:<name>"; "" when
- *            no file states it yet
- *   overlays every other source under scripts/, its path from the content
- *            root, with the line of its header, ranked by
- *            Editor_CfgLayerRank (generated before authored)
- *   own      1 when the record needs the editor's own overlay
- *            (scripts/edited/<name>/<world>/<name>.<type>) to write a server
- *            field to: no authored overlay states it, and it has overlays or
- *            no base (a record stated WHOLE in its base alone is edited in
- *            that one block: base_whole)
+ *   path       that file, from the content root ("" when no listed file
+ *              states it yet: a new record), and `line` its header's
+ *   elsewhere  on a world, the file is in another world's place: a save gives
+ *              the world a file of its own (Editor_WorldFileInPlace)
+ *   count      the listed files stating it: 1, or 0 for a new record. Two or
+ *              more is a content error the packer refuses: the panels do not
+ *              edit it, and name the files (edp_record_file_conflict)
  */
-struct EdpRecordLayers
+#define EDP_RECORD_FILES_MAX 4
+struct EdpRecordFile
 {
-    char base[EDITOR_DOC_KEY_MAX];
-    /** On a world, the base's file is in another world's place: a save
-     *  writes the world a file of its own (Editor_WorldFileInPlace). */
-    int base_elsewhere;
-    char overlays[EDITOR_CFG_RECORD_LAYERS_MAX][EDITOR_DOC_KEY_MAX];
-    int overlay_lines[EDITOR_CFG_RECORD_LAYERS_MAX];
-    int overlay_count;
-    int own;
-    /** The base states the record WHOLE (no overlay is listed over it):
-     *  edits may be written there (base_writable). */
-    int base_whole;
+    char path[EDITOR_DOC_KEY_MAX];
+    int line;
+    int elsewhere;
+    int count;
+    /** The first EDP_RECORD_FILES_MAX files stating it. */
+    char paths[EDP_RECORD_FILES_MAX][EDITOR_DOC_KEY_MAX];
 };
 
-/** The worlds this window knows (the active world and the tree's revision,
- *  as the editor server said them): what a path's world is read against
- *  when a panel asks Editor_WorldFileInPlace. */
+/** The worlds this window knows (Editor_AllocKnownWorlds: meta.ini's
+ *  worlds list as the editor server said it): what a path's world is read
+ *  against when a panel asks Editor_WorldFileInPlace. */
 struct Editor_WorldFileWorlds;
 void
 edp_known_worlds(struct Editor_WorldFileWorlds* out);
 
-/** Fill `out` from `record` (status OK) for config type `type`, at most
- *  `max_overlays` overlays (the own one included when `own`). */
+/** Fill `out` from `record` (status OK) for config type `type`. */
 void
-edp_record_layers(
+edp_record_file(
     const struct EditorHost_CatalogRecord* record,
     const char* type,
-    int max_overlays,
-    struct EdpRecordLayers* out);
+    struct EdpRecordFile* out);
+
+/** 1 when two or more listed files state the record, with the sentence that
+ *  refuses its edit (naming the files) in `out`; 0 otherwise. */
+int
+edp_record_file_conflict(
+    const struct EdpRecordFile* file,
+    const char* type,
+    const char* name,
+    char* out,
+    size_t out_size);
+
+/** The file a save of the record writes: `file` itself, or, on a world whose
+ *  lists name another world's file (`elsewhere`), the world's own new file in
+ *  its place (Editor_WorldFileNew); "" for a new record (the host puts it in
+ *  the world's place). */
+void
+edp_record_write_file(
+    const char* file,
+    int elsewhere,
+    char* out,
+    size_t out_size);
 
 /** 1 when every edit, Undo, save and create this window sent is answered, so
  *  the mirror and the History read what the server holds: a builder that

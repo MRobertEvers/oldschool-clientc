@@ -580,10 +580,9 @@ Editor_NpcPreviewRects(
 /* ---- the route as commands ------------------------------------------------- */
 
 /** Editor_CfgRecordFieldCommands plans each field against the record as it
- *  stands, so for a record with no block in its write layer yet EVERY field
- *  comes with a command that opens the block, and the authority refuses the
- *  second (a fresh Copy to new could not be given a route at all). Keep the
- *  first one per file: drop from out[at..at+written) a block-open that the
+ *  stands, so for a record with no block yet EVERY field comes with a command
+ *  that opens the block, and the authority refuses the second. Keep the
+ *  first one: drop from out[at..at+written) a block-open that the
  *  commands before it already hold. Returns the commands kept. */
 static int
 route_plan_keep(
@@ -616,7 +615,6 @@ Editor_NpcRoutePlan(
     int count,
     enum Editor_NpcMode mode,
     int maxrange,
-    int layer,
     struct Editor_Cmd* out,
     int max)
 {
@@ -629,13 +627,12 @@ Editor_NpcRoutePlan(
     assert(waypoints || count == 0);
     assert(out || max == 0);
     assert(count >= 0);
-    if( count > EDITOR_NPC_PATROL_MAX || layer < 0 || layer >= record->layer_count )
+    if( count > EDITOR_NPC_PATROL_MAX )
         return -1;
-    /* The rows the record states now, whichever layer: the ones past the
-     * new count go, from every layer that states them. */
+    /* The rows the record states now: the ones past the new count go. */
     for( int r = 0; r < record->row_count; r++ )
         if( strncmp(record->rows[r].key, "patrol", 6) == 0 && isdigit((unsigned char)record->rows[r].key[6])
-            && record->rows[r].layer >= 0 )
+            && record->rows[r].stated )
         {
             int const index = atoi(record->rows[r].key + 6);
             if( index > stated )
@@ -646,21 +643,20 @@ Editor_NpcRoutePlan(
         int written;
         snprintf(key, sizeof(key), "patrol%d", i + 1);
         Editor_NpcWaypointFormat(&waypoints[i], value, sizeof(value));
-        written = Editor_CfgRecordFieldCommands(record, key, "", 0, value, layer, out + n, max - n);
+        written = Editor_CfgRecordFieldCommands(record, key, "", 0, value, out + n, max - n);
         if( written < 0 )
             return -1;
         n += route_plan_keep(out, n, written);
     }
-    /* A bare `patrol=` in the layer the rows go to is the list's "none"
-     * marker (Copy to new writes `patrol=empty` with every other field):
-     * beside patrol1..N in one layer it says both, and cachepack refuses the
-     * record ("a marker beside entries"), failing the whole RUN. */
+    /* A bare `patrol=` is the list's "none" marker (`patrol=empty`): beside
+     * patrol1..N in one block it says both, and cachepack refuses the record
+     * ("a marker beside entries"), failing the whole RUN. */
     if( count > 0 )
     {
         int const row = Editor_CfgRecordFindRow(record, "patrol", "", 0);
-        if( row >= 0 && Editor_CfgRecordLayerStates(record, layer, row, NULL, 0) >= 0 )
+        if( row >= 0 && Editor_CfgRecordStates(record, row, NULL, 0) >= 0 )
         {
-            int const written = Editor_CfgRecordFieldCommands(record, "patrol", "", 0, "", layer, out + n, max - n);
+            int const written = Editor_CfgRecordFieldCommands(record, "patrol", "", 0, "", out + n, max - n);
             if( written < 0 )
                 return -1;
             n += route_plan_keep(out, n, written);
@@ -668,27 +664,20 @@ Editor_NpcRoutePlan(
     }
     for( int i = count; i < stated; i++ )
     {
+        int row;
+        int written;
         snprintf(key, sizeof(key), "patrol%d", i + 1);
-        /* Removed from every layer stating it, so no lower file shows a
-         * tail of the old route through. */
-        for( int l = record->layer_count - 1; l >= 0; l-- )
-        {
-            int row;
-            int written;
-            if( record->layers[l].rank == 1 )
-                continue; /* a generated file is never written */
-            row = Editor_CfgRecordFindRow(record, key, "", 0);
-            if( row < 0 || Editor_CfgRecordLayerStates(record, l, row, NULL, 0) < 0 )
-                continue;
-            written = Editor_CfgRecordFieldCommands(record, key, "", 0, "", l, out + n, max - n);
-            if( written < 0 )
-                return -1;
-            n += written;
-        }
+        row = Editor_CfgRecordFindRow(record, key, "", 0);
+        if( row < 0 || Editor_CfgRecordStates(record, row, NULL, 0) < 0 )
+            continue;
+        written = Editor_CfgRecordFieldCommands(record, key, "", 0, "", out + n, max - n);
+        if( written < 0 )
+            return -1;
+        n += written;
     }
     {
         const char* word = count > 0 ? "patrol" : Editor_NpcModeWord(mode);
-        int written = Editor_CfgRecordFieldCommands(record, "defaultmode", "", 0, word, layer, out + n, max - n);
+        int written = Editor_CfgRecordFieldCommands(record, "defaultmode", "", 0, word, out + n, max - n);
         if( written < 0 )
             return -1;
         n += route_plan_keep(out, n, written);
@@ -699,7 +688,7 @@ Editor_NpcRoutePlan(
         char number[16];
         int written;
         snprintf(number, sizeof(number), "%d", maxrange);
-        written = Editor_CfgRecordFieldCommands(record, "maxrange", "", 0, number, layer, out + n, max - n);
+        written = Editor_CfgRecordFieldCommands(record, "maxrange", "", 0, number, out + n, max - n);
         if( written < 0 )
             return -1;
         n += route_plan_keep(out, n, written);

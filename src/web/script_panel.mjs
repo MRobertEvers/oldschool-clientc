@@ -129,8 +129,8 @@ export function keyFor(path) {
   if (sources) { return { key: `sources:${sources[1]}`, path: rel }; }
   if (rel.startsWith(`${SCRIPTS}/`) && !rel.startsWith(`${SCRIPTS}/_unpack/`)) { return { key: `rs2:${rel}`, path: rel }; }
   /* The editor server opens a record of a record file by record
-   * (npc:<name>@world:...), not the file whole: there is no text document of
-   * a whole record file, so it cannot be shown here yet. */
+   * (npc:<name>), not the file whole: there is no text document of a whole
+   * record file, so it cannot be shown here yet. */
   return { error: `${rel}: the editor server has no text document for this file (only files below ${SCRIPTS}/, not its _unpack/ dump, and pack/<world>/script.packsources open whole)` };
 }
 

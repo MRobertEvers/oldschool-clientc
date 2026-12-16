@@ -271,11 +271,6 @@ struct Editor_AllocRequest
     /** The root's name table's current text (the state's root table must be
      *  this text: Editor_AllocNsLoadWith it). */
     struct Editor_AllocText names_file;
-    /** The active world (Editor_AllocWorld: "torirs"), or NULL for the tree
-     *  itself. Set: the record goes to the world's own new record file
-     *  ("<ns>:<name>@world:<path>", Editor_AllocRecordKey). The table
-     *  line always goes to the state's world's table. */
-    const char* world;
 };
 
 struct Editor_AllocResult
@@ -317,8 +312,6 @@ struct Editor_AllocCopyRequest
     enum Editor_AllocTarget target;
     /** The root's name table's current text, as Editor_AllocRequest. */
     struct Editor_AllocText names_file;
-    /** As Editor_AllocRequest: the active world, NULL for the tree. */
-    const char* world;
 };
 
 /** Commands one copy of `source_length` bytes can need at most: the table
@@ -331,7 +324,10 @@ Editor_AllocCopyCommandBound(const struct Editor_AllocCopyRequest* request);
  * A config record copied to a new name with a fresh id, as one list of
  * commands for one undo step: everything Editor_AllocPlan emits for the new
  * name (the table line, the CFG_BLOCK add of
- * "<ns>:<new name>"), then every FIELD line of the source block, in order,
+ * "<ns>:<new name>"), then every FIELD line of the source block, in order
+ * (the source states the record whole, client and server fields, so the
+ * copy is one whole record too; the host saves it as the world's new record
+ * file and adds its list line in the same save),
  * on the new record — a CFG_FIELD insert positioned at its line
  * ("key#occurrence@line"), or, for a value CFG_FIELD cannot carry (empty, or
  * past EDITOR_CMD_VALUE_MAX - 1 bytes) and for an OTHER line, a TEXT_SPLICE
@@ -349,76 +345,6 @@ Editor_AllocCopyPlan(
     struct Editor_Cmd* out,
     int max,
     struct Editor_AllocResult* result);
-
-/* ---- the server half of a copy ------------------------------------------------
- *
- * A record is not one block (editor_cfg.h, "a record across its layers"): an
- * npc's hitpoints, its attack / defend / death anims, attackrate, damagetype,
- * its wander and leash, huntmode -- everything the SERVER reads -- are
- * stated in server overlays (a feature's <file>.<type> beside its scripts:
- * the generated layers and the authored one), not in the record's base
- * block. A copy that carried only the cache block made a monster that looked
- * like its source and fought like nothing (engine defaults; 2026-11-09). So
- * the copy also gets ONE authored overlay of its own -- the record editor's
- * file, scripts/edited/<name>/<root>/<name>.<type> (editor_worldfile.h
- * EDITOR_WORLDFILE_EDITED) -- holding what the source's overlays resolve to,
- * in the same undo step.
- */
-
-/** One server overlay of the source: its path from the content root and the
- *  text of the source's block in it (its CFG document; empty when the file
- *  has no block for the record). */
-struct Editor_AllocOverlayLayer
-{
-    const char* overlay;
-    const char* text;
-    size_t length;
-};
-
-/** "scripts/edited/<new_name>/<root>/<new_name>.<ns>": where the copy's
- *  server fields go, from the content root, in the world `root` it is made in
- *  (Editor_HostServerRoot: "torirs"; never NULL or ""). 0 when it does not
- *  fit. */
-int
-Editor_AllocCopyOverlayPath(
-    const char* ns,
-    const char* new_name,
-    const char* root,
-    char* out,
-    size_t out_size);
-
-/** Commands Editor_AllocCopyOverlayPlan can need at most for these layers. */
-int
-Editor_AllocCopyOverlayBound(
-    const struct Editor_AllocOverlayLayer* layers,
-    int count);
-
-/**
- * The source record's server fields as commands on the copy's own overlay
- * document ("<ns>:<new_name>@scripts/edited/<new_name>/<root>/<new_name>.<ns>",
- * Editor_AllocCopyOverlayPath with `world` as its root):
- * a CFG_BLOCK add, then one line per field the layers RESOLVE to -- merged
- * as the pack merges them (Editor_CfgRecordResolve: rank, then path; a param
- * by its name), so a field two layers state is written once, with the value
- * the server reads. The document must be empty when they apply.
- *
- * Returns the commands written; 0 when the layers state nothing (`count` 0,
- * or no block in any of them); -1 when `max` is under
- * Editor_AllocCopyOverlayBound, a layer cannot be added (more than the
- * record editor's layers) or the overlay's document key does not fit (a
- * long name: "<ns>:<name>@scripts/edited/<name>/<root>/<name>.<ns>" spells
- * it three times).
- */
-int
-Editor_AllocCopyOverlayPlan(
-    const char* ns,
-    const char* source_name,
-    const char* new_name,
-    const char* world,
-    const struct Editor_AllocOverlayLayer* layers,
-    int count,
-    struct Editor_Cmd* out,
-    int max);
 
 /* ---- the active world ---------------------------------------------------------
  *
@@ -447,15 +373,15 @@ Editor_AllocCopyOverlayPlan(
  * boot).
  */
 
-/** A record's CFG document key: "<ns>:<name>" (its base block, where the lists
- *  say), or in the world `world` "<ns>:<name>@world:<path>", the world's own
- *  new record file (editor_worldfile.h EDITOR_WORLDFILE_RECORD,
+/** A record's CFG document key: "<ns>:<name>". A record is stated once, whole,
+ *  by one file the world's lists name, and the host finds that file; a new
+ *  record (no listed file states it) goes to the world's place
+ *  (editor_worldfile.h EDITOR_WORLDFILE_RECORD,
  *  scripts/<npc|general>/<world>/<name>.<ns>). */
 void
 Editor_AllocRecordKey(
     const char* ns,
     const char* name,
-    const char* world,
     char* out,
     size_t out_size);
 
@@ -523,6 +449,23 @@ Editor_AllocAdoptTreeRev(const char* rev);
  *  NULL when not known. */
 const char*
 Editor_AllocTreeRev(void);
+
+/** The tree's worlds (meta.ini's `[worlds] list`) as an editor SERVER said
+ *  them (FACT_WORLD's `worlds`, names separated by spaces), for a window
+ *  with no tree of its own: a path's world is read against them
+ *  (editor_worldfile.h). "" forgets them. */
+void
+Editor_AllocAdoptWorlds(const char* list);
+
+struct Editor_WorldFileWorlds;
+
+/** The worlds a path's world is read against (editor_worldfile.h
+ *  Editor_WorldFileOwner): meta.ini's `[worlds] list`, as
+ *  Editor_AllocSetActiveWorld read it or Editor_AllocAdoptWorlds was told;
+ *  when neither knows it (an older server), the active world and the tree's
+ *  revision, the two any window knows. */
+void
+Editor_AllocKnownWorlds(struct Editor_WorldFileWorlds* out);
 
 /** The editor server's tree: when no revision is known yet (the tree's
  *  meta.ini was written after the server opened it), read it from

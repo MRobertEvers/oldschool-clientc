@@ -13,10 +13,14 @@
  *
  *   scripts/edited/<subject>/<world>/<subject>.interaction  this model (INI)
  *   scripts/edited/<subject>/<world>/<subject>.rs2          triggers, labels
- *   scripts/edited/<subject>/<world>/<subject>.<loc|npc>    server fields
  *   scripts/edited/<subject>/<world>/<subject>.dbrow        maplink rows
  *
- * All four are TEXT documents ("rs2:" and that path), edited through
+ * The record's server fields (category, params) are not a file of the
+ * builder's: a record is stated once, whole, by the one file the world's
+ * lists name, so they go into its block ("<loc|npc>:<subject>",
+ * Builder_EmitFields).
+ *
+ * All three are TEXT documents ("rs2:" and that path), edited through
  * the authority as TEXT_SPLICE strokes (builder_text.h); the builder writes no
  * file itself. The server loader reads none of the .interaction files (it
  * reads only the extensions it knows), and sscompile only walks `.rs2`.
@@ -287,7 +291,8 @@ struct Builder_Maplink
     int dir;
 };
 
-/** The server-overlay half: what `<subject>.<loc|npc>` states. */
+/** The record's server fields the model sets: written into the record's own
+ *  block (Builder_EmitFields), the one file the world's lists name. */
 struct Builder_Server
 {
     char category[BUILDER_NAME_MAX];
@@ -532,8 +537,6 @@ enum Builder_File
     BUILDER_FILE_MODEL = 0,
     /** <s>.rs2 */
     BUILDER_FILE_SCRIPT,
-    /** <s>.loc | .npc */
-    BUILDER_FILE_CONFIG,
     /** <s>.dbrow */
     BUILDER_FILE_DBROW,
     BUILDER_FILE_COUNT

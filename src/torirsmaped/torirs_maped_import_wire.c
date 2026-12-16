@@ -231,7 +231,7 @@ import_plan_copies(
 
         if( r->target_id >= 0 || r->choice != TORIRSMAPED_IMPORT_COPY || !r->source_text )
             continue;
-        Editor_AllocRecordKey(type, r->name, world, record_key, sizeof(record_key));
+        Editor_AllocRecordKey(type, r->name, record_key, sizeof(record_key));
         record_doc = authority_text_doc(maped, EDITOR_DOC_CFG, record_key);
         Editor_AllocLearnTreeRev(maped->content_dir);
         table = Editor_AllocDocKey(type, "names", doc_key, sizeof(doc_key))

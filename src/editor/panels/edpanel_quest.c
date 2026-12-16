@@ -189,14 +189,13 @@ quest_catalog_record(
         return 0;
     out_where[0] = '\0';
     out_summary[0] = '\0';
-    /* Where the block is written: the cache's file or an overlay, before the
-     * member index that only names it. The points are the .constant's (the
+    /* Where the block is written: the one listed file that states it, before
+     * the member index that only names it. The points are the .constant's (the
      * board's title): a dbrow's `data=` columns repeat one key, which the
      * record's fields hold once, so no column is quoted from them. */
     for( int s = 0; s < record.source_count && source < 0; s++ )
     {
-        if( record.sources[s].provenance == TORIRSMAPED_PROV_CACHE
-            || record.sources[s].provenance == TORIRSMAPED_PROV_OVERLAY )
+        if( record.sources[s].provenance == TORIRSMAPED_PROV_CACHE )
             source = s;
     }
     if( source < 0 && record.source_count > 0 )

@@ -109,7 +109,7 @@ edp_note_frozen_unsaved(struct EditorUi* ui)
         const struct Editor_TextDoc* text = ui->editor->doc.texts[i];
         if( text->loaded && text->dirty
             && (text->kind == EDITOR_DOC_IFACE
-                || (text->kind == EDITOR_DOC_CFG && (!strchr(text->key, '@') || strstr(text->key, "@world:")))) )
+                || text->kind == EDITOR_DOC_CFG) )
             unsaved++;
     }
     /* The world as the editor server said it (Editor_AllocAdoptWorld), or as
@@ -854,10 +854,8 @@ edp_record_doc(
     return handle.text;
 }
 
-/** The CFG key of record `type`:`name`: the world's own record's
- *  "<type>:<name>@world:<world>/<name>.<type>" when this mirror holds that
- *  document (a record made here: Copy to new), else "<type>:<name>" (a
- *  cache record, whose world copy the host resolves). */
+/** The CFG key of record `type`:`name`, "<type>:<name>": the one listed file
+ *  that states it is the host's to find (editor_alloc.h Editor_AllocRecordKey). */
 static void
 edp_record_key(
     struct EditorUi* ui,
@@ -866,16 +864,8 @@ edp_record_key(
     char* out,
     size_t out_size)
 {
-    struct Editor_DocHandle handle;
-    const char* world = Editor_AllocActiveWorld();
-
-    if( world && world[0] && ui->editor )
-    {
-        Editor_AllocRecordKey(type, name, world, out, out_size);
-        if( Editor_DocFind(&ui->editor->doc, EDITOR_DOC_CFG, out, &handle) && handle.text )
-            return;
-    }
-    snprintf(out, out_size, "%s:%s", type, name);
+    (void)ui;
+    Editor_AllocRecordKey(type, name, out, out_size);
 }
 
 int
@@ -1043,73 +1033,90 @@ edp_floor_record_name(
 void
 edp_known_worlds(struct Editor_WorldFileWorlds* out)
 {
-    const char* names[2];
-    int count = 0;
-
     assert(out);
-    if( Editor_AllocActiveWorld() )
-        names[count++] = Editor_AllocActiveWorld();
-    if( Editor_AllocTreeRev() )
-        names[count++] = Editor_AllocTreeRev();
-    Editor_WorldFileWorldsSet(out, names, count);
+    Editor_AllocKnownWorlds(out);
 }
 
 void
-edp_record_layers(
+edp_record_file(
     const struct EditorHost_CatalogRecord* record,
     const char* type,
-    int max_overlays,
-    struct EdpRecordLayers* out)
+    struct EdpRecordFile* out)
 {
     const char* world = Editor_AllocActiveWorld();
     size_t const type_length = strlen(type);
     struct Editor_WorldFileWorlds worlds;
-    int authored = 0;
-    int base_index = -1;
 
     assert(record);
     assert(type);
     assert(out);
-    assert(max_overlays <= EDITOR_CFG_RECORD_LAYERS_MAX);
     memset(out, 0, sizeof(*out));
     edp_known_worlds(&worlds);
-    /* The first source in merge order states the record's base; every other
-     * source the lists name is an overlay on it, the overlays ranked by
-     * Editor_CfgLayerRank (a generated layer before an authored one), each
-     * rank in merge order. */
-    for( int rank = 0; rank <= 2; rank++ )
+    /* Every listed `.<type>` file under scripts/ that states the record: one,
+     * or none for a record not made yet. */
+    for( int i = 0; i < record->source_count; i++ )
     {
-        for( int i = 0; i < record->source_count; i++ )
-        {
-            const char* path = record->sources[i].path;
-            size_t const length = strlen(path);
-            int const path_rank = Editor_CfgLayerRank(path);
+        const char* path = record->sources[i].path;
+        size_t const length = strlen(path);
 
-            if( length <= type_length + 1 || path[length - type_length - 1] != '.'
-                || strcmp(path + length - type_length, type) != 0 )
-                continue;
-            if( !Editor_WorldFileDocKey(path) || length >= sizeof(out->base) )
-                continue;
-            if( !out->base[0] )
-            {
-                snprintf(out->base, sizeof(out->base), "%s", path);
-                /* The world's own file is one in its place (editor_worldfile.h,
-                 * the save's one path rule): edited in place, whoever else's
-                 * lists name it. */
-                out->base_elsewhere = !(world && Editor_WorldFileInPlace(path, world, &worlds));
-                base_index = i;
-                continue;
-            }
-            if( i == base_index || path_rank != rank || out->overlay_count >= max_overlays - 1 )
-                continue;
-            out->overlay_lines[out->overlay_count] = (int)record->sources[i].line;
-            snprintf(out->overlays[out->overlay_count++], sizeof(out->overlays[0]), "%s", path);
-            authored += path_rank == 2;
-        }
+        if( length <= type_length + 1 || path[length - type_length - 1] != '.'
+            || strcmp(path + length - type_length, type) != 0 )
+            continue;
+        if( !Editor_WorldFileDocKey(path) || length >= sizeof(out->path) )
+            continue;
+        if( out->count < EDP_RECORD_FILES_MAX )
+            snprintf(out->paths[out->count], sizeof(out->paths[0]), "%s", path);
+        if( out->count++ > 0 )
+            continue;
+        snprintf(out->path, sizeof(out->path), "%s", path);
+        out->line = (int)record->sources[i].line;
+        /* The world's own file is one in its place (editor_worldfile.h, the
+         * save's one path rule): edited in place, whoever else's lists name
+         * it. Another world's file gives the world a file of its own. */
+        out->elsewhere = !(world && Editor_WorldFileInPlace(path, world, &worlds));
     }
-    /* A base with no overlay states the record whole: it is edited in its one
-     * block. A record with overlays is edited in them (an authored one, else
-     * the editor's own), so no edit hides under a generated layer. */
-    out->base_whole = out->base[0] != '\0' && out->overlay_count == 0;
-    out->own = !authored && !out->base_whole;
+}
+
+int
+edp_record_file_conflict(
+    const struct EdpRecordFile* file,
+    const char* type,
+    const char* name,
+    char* out,
+    size_t out_size)
+{
+    assert(file);
+    assert(type);
+    assert(name);
+    assert(out);
+    if( file->count < 2 )
+        return 0;
+    /* Short: the status line holds 160 bytes, and both paths must fit. */
+    if( file->count == 2 )
+        snprintf(out, out_size, "%s and %s both state %s %s (one may)", file->paths[0], file->paths[1], type, name);
+    else
+        snprintf(out, out_size, "%d listed files state %s %s (one may): %s, %s, ...", file->count, type, name,
+            file->paths[0], file->paths[1]);
+    return 1;
+}
+
+void
+edp_record_write_file(
+    const char* file,
+    int elsewhere,
+    char* out,
+    size_t out_size)
+{
+    const char* world = Editor_AllocActiveWorld();
+    struct Editor_WorldFileWorlds worlds;
+
+    assert(file);
+    assert(out);
+    assert(out_size > 0);
+    snprintf(out, out_size, "%s", file);
+    if( !file[0] || !elsewhere || !world )
+        return;
+    edp_known_worlds(&worlds);
+    if( !Editor_WorldFileNew(world, file, &worlds, 0, out, out_size) )
+        snprintf(out, out_size, "%s", file);
 }

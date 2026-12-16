@@ -1111,9 +1111,11 @@ write_catalog_fixture(const char* root)
     }
     write_text(root, "scripts/general/t/all.loc",
         "// test locs\n\n[test_crate]\nname=Crate\nmodels=15402\nop1=Search\n\n[test_door]\nname=Door\nop1=Open\n");
-    /* test_guard's base: it sorts first in the lists, so it is the base
-     * (edp_record_layers: the first source in merge order). */
-    write_text(root, "scripts/areas/area_test/t/all.npc", "[test_guard]\nname=Guard\nop1=Talk-to\n");
+    /* test_guard: one block, in the one listed file that states it
+     * (edp_record_file). */
+    write_text(root, "scripts/areas/area_test/t/all.npc",
+        "// test npcs\n\n[test_guard]\nname=Guard\nop1=Talk-to\nwanderrange=2\nmaxrange=12\nrespawnrate=30 // "
+        "wiki\nparam=death_drop,bones\nparam=huntrange,4\n\n// trailing note\n");
     write_text(root, "scripts/quest_fixture/t/fixture.spawn", "==== NPC ====\nfixture_quest_guard 3250 3250 0\n");
     write_text(root, "scripts/general/t/all.obj", "[test_knife]\nname=Knife\n");
     /* Its tables: pack/t/; its one world, t. */
@@ -1129,14 +1131,6 @@ write_catalog_fixture(const char* root)
     write_text(root, "pack/t/npc.pack", "0=test_guard\n");
     write_text(root, "pack/t/obj.pack", "0=test_knife\n");
 
-    /* test_guard's server half: a generated layer and an authored overlay
-     * over it, in the lists' merge order (base, generated, authored: the
-     * order the Record panel and the catalog resolve). */
-    write_text(root, "scripts/areas/area_test/t/server_fields.generated.npc",
-        "// generated\n\n[test_guard]\nwanderrange=9\nmaxrange=12\nrespawnrate=30 // "
-        "wiki\nparam=death_drop,bones\n\n// trailing note\n");
-    write_text(root, "scripts/areas/area_test/t/test.npc",
-        "// authored\n[test_guard]\nwanderrange=2\nparam=huntrange,4\n");
     /* Two triggers the catalog indexes (the Record panel's Scripts rows, the
      * Script panel). */
     write_text(root, "scripts/areas/area_test/t/test.rs2",
@@ -7007,8 +7001,8 @@ test_spawn_edit(void)
         Editor_SpawnFree(&generated);
     }
 
-    /* The wander preview: test_guard's record (generated 9/12, authored
-     * wanderrange 2) through the catalog, then without a pending move. */
+    /* The wander preview: test_guard's record (wanderrange 2, maxrange 12)
+     * through the catalog, then without a pending move. */
     Editor_Spawns_Select(&g_cat_ui, &a, 1);
     cat_frame();
     n = Editor_Spawns_WanderRects(&g_cat_ui, 0, 0, 0, 0, -1, rects, MAP_EDITOR_WANDER_RECTS_MAX);
@@ -7180,7 +7174,7 @@ test_spawn_preview(void)
     CHECK(count == 0, "preview: off empties the list");
 }
 
-/* ---- the Record panel: every field of every layer ------------------------------- */
+/* ---- the Record panel: one record, one block, every field ----------------------- */
 
 static void
 test_record_editor(void)
@@ -7189,35 +7183,30 @@ test_record_editor(void)
     int row;
     int n;
 
-    CHECK(Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:test_guard@scripts/areas/area_test/t/test.npc"), "keys: an overlay key");
-    CHECK(Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:test_guard"), "keys: a plain key keeps its meaning");
-    CHECK(!Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:test_guard@scripts/../areas/area_test/t/all.npc"), "keys: no .. in an overlay");
-    CHECK(!Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:test_guard@scripts/areas/area_test/t/test.loc"),
-        "keys: the overlay's extension is the type");
-    CHECK(!Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:test_guard@"), "keys: an empty overlay");
-    CHECK(!Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:@scripts/areas/x.npc"), "keys: an empty name");
+    CHECK(Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:test_guard"), "keys: a record's key is <type>:<name>");
+    CHECK(!Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:test_guard@scripts/areas/area_test/t/test.npc"),
+        "keys: no key names a file");
 
     CHECK(Editor_Record_Open(&g_cat_ui, TORIRSMAPED_CATALOG_NPC, "test_guard") == 1, "record: opens test_guard");
     cat_frame();
     record = Editor_Record_Current(&g_cat_ui);
-    CHECK(record && record->layer_count == 3 && record->layers[0].rank == 0 && record->layers[1].rank == 1
-              && record->layers[2].rank == 2 && record->layers[1].present && record->layers[2].present,
-        "record: three layers in merge order: all.npc, the generated overlay, the authored one");
-    if( !record || record->layer_count != 3 )
+    CHECK(record && record->present && strcmp(record->doc_key, "npc:test_guard") == 0
+              && strcmp(record->file, "scripts/areas/area_test/t/all.npc") == 0,
+        "record: one block, npc:test_guard, in all.npc (%s)", record ? record->file : "none");
+    if( !record || !record->present )
         return;
     row = Editor_CfgRecordFindRow(record, "wanderrange", "", 0);
-    CHECK(row >= 0 && record->rows[row].layer == 2 && strcmp(record->rows[row].value, "2") == 0
-              && record->rows[row].shadowed == 1,
-        "record: wanderrange is the authored 2, over the generated 9");
+    CHECK(row >= 0 && record->rows[row].stated && strcmp(record->rows[row].value, "2") == 0,
+        "record: wanderrange is the block's 2");
     row = Editor_CfgRecordFindRow(record, "respawnrate", "", 0);
-    CHECK(row >= 0 && record->rows[row].layer == 1 && strcmp(record->rows[row].value, "30") == 0,
-        "record: respawnrate is the generated 30 (its // comment is not the value)");
+    CHECK(row >= 0 && record->rows[row].stated && strcmp(record->rows[row].value, "30") == 0,
+        "record: respawnrate is 30 (its // comment is not the value)");
     row = Editor_CfgRecordFindRow(record, "param", "huntrange", 0);
-    CHECK(row >= 0 && record->rows[row].layer == 2 && strcmp(record->rows[row].value, "4") == 0,
+    CHECK(row >= 0 && record->rows[row].stated && strcmp(record->rows[row].value, "4") == 0,
         "record: param huntrange is its own field");
     row = Editor_CfgRecordFindRow(record, "op1", "", 0);
-    CHECK(row >= 0 && record->rows[row].layer == 0 && strcmp(record->rows[row].value, "Talk-to") == 0,
-        "record: op1 comes from all.npc");
+    CHECK(row >= 0 && record->rows[row].stated && strcmp(record->rows[row].value, "Talk-to") == 0,
+        "record: op1 is the block's");
     {
         struct Editor_NpcMovement movement;
         struct Editor_NpcEffective effective;
@@ -7229,43 +7218,43 @@ test_record_editor(void)
             "record: and the guard wanders 2 with leash 12");
     }
 
-    /* Edit where stated: the authored overlay's line, one undo step. */
-    n = Editor_Record_SetField(&g_cat_ui, "wanderrange", "", "6", -1);
+    /* An edit writes the record's block: its line, one undo step. */
+    n = Editor_Record_SetField(&g_cat_ui, "wanderrange", "", "6");
     record = Editor_Record_Current(&g_cat_ui);
     row = Editor_CfgRecordFindRow(record, "wanderrange", "", 0);
-    CHECK(n == 1 && record->rows[row].layer == 2 && strcmp(record->rows[row].value, "6") == 0
-              && newest_group_named("edit record"),
-        "record: wanderrange set to 6 in the authored overlay, named edit record");
+    {
+        struct Editor_DocHandle handle;
+        CHECK(n == 1 && record->rows[row].stated && strcmp(record->rows[row].value, "6") == 0
+                  && newest_group_named("edit record")
+                  && Editor_DocFind(&g_editor.doc, EDITOR_DOC_CFG, "npc:test_guard", &handle) && handle.text
+                  && strstr(handle.text->text, "\nwanderrange=6\n"),
+            "record: wanderrange set to 6 in the record's block (npc:test_guard), named edit record");
+    }
     CHECK(Editor_Undo(&g_editor) == 1, "record: undo");
     record = Editor_Record_Current(&g_cat_ui);
     row = Editor_CfgRecordFindRow(record, "wanderrange", "", 0);
     CHECK(strcmp(record->rows[row].value, "2") == 0, "record: the undo brings back 2");
 
-    /* A generated value keeps its trailing comment. */
-    n = Editor_Record_SetField(&g_cat_ui, "respawnrate", "", "50", -1);
+    /* A value keeps its trailing comment. */
+    n = Editor_Record_SetField(&g_cat_ui, "respawnrate", "", "50");
     {
         struct Editor_DocHandle handle;
-        CHECK(n == 1
-                  && Editor_DocFind(&g_editor.doc, EDITOR_DOC_CFG,
-                      "npc:test_guard@scripts/areas/area_test/t/server_fields.generated.npc", &handle)
-                  && handle.text && strstr(handle.text->text, "respawnrate=50 // wiki"),
-            "record: respawnrate 50 written into the generated block, comment kept");
+        CHECK(n == 1 && Editor_DocFind(&g_editor.doc, EDITOR_DOC_CFG, "npc:test_guard", &handle) && handle.text
+                  && strstr(handle.text->text, "respawnrate=50 // wiki"),
+            "record: respawnrate 50 written into the block, comment kept");
     }
     CHECK(Editor_Undo(&g_editor) == 1, "record: undo");
 
-    /* Override: respawnrate into the authored overlay, then removed again. */
-    n = Editor_Record_SetField(&g_cat_ui, "respawnrate", "", "45", 2);
+    /* A field taken out of the block: no other file's value shows through. */
+    n = Editor_Record_SetField(&g_cat_ui, "respawnrate", "", "");
     record = Editor_Record_Current(&g_cat_ui);
     row = Editor_CfgRecordFindRow(record, "respawnrate", "", 0);
-    CHECK(n == 1 && record->rows[row].layer == 2 && strcmp(record->rows[row].value, "45") == 0
-              && record->rows[row].shadowed == 1,
-        "record: override in the authored overlay wins over the generated 30");
-    n = Editor_Record_SetField(&g_cat_ui, "respawnrate", "", "", -1);
+    CHECK(n == 1 && (row < 0 || !record->rows[row].stated), "record: respawnrate taken out of the block is unstated");
+    CHECK(Editor_Undo(&g_editor) == 1, "record: undo");
     record = Editor_Record_Current(&g_cat_ui);
     row = Editor_CfgRecordFindRow(record, "respawnrate", "", 0);
-    CHECK(n == 1 && record->rows[row].layer == 1 && strcmp(record->rows[row].value, "30") == 0,
-        "record: removing the override shows the generated 30 again");
-    CHECK(Editor_Undo(&g_editor) == 1 && Editor_Undo(&g_editor) == 1, "record: two undos");
+    CHECK(row >= 0 && record->rows[row].stated && strcmp(record->rows[row].value, "30") == 0,
+        "record: the undo brings back 30");
 
     /* Every key of the field register can be set through the commands. */
     {
@@ -7293,10 +7282,10 @@ test_record_editor(void)
                 k = key;
             }
             snprintf(value, sizeof(value), "%d", 7000 + f);
-            n = Editor_Record_SetField(&g_cat_ui, k, sub, value, -1);
+            n = Editor_Record_SetField(&g_cat_ui, k, sub, value);
             record = Editor_Record_Current(&g_cat_ui);
             r = Editor_CfgRecordFindRow(record, k, sub, 0);
-            if( n >= 1 && r >= 0 && strcmp(record->rows[r].value, value) == 0 && record->rows[r].layer >= 0 )
+            if( n >= 1 && r >= 0 && strcmp(record->rows[r].value, value) == 0 && record->rows[r].stated )
                 set_ok++;
             else
                 printf("  register: %s%s%s did not set (n=%d)\n", k, sub[0] ? ":" : "", sub, n);
@@ -7308,60 +7297,44 @@ test_record_editor(void)
             undo_ok);
     }
 
-    /* A layer with no block yet: CFG_BLOCK add, then the field. */
+    /* A record no file states yet: CFG_BLOCK add, then the field, in its
+     * own plain-key document. */
     {
         struct Editor_CfgRecord fresh;
         struct Editor_Cmd commands[2];
-        struct Editor_DocHandle handle;
-        const char* key = "npc:test_guard@scripts/areas/area_test/t/more.npc";
-        Editor_CfgRecordInit(&fresh, "npc", "test_guard");
-        CHECK(Editor_OpenDoc(&g_editor, EDITOR_DOC_CFG, key), "record: a new overlay's block opens empty");
-        Editor_CfgRecordAddLayer(&fresh, "scripts/areas/area_test/t/more.npc", "", 0);
+        Editor_CfgRecordInit(&fresh, "npc", "test_newcomer");
+        Editor_CfgRecordSet(&fresh, "", "", 0);
         Editor_CfgRecordResolve(&fresh, NULL, 0);
-        n = Editor_CfgRecordFieldCommands(&fresh, "wanderrange", "", 0, "3", 0, commands, 2);
-        CHECK(n == 2 && commands[0].kind == EDITOR_CMD_CFG_BLOCK && commands[1].kind == EDITOR_CMD_CFG_FIELD,
-            "record: overriding into a file without the block opens it first");
-        CHECK(apply_all(commands, n) == 2 && Editor_DocFind(&g_editor.doc, EDITOR_DOC_CFG, key, &handle)
-                  && handle.text && handle.text->length == strlen("[test_guard]\nwanderrange=3\n")
-                  && memcmp(handle.text->text, "[test_guard]\nwanderrange=3\n", handle.text->length) == 0,
-            "record: the new block reads [test_guard] wanderrange=3");
+        n = Editor_CfgRecordFieldCommands(&fresh, "wanderrange", "", 0, "3", commands, 2);
+        CHECK(n == 2 && commands[0].kind == EDITOR_CMD_CFG_BLOCK && commands[1].kind == EDITOR_CMD_CFG_FIELD
+                  && strcmp(commands[0].doc_key, "npc:test_newcomer") == 0
+                  && strcmp(commands[1].doc_key, "npc:test_newcomer") == 0,
+            "record: a record not made yet opens its block first, in npc:test_newcomer");
         Editor_CfgRecordFree(&fresh);
     }
 
-    /* Save writes the overlay block back over itself, nothing else. */
-    n = Editor_Record_SetField(&g_cat_ui, "wanderrange", "", "4", -1);
+    /* Save writes the block back over itself in its file, nothing else. */
+    n = Editor_Record_SetField(&g_cat_ui, "wanderrange", "", "4");
     CHECK(n == 1, "record: wanderrange 4");
-    CHECK(Editor_SaveDoc(&g_editor, EDITOR_DOC_CFG, "npc:test_guard@scripts/areas/area_test/t/test.npc"),
-        "record: save the authored overlay");
-    CHECK(Editor_SaveDoc(&g_editor, EDITOR_DOC_CFG, "npc:test_guard@scripts/areas/area_test/t/server_fields.generated.npc")
-              || 1,
-        "record: saving an unchanged block is harmless");
+    CHECK(Editor_SaveDoc(&g_editor, EDITOR_DOC_CFG, "npc:test_guard"), "record: save the record");
     {
         char path[2048];
         FILE* f;
         char text[512] = "";
         size_t got;
-        snprintf(path, sizeof(path), "%s/scripts/areas/area_test/t/test.npc", g_tmp_root);
+        snprintf(path, sizeof(path), "%s/scripts/areas/area_test/t/all.npc", g_tmp_root);
         f = fopen(path, "rb");
         got = f ? fread(text, 1, sizeof(text) - 1, f) : 0;
         if( f )
             fclose(f);
         text[got] = '\0';
-        CHECK(strcmp(text, "// authored\n[test_guard]\nwanderrange=4\nparam=huntrange,4\n") == 0,
-            "record: the overlay file holds exactly the edit (%s)", text);
-        snprintf(path, sizeof(path), "%s/scripts/areas/area_test/t/server_fields.generated.npc", g_tmp_root);
-        f = fopen(path, "rb");
-        got = f ? fread(text, 1, sizeof(text) - 1, f) : 0;
-        if( f )
-            fclose(f);
-        text[got] = '\0';
-        CHECK(strcmp(text, "// generated\n\n[test_guard]\nwanderrange=9\nmaxrange=12\nrespawnrate=30 // wiki\n"
-                           "param=death_drop,bones\n\n// trailing note\n")
+        CHECK(strcmp(text, "// test npcs\n\n[test_guard]\nname=Guard\nop1=Talk-to\nwanderrange=4\nmaxrange=12\n"
+                           "respawnrate=30 // wiki\nparam=death_drop,bones\nparam=huntrange,4\n\n// trailing note\n")
                   == 0,
-            "record: the generated file is byte for byte as it was (%s)", text);
+            "record: the record's file holds exactly the edit (%s)", text);
     }
 
-    /* The catalog's record view follows the merge order too. */
+    /* The catalog's record view reads the saved block. */
     {
         struct EditorHost_CatalogRecord cat;
         memset(&cat, 0, sizeof(cat));
@@ -7371,7 +7344,7 @@ test_record_editor(void)
             int found = 0;
             for( int i = 0; i < cat.field_count; i++ )
                 found |= strcmp(cat.fields[i].key, "wanderrange") == 0 && strcmp(cat.fields[i].value, "4") == 0;
-            CHECK(found, "record: the catalog's merged record reads the authored wanderrange (saved: 4)");
+            CHECK(found, "record: the catalog's record reads the saved wanderrange (4)");
         }
         else
             CHECK(0, "record: the catalog answers test_guard");
@@ -9827,9 +9800,9 @@ test_triggers(void)
         cat_frame();
         rec = Editor_Record_Current(&g_cat_ui);
         row = rec ? Editor_CfgRecordFindRow(rec, "op3", "", 0) : -1;
-        CHECK(row >= 0 && rec->rows[row].layer >= 0 && strcmp(rec->rows[row].value, "Search") == 0,
+        CHECK(row >= 0 && rec->rows[row].stated && strcmp(rec->rows[row].value, "Search") == 0,
             "triggers: op3=Search written through the Record panel");
-        if( row < 0 || rec->rows[row].layer < 0 )
+        if( row < 0 || !rec->rows[row].stated )
             dump_console(8);
         CHECK(text_of(k_edited)
                   && strcmp(text_of(k_edited),
@@ -9912,7 +9885,7 @@ test_triggers(void)
         CHECK(Editor_Undo(&g_editor) >= 1 && Editor_Undo(&g_editor) == 2, "triggers: undo the reload, then the add");
         rec = Editor_Record_Current(&g_cat_ui);
         row = rec ? Editor_CfgRecordFindRow(rec, "op3", "", 0) : -1;
-        CHECK((row < 0 || rec->rows[row].layer < 0) && text_of(k_edited) && text_of(k_edited)[0] == '\0',
+        CHECK((row < 0 || !rec->rows[row].stated) && text_of(k_edited) && text_of(k_edited)[0] == '\0',
             "triggers: op3 unstated and the edited script empty again");
     }
 

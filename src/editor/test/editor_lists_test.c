@@ -116,6 +116,19 @@ slurp(
 }
 
 /* Whether the file is absent. */
+/** 1 when `rel` under `root` is a folder. */
+static int
+folder_there(
+    const char* root,
+    const char* rel)
+{
+    char path[1300];
+    struct stat st;
+
+    snprintf(path, sizeof(path), "%s/%s", root, rel);
+    return stat(path, &st) == 0 && S_ISDIR(st.st_mode);
+}
+
 static int
 slurp_missing(
     const char* root,
@@ -336,47 +349,55 @@ test_host(const char* scratch)
     check(host.vtable->spawn_save(host.user_data, 50, 50, NULL, 0) == EDITOR_HOST_OK, "the spawn file is removed");
     check(strcmp(slurp(root, "pack/wld/spawn.packsources"), "// wld\nscripts/z/rev/m50_50.spawn\n") == 0,
           "its line is gone");
+    check(!folder_there(root, "scripts/areas/edited/wld") && folder_there(root, "scripts"),
+          "and the folder the save made for it, which it left empty (scripts/ itself stays)");
 
-    /* A record file a save makes (Copy to new, a server overlay, a cache
-     * record's world copy) joins its type's list in the same save; the
-     * removal of its last record takes the file and the line away. Until
+    /* A record file a save makes (Copy to new, a record no listed file
+     * states) joins its type's list in the same save; the removal of its
+     * record (the undo of the copy) takes the file and the line away. Until
      * 2026-12-14 a record save made the file and no line, and every build
-     * after it stopped. */
+     * after it stopped. A record is stated by one listed file, whole: a
+     * second save edits that file in place. */
     put(root, "pack/wld/npc.packsources", "// wld\nscripts/npc/rev/man.npc\n");
     put(root, "scripts/npc/rev/man.npc", "[man]\nname=Man\n");
-    check(host.vtable->doc_save(host.user_data, EDITOR_DOC_CFG, "npc:copy@world:scripts/npc/wld/copy.npc", 0,
-              "[copy]\nname=Copy\n", strlen("[copy]\nname=Copy\n"))
-              == EDITOR_HOST_OK,
+    check(host.vtable->doc_save(host.user_data, EDITOR_DOC_CFG, "npc:copy", 0, "[copy]\nname=Copy\n",
+              strlen("[copy]\nname=Copy\n"))
+              == EDITOR_HOST_OK
+              && strcmp(slurp(root, "scripts/npc/wld/copy.npc"), "[copy]\nname=Copy\n") == 0,
           "a new record saves into a new world file");
     check(strcmp(slurp(root, "pack/wld/npc.packsources"), "// wld\nscripts/npc/rev/man.npc\nscripts/npc/wld/copy.npc\n")
               == 0,
           "the world's npc.packsources names the new record file");
-    check(host.vtable->doc_save(host.user_data, EDITOR_DOC_CFG, "npc:copy@scripts/edited/copy/wld/copy.npc", 0,
-              "[copy]\nwanderrange=2\n", strlen("[copy]\nwanderrange=2\n"))
-              == EDITOR_HOST_OK,
-          "its server overlay saves into a new file of the world's place");
-    check(strcmp(slurp(root, "pack/wld/npc.packsources"),
-                 "// wld\nscripts/edited/copy/wld/copy.npc\nscripts/npc/rev/man.npc\nscripts/npc/wld/copy.npc\n") == 0,
-          "and that file joins the list too, in its sorted place");
-    check(host.vtable->doc_save(host.user_data, EDITOR_DOC_CFG, "npc:second@world:scripts/npc/wld/copy.npc", 0,
-              "[second]\nname=Second\n", strlen("[second]\nname=Second\n"))
+    check(host.vtable->doc_save(host.user_data, EDITOR_DOC_CFG, "npc:copy", 0, "[copy]\nname=Copy\nwanderrange=2\n",
+              strlen("[copy]\nname=Copy\nwanderrange=2\n"))
               == EDITOR_HOST_OK
-              && strstr(slurp(root, "scripts/npc/wld/copy.npc"), "[second]") != NULL,
-          "a second record in that file");
-    check(strcmp(slurp(root, "pack/wld/npc.packsources"),
-                 "// wld\nscripts/edited/copy/wld/copy.npc\nscripts/npc/rev/man.npc\nscripts/npc/wld/copy.npc\n") == 0,
+              && strcmp(slurp(root, "scripts/npc/wld/copy.npc"), "[copy]\nname=Copy\nwanderrange=2\n") == 0,
+          "a second save of the record edits its one file in place, whole");
+    check(strcmp(slurp(root, "pack/wld/npc.packsources"), "// wld\nscripts/npc/rev/man.npc\nscripts/npc/wld/copy.npc\n")
+              == 0,
           "a save into a file that exists changes no list");
-    check(host.vtable->doc_save(host.user_data, EDITOR_DOC_CFG, "npc:copy@world:scripts/npc/wld/copy.npc", 0, NULL, 0)
+    check(host.vtable->doc_save(host.user_data, EDITOR_DOC_CFG, "npc:second", 0, "[second]\nname=Second\n",
+              strlen("[second]\nname=Second\n"))
               == EDITOR_HOST_OK
-              && strstr(slurp(root, "scripts/npc/wld/copy.npc"), "[second]") != NULL,
-          "one of two records removed: the file stays");
-    check(host.vtable->doc_save(host.user_data, EDITOR_DOC_CFG, "npc:second@world:scripts/npc/wld/copy.npc", 0, NULL, 0)
-              == EDITOR_HOST_OK
-              && slurp_missing(root, "scripts/npc/wld/copy.npc"),
-          "the last record removed: the file goes");
+              && strcmp(slurp(root, "scripts/npc/wld/second.npc"), "[second]\nname=Second\n") == 0,
+          "a second new record gets its own file");
     check(strcmp(slurp(root, "pack/wld/npc.packsources"),
-                 "// wld\nscripts/edited/copy/wld/copy.npc\nscripts/npc/rev/man.npc\n") == 0,
+                 "// wld\nscripts/npc/rev/man.npc\nscripts/npc/wld/copy.npc\nscripts/npc/wld/second.npc\n") == 0,
+          "and its line, in its sorted place");
+    check(host.vtable->doc_save(host.user_data, EDITOR_DOC_CFG, "npc:copy", 0, NULL, 0) == EDITOR_HOST_OK
+              && slurp_missing(root, "scripts/npc/wld/copy.npc")
+              && strcmp(slurp(root, "scripts/npc/wld/second.npc"), "[second]\nname=Second\n") == 0,
+          "the copy undone: its file goes, the other record's stays");
+    check(strcmp(slurp(root, "pack/wld/npc.packsources"), "// wld\nscripts/npc/rev/man.npc\nscripts/npc/wld/second.npc\n")
+              == 0,
           "and its line with it");
+    check(host.vtable->doc_save(host.user_data, EDITOR_DOC_CFG, "npc:second", 0, "", 0) == EDITOR_HOST_OK
+              && slurp_missing(root, "scripts/npc/wld/second.npc"),
+          "an emptied record saved (the undo of a copy, as the editor sends it) removes its file");
+    check(strcmp(slurp(root, "pack/wld/npc.packsources"), "// wld\nscripts/npc/rev/man.npc\n") == 0,
+          "and its line: the list is as it was");
+    check(!folder_there(root, "scripts/npc/wld") && folder_there(root, "scripts/npc/rev") && folder_there(root, "scripts"),
+          "and the world's folder the copies made, now empty; the revision's folder stays");
     check(strstr(slurp(root, "pack/rev/script.packsources"), "copy") == NULL, "no revision's list was written");
 
     host.vtable->session(host.user_data, 0);

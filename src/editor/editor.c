@@ -901,6 +901,8 @@ mirror_on_saved(
 {
     struct Editor* editor = user_data;
 
+    if( count > 0 )
+        editor->saved_serial++;
     for( int i = 0; i < count; i++ )
     {
         struct Editor_DocHandle handle;

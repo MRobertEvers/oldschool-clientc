@@ -616,9 +616,9 @@ ToriRSMapEd_LinkTierName(enum ToriRSMapEdLinkTier tier)
 const char*
 ToriRSMapEd_LinkOriginName(enum ToriRSMapEdLinkOrigin origin)
 {
-    static const char* const names[] = { "own", "official", "inherited" };
+    static const char* const names[] = { "own", "other" };
     assert((int)origin >= 0);
-    assert((int)origin <= TORIRSMAPED_LINK_INHERITED);
+    assert((int)origin <= TORIRSMAPED_LINK_OTHER);
     return names[origin];
 }
 
@@ -632,14 +632,12 @@ ToriRSMapEd_LinkOrigin(
     /* Whose file it is, by the save's one path rule (editor_worldfile.h
      * Editor_WorldFileInPlace): on a labelled revision every file is its
      * own; on a world a file in its place is its own (edited in place, even
-     * when other worlds' lists name it), the revision's file is official,
-     * and any other world's file inherited (an edit gives the world a file
-     * of its own). */
+     * when other worlds' lists name it), and any other file is another
+     * world's -- the revision's or a world's, named in the row's note (an
+     * edit gives the world a file of its own). */
     if( set->labelled || Editor_WorldFileInPlace(rel, set->world, &set->worlds) )
         return TORIRSMAPED_LINK_OWN;
-    if( ToriRSMapEd_CompileSetShared(set, rel) & 1 )
-        return TORIRSMAPED_LINK_OFFICIAL;
-    return TORIRSMAPED_LINK_INHERITED;
+    return TORIRSMAPED_LINK_OTHER;
 }
 
 /** The arrow whose world-side file is `rel` (the line under a version note),
@@ -665,20 +663,18 @@ links_origin_note(
 {
     enum ToriRSMapEdLinkOrigin const origin = ToriRSMapEd_LinkOrigin(set, rel);
     const struct ToriRSMapEdArrow* arrow = links_arrow_to(set, rel);
+    char owner[64];
 
-    /* The arrow (the list's note) is provenance, said and never used. */
+    /* Whose file it is, by name (editor_worldfile.h Editor_WorldFileOwner).
+     * The arrow (the list's note) is provenance, said and never used. */
     if( origin == TORIRSMAPED_LINK_OWN && arrow )
-        snprintf(out, out_size, "%s's own file, made from %s", set->world, arrow->official);
+        snprintf(out, out_size, "%s's file, made from %s", set->world, arrow->official);
     else if( origin == TORIRSMAPED_LINK_OWN )
-        snprintf(out, out_size, "%s's own", set->world);
-    else if( origin == TORIRSMAPED_LINK_OFFICIAL )
-        snprintf(out, out_size, "official %s: every world on it compiles it unless its list names its own file",
-            set->rev);
-    else if( arrow )
-        snprintf(out, out_size, "another world's file (made from %s); an edit gives %s a file of its own",
-            arrow->official, set->world);
+        snprintf(out, out_size, "%s's file", set->world);
+    else if( Editor_WorldFileOwner(rel, &set->worlds, owner, sizeof(owner)) )
+        snprintf(out, out_size, "%s's file: an edit gives %s a file of its own", owner, set->world);
     else
-        snprintf(out, out_size, "another world's file; an edit gives %s a file of its own", set->world);
+        snprintf(out, out_size, "no world's file: an edit gives %s a file of its own", set->world);
 }
 
 int
@@ -843,45 +839,23 @@ links_config_row(
     snprintf(row->rel, sizeof(row->rel), "%s", rel);
     row->line = line;
     row->tier = TORIRSMAPED_LINK_MENTION;
-    /* Whose file it is is links_config_rank's (the save's path rule). */
-    row->origin = rank == 3 ? TORIRSMAPED_LINK_INHERITED
-                  : rank == 4 && !set->labelled ? TORIRSMAPED_LINK_OFFICIAL
-                                                : TORIRSMAPED_LINK_OWN;
+    /* Whose file it is: the save's one path rule (links_config_rank). */
+    row->origin = rank == 1 ? TORIRSMAPED_LINK_OWN : TORIRSMAPED_LINK_OTHER;
     row->config_rank = rank;
-    if( rank == 1 )
-        snprintf(row->note, sizeof(row->note), "%s's own record", set->world);
-    else if( rank == 2 )
-        snprintf(row->note, sizeof(row->note), "%s's own server-only record", set->world);
-    else if( rank == 3 )
-        snprintf(row->note, sizeof(row->note),
-            "another world's file: a save gives %s a file of its own", set->world);
-    else if( set->labelled )
-        snprintf(row->note, sizeof(row->note), "the revision's record: shared by every world on %s", set->rev);
-    else
-        snprintf(row->note, sizeof(row->note),
-            "the revision's record: shared by every world on %s; a save gives %s a file of its own", set->rev,
-            set->world);
+    links_origin_note(set, rel, row->note, sizeof(row->note));
 }
 
 /** A record file's place for `set`'s world (LinksConfig's order), by the
- *  save's one path rule (editor_worldfile.h Editor_WorldFileInPlace) and the
- *  lookup's `kind` (editor_records.h Editor_RecordsRank): 1 the world's own
- *  record file, 2 its own server section (both edited in place), 3 another
- *  world's file, 4 the revision's file (a save gives the world a file of its
- *  own for either). On a labelled revision every file is its own: 4, or 3
- *  for a world's file it names. A record is stated once, so a world shows
- *  one place for it. */
+ *  save's one path rule (editor_worldfile.h Editor_WorldFileInPlace): 1 the
+ *  world's own file (edited in place), 2 another world's (a save gives the
+ *  world a file of its own). A record is stated once, so a world shows one
+ *  place for it. */
 static int
 links_config_rank(
     const struct ToriRSMapEdCompileSet* set,
-    const char* rel,
-    int kind)
+    const char* rel)
 {
-    if( set->labelled )
-        return kind <= 1 ? 4 : 3;
-    if( Editor_WorldFileInPlace(rel, set->world, &set->worlds) )
-        return kind == 3 ? 2 : 1;
-    return kind == 0 ? 4 : 3;
+    return ToriRSMapEd_LinkOrigin(set, rel) == TORIRSMAPED_LINK_OWN ? 1 : 2;
 }
 
 struct links_config_place
@@ -934,7 +908,7 @@ ToriRSMapEd_LinksConfig(
     for( int i = 0; i < n; i++ )
     {
         places[i].place = found[i];
-        places[i].rank = links_config_rank(set, found[i].rel, found[i].rank);
+        places[i].rank = links_config_rank(set, found[i].rel);
     }
     if( n > 1 )
         qsort(places, (size_t)n, sizeof(*places), links_config_place_cmp);
@@ -1216,9 +1190,7 @@ ToriRSMapEd_LinksTile(
     for( int f = 0; f < set->file_count && count < max; f++ )
         count = links_coord_scan(content_dir, set, set->files[f], x, z, level, out, count, max);
     {
-        /* Record data in the files the world's lists name (a coord= field).
-         * A revision's working dump (scripts/_unpack/) is Jagex's blocks and
-         * holds no map coordinates worth a row. */
+        /* Record data in the files the world's lists name (a coord= field). */
         struct LinksList files = { 0 };
         static const char* const k_types[] = { "npc", "loc", "obj", "enum", "struct", "dbrow", "param", "inv" };
         for( size_t e = 0; e < sizeof(k_types) / sizeof(k_types[0]); e++ )
@@ -1227,7 +1199,7 @@ ToriRSMapEd_LinksTile(
             int const n = Editor_RecordsFilesIn(content_dir, set->world, set->rev, set->labelled ? NULL : set->world,
                 Editor_RecordsType(k_types[e], strlen(k_types[e])), &listed);
             for( int i = 0; i < n; i++ )
-                if( !Editor_RecordsIsDump(listed[i]) && strlen(listed[i]) < TORIRSMAPED_LINKS_PATH_MAX )
+                if( strlen(listed[i]) < TORIRSMAPED_LINKS_PATH_MAX )
                     links_list_add(&files, listed[i]);
             Editor_RecordsFilesFree(listed, n);
         }
@@ -1267,7 +1239,7 @@ links_record_file(
 
     out[0] = '\0';
     for( int i = 0; i < n; i++ )
-        if( !own_only || rows[i].config_rank == 1 || rows[i].config_rank == 2 )
+        if( !own_only || rows[i].config_rank == 1 )
         {
             snprintf(out, out_size, "%s", rows[i].rel);
             return;

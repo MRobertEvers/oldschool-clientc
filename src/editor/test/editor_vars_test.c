@@ -8,7 +8,7 @@
  * search and the new-varbit commands on a small index, the commands applied
  * to a CFG document. Then the real tree: every varbit in the files the
  * revision's varbit list names is read, every basevar resolves, a known varp's map
- * is right, an overlay field beats the cache's, and the overlap pairs the
+ * is right, and the overlap pairs the
  * cache really has are counted and listed (they are the cache's, so they are
  * reported, not failed).
  *
@@ -113,13 +113,11 @@ test_small_index(void)
     add_varbits(&index,
         "5=unprefixed_member\n"
         "[varbit_low]\nbasevar=varp_quest\nstartbit=0\nendbit=3\n\n"
-        "[varbit_high]\nbasevar=varp_quest\nstartbit=8\nendbit=15\n\n"
+        "[varbit_high]\nbasevar=varp_quest\nstartbit=8\nendbit=10\n\n"
         "[varbit_clash]\nbasevar=varp_quest\nstartbit=12\nendbit=13\n\n"
         "[unprefixed_member]\nbasevar=varp_other\nstartbit=0\nendbit=31\n\n"
         "[varbit_top]\nbasevar=varp_quest\nstartbit=20\nendbit=20\n\n"
         "[varbit_unplaced]\nbasevar=varp_quest\nstartbit=default\nendbit=default\n");
-    /* An overlay restates one field of a cache record. */
-    add_varbits(&index, "[varbit_high]\nendbit=10\n");
     Editor_VarsIndexFinish(&index);
 
     check(index.varbit_count == 6, "six varbit records");
@@ -134,14 +132,14 @@ test_small_index(void)
         check(found >= 0 && index.varbits[found].id == 5, "an unprefixed varbit takes its member id");
         found = Editor_VarsVarbitFind(&index, "varbit_high");
         check(found >= 0 && index.varbits[found].startbit == 8 && index.varbits[found].endbit == 10,
-            "the overlay's endbit beats the cache's, its unstated fields stay");
+            "a varbit's block states its bits");
         found = Editor_VarsVarbitFind(&index, "varbit_top");
         check(found >= 0 && index.varbits[found].basevar == 100, "a full basevar resolves");
     }
 
     check(Editor_VarsBitMap(&index, 100, &bits) == 4, "four varbits placed on varp 100");
     check(bits.used == (0xFu | (0x7u << 8) | (0x3u << 12) | (1u << 20)) && bits.overlapped == 0,
-        "after the overlay, varp 100 has no overlap");
+        "varp 100 has no overlap");
     check(Editor_VarsBitMap(&index, 101, &bits) == 1 && bits.used == 0xFFFFFFFFu,
         "a whole-varp varbit covers all 32 bits");
 
@@ -194,10 +192,10 @@ test_small_index(void)
         Editor_DocFree(&g_doc);
     }
 
-    /* Put the clash back: the overlap check finds it. */
-    add_varbits(&index, "[varbit_high]\nendbit=15\n");
+    /* A varbit over varbit_clash's bits: the overlap check finds it. */
+    add_varbits(&index, "[varbit_over]\nbasevar=varp_quest\nstartbit=12\nendbit=13\n");
     Editor_VarsIndexFinish(&index);
-    check(Editor_VarsBitMap(&index, 100, &bits) == 4 && bits.overlapped == (0x3u << 12),
+    check(Editor_VarsBitMap(&index, 100, &bits) == 5 && bits.overlapped == (0x3u << 12),
         "bits 12..13 are flagged shared");
     check(Editor_VarsOverlaps(&index, NULL, NULL) == 1, "one overlapping pair");
 

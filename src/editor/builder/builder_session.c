@@ -124,7 +124,7 @@ record_field(
     const char* key)
 {
     const char* value = NULL;
-    /* The last source wins: a server overlay restates over the cache. */
+    /* A record is stated once, by one file: its fields in that block's order. */
     for( int i = 0; i < record->field_count; i++ )
     {
         if( record->fields[i].key && strcmp(record->fields[i].key, key) == 0 )
@@ -170,7 +170,7 @@ session_record_unsaved(
     for( int r = 0; r < record->row_count; r++ )
     {
         const struct Editor_CfgRecordRow* row = &record->rows[r];
-        if( row->layer < 0 || row->sub[0] || strcmp(row->value, "default") == 0 || strcmp(row->value, "hidden") == 0 )
+        if( !row->stated || row->sub[0] || strcmp(row->value, "default") == 0 || strcmp(row->value, "hidden") == 0 )
             continue;
         if( strcmp(row->key, "name") == 0 )
             snprintf(out->display, sizeof(out->display), "%s", row->value);

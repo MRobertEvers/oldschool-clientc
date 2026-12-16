@@ -247,6 +247,11 @@ struct Editor
      *  panel that keeps a parse of a document keys on it with last_cmd_seq. */
     uint32_t reload_serial;
 
+    /** Moves when the server says documents were saved (FACT_SAVED): a panel
+     *  that shows where a document's save goes reads it again (the Record
+     *  panel's file after a world's first save of another world's record). */
+    uint32_t saved_serial;
+
     /** REQ_UNSAVED_LIST, asked once after the host opens (a window that
      *  joined a session holds none of the edits before it): its ticket while
      *  on its way, taken in stream order by the answer hook. */

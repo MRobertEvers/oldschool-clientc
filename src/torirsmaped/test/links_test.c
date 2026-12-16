@@ -79,7 +79,7 @@ test_tanner(void)
         enum ToriRSMapEdLinkOrigin origin;
     } cases[] = {
         { "osrs243", "scripts/areas/area_alkharid/osrs243/tanner.rs2", TORIRSMAPED_LINK_OWN },
-        { "torirs", "scripts/areas/area_alkharid/osrs243/tanner.rs2", TORIRSMAPED_LINK_OFFICIAL },
+        { "torirs", "scripts/areas/area_alkharid/osrs243/tanner.rs2", TORIRSMAPED_LINK_OTHER },
         { "torirs_extras", "scripts/areas/area_alkharid/torirs_extras/tanner.rs2",
             TORIRSMAPED_LINK_OWN },
     };
@@ -100,6 +100,8 @@ test_tanner(void)
             hit ? hit->note : "");
         CHECK(hit && hit->origin == cases[c].origin, "%s: tanner's handler is %s", cases[c].world,
             hit ? ToriRSMapEd_LinkOriginName(hit->origin) : "(none)");
+        CHECK(hit && strstr(hit->note, "inherit") == NULL, "%s: the note says whose file it is: %s", cases[c].world,
+            hit ? hit->note : "(none)");
         for( int i = 0; i < n; i++ )
             tanner_rows += strcmp(rows[i].header, "[opnpc1,tanner]") == 0;
         CHECK(tanner_rows == 1, "%s: only the file the world compiles is listed for [opnpc1,tanner] (%d rows)",
@@ -148,13 +150,13 @@ test_compile_sets(void)
      * list names it too, another world's. */
     CHECK(ToriRSMapEd_LinkOrigin(&t, "scripts/skill_cooking/torirs/cooking.rs2") == TORIRSMAPED_LINK_OWN
               && ToriRSMapEd_LinkOrigin(&x, "scripts/skill_cooking/torirs/cooking.rs2")
-                     == TORIRSMAPED_LINK_INHERITED
+                     == TORIRSMAPED_LINK_OTHER
               && ToriRSMapEd_LinkOrigin(&t, "scripts/areas/area_lumbridge/osrs243/hans.rs2")
-                     == TORIRSMAPED_LINK_OFFICIAL
+                     == TORIRSMAPED_LINK_OTHER
               && ToriRSMapEd_LinkOrigin(&a, "scripts/areas/area_lumbridge/osrs243/hans.rs2")
                      == TORIRSMAPED_LINK_OWN,
-        "origin by place: torirs's file is torirs's own and torirs_extras's inherited; osrs243's is official on "
-        "torirs and its own on osrs243");
+        "origin by place: torirs's file is torirs's own and another world's from torirs_extras; osrs243's is "
+        "another world's on torirs and its own on osrs243");
     CHECK(t.file_count < a.file_count + 200 && t.file_count > a.file_count && x.file_count > t.file_count,
         "the sets grow by the worlds' own files (osrs243 %d, torirs %d, torirs_extras %d)", a.file_count,
         t.file_count, x.file_count);
@@ -216,8 +218,8 @@ test_torirs_lookups(void)
         "Open config on thistle_elder: %s:%d first, torirs's own though torirs_extras's list names it (%s)",
         n ? rows[0].rel : "(none)", n ? rows[0].line : 0, n ? rows[0].note : "");
     {
-        /* A cast member's name from the world's record file: its block is
-         * whole there (tools/organize_worlds.py), the world's own layer. */
+        /* A cast member's name from the world's record file: one listed file
+         * states a record, whole, and this one is the world's own. */
         FILE* f;
         char path[1200];
         char line[256];
@@ -239,27 +241,18 @@ test_torirs_lookups(void)
     }
     n = ToriRSMapEd_LinksConfig(g_content, &set, "npc", "hans", rows, ROWS);
     {
-        int cache = -1;
-        int official = -1;
-        for( int i = 0; i < n; i++ )
-        {
-            if( rows[i].config_rank == 4 && cache < 0 )
-                cache = i;
-            if( rows[i].config_rank == 3 && official < 0 )
-                official = i;
-        }
-        /* Organized (docs/ORGANIZE.md): the revision's record is ONE block, in
-         * its home in osrs243's place (scripts/<feature>/osrs243/), its rank
-         * the revision's. */
+        /* One listed file states a record, whole: torirs lists osrs243's file
+         * of hans, so its one row is another world's, and the note names whose
+         * (never "inherited"). */
         char owner[64] = "";
-        if( cache >= 0 )
-            (void)Editor_WorldFileOwner(rows[cache].rel, &set.worlds, owner, sizeof(owner));
-        CHECK(cache >= 0 && strcmp(owner, "osrs243") == 0 && official < 0,
-            "hans: the revision's record is one block in its home %s:%d (%d rows)",
-            cache >= 0 ? rows[cache].rel : "", cache >= 0 ? rows[cache].line : 0, n);
-        for( int i = 1; i < n; i++ )
-            CHECK(rows[i].config_rank >= rows[i - 1].config_rank, "hans's config rows are in rank order (%s %d)",
-                rows[i].rel, rows[i].config_rank);
+        if( n == 1 )
+            (void)Editor_WorldFileOwner(rows[0].rel, &set.worlds, owner, sizeof(owner));
+        CHECK(n == 1 && strcmp(owner, "osrs243") == 0 && rows[0].config_rank == 2
+                  && rows[0].origin == TORIRSMAPED_LINK_OTHER,
+            "hans: one record file, osrs243's: %s:%d (%d rows)", n ? rows[0].rel : "", n ? rows[0].line : 0, n);
+        CHECK(n >= 1 && strstr(rows[0].note, "osrs243's file") && strstr(rows[0].note, "torirs a file of its own")
+                  && !strstr(rows[0].note, "inherit"),
+            "hans: the row says whose file it is: %s", n ? rows[0].note : "(none)");
     }
 
     n = ToriRSMapEd_LinksSpawns(g_content, &set, "npc", "thistle_elder", -1, 0, 0, rows, ROWS);
@@ -725,7 +718,7 @@ test_make_copy(const char* scratch)
         CHECK(ToriRSMapEd_CompileSetLoad(root, "torirs_extras", &set, why, sizeof(why)), "torirs_extras's set");
         ToriRSMapEd_TriggerIndexBuild(root, &set, &index);
         CHECK(ToriRSMapEd_LinkOrigin(&set, "scripts/sharedfeat/torirs/sharedfeat.rs2")
-                  == TORIRSMAPED_LINK_INHERITED,
+                  == TORIRSMAPED_LINK_OTHER,
             "from torirs_extras the shared feature script is another world's");
         CHECK(ToriRSMapEd_LinksPlanCopy(root, &set, "scripts/sharedfeat/torirs/sharedfeat.rs2", &plan)
                       == TORIRSMAPED_COPY_OK

@@ -28,10 +28,10 @@ test-editor-lists:
 test-editor: test-editor-lists
 
 # Where a record is (editor/editor_records.h): the one lookup, built from the
-# open revconfig's <type>.packsources, on today's layout (the export and a
-# server section) and the organized one (homes and the raw dump), and the
-# local host's base-block reads and saves through it: a dump record organized
-# by its save, a world's whole copy of a revision home file.
+# open revconfig's <type>.packsources (a record is stated once, whole, by one
+# listed file), and the local host's reads and saves through it: in place, a
+# world's whole copy of another world's file, a new record, a Copy to new
+# undone.
 .PHONY: test-editor-records-lookup
 test-editor-records-lookup:
 	mkdir -p $(OBJ_DIR)

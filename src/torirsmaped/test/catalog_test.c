@@ -626,7 +626,7 @@ part_a(const char* content)
     check(total > 1000, "cs2 headers are found by kind");
 
     /* the record view over the real tree, by its indexed offset: the record
-     * is whole in its home (docs/ORGANIZE.md), the file the lists name */
+     * is whole in the one listed file that states it */
     {
         struct ToriRSMapEdBuf request;
         struct ToriRSMapEdBuf answer;
@@ -676,13 +676,11 @@ part_a(const char* content)
         {
             char key[128];
             char value[4096];
-            char old[4096];
             uint32_t source;
+            /* A field is (key, value, source): a record is stated once. */
             ToriRSMapEd_GetString(&reader, key, sizeof(key));
             ToriRSMapEd_GetString(&reader, value, sizeof(value));
             source = ToriRSMapEd_GetU32(&reader);
-            ToriRSMapEd_GetString(&reader, old, sizeof(old));
-            ToriRSMapEd_GetU32(&reader);
             if( strcmp(key, "op1") == 0 && source < 64 )
             {
                 snprintf(op1_source, sizeof(op1_source), "%s", paths[source]);
@@ -949,10 +947,9 @@ part_b(const char* root)
         check(strcmp(page.rows[0].display, "Test door") == 0, "display is the name= field");
         check(field && strcmp(field->value, "door_cat") == 0, "the record's category is summarised");
         check(row_field(&page.rows[0], "op2") == NULL, "default fields are not summarised");
-        check((page.rows[0].provenance & (TORIRSMAPED_PROV_CACHE | TORIRSMAPED_PROV_OVERLAY
-                                             | TORIRSMAPED_PROV_NAMES))
+        check((page.rows[0].provenance & (TORIRSMAPED_PROV_CACHE | TORIRSMAPED_PROV_NAMES))
                   == (TORIRSMAPED_PROV_CACHE | TORIRSMAPED_PROV_NAMES),
-            "provenance names the record's file and the id table, no overlay");
+            "provenance names the record's file and the id table");
     }
     Editor_HostCatalogPageFree(&page);
     check(Editor_HostMapEdCatalogQuery(&host, TORIRSMAPED_CATALOG_ANY, "multivar=varb9000", 0, 0, 0, &page)
@@ -1010,11 +1007,9 @@ part_b(const char* root)
                   && strcmp(record.sources[category->source].path, "scripts/test_area/t/test.loc") == 0
                   && record.sources[category->source].provenance == TORIRSMAPED_PROV_CACHE,
             "category is provenanced to the record's listed file");
-        check(category && !category->overridden_value, "and overrides nothing: one file states the record");
         check(op1 && op1->source >= 0
-                  && strcmp(record.sources[op1->source].path, "scripts/test_area/t/test.loc") == 0
-                  && !op1->overridden_value,
-            "op1 comes from the same block, overriding nothing");
+                  && strcmp(record.sources[op1->source].path, "scripts/test_area/t/test.loc") == 0,
+            "op1 comes from the same block: one file states the record");
         check(op2 && strcmp(op2->value, "default") == 0, "the record view keeps default fields");
         check(category && record.sources[category->source].line == 2, "the record block's line");
     }

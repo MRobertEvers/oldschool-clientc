@@ -10,14 +10,19 @@
  *
  *   ./editor_records_panels_test <tmp-dir>
  *
- *   record    goblin over a cache block, a generated overlay and an authored
- *             one with a synthetic fields/npc.ini: the six tabs, each layer
- *             tab's rows and badges, the issues ("!": an unknown key, an
- *             unknown param; a param the catalog knows is not), the typed
- *             editor per kind (number with step buttons and a range refusal,
- *             bool, enum, param with its name picker, a name picker over the
- *             catalog), Set as one undo step, the search, "changed only",
- *             "dirty, N fields" and the client-pack chip, undo back to clean
+ *   record    goblin's one block in its one listed file, with a synthetic
+ *             fields/npc.ini: the four tabs, the Fields tab's rows and
+ *             badges, where a save writes it, the issues ("!": an unknown
+ *             param; a param the catalog knows is not; a key the register
+ *             lacks is no issue), the typed editor per kind (number with
+ *             step buttons and a range refusal, bool, enum, param with its
+ *             name picker, a name picker over the catalog), Set as one undo
+ *             step into the record's block, the search, "changed only",
+ *             "dirty, N fields" and the client-pack chip, undo back to
+ *             clean; a world editing another world's record (the edit in
+ *             the plain-key document, the save in a new file of its own);
+ *             hans stated by two listed files, refused with both named;
+ *             Copy to new opening the copy as one record
  *   problems  the record's issues as rows, a click back to the field; the
  *             push API (a duplicate is one row, Clear by source); a line
  *             read as a row; Find and "errors only"; the View action and the
@@ -30,12 +35,13 @@
  *             none); the retired kind 4 (the interface editor's CS2 compile
  *             until 2026-11-09) answered like any unknown kind and not run
  *   uses      Where used over the tree, a slice a frame: trigger, script,
- *             spawns per square, overlay, palette for an npc; placements and
+ *             spawns per square, a config field, palette for an npc; placements and
  *             a stamp for a loc; a search past one slice's rows
  */
 
 #include "editor/test/editor_test_lists.h"
 #include "editor/editor.h"
+#include "editor/editor_alloc.h"
 #include "editor/editor_cfg.h"
 #include "editor/editor_doc.h"
 #include "editor/editor_host.h"
@@ -177,11 +183,9 @@ write_fixture(void)
     make_dirs(g_content);
     /* Its revision and its one world; its records are where its lists name them. */
     write_at(g_content, "meta.ini", "[cache]\nrev_name = osrs243\n\n[worlds]\nlist = osrs243\n");
-    /* The npcs' base file sorts first in the lists, so it is their base
-     * (edp_record_layers: the first source in merge order). */
-    write_at(g_content, "scripts/areas/area_lumbridge/osrs243/all.npc",
-        "[goblin]\nname=Goblin\nsize=1\ndesc=An ugly green creature.\nop1=Attack\nmembers=no\n\n"
-        "[hans]\nname=Hans\nop1=Talk-to\n");
+    /* hans is stated here and again in lumbridge.npc: two listed files, a
+     * content error the panels refuse to edit (edp_record_file_conflict). */
+    write_at(g_content, "scripts/areas/area_lumbridge/osrs243/all.npc", "[hans]\nname=Hans\nop1=Talk-to\n");
     write_at(g_content, "pack/osrs243/npc.pack", "3029=goblin\n3105=hans\n");
     write_at(g_content, "scripts/general/osrs243/all.obj", "[bones]\nname=Bones\ncost=1\n\n[bronze_sword]\nname=Bronze sword\ncost=26\n");
     write_at(g_content, "pack/osrs243/obj.pack", "526=bones\n1277=bronze_sword\n");
@@ -197,11 +201,11 @@ write_fixture(void)
         "[npc.respawnrate]\ntype = int\n\n"
         "[npc.desc]\nscope = client\nclient = native\n\n"
         "[npc.name]\nscope = client\nclient = native\n");
-    write_at(g_content, "scripts/general/osrs243/server_fields.generated.npc",
-        "[goblin]\nhitpoints=5\nrespawnrate=25\n");
+    /* goblin: one block, in the one listed file that states it. */
     write_at(g_content, "scripts/areas/area_lumbridge/osrs243/lumbridge.npc",
-        "[goblin]\nhitpoints=10\nhuntmode=aggressive\ncategory=goblins\nparam=death_drop,bones\nparam=huntrange2,4\n"
-        "param=known_param,3\n\n[hans]\nnext=goblin\n");
+        "[goblin]\nname=Goblin\nsize=1\ndesc=An ugly green creature.\nop1=Attack\nmembers=no\nhitpoints=10\n"
+        "huntmode=aggressive\ncategory=goblins\nparam=death_drop,bones\nparam=huntrange2,4\nparam=known_param,3\n"
+        "respawnrate=25\n\n[hans]\nnext=goblin\n");
     write_at(g_content, "scripts/areas/area_lumbridge/osrs243/goblin.rs2",
         "[opnpc1,goblin]\n~chatnpc(^chat_neutral, \"Grr.\");\n\n[proc,goblin_helper]\n"
         "npc_add(0_50_50_10_10, goblin, 100);\n");
@@ -434,67 +438,71 @@ test_record(void)
     int applied;
     char names[2048];
 
+    /* Two listed files stating a record: not edited, both named. */
+    CHECK(Editor_Record_Open(&g_ui, TORIRSMAPED_CATALOG_NPC, "hans") == 0
+              && strstr(status(), "scripts/areas/area_lumbridge/osrs243/all.npc")
+              && strstr(status(), "scripts/areas/area_lumbridge/osrs243/lumbridge.npc"),
+        "record: hans, stated by two listed files, is refused with both named (%s)", status());
+
     CHECK(Editor_Record_Open(&g_ui, TORIRSMAPED_CATALOG_NPC, "goblin") == 1, "record: goblin opens");
     frames(2);
     record = Editor_Record_Current(&g_ui);
-    CHECK(record && record->layer_count == 3, "record: three layers (%d)", record ? record->layer_count : -1);
-    CHECK(Editor_Record_TabCount(&g_ui) == 6, "record: six tabs (%d)", Editor_Record_TabCount(&g_ui));
-    CHECK(strcmp(Editor_Record_TabTitle(&g_ui, 0, &role), "cache") == 0 && role == EDITOR_RECORD_TAB_CACHE,
-        "record: tab 0 is the cache block");
-    CHECK(strcmp(Editor_Record_TabTitle(&g_ui, 1, &role), "generated") == 0
-              && role == EDITOR_RECORD_TAB_OVERLAY,
-        "record: tab 1 is the generated overlay, named by its file (%s)", Editor_Record_TabTitle(&g_ui, 1, &role));
-    CHECK(strcmp(Editor_Record_TabTitle(&g_ui, 2, &role), "lumbridge.npc") == 0
-              && role == EDITOR_RECORD_TAB_OVERLAY,
-        "record: tab 2 is the authored overlay");
-    CHECK(strcmp(Editor_Record_TabTitle(&g_ui, 3, &role), "Triggers") == 0 && role == EDITOR_RECORD_TAB_TRIGGERS
-              && strcmp(Editor_Record_TabTitle(&g_ui, 4, &role), "Shell") == 0 && role == EDITOR_RECORD_TAB_SHELL
-              && strcmp(Editor_Record_TabTitle(&g_ui, 5, &role), "Where used") == 0 && role == EDITOR_RECORD_TAB_USES,
+    CHECK(record && record->present && strcmp(record->doc_key, "npc:goblin") == 0
+              && strcmp(record->file, "scripts/areas/area_lumbridge/osrs243/lumbridge.npc") == 0,
+        "record: one record, one block, one file: npc:goblin in lumbridge.npc (%s)", record ? record->file : "-");
+    CHECK(Editor_Record_TabCount(&g_ui) == 4, "record: four tabs (%d)", Editor_Record_TabCount(&g_ui));
+    CHECK(strcmp(Editor_Record_TabTitle(&g_ui, 0, &role), "Fields") == 0 && role == EDITOR_RECORD_TAB_FIELDS,
+        "record: tab 0 is the record's fields (%s)", Editor_Record_TabTitle(&g_ui, 0, &role));
+    CHECK(strcmp(Editor_Record_TabTitle(&g_ui, 1, &role), "Triggers") == 0 && role == EDITOR_RECORD_TAB_TRIGGERS
+              && strcmp(Editor_Record_TabTitle(&g_ui, 2, &role), "Shell") == 0 && role == EDITOR_RECORD_TAB_SHELL
+              && strcmp(Editor_Record_TabTitle(&g_ui, 3, &role), "Where used") == 0 && role == EDITOR_RECORD_TAB_USES,
         "record: then Triggers, Shell, Where used");
+    {
+        int target = -1;
+        for( int i = 0; i < g_chrome.widget_count; i++ )
+            if( g_chrome.widgets[i].panel == module_panel("record") && strncmp(g_chrome.widgets[i].text, "Saves to:", 9) == 0 )
+                target = i;
+        CHECK(target >= 0
+                  && strcmp(g_chrome.widgets[target].text,
+                         "Saves to: scripts/areas/area_lumbridge/osrs243/lumbridge.npc.")
+                         == 0,
+            "record: a save writes the record's own file (%s)", target >= 0 ? g_chrome.widgets[target].text : "-");
+    }
 
-    /* The cache block's own fields. */
+    /* The block's fields, then the register's it does not state. */
     visible_names(names, sizeof(names));
-    CHECK(strcmp(names, "name,size,desc,op1,members") == 0, "record: the cache tab lists its block (%s)", names);
+    CHECK(strcmp(names, "name,size,desc,op1,members,hitpoints,huntmode,category,param:death_drop,param:huntrange2,"
+                        "param:known_param,respawnrate,nomove")
+              == 0,
+        "record: the Fields tab lists the block, then the register's unstated fields (%s)", names);
     list = widget_in("record", TORIRS_CHROME_W_VLIST, "-\x1f" "field\x1f" "value\x1f\x1f" "source");
-    CHECK(list >= 0 && vrow(list, 0) && strstr(vrow(list, 0), "name\x1fGoblin\x1f\x1f" "cache"),
-        "record: a row is field, value and its source badge (%s)", list >= 0 && vrow(list, 0) ? vrow(list, 0) : "-");
-
-    /* The generated overlay: hitpoints is shadowed by the authored one. */
-    Editor_Record_ShowTab(&g_ui, 1);
-    frame();
-    visible_names(names, sizeof(names));
-    CHECK(strcmp(names, "hitpoints,respawnrate") == 0, "record: the generated tab (%s)", names);
-    CHECK(list >= 0 && vrow(list, 0) && strstr(vrow(list, 0), "shadowed") && strstr(vrow(list, 0), "lumbridge.npc wins: 10"),
-        "record: its hitpoints is shadowed by lumbridge.npc's 10 (%s)", list >= 0 && vrow(list, 0) ? vrow(list, 0) : "-");
-
-    /* The authored overlay: its fields, then the register's nobody states. */
-    Editor_Record_ShowTab(&g_ui, 2);
-    frame();
-    visible_names(names, sizeof(names));
-    CHECK(strcmp(names, "hitpoints,huntmode,category,param:death_drop,param:huntrange2,param:known_param,nomove") == 0,
-        "record: the top tab adds the register's unstated fields (%s)", names);
+    CHECK(list >= 0 && vrow(list, 0) && strstr(vrow(list, 0), "name\x1fGoblin\x1f\x1f" "stated"),
+        "record: a row is field, value and its badge (%s)", list >= 0 && vrow(list, 0) ? vrow(list, 0) : "-");
+    CHECK(list >= 0 && vrow(list, 12) && strstr(vrow(list, 12), "nomove") && strstr(vrow(list, 12), "register"),
+        "record: an unstated register field says so (%s)", list >= 0 && vrow(list, 12) ? vrow(list, 12) : "-");
     record = Editor_Record_Current(&g_ui);
     at = row_named(record, "category", "");
-    CHECK(at >= 0 && record->rows[at].issue == EDITOR_CFG_ISSUE_UNKNOWN_KEY, "record: category is an unknown key");
-    CHECK(list >= 0 && vrow(list, 2) && strstr(vrow(list, 2), "unknown key") && strstr(vrow(list, 2), "\x1f!"),
-        "record: and its row says so, marked (%s)", list >= 0 && vrow(list, 2) ? vrow(list, 2) : "-");
+    CHECK(at >= 0 && record->rows[at].issue == EDITOR_CFG_ISSUE_NONE && record->rows[at].stated,
+        "record: category, a key the register lacks, is the record's own: no issue");
     at = row_named(record, "param", "huntrange2");
     CHECK(at >= 0 && record->rows[at].issue == EDITOR_CFG_ISSUE_UNKNOWN_PARAM, "record: huntrange2 is an unknown param");
+    CHECK(list >= 0 && vrow(list, 9) && strstr(vrow(list, 9), "unknown param") && strstr(vrow(list, 9), "\x1f!"),
+        "record: and its row says so, marked (%s)", list >= 0 && vrow(list, 9) ? vrow(list, 9) : "-");
     at = row_named(record, "param", "known_param");
     CHECK(at >= 0 && record->rows[at].issue == EDITOR_CFG_ISSUE_NONE,
         "record: a param the catalog knows (scripts/general/osrs243/all.param) is not unknown");
 
-    /* Problems: the two issues, each with its file and line. */
-    at = problem_index("record", "category");
-    CHECK(Editor_Problems_CountOf(&g_ui, "record", -1) == 2 && at >= 0, "problems: the record's two issues are rows (%d)",
+    /* Problems: the issue, with its file and line. */
+    at = problem_index("record", "huntrange2");
+    CHECK(Editor_Problems_CountOf(&g_ui, "record", -1) == 1 && at >= 0, "problems: the record's issue is a row (%d)",
         Editor_Problems_CountOf(&g_ui, "record", -1));
     if( at >= 0 )
     {
         const struct Editor_ProblemRow* row = Editor_Problems_Row(&g_ui, at);
-        CHECK(strcmp(row->file, "scripts/areas/area_lumbridge/osrs243/lumbridge.npc") == 0 && row->line == 4
-                  && row->severity == EDITOR_PROBLEM_WARNING && strcmp(row->record_field, "category") == 0,
-            "problems: category is lumbridge.npc line 4, a warning, about goblin's category (%s:%d)", row->file,
-            row->line);
+        CHECK(strcmp(row->file, "scripts/areas/area_lumbridge/osrs243/lumbridge.npc") == 0 && row->line == 11
+                  && row->severity == EDITOR_PROBLEM_WARNING && strcmp(row->record_field, "param:huntrange2") == 0,
+            "problems: huntrange2 is lumbridge.npc line 11, a warning, about goblin's param (%s:%d %s)", row->file,
+            row->line, row->record_field);
     }
 
     /* The typed editor: a number. */
@@ -523,10 +531,16 @@ test_record(void)
     at = row_named(record, "hitpoints", "");
     CHECK(history_applied() == applied + 1 && at >= 0 && strcmp(record->rows[at].value, "11") == 0,
         "editor: Set writes 11, one undo step");
+    {
+        struct Editor_DocHandle handle;
+        CHECK(Editor_DocFind(&g_editor.doc, EDITOR_DOC_CFG, "npc:goblin", &handle) && handle.text
+                  && strstr(handle.text->text, "\nhitpoints=11\n"),
+            "editor: the edit is in the record's block, npc:goblin");
+    }
     CHECK(Editor_Record_ChangedCount(&g_ui) == 1 && !Editor_Record_NeedsClientPack(&g_ui),
         "editor: one field changed, a server one (%d)", Editor_Record_ChangedCount(&g_ui));
 
-    /* A bool the register lists and nobody states: added to the top layer. */
+    /* A bool the register lists and the block does not state: added to it. */
     CHECK(Editor_Record_SelectField(&g_ui, "nomove", "") >= 0, "editor: pick nomove");
     frame();
     CHECK(Editor_Record_EditorKind(&g_ui) == EDITOR_CFG_FIELD_BOOL && !hidden("record", TORIRS_CHROME_W_CHECKBOX, "yes")
@@ -537,9 +551,9 @@ test_record(void)
     frames(2);
     record = Editor_Record_Current(&g_ui);
     at = row_named(record, "nomove", "");
-    CHECK(at >= 0 && strcmp(record->rows[at].value, "yes") == 0
-              && strstr(record->layers[record->rows[at].layer].label, "lumbridge.npc"),
-        "editor: the checkbox writes yes into lumbridge.npc");
+    CHECK(at >= 0 && strcmp(record->rows[at].value, "yes") == 0 && record->rows[at].stated
+              && strstr(record->file, "lumbridge.npc"),
+        "editor: the checkbox writes yes into the block (lumbridge.npc)");
 
     /* An enum: a dropdown of its words. */
     CHECK(Editor_Record_SelectField(&g_ui, "huntmode", "") >= 0, "editor: pick huntmode");
@@ -574,7 +588,7 @@ test_record(void)
         (void)pick;
     }
 
-    /* The cache half is the client's: the chip. */
+    /* A field the client reads: the chip. */
     Editor_Record_ShowTab(&g_ui, 0);
     frame();
     CHECK(Editor_Record_SelectField(&g_ui, "name", "") >= 0, "editor: pick name");
@@ -595,7 +609,7 @@ test_record(void)
     }
 
     /* Search and "changed only". */
-    Editor_Record_ShowTab(&g_ui, 2);
+    Editor_Record_ShowTab(&g_ui, 0);
     Editor_Record_SetFind(&g_ui, "hunt", 0);
     frame();
     visible_names(names, sizeof(names));
@@ -603,7 +617,7 @@ test_record(void)
     Editor_Record_SetFind(&g_ui, "", 1);
     frame();
     visible_names(names, sizeof(names));
-    CHECK(strcmp(names, "hitpoints,huntmode,nomove") == 0, "search: changed only on this tab (%s)", names);
+    CHECK(strcmp(names, "name,hitpoints,huntmode,nomove") == 0, "search: changed only (%s)", names);
     Editor_Record_SetFind(&g_ui, "bool", 1);
     frame();
     visible_names(names, sizeof(names));
@@ -617,6 +631,40 @@ test_record(void)
     CHECK(Editor_Record_ChangedCount(&g_ui) == 0 && !Editor_Record_NeedsClientPack(&g_ui),
         "editor: four undos and the record is clean again (%d)", Editor_Record_ChangedCount(&g_ui));
 
+    /* Remove field. The record's block states every key of its type, the
+     * server's as well as the client's: cachepack refuses a block without a
+     * key's line ("no `respawnrate` line -- every key is stated"), so the
+     * key's only line becomes `default`, and one of several lines goes. */
+    {
+        static const char* const removed[3][2] = {
+            { "hitpoints", "" },  /* a server key, its only line */
+            { "desc", "" },       /* a client key, its only line */
+            { "param", "huntrange2" }, /* one of three param lines */
+        };
+        struct Editor_DocHandle handle;
+        for( int i = 0; i < 3; i++ )
+        {
+            applied = history_applied();
+            CHECK(Editor_Record_SelectField(&g_ui, removed[i][0], removed[i][1]) >= 0, "remove: pick %s%s",
+                removed[i][0], removed[i][1]);
+            frame();
+            press("record", "Remove field");
+            frames(2);
+            CHECK(history_applied() == applied + 1, "remove: %s%s is one undo step (%s)", removed[i][0],
+                removed[i][1], status());
+        }
+        CHECK(Editor_DocFind(&g_editor.doc, EDITOR_DOC_CFG, "npc:goblin", &handle) && handle.text
+                  && strstr(handle.text->text, "\nhitpoints=default\n") && strstr(handle.text->text, "\ndesc=default\n")
+                  && !strstr(handle.text->text, "huntrange2") && strstr(handle.text->text, "\nparam=death_drop,bones\n")
+                  && strstr(handle.text->text, "\nparam=known_param,3\n"),
+            "remove: hitpoints and desc read default, the huntrange2 line is gone, the other params stay");
+        for( int i = 0; i < 3; i++ )
+            (void)Editor_Undo(&g_editor);
+        frames(3);
+        CHECK(Editor_Record_ChangedCount(&g_ui) == 0, "remove: three undos and the record is clean again (%d)",
+            Editor_Record_ChangedCount(&g_ui));
+    }
+
     /* Click a Problems row: back to the field. */
     Editor_Record_ShowTab(&g_ui, 0);
     frame();
@@ -624,11 +672,11 @@ test_record(void)
     CHECK(at >= 0 && Editor_Problems_Activate(&g_ui, at) == 1, "problems: the huntrange2 row's click");
     frame();
     CHECK(Editor_Record_EditorKind(&g_ui) == EDITOR_CFG_FIELD_PARAM && strcmp(text_of("record", "Param"), "huntrange2") == 0
-              && ToriRSChrome_PanelActiveTab(&g_chrome, module_panel("record")) == 2,
-        "problems: opens the record at param:huntrange2 on lumbridge.npc's tab");
+              && ToriRSChrome_PanelActiveTab(&g_chrome, module_panel("record")) == 0,
+        "problems: opens the record at param:huntrange2 on the Fields tab");
 
     /* The Shell and Triggers tabs. */
-    Editor_Record_ShowTab(&g_ui, 4);
+    Editor_Record_ShowTab(&g_ui, 2);
     frame();
     {
         int label = -1;
@@ -640,7 +688,7 @@ test_record(void)
         CHECK(hidden("record", TORIRS_CHROME_W_BUTTON, "Set field") && !hidden("record", TORIRS_CHROME_W_BUTTON, "Shell editor..."),
             "shell: the field editor is put away, the Shell editor button shown");
     }
-    Editor_Record_ShowTab(&g_ui, 3);
+    Editor_Record_ShowTab(&g_ui, 1);
     frame();
     {
         int const triggers = widget_in("record", TORIRS_CHROME_W_VLIST, "");
@@ -672,7 +720,7 @@ test_record(void)
         frame();
         CHECK(shown_widget("record", TORIRS_CHROME_W_TEXTINPUT, "Find") >= 0
                   && shown_widget("record", TORIRS_CHROME_W_TEXTINPUT, "Find") != find,
-            "fields: back on a layer, the fields' Find shows instead");
+            "fields: back on Fields, the fields' Find shows instead");
     }
 
     /* The header's actions, on every tab. */
@@ -689,8 +737,95 @@ test_record(void)
         press("record", "Copy to new...");
         CHECK(strncmp(g_ui.tools.pick_name, "goblin_copy (", 13) == 0,
             "copy: goblin is copied to goblin_copy with a fresh id, and picked (%s)", g_ui.tools.pick_name);
+        frames(3);
+        {
+            const struct Editor_CfgRecord* copy = Editor_Record_Current(&g_ui);
+            int const name_row = copy ? row_named(copy, "name", "") : -1;
+            CHECK(copy && strcmp(copy->doc_key, "npc:goblin_copy") == 0 && copy->present && name_row >= 0
+                      && strcmp(copy->rows[name_row].value, "Goblin") == 0,
+                "copy: the panel opens the copy as one record, by its plain key (%s)", copy ? copy->doc_key : "-");
+        }
         (void)Editor_Undo(&g_editor);
         frame();
+        /* The undo took the copy's block away: goblin_copy is gone, and the
+         * panel leaves it rather than offer Set field on a record that no
+         * longer exists (a set would have made a file for it). */
+        {
+            struct Editor_DocHandle handle;
+            int const record_panel = module_panel("record");
+
+            CHECK(Editor_Record_Current(&g_ui) == NULL && !g_chrome.panels[record_panel].visible
+                      && strstr(status(), "goblin_copy is gone") != NULL,
+                "copy undone: the panel leaves the record that is gone (%s)", status());
+            applied = history_applied();
+            CHECK(Editor_Record_SetField(&g_ui, "hitpoints", "", "3") == -1 && history_applied() == applied
+                      && strstr(status(), "Set refused") != NULL,
+                "copy undone: Set field writes nothing for it (%s)", status());
+            CHECK(!Editor_DocFind(&g_editor.doc, EDITOR_DOC_CFG, "npc:goblin_copy", &handle) || !handle.text
+                      || handle.text->length == 0,
+                "copy undone: its document holds no block");
+        }
+        /* Another world's record: the edit is in its plain-key document,
+         * and the save goes to this world's own new file in its place. */
+        {
+            enum Editor_AllocWorldKind const kind = Editor_AllocActiveWorldKind();
+            char was[64];
+            snprintf(was, sizeof(was), "%s", Editor_AllocActiveWorld() ? Editor_AllocActiveWorld() : "");
+            Editor_AllocAdoptWorlds("osrs243 torirs");
+            Editor_AllocAdoptWorld(EDITOR_ALLOC_WORLD_OWN, "torirs");
+            CHECK(Editor_Record_Open(&g_ui, TORIRSMAPED_CATALOG_NPC, "goblin") == 1, "world: torirs opens osrs243's goblin");
+            frames(2);
+            {
+                int target = -1;
+                for( int i = 0; i < g_chrome.widget_count; i++ )
+                    if( g_chrome.widgets[i].panel == module_panel("record")
+                        && strncmp(g_chrome.widgets[i].text, "Saves to:", 9) == 0 )
+                        target = i;
+                CHECK(target >= 0
+                          && strcmp(g_chrome.widgets[target].text,
+                                 "Saves to: scripts/areas/area_lumbridge/torirs/lumbridge.npc, torirs's own new file "
+                                 "made from lumbridge.npc.")
+                                 == 0,
+                    "world: a save gives torirs a new file in its own place (%s)",
+                    target >= 0 ? g_chrome.widgets[target].text : "-");
+            }
+            applied = history_applied();
+            CHECK(Editor_Record_SetField(&g_ui, "hitpoints", "", "12") == 1, "world: torirs sets goblin's hitpoints");
+            {
+                struct Editor_DocHandle handle;
+                int target = -1;
+
+                CHECK(history_applied() == applied + 1
+                          && Editor_DocFind(&g_editor.doc, EDITOR_DOC_CFG, "npc:goblin", &handle) && handle.text
+                          && strstr(handle.text->text, "\nhitpoints=12\n"),
+                    "world: the edit is in the plain-key document npc:goblin");
+                /* The save lands as the server says it (FACT_SAVED: the
+                 * document clean, the editor's saved_serial moved; this
+                 * test's server is not on torirs, so the landing is played
+                 * here): "Saves to" names torirs's file at once, in place. */
+                frame();
+                if( Editor_DocFind(&g_editor.doc, EDITOR_DOC_CFG, "npc:goblin", &handle) && handle.text )
+                {
+                    Editor_DocHandleClearDirty(&handle);
+                    g_editor.saved_serial++;
+                }
+                frame();
+                for( int i = 0; i < g_chrome.widget_count; i++ )
+                    if( g_chrome.widgets[i].panel == module_panel("record")
+                        && strncmp(g_chrome.widgets[i].text, "Saves to:", 9) == 0 )
+                        target = i;
+                CHECK(target >= 0
+                          && strcmp(g_chrome.widgets[target].text,
+                                 "Saves to: scripts/areas/area_lumbridge/torirs/lumbridge.npc.")
+                                 == 0,
+                    "world: right after the save, Saves to names torirs's own file, in place (%s)",
+                    target >= 0 ? g_chrome.widgets[target].text : "-");
+            }
+            (void)Editor_Undo(&g_editor);
+            Editor_AllocAdoptWorld(kind, was);
+            Editor_AllocAdoptWorlds("");
+            frame();
+        }
 
         CHECK(Editor_Record_Open(&g_ui, TORIRSMAPED_CATALOG_LOC, "fence_gate") == 1, "record: fence_gate opens");
         frames(2);
@@ -758,7 +893,9 @@ test_problems(void)
     type_into("problems", "Find", "");
     ToriRSChrome_SetChecked(&g_chrome, widget_in("problems", TORIRS_CHROME_W_CHECKBOX, "errors only"), 1);
     frame();
-    CHECK(list >= 0 && g_chrome.widgets[list].imax == Editor_Problems_Count(&g_ui) - 3,
+    /* The warnings: the orphan pushed above and the record's one
+     * UNKNOWN_PARAM row (param:huntrange2). */
+    CHECK(list >= 0 && g_chrome.widgets[list].imax == Editor_Problems_Count(&g_ui) - 2,
         "errors only: the warnings go (%d of %d)", list >= 0 ? g_chrome.widgets[list].imax : -1, Editor_Problems_Count(&g_ui));
     ToriRSChrome_SetChecked(&g_chrome, widget_in("problems", TORIRS_CHROME_W_CHECKBOX, "errors only"), 0);
     CHECK(Editor_Problems_Activate(&g_ui, problem_index("shop", "holds 2")) == 0 && strstr(status(), "names no file"),
@@ -880,7 +1017,7 @@ test_jobs(void)
      * Check job. */
     CHECK(Editor_Record_Open(&g_ui, TORIRSMAPED_CATALOG_NPC, "goblin") == 1, "check: goblin's record");
     commands = g_mock->command_count;
-    Editor_Record_ShowTab(&g_ui, 3);
+    Editor_Record_ShowTab(&g_ui, 1);
     press("record", "Check");
     CHECK(g_mock->command_count == commands + 1 && strstr(g_mock->commands[commands], " maped-script-check "),
         "check: the Record panel's Check sends the Triggers panel's job (%s; %s)",
@@ -1027,7 +1164,7 @@ test_uses(void)
 
     CHECK(g_editor.capabilities & TORIRSMAPED_CAP_CATALOG_USES, "uses: the server offers CATALOG_USES");
     CHECK(Editor_Record_Open(&g_ui, TORIRSMAPED_CATALOG_NPC, "goblin") == 1, "uses: goblin");
-    Editor_Record_ShowTab(&g_ui, 5);
+    Editor_Record_ShowTab(&g_ui, 3);
     frame();
     while( searching && slices < 100 )
     {
@@ -1043,7 +1180,7 @@ test_uses(void)
     row = use_row(TORIRSMAPED_USE_SPAWN, "m50_50");
     CHECK(row && row->count == 2 && strstr(row->text, "m50_50: 2 spawns"), "uses: spawns per square (%s)", row ? row->text : "-");
     CHECK(uses_of(TORIRSMAPED_USE_SPAWN, "m51_51") == 1, "uses: the other square's spawn");
-    CHECK(uses_of(TORIRSMAPED_USE_CONFIG, "lumbridge.npc") == 1, "uses: hans's overlay field names it, not goblin's own header");
+    CHECK(uses_of(TORIRSMAPED_USE_CONFIG, "lumbridge.npc") == 1, "uses: hans's next= field names it, not goblin's own header");
     CHECK(uses_of(TORIRSMAPED_USE_PALETTE, "palettes.txt") == 1, "uses: the palette slot");
     CHECK(uses_of(TORIRSMAPED_USE_SCRIPT, "noise") == 40 * 8 && uses_of(TORIRSMAPED_USE_MORE, NULL) == 0,
         "uses: every noise line, past one answer's rows (%d)", uses_of(TORIRSMAPED_USE_SCRIPT, "noise"));

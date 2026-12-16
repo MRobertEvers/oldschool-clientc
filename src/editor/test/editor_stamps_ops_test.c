@@ -357,12 +357,9 @@ static int
 wall_block_has(const char* line)
 {
     struct Editor_DocHandle handle;
-    char key[EDITOR_DOC_KEY_MAX];
+    const char* key = "loc:test_wall";
     size_t const length = strlen(line);
-    int const key_fits = Editor_CfgOverlayKey(key, "loc", "test_wall", NULL);
 
-    assert(key_fits);
-    (void)key_fits;
     if( !Editor_DocFind(&g_editor.doc, EDITOR_DOC_CFG, key, &handle) || !handle.text || !handle.text->text )
         return 0;
     for( const char* at = strstr(handle.text->text, line); at; at = strstr(at + 1, line) )

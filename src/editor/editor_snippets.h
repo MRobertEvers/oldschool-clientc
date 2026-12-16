@@ -55,7 +55,7 @@ enum Editor_SnippetFile
     EDITOR_SNIPPET_FILE_VARP,
     /** A `.constant` file. */
     EDITOR_SNIPPET_FILE_CONSTANT,
-    /** A `.npc` file: a server overlay of an npc (its patrol route). */
+    /** A `.npc` file: keys of an npc's record block (its patrol route). */
     EDITOR_SNIPPET_FILE_NPC,
 };
 

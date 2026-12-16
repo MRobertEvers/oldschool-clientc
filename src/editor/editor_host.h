@@ -175,11 +175,10 @@ struct EditorHost_VTable
      *   SQUARE  part 0 `.jm2`, 1 `.jl2`, 2 `.filepack`; the key may carry
      *           its storage ("maps/torirs/m16_101").
      *   SPAWN   part 0, the edited `.spawn`.
-     *   CFG     part 0, the `[name]` block's text out of the file the lists say
-     *           holds the record's base block (editor_records.h)
-     *           -- or, for an overlay key "<type>:<name>@<overlay>", out of
-     *           the file at <overlay> (editor_cfg.h) -- from its header
-     *           to the next header; ABSENT when the record does not exist.
+     *   CFG     part 0, the `[name]` block's text out of the one file the
+     *           lists say states the record (editor_records.h), from its
+     *           header to the next header; ABSENT when the record does not
+     *           exist.
      *   IFACE   part 0, `interfaces/<name>.if`.
      *   TEXT    part 0, the script.
      *
@@ -196,9 +195,11 @@ struct EditorHost_VTable
     /**
      * Write one part of a document, atomically, creating directories the
      * path needs. NULL text deletes the file (a CFG record: removes the
-     * block). A CFG save replaces the record's block in its base file
-     * (or the overlay file an "@<overlay>" key names; appends it when new)
-     * and leaves every other byte alone. Local binding
+     * block, and an empty CFG text is the same; a file left with nothing
+     * goes, with its list line). A CFG save replaces the record's block in
+     * its file (editor_host_local.c cfg_base_files; appends it when new, in
+     * a new file the world's list then names) and leaves every other byte
+     * alone. Local binding
      * only: the remote one answers UNSUPPORTED, because a client never writes
      * — the authority saves its own documents (Editor_HostMapEdSave).
      */
@@ -240,8 +241,8 @@ Editor_HostDocPath(
 
 /**
  * The world whose folders what the editor makes for the server goes in
- * (editor_worldfile.h: scripts/<feature>/<root>/) -- a record's own overlay
- * and script (feature `edited/<name>`), a new quest (`quests/quest_<name>`),
+ * (editor_worldfile.h: scripts/<feature>/<root>/) -- a builder subject's
+ * script (feature `edited/<name>`), a new record (`npc` or `general`), a new quest (`quests/quest_<name>`),
  * a shop (`shop/edited/<key>`), the edited spawns (`areas/edited`): files no
  * world reads unless its lists name them (pack/<world>/script.packsources,
  * spawn.packsources; a save that makes a file names it in the open
@@ -554,9 +555,8 @@ Editor_HostLocalVersionOf(
     const char* of);
 
 /** The files (from the content root) the last document save of the local
- *  binding wrote or removed, its lists included: a record organized out of
- *  the dump writes its home and the dump, a world's first edit of a home
- *  record its version of the home file and its list. */
+ *  binding wrote or removed, its lists included: a world's first edit of a
+ *  record in another world's file writes its own new file and its list. */
 int
 Editor_HostLocalSavedCount(void);
 
@@ -762,6 +762,10 @@ struct EditorHost_World
     int io_port;
     int debug_port;
     char debug_token[72];
+    /** The tree's worlds (meta.ini's `[worlds] list`), names separated by
+     *  spaces (a trailing field: "" from an older server). A window adopts
+     *  them (Editor_AllocAdoptWorlds) to read a path's world. */
+    char worlds[64 * 64];
 };
 
 /** 1 with `out` filled when the server said which world it serves (a server
@@ -894,7 +898,9 @@ Editor_HostMapEdDocCreate(
  * "Save as new"). Today a CFG record of a loc, npc or obj type: "loc:<name>"
  * to "loc:<new name>", with a fresh id pinned in pack/<rev>/<type>.pack (a
  * client cache holds the copy) and every field of the source, broadcast as
- * one undo step (editor_alloc.h Editor_AllocCopyPlan). `out_id` (may be
+ * one undo step (editor_alloc.h Editor_AllocCopyPlan): one whole record,
+ * whose save makes the world's new record file and its list line, and whose
+ * undo, saved, leaves neither. `out_id` (may be
  * NULL) gets the new id. REFUSED when the new name is taken or not a name,
  * ABSENT when the source record is not there, UNSUPPORTED for other kinds.
  * Nothing is written until Save.
@@ -1071,10 +1077,6 @@ struct EditorHost_CatalogRecordField
     /** Index into `sources`, or -1 for a field only the index derives
      *  (`dialogue`, `users`, a square's `area`). */
     int source;
-    /** When a later source (a server overlay) restated a field: the value
-     *  it replaced and where that came from; NULL / -1 otherwise. */
-    const char* overridden_value;
-    int overridden_source;
 };
 
 struct EditorHost_CatalogRecord
@@ -1096,8 +1098,8 @@ struct EditorHost_CatalogRecord
 };
 
 /**
- * CATALOG_RECORD: the merged record — the cache block, every server overlay
- * over it, ids, membership — with the provenance of each field. Addressed
+ * CATALOG_RECORD: the record — its one block (a record is stated once, whole,
+ * by one listed file), ids, membership — with the provenance of each field. Addressed
  * by `name` when non-empty, else by `id`. ABSENT when there is no such
  * record.
  */

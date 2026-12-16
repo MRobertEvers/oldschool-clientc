@@ -51,12 +51,10 @@
  *              result, the window asks for the page it is on and the next is
  *              prefetched as it nears the end (no Next page button).
  *   Record     the picked row's CATALOG_RECORD: its sources (file:line and
- *              provenance) and every field of its config block, a server
- *              overlay's restatement marked over the cache value it
- *              replaced.
+ *              provenance) and every field of its config block.
  *   Edit       "Edit record..." opens the selected loc / npc / obj in the
- *              RECORD panel (below, registered with this one): the record
- *              across every file that states it, every field editable.
+ *              RECORD panel (below, registered with this one): the record's
+ *              one block, every field editable.
  *   Copy       "Copy to new" copies the picked loc / npc / obj definition to
  *              the name typed in the New name field directly over it, with
  *              a fresh id (SAVE_AS: Editor_CopyRecord), one undo step; the
@@ -536,11 +534,7 @@ catalog_record_line(
     index -= record->source_count;
     {
         const struct EditorHost_CatalogRecordField* field = &record->fields[index];
-        if( field->overridden_value )
-            snprintf(out, out_size, "%s=%s   (overlay; cache: %s)", field->key, field->value,
-                field->overridden_value);
-        else
-            snprintf(out, out_size, "%s=%s", field->key, field->value);
+        snprintf(out, out_size, "%s=%s", field->key, field->value);
     }
 }
 

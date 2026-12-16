@@ -2,6 +2,7 @@
 
 #include "edpanel_common.h"
 #include "editor/editor.h"
+#include "editor/editor_alloc.h"
 #include "editor/editor_doc.h"
 #include "editor/editor_host.h"
 #include "editor/editor_stamps.h"
@@ -21,28 +22,19 @@ npcdoc_build(
     struct EditorUi* ui,
     struct Editor_NpcDoc* doc)
 {
+    struct Editor_DocHandle handle;
+    const char* text = "";
+    size_t length = 0;
+
     Editor_CfgRecordFree(&doc->record);
     Editor_CfgRecordInit(&doc->record, "npc", doc->name);
-    if( doc->base_label[0] )
-        Editor_CfgRecordSetBase(&doc->record, doc->base_label, doc->base_writable);
-    for( int i = -1; i < doc->overlay_count; i++ )
+    if( ui->editor && Editor_DocFind(&ui->editor->doc, EDITOR_DOC_CFG, doc->record.doc_key, &handle) && handle.text
+        && handle.text->text )
     {
-        struct Editor_DocHandle handle;
-        char key[EDITOR_DOC_KEY_MAX];
-        const char* overlay = i < 0 ? NULL : doc->overlays[i];
-        const char* text = "";
-        size_t length = 0;
-
-        if( !Editor_CfgOverlayKey(key, "npc", doc->name, overlay) )
-            continue;
-        if( ui->editor && Editor_DocFind(&ui->editor->doc, EDITOR_DOC_CFG, key, &handle) && handle.text
-            && handle.text->text )
-        {
-            text = handle.text->text;
-            length = handle.text->length;
-        }
-        (void)Editor_CfgRecordAddLayer(&doc->record, overlay, text, length);
+        text = handle.text->text;
+        length = handle.text->length;
     }
+    Editor_CfgRecordSet(&doc->record, doc->file, text, length);
     Editor_CfgRecordResolve(&doc->record, doc->fields, doc->field_count);
     doc->built = 1;
     doc->built_seq = ui->editor ? ui->editor->last_cmd_seq : 0;
@@ -57,7 +49,6 @@ Editor_NpcDocOpen(
     struct EditorHost_CatalogRecord record;
     enum EditorHost_Status status = EDITOR_HOST_UNSUPPORTED;
     char key[EDITOR_DOC_KEY_MAX];
-    int authored = 0;
 
     assert(ui);
     assert(doc);
@@ -72,9 +63,8 @@ Editor_NpcDocOpen(
         return 0;
     snprintf(doc->name, sizeof(doc->name), "%s", name);
 
-    /* The layers: every server overlay the catalog says states the record.
-     * Still on its way: not opened (without them an edit would land in the
-     * wrong file); the action that asked runs again when it is in. */
+    /* The record's file, as the catalog says. Still on its way: not opened
+     * (the action that asked runs again when it is in). */
     memset(&record, 0, sizeof(record));
     if( (ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG) )
         status = edp_ensure_record(ui, TORIRSMAPED_CATALOG_NPC, -1, name, &record);
@@ -82,43 +72,26 @@ Editor_NpcDocOpen(
         return 0;
     if( status == EDITOR_HOST_OK )
     {
-        struct EdpRecordLayers layers;
+        struct EdpRecordFile file;
+        char why[EDITOR_DOC_KEY_MAX * 3];
 
-        edp_record_layers(&record, "npc", EDITOR_CFG_RECORD_LAYERS_MAX - 1, &layers);
-        for( int i = 0; i < layers.overlay_count; i++ )
-            snprintf(doc->overlays[doc->overlay_count++], sizeof(doc->overlays[0]), "%s", layers.overlays[i]);
-        authored = !layers.own;
-        snprintf(doc->base_label, sizeof(doc->base_label), "%s", layers.base);
-        doc->base_writable = layers.base_whole;
+        edp_record_file(&record, "npc", &file);
+        if( edp_record_file_conflict(&file, "npc", name, why, sizeof(why)) )
+        {
+            Editor_HostCatalogRecordFree(&record);
+            Editor_UiStatus(ui, "NPC editor: %s", why);
+            doc->name[0] = '\0';
+            return 0;
+        }
+        snprintf(doc->file, sizeof(doc->file), "%s", file.path);
+        doc->elsewhere = file.elsewhere;
     }
     Editor_HostCatalogRecordFree(&record);
-    /* No authored file: the editor's own (3.8 rule 3), in the place of the
-     * world being edited (editor_worldfile.h EDITED). A record stated whole
-     * in a home or the dump needs none (edp_record_layers). */
-    if( !authored )
-    {
-        char root[EDITOR_HOST_SERVER_ROOT_MAX];
-        char file[512];
-        int n = -1;
-        if( !Editor_HostServerRoot(NULL, root, sizeof(root)) )
-            Editor_UiLog(ui, "editor: %s has no authored overlay, and no world folder is known to make one in", name);
-        else if( Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, name, "npc", file, sizeof(file)) )
-            n = snprintf(doc->overlays[doc->overlay_count], sizeof(doc->overlays[0]), "%s", file);
-        if( n > 0 && (size_t)n < sizeof(doc->overlays[0]) )
-            doc->overlay_count++;
-        else if( n >= 0 )
-            Editor_UiLog(ui, "editor: %s's own overlay %s is past the %d bytes a document key holds: it has none to "
-                             "edit here", name, file, EDITOR_DOC_KEY_MAX - 1);
-    }
-    for( int i = -1; i < doc->overlay_count; i++ )
-    {
-        if( !Editor_CfgOverlayKey(key, "npc", name, i < 0 ? NULL : doc->overlays[i]) )
-            continue;
-        /* One still on its way is not a failure: the action that opened the
-         * record runs again when it is in (edp_ensure_doc). */
-        if( !edp_ensure_doc(ui, EDITOR_DOC_CFG, key) && !edp_doc_on_its_way(ui, key) )
-            Editor_UiLog(ui, "editor: could not open %s", key);
-    }
+    snprintf(key, sizeof(key), "npc:%s", name);
+    /* One still on its way is not a failure: the action that opened the
+     * record runs again when it is in (edp_ensure_doc). */
+    if( !edp_ensure_doc(ui, EDITOR_DOC_CFG, key) && !edp_doc_on_its_way(ui, key) )
+        Editor_UiLog(ui, "editor: could not open %s", key);
     /* The register. */
     doc->fields = ToriMem_Calloc(ToriMem_Editor(), EDITOR_CFG_REGISTER_MAX, sizeof(*doc->fields));
     assert(doc->fields);
@@ -171,12 +144,7 @@ Editor_NpcDocExists(
     assert(ui);
     assert(doc);
     record = Editor_NpcDocRecord(ui, doc);
-    if( !record )
-        return 0;
-    for( int l = 0; l < record->layer_count; l++ )
-        if( record->layers[l].present )
-            return 1;
-    return 0;
+    return record && record->present;
 }
 
 int
@@ -195,7 +163,7 @@ Editor_NpcDocMovement(
     for( int r = 0; r < record->row_count; r++ )
     {
         const struct Editor_CfgRecordRow* row = &record->rows[r];
-        if( row->layer < 0 )
+        if( !row->stated )
             continue;
         if( row->sub[0] )
         {
@@ -209,6 +177,18 @@ Editor_NpcDocMovement(
     return 1;
 }
 
+/** The file a save writes the record to (Editor_NpcDocWriteTarget). */
+static void
+npcdoc_target(
+    const struct Editor_NpcDoc* doc,
+    char* out,
+    size_t out_size)
+{
+    if( out_size == 0 )
+        return;
+    edp_record_write_file(doc->file, doc->elsewhere, out, out_size);
+}
+
 int
 Editor_NpcDocWriteTarget(
     struct EditorUi* ui,
@@ -217,23 +197,16 @@ Editor_NpcDocWriteTarget(
     char* out,
     size_t out_size)
 {
-    const struct Editor_CfgRecord* record;
-    int layer;
-
     assert(key);
     assert(out || out_size == 0);
-    record = Editor_NpcDocRecord(ui, doc);
-    if( !record )
+    /* Every key goes in the record's one block: the same file for all. */
+    (void)key;
+    if( out_size )
+        out[0] = '\0';
+    if( !Editor_NpcDocRecord(ui, doc) )
         return -1;
-    layer = Editor_CfgRecordWriteLayerFor(record, Editor_CfgRecordFindRow(record, key, "", 0));
-    if( layer < 0 )
-    {
-        if( out_size )
-            out[0] = '\0';
-        return -1;
-    }
-    snprintf(out, out_size, "%s", record->layers[layer].label);
-    return layer;
+    npcdoc_target(doc, out, out_size);
+    return 0;
 }
 
 int
@@ -247,7 +220,7 @@ Editor_NpcDocSetField(
 {
     const struct Editor_CfgRecord* record;
     struct Editor_Cmd commands[2];
-    int layer;
+    char target[EDITOR_DOC_KEY_MAX];
     int count;
 
     assert(key);
@@ -257,13 +230,7 @@ Editor_NpcDocSetField(
     record = Editor_NpcDocRecord(ui, doc);
     if( !record )
         return -1;
-    layer = Editor_CfgRecordWriteLayerFor(record, Editor_CfgRecordFindRow(record, key, sub, 0));
-    if( layer < 0 )
-    {
-        Editor_UiStatus(ui, "%s refused: %s has no authored overlay to write %s to", what, doc->name, key);
-        return -1;
-    }
-    count = Editor_CfgRecordFieldCommands(record, key, sub, 0, value, layer, commands, 2);
+    count = Editor_CfgRecordFieldCommands(record, key, sub, 0, value, commands, 2);
     if( count < 0 )
     {
         Editor_UiStatus(ui, "%s refused: %s = %s is not a line a config can hold", what, key, value);
@@ -272,9 +239,10 @@ Editor_NpcDocSetField(
     if( count == 0 )
         return 0;
     count = edp_apply(ui, commands, count, what);
+    npcdoc_target(doc, target, sizeof(target));
     if( count > 0 )
         Editor_UiLog(ui, "editor: %s: %s%s%s %s in %s (unsaved; Save writes it)", doc->name, key, sub[0] ? ":" : "", sub,
-            value[0] ? "set" : "removed", record->layers[layer].label);
+            value[0] ? "set" : "removed", target[0] ? target : "a new record file of the world's");
     return count;
 }
 
@@ -291,7 +259,6 @@ Editor_NpcDocSetRoute(
     const struct Editor_CfgRecord* record;
     struct Editor_Cmd* commands;
     int capacity;
-    int layer;
     int planned;
     int applied = 0;
     int was_open;
@@ -313,14 +280,8 @@ Editor_NpcDocSetRoute(
         Editor_UiStatus(ui, "%s: waiting for the edits still on their way; it runs when they land", what);
         return 0;
     }
-    layer = Editor_CfgRecordWriteLayerFor(record, Editor_CfgRecordFindRow(record, "patrol1", "", 0));
-    if( layer < 0 )
-    {
-        Editor_UiStatus(ui, "%s refused: %s has no authored overlay to write the route to", what, doc->name);
-        return -1;
-    }
     commands = edp_scratch(&capacity);
-    planned = Editor_NpcRoutePlan(record, waypoints, count, mode, maxrange, layer, commands, capacity);
+    planned = Editor_NpcRoutePlan(record, waypoints, count, mode, maxrange, commands, capacity);
     if( planned < 0 )
     {
         Editor_UiStatus(ui, "%s refused: the route does not fit a config (%d waypoints)", what, count);
@@ -400,7 +361,12 @@ Editor_NpcDocSetRoute(
         return -1;
     }
     if( applied > 0 )
-        Editor_UiLog(ui, "editor: %s: route of %d waypoint%s in %s, ledger %s (unsaved; Save writes both)", doc->name, count,
-            count == 1 ? "" : "s", record->layers[layer].label, word);
+    {
+        char target[EDITOR_DOC_KEY_MAX];
+
+        npcdoc_target(doc, target, sizeof(target));
+        Editor_UiLog(ui, "editor: %s: route of %d waypoint%s in %s, ledger %s (unsaved; Save writes both)", doc->name,
+            count, count == 1 ? "" : "s", target[0] ? target : "a new record file of the world's", word);
+    }
     return applied;
 }

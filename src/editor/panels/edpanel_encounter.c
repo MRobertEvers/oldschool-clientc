@@ -12,8 +12,8 @@
  *               placed at the latched tile and listed, one undo step; From
  *               Spawns selection; Remove from set; Colour. The selected row's
  *               npc: respawnrate, wanderrange, maxrange, huntmode, and the
- *               params huntrange, attackrate, damagetype, from its record's
- *               layers (editor_cfg.h, the Record panel's path), Apply fields
+ *               params huntrange, attackrate, damagetype, from its record
+ *               (editor_cfg.h, the Record panel's path), Apply fields
  *               (one undo step), Record... (the Record panel on it); Show
  *               rings draws each set's hunt and wander rings in its colour
  *               (app_overlay.c asks Editor_Encounter_Rings)
@@ -37,11 +37,11 @@
  *               fight log: the live link's lines that name a hit or a hunt,
  *               else -- said so -- its lines that name the set's npcs
  *
- * Generated layers are never written: a field the generated overlay (rank 1)
- * wins is written into the record's authored overlay when it has one, and
- * refused with a sentence when it has none (the ledger still takes a stat,
- * gen_npc_stats.py carries it into its config). Every refusal says why
- * through Editor_UiStatus. Nothing here runs longer than a frame: RUN is the
+ * A record is stated once, whole, by the one file the world's lists name: a
+ * field is written into that block ("npc:<name>"), and a save on a world
+ * whose lists name another world's file gives the world a file of its own.
+ * A record two listed files state is refused, naming them. Every refusal says
+ * why through Editor_UiStatus. Nothing here runs longer than a frame: RUN is the
  * Live panel's BUILD job, the documents are the mirror's.
  */
 
@@ -117,16 +117,18 @@ static const uint32_t k_ring_rgb[EDITOR_ENCOUNTER_COLOURS] = {
     0xFF5050u, 0xFF9A30u, 0xFFE040u, 0x50E070u, 0x40D8E8u, 0x5080FFu, 0xC070FFu, 0xF0F0F0u,
 };
 
-/** One npc's record, resolved over its layers (the Record panel's way). */
+/** One npc's record, resolved (the Record panel's way). */
 struct EncRecord
 {
     int used;
     char name[EDITOR_CMD_NAME_MAX];
-    char overlays[EDITOR_CFG_RECORD_LAYERS_MAX][EDITOR_DOC_KEY_MAX];
-    int overlay_count;
-    /** The base block's file and whether it takes edits (EdpRecordLayers). */
-    char base_label[EDITOR_DOC_KEY_MAX];
-    int base_writable;
+    /** The listed file that states it ("" for a new record), and whether it
+     *  is in another world's place (EdpRecordFile). */
+    char file[EDITOR_DOC_KEY_MAX];
+    int elsewhere;
+    /** Two or more listed files state it: the sentence that refuses its
+     *  edits (edp_record_file_conflict), "" otherwise. */
+    char conflict[EDITOR_DOC_KEY_MAX * 3];
     struct Editor_CfgRecord record;
     uint32_t built_seq;
     int built;
@@ -476,34 +478,25 @@ enc_record_resolve(
     struct EditorUi* ui,
     struct EncRecord* r)
 {
+    struct Editor_DocHandle handle;
+    const char* text = "";
+    size_t length = 0;
+
     Editor_CfgRecordFree(&r->record);
     Editor_CfgRecordInit(&r->record, "npc", r->name);
-    if( r->base_label[0] )
-        Editor_CfgRecordSetBase(&r->record, r->base_label, r->base_writable);
-    for( int i = -1; i < r->overlay_count; i++ )
+    if( Editor_DocFind(&ui->editor->doc, EDITOR_DOC_CFG, r->record.doc_key, &handle) && handle.text && handle.text->text )
     {
-        struct Editor_DocHandle handle;
-        char key[EDITOR_DOC_KEY_MAX];
-        const char* overlay = i < 0 ? NULL : r->overlays[i];
-        const char* text = "";
-        size_t length = 0;
-
-        if( !Editor_CfgOverlayKey(key, "npc", r->name, overlay) )
-            continue;
-        if( Editor_DocFind(&ui->editor->doc, EDITOR_DOC_CFG, key, &handle) && handle.text && handle.text->text )
-        {
-            text = handle.text->text;
-            length = handle.text->length;
-        }
-        (void)Editor_CfgRecordAddLayer(&r->record, overlay, text, length);
+        text = handle.text->text;
+        length = handle.text->length;
     }
+    Editor_CfgRecordSet(&r->record, r->file, text, length);
     Editor_CfgRecordResolve(&r->record, NULL, 0);
     r->built_seq = ui->editor->last_cmd_seq;
     r->built = 1;
 }
 
-/** The record of npc `name`, its layers opened (the catalog's sources) the
- *  first time it is asked for; resolved again when an edit landed. */
+/** The record of npc `name`, its document opened (the catalog says its file)
+ *  the first time it is asked for; resolved again when an edit landed. */
 static struct EncRecord*
 enc_record(
     struct EditorUi* ui,
@@ -538,14 +531,13 @@ enc_record(
     memset(r, 0, sizeof(*r));
     r->used = 1;
     snprintf(r->name, sizeof(r->name), "%s", name);
-    int needs_own = 1;
     host = enc_host(ui);
     if( host )
     {
         struct EditorHost_CatalogRecord record;
         enum EditorHost_Status const status = edp_ensure_record(ui, TORIRSMAPED_CATALOG_NPC, -1, name, &record);
-        /* On its way: no entry is kept (its layers would be missing for
-         * good), and an action that asked runs again when it is in. */
+        /* On its way: no entry is kept, and an action that asked runs again
+         * when it is in. */
         if( status == EDITOR_HOST_BUSY )
         {
             r->used = 0;
@@ -553,58 +545,29 @@ enc_record(
         }
         if( status == EDITOR_HOST_OK )
         {
-            struct EdpRecordLayers layers;
+            struct EdpRecordFile file;
 
             r->found = 1;
-            edp_record_layers(&record, "npc", EDITOR_CFG_RECORD_LAYERS_MAX, &layers);
-            for( int i = 0; i < layers.overlay_count; i++ )
-                snprintf(r->overlays[r->overlay_count++], sizeof(r->overlays[0]), "%s", layers.overlays[i]);
-            needs_own = layers.own;
-            snprintf(r->base_label, sizeof(r->base_label), "%s", layers.base);
-            r->base_writable = layers.base_whole;
+            edp_record_file(&record, "npc", &file);
+            snprintf(r->file, sizeof(r->file), "%s", file.path);
+            r->elsewhere = file.elsewhere;
+            (void)edp_record_file_conflict(&file, "npc", name, r->conflict, sizeof(r->conflict));
         }
         Editor_HostCatalogRecordFree(&record);
     }
-    /* No authored overlay (a Copy to new has none; most base npcs state
-     * their server fields in a generated file only): the editor's own, the
-     * file the NPC editor's Movement tab writes the same record into
-     * (edpanel_npcdoc.c). Without it Apply fields and Apply stats put a
-     * clone's hitpoints and huntmode in the revision's export, a file of 1.9
-     * million lines, and said nothing of where. A record stated whole in a
-     * home or the dump needs none (edp_record_layers). */
-    {
-        if( needs_own && r->overlay_count < EDITOR_CFG_RECORD_LAYERS_MAX - 1 )
-        {
-            /* In the folder of the world being edited, the one it compiles
-             * (Editor_HostServerRoot). */
-            char root[EDITOR_HOST_SERVER_ROOT_MAX];
-            char file[512];
-            int n = -1;
-            if( Editor_HostServerRoot(NULL, root, sizeof(root))
-                && Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, name, "npc", file, sizeof(file)) )
-                n = snprintf(r->overlays[r->overlay_count], sizeof(r->overlays[0]), "%s", file);
-            if( n > 0 && (size_t)n < sizeof(r->overlays[0]) )
-                r->overlay_count++;
-            else if( n >= 0 )
-                Editor_UiLog(ui, "editor: %s's own overlay %s is past the %d bytes a document key holds: it has none "
-                                 "to edit here", name, file, EDITOR_DOC_KEY_MAX - 1);
-        }
-    }
-    for( int i = -1; i < r->overlay_count; i++ )
     {
         char key[EDITOR_DOC_KEY_MAX];
-        if( Editor_CfgOverlayKey(key, "npc", name, i < 0 ? NULL : r->overlays[i]) )
-            (void)edp_ensure_doc(ui, EDITOR_DOC_CFG, key);
+        snprintf(key, sizeof(key), "npc:%s", name);
+        (void)edp_ensure_doc(ui, EDITOR_DOC_CFG, key);
     }
     enc_record_resolve(ui, r);
     /* A Copy to new the catalog index does not list until Save is still an
      * npc: its block is in the session's documents. */
-    for( int l = 0; l < r->record.layer_count && !r->found; l++ )
-        r->found = r->record.layers[l].present;
+    r->found |= r->record.present;
     return r;
 }
 
-/** The value the record's winning layer states ("" when none). */
+/** The value the record states ("" when none). */
 static const char*
 enc_value(
     const struct EncRecord* r,
@@ -618,7 +581,7 @@ enc_value(
     row = Editor_CfgRecordFindRow(&r->record, key, sub, 0);
     /* `=default` is a cache block's spelling of "not stated" (Copy to new
      * writes one per field): an empty field, not the word in it. */
-    return row >= 0 && r->record.rows[row].layer >= 0 && strcmp(r->record.rows[row].value, "default") != 0
+    return row >= 0 && r->record.rows[row].stated && strcmp(r->record.rows[row].value, "default") != 0
                ? r->record.rows[row].value
                : "";
 }
@@ -639,40 +602,23 @@ enc_value_int(
     return end && *end == '\0' ? (int)n : fallback;
 }
 
-/**
- * The layer a write of (key, sub) goes to: the authored overlay that states
- * it, else the record's authored overlay (the editor's own
- * scripts/edited/<npc>/<world>/<npc>.npc when it has no other: enc_record) -- the
- * rule the NPC editor writes by (Editor_CfgRecordWriteLayerFor), so one
- * npc's movement and combat fields land in one file. Only a record with no
- * overlay at all falls back to where the field is stated, never a GENERATED
- * layer. -1 when there is nowhere (the caller says why).
- */
-static int
-enc_write_layer(
+/** The file a save writes the record to: its file, or on a world whose lists
+ *  name another world's file the world's own new one (Editor_WorldFileNew);
+ *  "" for a new record (the host puts it in the world's place). */
+static void
+enc_write_file(
     const struct EncRecord* r,
-    const char* key,
-    const char* sub)
+    char* out,
+    size_t out_size)
 {
-    int const row = Editor_CfgRecordFindRow(&r->record, key, sub, 0);
-    int layer = Editor_CfgRecordWriteLayerFor(&r->record, row);
-
-    if( layer >= 0 )
-        return layer;
-    layer = row >= 0 && r->record.rows[row].layer >= 0 ? r->record.rows[row].layer
-                                                       : Editor_CfgRecordAddLayerFor(&r->record);
-    if( r->record.layers[layer].rank != 1 )
-        return layer;
-    for( int l = r->record.layer_count - 1; l >= 0; l-- )
-        if( r->record.layers[l].rank == 2 && r->record.layers[l].present )
-            return l;
-    return -1;
+    edp_record_write_file(r->file, r->elsewhere, out, out_size);
 }
 
 /**
  * Append the commands that set (key, sub) to `value` on the record to
- * `out`. Returns the commands added (0 nothing changes), -1 when the write
- * has nowhere to go but a generated file, -2 when the grammar refuses it.
+ * `out`. Returns the commands added (0 nothing changes), -1 when two listed
+ * files state the record (r->conflict says which), -2 when the grammar
+ * refuses it.
  */
 static int
 enc_field_commands(
@@ -683,15 +629,13 @@ enc_field_commands(
     struct Editor_Cmd* out,
     int max)
 {
-    int layer;
     int count;
 
     if( strcmp(enc_value(r, key, sub), value) == 0 )
         return 0;
-    layer = enc_write_layer(r, key, sub);
-    if( layer < 0 )
+    if( r->conflict[0] )
         return -1;
-    count = Editor_CfgRecordFieldCommands(&r->record, key, sub, 0, value, layer, out, max);
+    count = Editor_CfgRecordFieldCommands(&r->record, key, sub, 0, value, out, max);
     return count < 0 ? -2 : count;
 }
 
@@ -862,9 +806,15 @@ enc_fill(
     else if( r && !r->found )
         snprintf(line, sizeof(line), "Selected %s | %d spawn%s | no npc has that name", self->npc, same,
             same == 1 ? "" : "s");
+    else if( r && r->conflict[0] )
+        snprintf(line, sizeof(line), "Selected %s | %d spawn%s | stated by two listed files", self->npc, same,
+            same == 1 ? "" : "s");
     else
-        snprintf(line, sizeof(line), "Selected %s | %d spawn%s | %d layer%s", self->npc, same, same == 1 ? "" : "s",
-            r ? r->record.layer_count : 0, r && r->record.layer_count == 1 ? "" : "s");
+    {
+        const char* file = r && r->file[0] ? strrchr(r->file, '/') : NULL;
+        snprintf(line, sizeof(line), "Selected %s | %d spawn%s | %s", self->npc, same, same == 1 ? "" : "s",
+            file ? file + 1 : "a new record");
+    }
     ToriRSChrome_SetText(ui->chrome, self->row_selected, line);
 
     for( int f = 0; f < ENC_SET_FIELDS; f++ )
@@ -1371,17 +1321,14 @@ enc_set_colour(
     ToriMem_Free(ToriMem_Editor(), set);
 }
 
-/** Say why a record write found no file to take it. */
+/** Say why a record write is refused: two listed files state the record. */
 static void
-enc_say_generated(
+enc_say_conflict(
     struct EditorUi* ui,
     const char* verb,
-    const char* npc,
-    const char* field)
+    const struct EncRecord* r)
 {
-    Editor_UiStatus(ui, "%s refused: %s's %s is stated only in a generated file, and %s has no authored overlay to "
-                        "write it into (open its Record to add one)",
-        verb, npc, field, npc);
+    Editor_UiStatus(ui, "%s refused: %s", verb, r->conflict);
 }
 
 /** One field (key, sub) of the selected npc's record to `value`, inside the
@@ -1464,7 +1411,7 @@ enc_apply_fields(
         int const planned = enc_field_commands(r, key, sub, value, probe, 4);
         if( planned == -1 )
         {
-            enc_say_generated(ui, "Apply fields", self->npc, sub[0] ? sub : key);
+            enc_say_conflict(ui, "Apply fields", r);
             return;
         }
         if( planned == -2 )
@@ -1497,9 +1444,10 @@ enc_apply_fields(
     if( ok )
     {
         /* Where they went: the file a person opens to see them. */
-        int const layer = enc_write_layer(r, "huntmode", "");
+        char file[EDITOR_DOC_KEY_MAX];
+        enc_write_file(r, file, sizeof(file));
         Editor_UiStatus(ui, "%s: %d field%s set in %s (unsaved; Save writes it, RUN builds it)", self->npc,
-            applied, applied == 1 ? "" : "s", layer >= 0 ? r->record.layers[layer].label : "its record");
+            applied, applied == 1 ? "" : "s", file[0] ? file : "a new record file of the world's");
     }
     else if( enc_stroke_abandon(ui, was_open, applied_before) )
         Editor_UiStatus(ui, "Apply fields refused: the authority did not take every edit; nothing was applied");
@@ -1544,7 +1492,7 @@ enc_apply_stats(
     int changed = 0;
     int levels_changed = 0;
     int record_edits = 0;
-    int generated_only = 0;
+    int stated_twice = 0;
     int was_open;
     int applied_before;
     int ok = 1;
@@ -1615,16 +1563,15 @@ enc_apply_stats(
             Editor_UiStatus(ui, "Apply stats refused: %s=%s is not a line a config can hold", ledger_key, value);
             ok = 0;
         }
-        /* -1: only a generated file states it; the ledger takes it and
-         * gen_npc_stats.py carries it into its config. */
-        generated_only += planned == -1;
+        /* -1: two listed files state the record; the ledger takes it. */
+        stated_twice += planned == -1;
     }
     if( ok && levels_changed )
     {
         snprintf(vislevel_before, sizeof(vislevel_before), "%s", enc_value(r, "vislevel", ""));
         snprintf(vislevel_after, sizeof(vislevel_after), "%d", enc_typed_combat_level(ui, self));
-        /* Only where the npc's own overlay can take it (a generated-only
-         * record keeps its level, as its stats wait for gen_npc_stats.py). */
+        /* Only where the record can take it (one stated twice keeps its
+         * level). */
         if( strcmp(vislevel_before, vislevel_after) == 0
             || enc_field_commands(r, "vislevel", "", vislevel_after, probe, 4) <= 0 )
             vislevel_after[0] = '\0';
@@ -1651,7 +1598,7 @@ enc_apply_stats(
             int n;
 
             enc_stat_key(i, &ledger_key, &key, &sub);
-            if( !now || enc_write_layer(now, key, sub) < 0 )
+            if( !now || now->conflict[0] )
                 continue;
             n = enc_apply_field(ui, self, key, sub, value ? value : "", "encounter stats");
             if( n < 0 )
@@ -1662,7 +1609,7 @@ enc_apply_stats(
         if( ok && vislevel_after[0] )
         {
             struct EncRecord* now = enc_record(ui, self, self->npc);
-            if( now && enc_write_layer(now, "vislevel", "") >= 0 )
+            if( now && !now->conflict[0] )
             {
                 int const n = enc_apply_field(ui, self, "vislevel", "", vislevel_after, "encounter stats");
                 if( n < 0 )
@@ -1686,17 +1633,20 @@ enc_apply_stats(
                 snprintf(self->edited_ledgers[self->edited_ledger_count++], sizeof(self->edited_ledgers[0]), "%s",
                     self->ledger_key);
             {
-                /* The record's half, by file: the npc's own overlay. */
+                /* The record's half, by file. */
                 struct EncRecord* written = enc_record(ui, self, self->npc);
-                int const layer = written ? enc_write_layer(written, "hitpoints", "") : -1;
+                char file[EDITOR_DOC_KEY_MAX];
                 char level_note[64] = "";
+                file[0] = '\0';
+                if( written )
+                    enc_write_file(written, file, sizeof(file));
                 if( vislevel_written )
                     snprintf(level_note, sizeof(level_note), "; combat level (vislevel) %s -> %s",
                         vislevel_before[0] ? vislevel_before : "unstated", vislevel_after);
                 Editor_UiStatus(ui, "%s: %d stat%s in the ledger (source = authored), %d in the record (%s)%s%s",
                     self->npc, changed, changed == 1 ? "" : "s", record_edits,
-                    layer >= 0 ? written->record.layers[layer].label : "no authored file",
-                    generated_only ? "; generated-only ones wait for gen_npc_stats.py" : "", level_note);
+                    file[0] ? file : "a new record file of the world's",
+                    stated_twice ? "; the record is stated by two listed files, so it took none" : "", level_note);
             }
         }
         else if( enc_stroke_abandon(ui, was_open, applied_before) )

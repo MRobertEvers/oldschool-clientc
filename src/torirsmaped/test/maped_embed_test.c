@@ -516,6 +516,7 @@ test_v1_peer(char const* scratch)
         char line[1400] = "";
         char session_dir[1024] = "x";
         char token[128] = "x";
+        char worlds[4096] = "";
         uint32_t session_words = 0;
         uint32_t kind = 99;
         int const got = raw_take(v2, &type, &length, &body) && type == TORIRSMAPED_FACT_WORLD;
@@ -534,8 +535,11 @@ test_v1_peer(char const* scratch)
             for( int i = 0; i < 5; i++ )
                 session_words |= ToriRSMapEd_GetU32(&reader);
             ToriRSMapEd_GetString(&reader, token, sizeof(token));
+            /* The tree's worlds, meta.ini's `[worlds] list`. */
+            ToriRSMapEd_GetString(&reader, worlds, sizeof(worlds));
         }
         check(got && ToriRSMapEd_ReaderDone(&reader), "REQ_WORLD is answered with one FACT_WORLD");
+        check(strcmp(worlds, "t") == 0, "FACT_WORLD names the tree's worlds, meta.ini's list (t)");
         check(got && !session_dir[0] && session_words == 0 && !token[0],
             "a server that is no session says no session folder, no ports and no token");
         check(kind == 0 && !world[0] && !label[0] && strcmp(rev, "t") == 0 && root[0] && strstr(line, "NO world"),
@@ -865,6 +869,7 @@ main(
         struct EditorHost_World said;
         check(Editor_HostMapEdWorld(&a, &said) == 1 && said.kind == 0 && strcmp(said.tree_rev, "t") == 0,
             "the client took the server's FACT_WORLD at connect: the tree, revision t");
+        check(strcmp(said.worlds, "t") == 0, "...and the tree's worlds (t)");
     }
     {
         struct EditorHost_Blob jm2 = { NULL, 0 };
@@ -1156,55 +1161,13 @@ main(
         }
     }
 
-    /* ---- an overlay record block: "<type>:<name>@<content path>" ------------- */
+    /* ---- a record's key is "<type>:<name>", never a file ------------------ */
 
-    {
-        struct Editor_Cmd field;
-        struct Editor_DocHandle handle;
-        char const* overlay = "[a]\nx=1\n\n[b]\ny=2 // note\n\n[c]\nz=3\n";
-        FILE* f;
-
-        snprintf(path, sizeof(path), "%s/scripts", scratch);
-        mkdir_p_or_die(path);
-        snprintf(path, sizeof(path), "%s/scripts/areas", scratch);
-        mkdir_p_or_die(path);
-        snprintf(path, sizeof(path), "%s/scripts/areas/area_t", scratch);
-        mkdir_p_or_die(path);
-        snprintf(path, sizeof(path), "%s/scripts/areas/area_t/t", scratch);
-        mkdir_p_or_die(path);
-        snprintf(path, sizeof(path), "%s/scripts/areas/area_t/t/t.npc", scratch);
-        f = fopen(path, "wb");
-        check(f != NULL, "write the overlay fixture");
-        if( f )
-        {
-            fputs(overlay, f);
-            fclose(f);
-        }
-        check(open_doc_into(&a, ma.doc, EDITOR_DOC_CFG, "npc:b@scripts/areas/area_t/t/t.npc") == 1
-                  && Editor_DocFind(ma.doc, EDITOR_DOC_CFG, "npc:b@scripts/areas/area_t/t/t.npc", &handle)
-                  && handle.text->length == strlen("[b]\ny=2 // note\n\n")
-                  && memcmp(handle.text->text, "[b]\ny=2 // note\n\n", handle.text->length) == 0,
-            "an overlay key opens just that block of the overlay file");
-        Editor_CmdInit(&field, EDITOR_DOC_CFG, "npc:b@scripts/areas/area_t/t/t.npc", EDITOR_CMD_CFG_FIELD);
-        field.has_before = 1;
-        field.has_after = 1;
-        snprintf(field.u.cfg_field.key, sizeof(field.u.cfg_field.key), "y");
-        snprintf(field.u.cfg_field.before, sizeof(field.u.cfg_field.before), "2 // note");
-        snprintf(field.u.cfg_field.after, sizeof(field.u.cfg_field.after), "5 // note");
-        check(Editor_HostMapEdCmd(&a, &field) == EDITOR_HOST_OK, "a CFG_FIELD on the overlay block is accepted");
-        check(Editor_HostMapEdSave(&a, EDITOR_DOC_CFG, "npc:b@scripts/areas/area_t/t/t.npc") == 1, "SAVE writes it");
-        drain(&a, &ma);
-        disk = slurp(path, &disk_size);
-        check(disk && strcmp(disk, "[a]\nx=1\n\n[b]\ny=5 // note\n\n[c]\nz=3\n") == 0,
-            "the overlay file changed in that block only");
-        free(disk);
-        check(open_doc_into(&a, ma.doc, EDITOR_DOC_CFG, "npc:b@../t.npc") == 0, "an overlay path with .. is refused");
-        check(Editor_HostMapEdSaveAs(&a, EDITOR_DOC_CFG, "npc:b@scripts/areas/area_t/t/t.npc", "npc:b2", NULL)
-                  == EDITOR_HOST_UNSUPPORTED,
-            "SAVE_AS of an overlay block is unsupported");
-        check(Editor_HostMapEdUndo(&a) == 1, "undo the overlay edit");
-        drain(&a, &ma);
-    }
+    /* One listed file states a record, whole (the lists say which): a key
+     * that names a file of its own, the old overlay form, is refused. */
+    check(open_doc_into(&a, ma.doc, EDITOR_DOC_CFG, "npc:b@scripts/areas/area_t/t/t.npc") == 0,
+        "a CFG key naming a file ('@') is refused");
+    check(open_doc_into(&a, ma.doc, EDITOR_DOC_CFG, "npc:b@../t.npc") == 0, "...and one with .. too");
 
     /* ---- a script document: TEXT_SPLICE ----------------------------------- */
 

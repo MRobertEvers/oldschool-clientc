@@ -1007,9 +1007,8 @@ Editor_Spawns_WanderRects(
     struct MapEditorWanderRect* out,
     int max);
 
-/* The Record panel (edpanel_catalog.c): one config record across every file
- * that states it -- the world's records where its lists name them, and each overlay -- every field
- * editable with undo. "record" */
+/* The Record panel (edpanel_record.c): one config record, one block in the
+ * one listed file that states it, every field editable with undo. "record" */
 
 void
 Editor_Record_Register(struct EditorUi* ui);
@@ -1036,15 +1035,14 @@ Editor_Record_NpcMovement(
     struct Editor_NpcMovement* out);
 
 /** Set field (`key`, `sub`) of the open record to `value` ("" removes) in
- *  layer `layer` (-1 where it is stated), as one undo step ("edit record").
- *  Returns the commands the authority took, -1 when it cannot be said. */
+ *  the record's block, as one undo step ("edit record"). Returns the commands
+ *  the authority took, -1 when it cannot be said. */
 int
 Editor_Record_SetField(
     struct EditorUi* ui,
     const char* key,
     const char* sub,
-    const char* value,
-    int layer);
+    const char* value);
 
 /** Put the Record panel at (x, y), w x h, and show it (a photograph's layout). */
 void
@@ -1072,13 +1070,12 @@ Editor_Record_Current(struct EditorUi* ui);
 /* Workbench 6.6 (design section 9): the Record panel's tabs, its typed
  * editor, the search inside the record, "changed only" and Where used. */
 
-/** The Record panel's tabs: Cache block, one Server overlay tab per overlay
- *  file that states the record (named by its file), Triggers, Shell, Where
- *  used. Editor_Record_TabCount / _TabTitle say what this record has. */
+/** The Record panel's tabs: Fields (the record's one block), Triggers,
+ *  Shell, Where used. Editor_Record_TabCount / _TabTitle say what this
+ *  record has. */
 enum Editor_RecordTab
 {
-    EDITOR_RECORD_TAB_CACHE = 0,
-    EDITOR_RECORD_TAB_OVERLAY,
+    EDITOR_RECORD_TAB_FIELDS = 0,
     EDITOR_RECORD_TAB_TRIGGERS,
     EDITOR_RECORD_TAB_SHELL,
     EDITOR_RECORD_TAB_USES,
@@ -1088,7 +1085,7 @@ enum Editor_RecordTab
 int
 Editor_Record_TabCount(struct EditorUi* ui);
 
-/** Tab `tab`'s title ("Cache block", "Server overlay lumbridge.npc", ...)
+/** Tab `tab`'s title ("Fields", "Triggers", ...)
  *  and, through `out_role`, its enum Editor_RecordTab. */
 const char*
 Editor_Record_TabTitle(
@@ -1102,8 +1099,8 @@ Editor_Record_ShowTab(
     struct EditorUi* ui,
     int tab);
 
-/** The rows the field list shows now, after the tab (a layer tab lists the
- *  fields that layer states, plus the register's for the top one), the
+/** The rows the field list shows now, after the tab (the Fields tab lists
+ *  the fields the block states, then the register's it does not), the
  *  search and "changed only": their indices into Editor_Record_Current's
  *  rows, into `out` (up to `max`). Returns the count. */
 int

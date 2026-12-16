@@ -283,42 +283,10 @@ Editor_DocKeyValid(
                 && type[i] != '_' )
                 return 0;
         }
-        /* "<type>:<name>@<overlay>": the record's block in a SERVER OVERLAY,
-         * a listed file's path from the content root whose extension is the
-         * type ("npc:goblin@scripts/areas/area_lumbridge/osrs243/lumbridge.npc").
-         * Without the
-         * suffix the key means the record's base block, where the lists
-         * say (editor_records.h). */
-        {
-            const char* at = strchr(colon + 1, '@');
-            char name[EDITOR_DOC_KEY_MAX];
-            const char* overlay;
-            size_t overlay_length;
-
-            if( !at )
-                return name_valid(colon + 1);
-            if( (size_t)(at - (colon + 1)) >= sizeof(name) )
-                return 0;
-            memcpy(name, colon + 1, (size_t)(at - (colon + 1)));
-            name[at - (colon + 1)] = '\0';
-            overlay = at + 1;
-            /* "world:<path>": the record's block in the world's own new
-             * record file at <path> (editor_alloc.h Editor_AllocRecordKey,
-             * the active world). */
-            if( strncmp(overlay, "world:", 6) == 0 )
-            {
-                overlay += 6;
-                if( !strchr(overlay, '/') )
-                    return 0;
-            }
-            overlay_length = strlen(overlay);
-            if( !name_valid(name) || !relative_path_valid(overlay) )
-                return 0;
-            if( overlay_length < type_length + 2 || overlay[overlay_length - type_length - 1] != '.'
-                || memcmp(overlay + overlay_length - type_length, type, type_length) != 0 )
-                return 0;
-            return 1;
-        }
+        /* "<type>:<name>" only: a record is stated once, whole, by one file a
+         * world's lists name, and the host finds it (editor_records.h); no
+         * key names a file ('@' is not a name's character). */
+        return name_valid(colon + 1);
     }
     case EDITOR_DOC_IFACE:
         return strncmp(key, "if:", 3) == 0 && name_valid(key + 3);
@@ -1502,41 +1470,3 @@ Editor_IfApply(
     return Editor_IfDocApply(doc, command, direction);
 }
 
-int
-Editor_DocRecordKey(
-    struct Editor_Doc* doc,
-    const char* type,
-    const char* name,
-    char* out,
-    size_t out_size)
-{
-    char plain[EDITOR_DOC_KEY_MAX];
-    char world[EDITOR_DOC_KEY_MAX];
-    struct Editor_DocHandle handle;
-    size_t world_length;
-
-    assert(doc);
-    assert(type);
-    assert(name);
-    assert(out);
-    snprintf(plain, sizeof(plain), "%s:%s", type, name);
-    if( Editor_DocFind(doc, EDITOR_DOC_CFG, plain, &handle) && handle.text && handle.text->loaded
-        && handle.text->length > 0 )
-    {
-        snprintf(out, out_size, "%s", plain);
-        return 1;
-    }
-    snprintf(world, sizeof(world), "%s:%s@world:", type, name);
-    world_length = strlen(world);
-    for( int i = 0; i < doc->text_count; i++ )
-    {
-        const struct Editor_TextDoc* text = doc->texts[i];
-
-        if( text->kind == EDITOR_DOC_CFG && strncmp(text->key, world, world_length) == 0 && text->loaded )
-        {
-            snprintf(out, out_size, "%s", text->key);
-            return 1;
-        }
-    }
-    return 0;
-}

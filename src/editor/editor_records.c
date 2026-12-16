@@ -42,7 +42,6 @@ struct rec_file
     char* rel;
     int64_t mtime;
     int64_t size;
-    int rank;
     /* Its headers are not in the index yet (new, or written since). */
     int dirty;
 };
@@ -176,26 +175,6 @@ Editor_RecordsTypeOfList(const char* rel)
         return -1;
     slash = strrchr(rel, '/');
     return Editor_RecordsType(slash + 1, (size_t)(rel + length - (sizeof(k_ext) - 1) - (slash + 1)));
-}
-
-/* ---- paths --------------------------------------------------------------- */
-
-int
-Editor_RecordsIsDump(const char* rel)
-{
-    const char* type = Editor_WorldFileDumpType(rel);
-
-    return type && Editor_RecordsType(type, strlen(type)) >= 0;
-}
-
-int
-Editor_RecordsIsBase(
-    const char* rel,
-    int rank)
-{
-    assert(rel);
-    (void)rel;
-    return rank <= 2;
 }
 
 /* ---- the context: which tree, which lists -------------------------------- */
@@ -541,26 +520,6 @@ rec_other_by(
     return 0;
 }
 
-static int
-rec_rank(
-    const struct rec_type* type,
-    int t,
-    const char* rel)
-{
-    int const by = rec_other_by(type, rel);
-
-    (void)t;
-    /* Who else builds the file, from the lists alone (never its folder): the
-     * revision's list names it (0), another world's list does (2), or no
-     * other list does: the open world's alone (1). On a revision every file
-     * it lists is its own (0). */
-    if( !g_rec.world[0] || (by & 1) )
-        return 0;
-    if( by & 2 )
-        return 2;
-    return 1;
-}
-
 /* The list of type `t`, read again when its stamp moved. The index keeps
  * what it has of files still listed; a file new to the list is read on the
  * next question. */
@@ -622,9 +581,6 @@ rec_list(int t)
         at = next;
     }
     ToriMem_Free(ToriMem_Editor(), text);
-    for( int i = 0; i < count; i++ )
-        files[i].rank = rec_rank(type, t, files[i].rel);
-
     /* What the index has of a file still listed stays; the rest goes. */
     if( type->indexed )
     {
@@ -756,8 +712,6 @@ rec_entry_cmp(
 
     if( c != 0 )
         return c;
-    if( g_sort_type->files[x->file].rank != g_sort_type->files[y->file].rank )
-        return g_sort_type->files[x->file].rank < g_sort_type->files[y->file].rank ? -1 : 1;
     c = strcmp(g_sort_type->files[x->file].rel, g_sort_type->files[y->file].rel);
     if( c != 0 )
         return c;
@@ -854,7 +808,6 @@ rec_where_current(
             break;
         snprintf(out[count].rel, sizeof(out[count].rel), "%s", file->rel);
         out[count].line = type->entries[e].line;
-        out[count].rank = file->rank;
         out[count].shared = rec_other_by(type, file->rel);
         count++;
     }
@@ -921,20 +874,17 @@ Editor_RecordsBase(
     const char* name,
     struct Editor_RecordsPlace* out)
 {
-    struct Editor_RecordsPlace places[16];
+    struct Editor_RecordsPlace places[2];
     int count;
 
     assert(out);
     rec_lock();
-    count = rec_where(content_dir, type, name, places, 16);
+    count = rec_where(content_dir, type, name, places, 2);
     rec_unlock();
-    for( int i = 0; i < count; i++ )
-        if( places[i].rank == 0 )
-        {
-            *out = places[i];
-            return 1;
-        }
-    return 0;
+    if( count != 1 )
+        return 0;
+    *out = places[0];
+    return 1;
 }
 
 int
@@ -1049,125 +999,6 @@ Editor_RecordsShared(
     return by;
 }
 
-int
-Editor_RecordsRank(
-    const char* content_dir,
-    int t,
-    const char* rel)
-{
-    struct rec_type* type;
-
-    assert(rel);
-    assert(t >= 0);
-    assert(t < EDITOR_RECORDS_TYPE_COUNT);
-    rec_lock();
-    if( !rec_context(content_dir) )
-    {
-        /* No revision and no revconfig: every file is the tree's own. */
-        rec_unlock();
-        return 0;
-    }
-    type = rec_list(t);
-    for( int i = 0; i < type->file_count; i++ )
-    {
-        if( strcmp(type->files[i].rel, rel) == 0 )
-        {
-            int const rank = type->files[i].rank;
-            rec_unlock();
-            return rank;
-        }
-    }
-    /* Not listed (a file a save is about to make): where it would rank. */
-    {
-        int const rank = rec_rank(type, t, rel);
-        rec_unlock();
-        return rank;
-    }
-}
-
-/* ---- where a record with no home goes ------------------------------------- */
-
-static int
-rec_form_word(
-    const char* name,
-    size_t length,
-    size_t* out_cut)
-{
-    static const char* const k_words[] = { "f",    "m",     "male", "female", "left",  "right", "open",
-                                           "closed", "lit", "unlit", "full",  "empty", "noted", "cert" };
-
-    for( size_t w = 0; w < sizeof(k_words) / sizeof(k_words[0]); w++ )
-    {
-        size_t const n = strlen(k_words[w]);
-        if( length > n + 1 && name[length - n - 1] == '_' && memcmp(name + length - n, k_words[w], n) == 0 )
-        {
-            *out_cut = length - n - 1;
-            return 1;
-        }
-    }
-    return 0;
-}
-
-static int
-rec_home_for(
-    const char* content_dir,
-    int type,
-    const char* name,
-    char* out,
-    size_t out_size)
-{
-    size_t length;
-    size_t cut;
-    int written;
-
-    assert(name);
-    assert(out);
-    assert(out_size > 0);
-    assert(type >= 0);
-    assert(type < EDITOR_RECORDS_TYPE_COUNT);
-    out[0] = '\0';
-    if( !rec_context(content_dir) )
-        return 0;
-    /* organize_apply.py family(): re.sub(r"(_?\d+)+$", "", name), then one
-     * form word; the name itself when that leaves nothing. */
-    length = strlen(name);
-    while( length > 0 && name[length - 1] >= '0' && name[length - 1] <= '9' )
-    {
-        while( length > 0 && name[length - 1] >= '0' && name[length - 1] <= '9' )
-            length--;
-        if( length > 0 && name[length - 1] == '_' )
-            length--;
-    }
-    if( rec_form_word(name, length, &cut) )
-        length = cut;
-    if( length == 0 )
-        length = strlen(name);
-    {
-        char family[256];
-
-        written = snprintf(family, sizeof(family), "%.*s", (int)length, name);
-        if( written <= 0 || (size_t)written >= sizeof(family) )
-            return 0;
-        return Editor_WorldFile(g_rec.rev, EDITOR_WORLDFILE_HOME, family, k_types[type], out, out_size);
-    }
-}
-
-int
-Editor_RecordsHomeFor(
-    const char* content_dir,
-    int type,
-    const char* name,
-    char* out,
-    size_t out_size)
-{
-    int done;
-
-    rec_lock();
-    done = rec_home_for(content_dir, type, name, out, out_size);
-    rec_unlock();
-    return done;
-}
-
 /* ---- staying current ------------------------------------------------------ */
 
 void
@@ -1227,8 +1058,8 @@ Editor_RecordsSnapshotTake(
         rec_unlock();
         return;
     }
-    /* "<path>\0<type><rank><shared>": sorted by path, the three bytes after
-     * it (shared: rec_other_by's bits). */
+    /* "<path>\0<type><shared>": sorted by path, the two bytes after it
+     * (shared: rec_other_by's bits). */
     keys = ToriMem_Alloc(ToriMem_Editor(), sizeof(*keys) * (size_t)total);
     assert(keys);
     for( int t = 0; t < EDITOR_RECORDS_TYPE_COUNT; t++ )
@@ -1237,12 +1068,11 @@ Editor_RecordsSnapshotTake(
         for( int i = 0; i < type->file_count; i++ )
         {
             size_t const n = strlen(type->files[i].rel);
-            char* key = ToriMem_Alloc(ToriMem_Editor(), n + 4);
+            char* key = ToriMem_Alloc(ToriMem_Editor(), n + 3);
             assert(key);
             memcpy(key, type->files[i].rel, n + 1);
             key[n + 1] = (char)t;
-            key[n + 2] = (char)type->files[i].rank;
-            key[n + 3] = (char)rec_other_by(type, type->files[i].rel);
+            key[n + 2] = (char)rec_other_by(type, type->files[i].rel);
             keys[out->count++] = key;
         }
     }
@@ -1250,20 +1080,14 @@ Editor_RecordsSnapshotTake(
     qsort(keys, (size_t)out->count, sizeof(*keys), rec_snap_cmp);
     out->paths = keys;
     out->types = ToriMem_Alloc(ToriMem_Editor(), (size_t)out->count);
-    out->ranks = ToriMem_Alloc(ToriMem_Editor(), (size_t)out->count);
-    out->bases = ToriMem_Alloc(ToriMem_Editor(), (size_t)out->count);
     out->shared = ToriMem_Alloc(ToriMem_Editor(), (size_t)out->count);
     assert(out->types);
-    assert(out->ranks);
-    assert(out->bases);
     assert(out->shared);
     for( int i = 0; i < out->count; i++ )
     {
         size_t const n = strlen(keys[i]);
         out->types[i] = (unsigned char)keys[i][n + 1];
-        out->ranks[i] = (unsigned char)keys[i][n + 2];
-        out->bases[i] = (unsigned char)Editor_RecordsIsBase(keys[i], out->ranks[i]);
-        out->shared[i] = (unsigned char)keys[i][n + 3];
+        out->shared[i] = (unsigned char)keys[i][n + 2];
     }
 }
 
@@ -1291,8 +1115,6 @@ Editor_RecordsSnapshotFree(struct Editor_RecordsSnapshot* snapshot)
         ToriMem_Free(ToriMem_Editor(), snapshot->paths[i]);
     ToriMem_Free(ToriMem_Editor(), snapshot->paths);
     ToriMem_Free(ToriMem_Editor(), snapshot->types);
-    ToriMem_Free(ToriMem_Editor(), snapshot->ranks);
-    ToriMem_Free(ToriMem_Editor(), snapshot->bases);
     ToriMem_Free(ToriMem_Editor(), snapshot->shared);
     memset(snapshot, 0, sizeof(*snapshot));
 }

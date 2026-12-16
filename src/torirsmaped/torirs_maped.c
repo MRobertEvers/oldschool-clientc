@@ -997,41 +997,36 @@ square_move_to_world(
 }
 
 /**
- * Whether saving a document of `kind` keyed `key` would change the CLIENT
+ * Whether saving a document of `kind` would change the CLIENT
  * cache of a labelled revision (Editor_AllocWorld FROZEN: a pack revconfig
  * named ^osrs[0-9]+$, osrs243 and osrs1), whose client half is its cache: a
- * map square, an interface, or a record's client section -- its base block (a
- * CFG key with no "@overlay": save_frozen_server_only lets one through whose
- * client lines do not move) or the world's own new record ("@world:").
- * Server-only documents -- an overlay, a script, a name table, a spawn file
- * -- are saved on any revision. `label` gets the revision's name when it is
+ * map square, an interface, or a record (its one block states its client keys
+ * too: save_frozen_server_only lets one through whose client lines do not
+ * move). Server-only documents -- a script, a name table, a spawn file -- are
+ * saved on any revision. `label` gets the revision's name when it is
  * refused.
  */
 static int
 save_changes_frozen_client(
     const struct ToriRSMapEd* maped,
     enum Editor_DocKind kind,
-    const char* key,
     char* label,
     size_t label_size)
 {
     char world[64];
 
     assert(maped);
-    assert(key);
-    if( !(kind == EDITOR_DOC_SQUARE || kind == EDITOR_DOC_IFACE
-            || (kind == EDITOR_DOC_CFG && (!strchr(key, '@') || strstr(key, "@world:")))) )
+    if( !(kind == EDITOR_DOC_SQUARE || kind == EDITOR_DOC_IFACE || kind == EDITOR_DOC_CFG) )
         return 0;
     return Editor_AllocWorld(maped->content_dir, world, sizeof(world), label, label_size) == EDITOR_ALLOC_WORLD_FROZEN;
 }
 
 /*
- * A labelled revision's own record block (a CFG key with no "@overlay") whose
- * save changes only fields the server reads: allowed. Once the revision is
- * organized (docs/ORGANIZE.md) its server fields live in the record's home
- * block with its client keys, so a server-field edit there is the revision's
- * server half, like an overlay edit before. Any client key that differs, or a
- * record the file does not hold yet, would change the client: refused.
+ * A labelled revision's record whose save changes only fields the server
+ * reads: allowed. A record states its server fields in its one block with its
+ * client keys, so a server-field edit there is the revision's server half.
+ * Any client key that differs, or a record the file does not hold yet, would
+ * change the client: refused.
  */
 static int
 save_frozen_server_only(
@@ -1052,7 +1047,7 @@ save_frozen_server_only(
     int same = 0;
 
     client_key[0] = '\0';
-    if( kind != EDITOR_DOC_CFG || strchr(key, '@') || !colon || !text || (size_t)(colon - key) >= 32 )
+    if( kind != EDITOR_DOC_CFG || !colon || !text || (size_t)(colon - key) >= 32 )
         return 0;
     if( maped->files.vtable->doc_load(maped->files.user_data, EDITOR_DOC_CFG, key, 0, &old) != EDITOR_HOST_OK )
         return 0;
@@ -1129,7 +1124,7 @@ handle_square_save(
         char key[EDITOR_DOC_KEY_MAX];
 
         Editor_SquareKey(key, map_x, map_z);
-        if( save_changes_frozen_client(maped, EDITOR_DOC_SQUARE, key, label, sizeof(label)) )
+        if( save_changes_frozen_client(maped, EDITOR_DOC_SQUARE, label, sizeof(label)) )
         {
             save_frozen_log(key, label);
             send_status(session, TORIRSMAPED_REQ_SQUARE_SAVE, EDITOR_HOST_FROZEN);
@@ -1789,7 +1784,7 @@ save_doc(
             key[0] = '\0';
         char client_key[EDITOR_CMD_NAME_MAX] = "";
 
-        if( (handle->square || handle->text) && save_changes_frozen_client(maped, handle->kind, key, label, sizeof(label))
+        if( (handle->square || handle->text) && save_changes_frozen_client(maped, handle->kind, label, sizeof(label))
             && !(handle->text
                 && save_frozen_server_only(maped, handle->kind, key, handle->text->text, handle->text->length,
                     client_key, sizeof(client_key))) )
@@ -1878,14 +1873,17 @@ save_doc(
         snprintf(out_ref->key, sizeof(out_ref->key), "%s", handle->text->key);
         /* An emptied TEXT document (a detached builder's .interaction) goes
          * away, like an emptied spawn file, and so does an AREAS document
-         * whose last record was removed (the codec takes its header back);
-         * a CFG or IFACE save always names its text. */
+         * whose last record was removed (the codec takes its header back),
+         * and so does an emptied CFG document (a Copy to new undone): the
+         * host takes the record's block out, and a file left with nothing
+         * goes with its list line. An IFACE save always names its text. */
         status = files->doc_save(user,
             handle->kind,
             handle->text->key,
             0,
             (handle->kind == EDITOR_DOC_TEXT || handle->kind == EDITOR_DOC_AREAS
-                || handle->kind == EDITOR_DOC_PALETTES || handle->kind == EDITOR_DOC_SCENES)
+                || handle->kind == EDITOR_DOC_PALETTES || handle->kind == EDITOR_DOC_SCENES
+                || handle->kind == EDITOR_DOC_CFG)
                     && handle->text->length == 0
                 ? NULL
                 : handle->text->text,
@@ -2280,119 +2278,6 @@ save_as_catalog_kind(const char* type)
     return -1;
 }
 
-/** Server overlays one record is read from at most: the record editor's
- *  layers less the cache half (editor_cfg.h). */
-#define SAVE_AS_OVERLAYS_MAX (EDITOR_CFG_RECORD_LAYERS_MAX - 1)
-
-/**
- * The server half of SAVE_AS (editor_alloc.h Editor_AllocCopyOverlayPlan):
- * the commands that give `new_name` an authored overlay of its own, under
- * the server root `root` (Editor_HostServerRoot), holding
- * what the source's server overlays resolve to. A loc, npc or obj only (a
- * floor has no server half). The overlays are the ones the catalog says
- * state the source; each block is read from the AUTHORITY's document, so an
- * unsaved edit of the source is copied as it stands.
- *
- * Returns the command count with `*out_commands` owned by the caller (NULL
- * when 0). -1 while the catalog is still being built: nobody can say yet
- * which overlays state the source, and the caller refuses the copy. 0 when
- * the source states no server field, and -- said in the log, never silently
- * -- when the copy's overlay key does not fit: the copy is made without its
- * server half, as every copy was before 2026-11-11.
- */
-static int
-save_as_overlay_plan(
-    struct ToriRSMapEd* maped,
-    const char* type,
-    const char* name,
-    const char* new_name,
-    const char* root,
-    struct Editor_Cmd** out_commands)
-{
-    char (*overlays)[TORIRSMAPED_CATALOG_OVERLAY_MAX];
-    struct Editor_AllocOverlayLayer layers[SAVE_AS_OVERLAYS_MAX];
-    struct Editor_Cmd* commands;
-    int const kind = save_as_catalog_kind(type);
-    int overlay_count;
-    int layer_count = 0;
-    int capacity;
-    int count;
-
-    *out_commands = NULL;
-    if( strcmp(type, "loc") != 0 && strcmp(type, "npc") != 0 && strcmp(type, "obj") != 0 )
-        return 0;
-    if( !maped->catalog || kind < 0 )
-        return 0;
-    overlays = ToriMem_Calloc(ToriMem_Editor(), SAVE_AS_OVERLAYS_MAX, sizeof(*overlays));
-    assert(overlays);
-    overlay_count =
-        ToriRSMapEdCatalog_RecordOverlays(maped->catalog, (uint32_t)kind, name, overlays, SAVE_AS_OVERLAYS_MAX);
-    if( overlay_count < 0 )
-    {
-        /* Which overlays state the source is the index's answer: without
-         * it the copy would be a monster that fights like nothing. */
-        ToriMem_Free(ToriMem_Editor(), overlays);
-        return -1;
-    }
-    for( int i = 0; i < overlay_count; i++ )
-    {
-        char key[EDITOR_DOC_KEY_MAX];
-        struct Editor_TextDoc* doc;
-
-        if( !Editor_CfgOverlayKey(key, type, name, overlays[i]) )
-            continue;
-        doc = authority_text_doc(maped, EDITOR_DOC_CFG, key);
-        if( !doc || doc->length == 0 )
-            continue;
-        layers[layer_count].overlay = overlays[i];
-        layers[layer_count].text = doc->text;
-        layers[layer_count].length = doc->length;
-        layer_count++;
-    }
-    if( layer_count == 0 )
-    {
-        ToriMem_Free(ToriMem_Editor(), overlays);
-        return 0;
-    }
-    /* The copy's overlay document, open in the authority before a command
-     * names it (a command to a document nobody opened is dropped), and
-     * empty: a file left there by an earlier record of this name is not
-     * written over. */
-    {
-        char path[EDITOR_DOC_KEY_MAX];
-        char key[EDITOR_DOC_KEY_MAX];
-        struct Editor_TextDoc* doc = NULL;
-
-        path[0] = '\0';
-        if( Editor_AllocCopyOverlayPath(type, new_name, root, path, sizeof(path))
-            && Editor_CfgOverlayKey(key, type, new_name, path) )
-            doc = authority_text_doc(maped, EDITOR_DOC_CFG, key);
-        if( !doc || doc->length > 0 )
-        {
-            TORIRS_REPORT("torirsmaped: SAVE_AS %s:%s -> %s: its overlay %s %s, so the copy has "
-                          "the cache block only\n", type, name, new_name, path,
-                doc ? "already holds a block of that name" : "cannot be opened (too long a name?)");
-            ToriMem_Free(ToriMem_Editor(), overlays);
-            return 0;
-        }
-    }
-    capacity = Editor_AllocCopyOverlayBound(layers, layer_count);
-    commands = ToriMem_Alloc(ToriMem_Editor(), sizeof(*commands) * (size_t)capacity);
-    assert(commands);
-    count = Editor_AllocCopyOverlayPlan(type, name, new_name, root, layers, layer_count, commands, capacity);
-    ToriMem_Free(ToriMem_Editor(), overlays);
-    if( count <= 0 )
-    {
-        if( count < 0 )
-            TORIRS_REPORT("torirsmaped: SAVE_AS %s:%s -> %s: its server overlay could not be planned (too long a "
-                          "name?), so the copy has the cache block only\n", type, name, new_name);
-        ToriMem_Free(ToriMem_Editor(), commands);
-        return 0;
-    }
-    *out_commands = commands;
-    return count;
-}
-
 /**
  * SAVE_AS(CFG, "<type>:<name>", "<type>:<new name>"): copy a loc, npc, obj,
  * underlay or overlay definition to a new name with a fresh id (design #save
@@ -2405,9 +2290,11 @@ save_as_overlay_plan(
  * documents when they are open — a copy not saved yet holds its id, one an
  * undo took back does not. The copy goes out as ordinary FACT_CMDs in one
  * undo step: the table line, the CFG_BLOCK add and every field of the
- * source -- and, for a loc, npc or obj,
- * the source's SERVER fields into the copy's own authored overlay
- * (save_as_overlay_plan), so a copied monster fights as its source does.
+ * source. The source's one block states the record whole (client and server
+ * fields), so the copy is one whole record under "<type>:<new name>": its
+ * save makes the world's new record file (editor_worldfile.h RECORD) and adds
+ * its list line, and a copied monster fights as its source does. Undone, its
+ * document is empty and a save leaves neither the file nor the line.
  */
 static void
 handle_save_as(
@@ -2436,10 +2323,8 @@ handle_save_as(
     struct Editor_AllocText table_text;
     struct Editor_AllocResult result;
     struct Editor_Cmd* commands;
-    struct Editor_Cmd* overlay_commands = NULL;
     enum Editor_AllocStatus status;
     int capacity;
-    int overlay_count;
     int was_in_stroke;
 
     ToriRSMapEd_ReaderInit(&reader, body, length);
@@ -2451,8 +2336,8 @@ handle_save_as(
         session->alive = 0;
         return;
     }
-    /* An overlay block ("npc:x@<overlay>") is not a definition to copy. */
-    if( kind != EDITOR_DOC_CFG || Editor_CfgKeyOverlay(key) || Editor_CfgKeyOverlay(new_key) )
+    if( kind != EDITOR_DOC_CFG || !Editor_DocKeyValid(EDITOR_DOC_CFG, key)
+        || !Editor_DocKeyValid(EDITOR_DOC_CFG, new_key) )
     {
         send_status(session, TORIRSMAPED_REQ_SAVE_AS, EDITOR_HOST_UNSUPPORTED);
         return;
@@ -2504,21 +2389,6 @@ handle_save_as(
         send_status(session, TORIRSMAPED_REQ_SAVE_AS, EDITOR_HOST_REFUSED);
         return;
     }
-    if( world_kind == EDITOR_ALLOC_WORLD_OWN )
-    {
-        /* The world's own record file, open in the authority before a
-         * command names it (and empty). */
-        char world_key[EDITOR_DOC_KEY_MAX];
-
-        Editor_AllocRecordKey(type, new_name, world, world_key, sizeof(world_key));
-        target = authority_text_doc(maped, EDITOR_DOC_CFG, world_key);
-        if( !target || target->length > 0 )
-        {
-            TORIRS_LOG("torirsmaped: SAVE_AS refused — %s already exists\n", world_key);
-            send_status(session, TORIRSMAPED_REQ_SAVE_AS, EDITOR_HOST_REFUSED);
-            return;
-        }
-    }
     /* The world's id table: the copy's line is appended to it. */
     Editor_AllocLearnTreeRev(maped->content_dir);
     if( !Editor_AllocDocKey(type, "names", doc_key, sizeof(doc_key)) )
@@ -2550,8 +2420,6 @@ handle_save_as(
     request.new_name = new_name;
     request.target = EDITOR_ALLOC_CLIENT;
     request.names_file = table_text;
-    if( world_kind == EDITOR_ALLOC_WORLD_OWN )
-        request.world = world;
     capacity = Editor_AllocCopyCommandBound(&request);
     commands = ToriMem_Alloc(ToriMem_Editor(), sizeof(*commands) * (size_t)capacity);
     assert(commands);
@@ -2567,45 +2435,15 @@ handle_save_as(
         return;
     }
 
-    /* The server half (a loc / npc / obj): what the source's overlays say,
-     * into the copy's own. Planned before anything applies, so the step is
-     * whole or absent. */
-    {
-        /* In the place of the world the copy is made in, the one it
-         * compiles (Editor_HostServerRoot). */
-        char root[EDITOR_HOST_SERVER_ROOT_MAX];
-        if( Editor_HostServerRoot(maped->content_dir, root, sizeof(root)) )
-            overlay_count = save_as_overlay_plan(maped, type, name, result.name, root, &overlay_commands);
-        else
-        {
-            TORIRS_REPORT("torirsmaped: SAVE_AS %s -> %s: no world folder is known (no pack revconfig, no meta.ini), "
-                          "so the copy has the cache block only\n", key, new_key);
-            overlay_count = 0;
-            overlay_commands = NULL;
-        }
-    }
-    if( overlay_count < 0 )
-    {
-        /* Refused whole, not made without its server half (until
-         * 2026-11-11 a copy in a fresh session's first two minutes was). */
-        TORIRS_LOG("torirsmaped: SAVE_AS %s -> %s refused: the catalog index is still being built\n", key, new_key);
-        ToriMem_Free(ToriMem_Editor(), commands);
-        send_status(session, TORIRSMAPED_REQ_SAVE_AS, EDITOR_HOST_BUSY);
-        return;
-    }
-
     /* One undo step, whatever stroke a client has open. */
     was_in_stroke = maped->undo.in_stroke;
     Editor_UndoStrokeBegin(&maped->undo);
     for( int i = 0; i < result.command_count; i++ )
         server_command(maped, &commands[i]);
-    for( int i = 0; i < overlay_count; i++ )
-        server_command(maped, &overlay_commands[i]);
     Editor_UndoStrokeEnd(&maped->undo);
     if( was_in_stroke )
         Editor_UndoStrokeBegin(&maped->undo);
     ToriMem_Free(ToriMem_Editor(), commands);
-    ToriMem_Free(ToriMem_Editor(), overlay_commands);
 
     /* No file holds the copy until a save: the catalog lists it from the
      * authority's document meanwhile (ToriRSMapEdCatalog_PendingSync, before
@@ -2616,8 +2454,8 @@ handle_save_as(
             ToriRSMapEdCatalog_PendingAdd(maped->catalog, (uint32_t)kind, (int)result.id, result.name);
     }
 
-    TORIRS_LOG("torirsmaped: copied %s to %s:%s, id %d (%d commands, %d of them its server overlay)\n", key,
-        type, result.name, (int)result.id, result.command_count + overlay_count, overlay_count);
+    TORIRS_LOG("torirsmaped: copied %s to %s:%s, id %d (%d commands, one whole record)\n", key, type, result.name,
+        (int)result.id, result.command_count);
     send_status_extra(session, TORIRSMAPED_REQ_SAVE_AS, EDITOR_HOST_OK, (uint32_t)result.id);
 }
 

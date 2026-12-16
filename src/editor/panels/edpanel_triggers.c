@@ -2012,7 +2012,6 @@ triggers_alloc_quest_var(
     char path[TRIGGERS_PATH_MAX + 128];
     char* disk = NULL;
     size_t disk_length = 0;
-    char const* const world = self->world[0] ? self->world : NULL;
     enum Editor_AllocStatus status;
     FILE* file;
 
@@ -2086,7 +2085,6 @@ triggers_alloc_quest_var(
     request.ns = "varp";
     request.name = base_name;
     request.target = EDITOR_ALLOC_SERVER_ONLY;
-    request.world = world;
     request.names_file = table;
     if( !Editor_AllocNsLoadWith(state, self->content_root, "varp", NULL, &table) )
     {
@@ -2806,7 +2804,7 @@ Editor_Triggers_AddTrigger(
         if( !record )
             return 0;
         row = Editor_CfgRecordFindRow(record, field, "", 0);
-        if( row >= 0 && record->rows[row].layer >= 0 )
+        if( row >= 0 && record->rows[row].stated )
             op_value = record->rows[row].value;
     }
 
@@ -2855,7 +2853,7 @@ Editor_Triggers_AddTrigger(
     }
     if( plan.field[0] )
     {
-        int const n = Editor_CfgRecordFieldCommands(record, plan.field, "", 0, plan.field_value, -1, commands, 3);
+        int const n = Editor_CfgRecordFieldCommands(record, plan.field, "", 0, plan.field_value, commands, 3);
         if( n < 0 )
         {
             Editor_UiLog(ui, "editor: Add trigger: %s=%s cannot be written", plan.field, plan.field_value);

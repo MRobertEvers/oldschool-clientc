@@ -2126,6 +2126,24 @@ bp_save(
         else if( result < 0 )
             failed++;
     }
+    /* The record's fields the model sets are in the record's own block. */
+    {
+        struct Builder_Field fields[BUILDER_FIELDS_MAX];
+        struct Builder_Issues issues;
+
+        Builder_IssuesClear(&issues);
+        if( Builder_EmitFields(self->model, fields, &issues) > 0 )
+        {
+            char key[EDITOR_DOC_KEY_MAX];
+            int result;
+            Builder_RecordKey(self->subject, self->model->name, key, sizeof(key));
+            result = self->services.save(self->services.user_data, EDITOR_DOC_CFG, key);
+            if( result > 0 )
+                saved++;
+            else if( result < 0 )
+                failed++;
+        }
+    }
     snprintf(line, sizeof(line), "saved %d file(s)%s", saved, failed ? ", some refused" : "");
     bp_status(ui, self, line);
     return failed == 0;
@@ -5015,20 +5033,16 @@ bp_mv_refresh(
         else if( self->mv_target[0] )
         {
             size_t const length = strlen(self->mv_target);
-            /* The editor's own: one of the builder's files of this model
-             * (Builder_FilePath), in any world's place. */
-            int own = 0;
-            for( int file = 0; file < BUILDER_FILE_COUNT && !own; file++ )
-                own = Builder_FileIsOwn(self->mv_target, self->model->subject, self->model->name,
-                    (enum Builder_File)file);
-            snprintf(line, sizeof(line), "Movement is written to %s:", own ? "the editor's own file" : "its authored file");
+            /* The record's block, in the file a save writes (its own file,
+             * or the world's new one in its place: Editor_NpcDocWriteTarget). */
+            snprintf(line, sizeof(line), "Movement is written to the record's block in:");
             if( length < sizeof(path) )
                 snprintf(path, sizeof(path), "%s", self->mv_target);
             else
                 snprintf(path, sizeof(path), "...%s", self->mv_target + length - (sizeof(path) - 4));
         }
         else
-            snprintf(line, sizeof(line), "no authored overlay to write to: edits are refused");
+            snprintf(line, sizeof(line), "Movement is written to a new record file in the world's place");
         ToriRSChrome_SetText(chrome, self->w_mv_target, line);
         ToriRSChrome_SetText(chrome, self->w_mv_target_path, path);
     }

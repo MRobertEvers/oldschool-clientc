@@ -1247,8 +1247,7 @@ acct_quests_load(struct acct_state* state)
     assert(arms);
     state->quests_loaded = 1;
     state->quest_count = 0;
-    /* The quest rows: every dbrow file the open revconfig's list names (the
-     * revision's export today, its homes and dump once organized). */
+    /* The quest rows: every dbrow file the open revconfig's list names. */
     {
         char** files = NULL;
         int const n = Editor_RecordsFiles(maped->content_dir, Editor_RecordsType("dbrow", 5), &files);

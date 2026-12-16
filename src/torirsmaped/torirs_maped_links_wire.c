@@ -51,6 +51,22 @@ handle_world(
             ToriRSMapEd_PutU32(&out, info ? (uint32_t)info->ports[i] : 0);
         ToriRSMapEd_PutString(&out, info ? info->debug_token : "");
     }
+    /* The tree's worlds, so a window with no tree reads a path's world as
+     * this server does (Editor_AllocAdoptWorlds). */
+    {
+        struct Editor_WorldFileWorlds worlds;
+        char list[EDITOR_WORLDFILE_WORLDS_MAX * RSCACHE_WORLD_NAME_MAX];
+        size_t at = 0;
+
+        list[0] = '\0';
+        /* The tree this server serves, read now (meta.ini can be written
+         * after the server opened the tree). */
+        if( Editor_WorldFileWorldsRead(maped->content_dir, &worlds) == 0 )
+            Editor_AllocKnownWorlds(&worlds);
+        for( int i = 0; i < worlds.count; i++ )
+            at += (size_t)snprintf(list + at, sizeof(list) - at, "%s%s", i ? " " : "", worlds.names[i]);
+        ToriRSMapEd_PutString(&out, list);
+    }
     send_buf(session, TORIRSMAPED_FACT_WORLD, &out);
     ToriRSMapEd_BufFree(&out);
 }
@@ -489,7 +505,7 @@ links_server_config(
     {
         CANDIDATES = 64
     };
-    char(*rels)[TORIRSMAPED_CATALOG_OVERLAY_MAX * 2] = ToriMem_Alloc(ToriMem_Editor(), CANDIDATES * sizeof(*rels));
+    char(*rels)[TORIRSMAPED_CATALOG_RECORD_PATH_MAX] = ToriMem_Alloc(ToriMem_Editor(), CANDIDATES * sizeof(*rels));
     int lines[CANDIDATES];
     const char* names[CANDIDATES];
     int n;

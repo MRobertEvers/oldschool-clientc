@@ -19,7 +19,7 @@
  * the route, not the square.
  *
  * Pure: the fields come in as (key, value) text, one statement at a time
- * (from a catalog record's fields or an Editor_CfgRecord's winning rows),
+ * (from a catalog record's fields or an Editor_CfgRecord's rows),
  * through Editor_NpcMovementRead; nothing here touches a document, a host
  * or the chrome. NULL arguments assert.
  */
@@ -225,18 +225,18 @@ struct Editor_Cmd;
 
 /**
  * The commands that make record `record`'s route `waypoints` (0..count-1)
- * in layer `layer` (docs/NPC_EDITOR_DESIGN.md 3.5 "Writes"): patrol1..N set
+ * in its block (docs/NPC_EDITOR_DESIGN.md 3.5 "Writes"): patrol1..N set
  * to the waypoints' spellings, patrolN+1.. (every row the record states
  * past the new count) removed, and `defaultmode` set to `patrol` -- or, with
  * no waypoints, every patrol row removed and `defaultmode` set to `mode`'s
  * word (the Mode radio's choice). `maxrange` >= 0 also states the leash
  * (the caller's Editor_NpcRouteReach, so the route is inside it); -1 leaves
- * it. A layer the record has no block in yet gets ONE command that opens
- * it, however many fields follow. With waypoints, a bare `patrol=` marker
- * (`patrol=empty`, which Copy to new writes) in `layer` is removed: rows
- * beside it in one layer fail the pack. One stroke for the caller. Returns the
- * commands written, 0 when nothing changes, -1 when one cannot be
- * expressed or `max` is too small (nothing to apply then).
+ * it. A record with no block yet gets ONE command that opens it, however
+ * many fields follow. With waypoints, a bare `patrol=` marker
+ * (`patrol=empty`, `patrol=default`) is removed: rows beside it in one
+ * block fail the pack. One stroke for the caller. Returns the commands
+ * written, 0 when nothing changes, -1 when one cannot be expressed or `max`
+ * is too small (nothing to apply then).
  */
 int
 Editor_NpcRoutePlan(
@@ -245,7 +245,6 @@ Editor_NpcRoutePlan(
     int count,
     enum Editor_NpcMode mode,
     int maxrange,
-    int layer,
     struct Editor_Cmd* out,
     int max);
 

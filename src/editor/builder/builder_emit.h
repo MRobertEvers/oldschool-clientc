@@ -10,8 +10,11 @@
  *                        dialogue graph as `[label,ed_<s>_talk]` walked into
  *                        nested if/else, and one `[label,ed_<s>_<node>]` per
  *                        shared tail (a node more than one port reaches)
- *   Builder_EmitConfig   <s>.<loc|npc>: the server-overlay block
- *                        (category, params, the door and ladder presets)
+ *   Builder_EmitFields   the record's fields the model states (category,
+ *                        params, the door and ladder presets): not a file
+ *                        of its own -- a record is stated once, whole, by
+ *                        the one file the world's lists name, so they are
+ *                        written into the record's block ("<loc|npc>:<s>")
  *   Builder_EmitDbrow    <s>.dbrow: the ladder preset's maplink rows
  *
  * Output is a pure function of the model -- byte-stable, so golden files can
@@ -101,11 +104,33 @@ Builder_EmitScript(
     struct Builder_Buf* out,
     struct Builder_Issues* issues);
 
-void
-Builder_EmitConfig(
+/** One field of the record the model states: `key` ("category", "param"),
+ *  `sub` a param's name ("" otherwise), `value`. */
+struct Builder_Field
+{
+    char key[16];
+    char sub[BUILDER_NAME_MAX];
+    char value[BUILDER_NAME_MAX];
+};
+
+#define BUILDER_FIELDS_MAX (BUILDER_PARAMS_MAX + 2)
+
+/** The record fields the model states, in order (the door preset's
+ *  category and next_loc_stage, a ladder's category, the category, the
+ *  params). Returns the count (at most BUILDER_FIELDS_MAX). */
+int
+Builder_EmitFields(
     const struct Builder_Model* model,
-    struct Builder_Buf* out,
+    struct Builder_Field out[BUILDER_FIELDS_MAX],
     struct Builder_Issues* issues);
+
+/** The record's CFG document key, "<loc|npc>:<name>". */
+void
+Builder_RecordKey(
+    enum Builder_Subject subject,
+    const char* name,
+    char* out,
+    size_t out_size);
 
 void
 Builder_EmitDbrow(
@@ -168,11 +193,14 @@ Builder_FindConflicts(
 /* ---- regenerating through the authority ---------------------------------- */
 
 /**
- * The whole regeneration: emit the model, the script, the overlay and the
- * dbrow, and sync each TEXT document (Builder_TextSync) inside ONE stroke --
- * so undo takes back the model and everything derived from it together.
- * The documents are the subject's under the server root `root`
- * (Builder_FileKey). Returns the worst sync result.
+ * The whole regeneration: emit the model, the script and the dbrow, sync
+ * each TEXT document (Builder_TextSync), and set the record's fields
+ * (Builder_EmitFields) in its block ("<loc|npc>:<name>", the record's one
+ * listed file; never a file beside it) inside ONE stroke -- so undo takes
+ * back the model and everything derived from it together. The TEXT
+ * documents are the subject's under the server root `root`
+ * (Builder_FileKey). A record no file states gets no fields: an ERROR
+ * issue says so. Returns the worst sync result.
  */
 enum Builder_SyncResult
 Builder_Regenerate(

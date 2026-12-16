@@ -4,21 +4,23 @@
  *
  *   editor_records_lookup_test <scratch-dir>
  *
- *   organized  a home file and the revision's raw dump (scripts/_unpack/<rev>/
- *              all.<type>), here named by the revision's list (no list on a
- *              real tree names it): a home record is read and saved in place;
- *              a dump record's save ORGANIZES it (its whole block, with the
- *              edit, to its family home scripts/<npc|general>/<rev>/; the dump
- *              without it; the home's list line in its place);
- *   a world    on the organized revision: a home record's edit (a file the
- *              revision's list names) makes the world a new file with the
- *              whole home file (editor_worldfile.h Editor_WorldFileNew), whose
- *              line takes the revision file's in the world's list under the
- *              provenance note; the next edit writes that file in place; a
- *              dump record is refused; a file already at the new file's path
- *              that no list names is passed over; one the list names takes
- *              the other file's blocks; a record no file states is the
- *              world's new record; the revision's files are never written;
+ *   revision   the revision's session: a record is stated once, whole, by
+ *              one listed file, read and saved in place; a record no listed
+ *              file states is a new record in the revision's own place
+ *              (editor_worldfile.h RECORD, scripts/npc/<rev>/<name>.npc),
+ *              which joins the list in the same save; an emptied record
+ *              document (a Copy to new undone) takes the block out, and a
+ *              file left with nothing goes with its list line; a record two
+ *              listed files state is refused, nothing written;
+ *   a world    on the revision: a record's edit (a file the revision's list
+ *              names) makes the world a new file with the whole file
+ *              (editor_worldfile.h Editor_WorldFileNew), whose line takes the
+ *              revision file's in the world's list under the provenance note;
+ *              the next edit writes that file in place; a file already at the
+ *              new file's path that no list names is passed over; one the
+ *              list names takes the other file's blocks; a record no file
+ *              states is the world's new record; the revision's files are
+ *              never written;
  *   shared     two worlds' lists name one file: the owner's rule, from the
  *              lists alone (files at paths that say nothing, or the wrong
  *              thing, about whose they are): a file no other list names is
@@ -138,6 +140,17 @@ exists(
     return stat(path, &st) == 0;
 }
 
+static void
+remove_rel(
+    const char* root,
+    const char* rel)
+{
+    char path[1300];
+
+    snprintf(path, sizeof(path), "%s/%s", root, rel);
+    remove(path);
+}
+
 static int
 saved(const char* rel)
 {
@@ -174,7 +187,7 @@ save(
 }
 
 static void
-test_organized(const char* scratch)
+test_revision(const char* scratch)
 {
     char root[1100];
     char rel[600];
@@ -182,82 +195,93 @@ test_organized(const char* scratch)
     struct EditorHost host;
     struct Editor_RecordsPlace places[4];
     int const npc = Editor_RecordsType("npc", 3);
-    static const char k_dump[] = "[cow]\nname=Cow\nvislevel=2\nwanderrange=default\n\n"
-                                 "[rat_2]\nname=Rat\nvislevel=1\nwanderrange=default\n\n"
-                                 "[zombie]\nname=Zombie\nvislevel=13\nwanderrange=default\n";
     static const char k_home[] = "// Farm npcs.\n\n[goblin]\nname=Goblin\nvislevel=2\nwanderrange=4\n";
+    static const char k_list[] = "// org\nscripts/areas/farm/org/farm.npc\nscripts/npc/org/rat.npc\n";
 
-    snprintf(root, sizeof(root), "%s/organized", scratch);
+    snprintf(root, sizeof(root), "%s/revision", scratch);
     put(root, "meta.ini", "[cache]\nrev_name = org\n\n[worlds]\nlist = org farmworld\n");
-    put(root, "pack/org/npc.pack", "0=cow\n1=rat_2\n2=zombie\n3=goblin\n");
-    put(root, "scripts/_unpack/org/all.npc", k_dump);
+    put(root, "pack/org/npc.pack", "0=rat_2\n1=goblin\n");
     put(root, "scripts/areas/farm/org/farm.npc", k_home);
-    put(root, "pack/org/npc.packsources",
-        "// org\nscripts/_unpack/org/all.npc\nscripts/areas/farm/org/farm.npc\n");
-    /* Another revconfig building the revision's records through its dump. */
-    put(root, "pack/other/npc.packsources", "// other\nscripts/_unpack/org/all.npc\n");
+    put(root, "scripts/npc/org/rat.npc", "[rat_2]\nname=Rat\nvislevel=1\n");
+    put(root, "pack/org/npc.packsources", k_list);
     Editor_AllocSetPackRevconfig(NULL);
     Editor_AllocSetActiveWorld(NULL);
     Editor_RecordsReset();
 
     check(Editor_RecordsBase(root, npc, "goblin", places) && strcmp(places[0].rel, "scripts/areas/farm/org/farm.npc") == 0
               && places[0].line == 3,
-        "organized: goblin's base block is its home's");
-    check(Editor_RecordsBase(root, npc, "rat_2", places) && strcmp(places[0].rel, "scripts/_unpack/org/all.npc") == 0
-              && places[0].rank == 0,
-        "organized: rat_2's is the dump's, rank 0 (the revision's list names it)");
-    check(Editor_RecordsHomeFor(root, npc, "rat_2", rel, sizeof(rel))
-              && strcmp(rel, "scripts/npc/org/rat.npc") == 0,
-        "organized: rat_2's family home is scripts/npc/<rev>/rat.npc");
-    check(Editor_RecordsHomeFor(root, Editor_RecordsType("loc", 3), "door_open_12", rel, sizeof(rel))
-              && strcmp(rel, "scripts/general/org/door.loc") == 0,
-        "organized: a loc's is scripts/general/<rev>/<family>.loc (numbers and a form word off)");
+        "revision: goblin's one listed file, at its header's line");
     check(Editor_HostDocPath(root, EDITOR_DOC_CFG, "npc:goblin", 0, rel, sizeof(rel))
               && strcmp(rel, "scripts/areas/farm/org/farm.npc") == 0,
-        "organized: npc:goblin's document is its home's block");
-    check(Editor_HostDocPath(root, EDITOR_DOC_CFG, "npc:rat_2", 0, rel, sizeof(rel))
-              && strcmp(rel, "scripts/npc/org/rat.npc") == 0,
-        "organized: npc:rat_2 saves to its home");
+        "revision: npc:goblin's document is that file's block");
+    check(Editor_HostDocPath(root, EDITOR_DOC_CFG, "npc:sheep", 0, rel, sizeof(rel))
+              && strcmp(rel, "scripts/npc/org/sheep.npc") == 0,
+        "revision: a record no listed file states is a new record in the revision's own place");
+    check(!Editor_HostDocPath(root, EDITOR_DOC_CFG, "npc:goblin@scripts/areas/farm/org/farm.npc", 0, rel, sizeof(rel)),
+        "revision: a key that names a file is no key (a record is found by the lists)");
 
     Editor_HostOpenLocal(&host, root, NULL);
-    check(host.vtable->session(host.user_data, 1) == EDITOR_HOST_OK, "organized: the session lock");
-    check(load(&host, "npc:rat_2", text, sizeof(text)) == EDITOR_HOST_OK
-              && strcmp(text, "[rat_2]\nname=Rat\nvislevel=1\nwanderrange=default\n\n") == 0,
-        "organized: a dump record reads its whole block from the dump");
+    check(host.vtable->session(host.user_data, 1) == EDITOR_HOST_OK, "revision: the session lock");
+    check(load(&host, "npc:goblin", text, sizeof(text)) == EDITOR_HOST_OK
+              && strcmp(text, "[goblin]\nname=Goblin\nvislevel=2\nwanderrange=4\n") == 0,
+        "revision: the record's whole block is read from its file");
     check(save(&host, "npc:goblin", "[goblin]\nname=Goblin\nvislevel=2\nwanderrange=6\n") == EDITOR_HOST_OK
               && strcmp(slurp(root, "scripts/areas/farm/org/farm.npc"),
                      "// Farm npcs.\n\n[goblin]\nname=Goblin\nvislevel=2\nwanderrange=6\n")
-                     == 0,
-        "organized: a home record saves in place");
+                     == 0
+              && strcmp(slurp(root, "pack/org/npc.packsources"), k_list) == 0,
+        "revision: its record saves in place, no list changes");
 
-    /* Organize then edit: the dump's block, every field, with the edit. */
-    check(save(&host, "npc:rat_2", "[rat_2]\nname=Rat\nvislevel=1\nwanderrange=3\n\n") == EDITOR_HOST_OK,
-        "organized: the dump record's save is accepted");
-    check(strcmp(slurp(root, "scripts/npc/org/rat.npc"), "[rat_2]\nname=Rat\nvislevel=1\nwanderrange=3\n\n")
-              == 0,
-        "organized: its whole block (the dump's, with the edit) is in its home");
-    check(strcmp(slurp(root, "scripts/_unpack/org/all.npc"),
-              "[cow]\nname=Cow\nvislevel=2\nwanderrange=default\n\n[zombie]\nname=Zombie\nvislevel=13\nwanderrange=default\n")
-              == 0,
-        "organized: the dump no longer states it, every other byte kept");
+    /* A new record (Copy to new): its own file, its line in the same save. */
+    check(load(&host, "npc:sheep", text, sizeof(text)) == EDITOR_HOST_ABSENT, "revision: a new record has no block yet");
+    check(save(&host, "npc:sheep", "[sheep]\nname=Sheep\nvislevel=3\n") == EDITOR_HOST_OK
+              && strcmp(slurp(root, "scripts/npc/org/sheep.npc"), "[sheep]\nname=Sheep\nvislevel=3\n") == 0,
+        "revision: the new record is one whole record in scripts/npc/org/sheep.npc");
     check(strcmp(slurp(root, "pack/org/npc.packsources"),
-              "// org\nscripts/_unpack/org/all.npc\nscripts/areas/farm/org/farm.npc\n"
-              "scripts/npc/org/rat.npc\n")
+              "// org\nscripts/areas/farm/org/farm.npc\nscripts/npc/org/rat.npc\nscripts/npc/org/sheep.npc\n")
               == 0,
-        "organized: the home joins the list in its sorted place");
-    check(strcmp(slurp(root, "pack/other/npc.packsources"),
-              "// other\nscripts/_unpack/org/all.npc\nscripts/npc/org/rat.npc\n")
-              == 0,
-        "organized: a revconfig naming the dump names the home too (it would lose the record)");
-    check(saved("scripts/npc/org/rat.npc") && saved("scripts/_unpack/org/all.npc")
-              && saved("pack/org/npc.packsources"),
-        "organized: the save names the home, the dump and the list it wrote");
-    check(Editor_RecordsWhere(root, npc, "rat_2", places, 4) == 1
-              && strcmp(places[0].rel, "scripts/npc/org/rat.npc") == 0 && places[0].rank == 0,
-        "organized: the lookup finds it in its home at once, stated once");
-    check(load(&host, "npc:rat_2", text, sizeof(text)) == EDITOR_HOST_OK
-              && strcmp(text, "[rat_2]\nname=Rat\nvislevel=1\nwanderrange=3\n\n") == 0,
-        "organized: and the next load reads it there");
+        "revision: its file joins the list in its sorted place");
+    check(saved("scripts/npc/org/sheep.npc") && saved("pack/org/npc.packsources"),
+        "revision: the save names the file and the list it wrote");
+    check(Editor_RecordsWhere(root, npc, "sheep", places, 4) == 1
+              && strcmp(places[0].rel, "scripts/npc/org/sheep.npc") == 0,
+        "revision: the lookup finds it in its file at once, stated once");
+
+    /* The copy undone: its document is empty; the save leaves neither the
+     * file nor its line. */
+    check(save(&host, "npc:sheep", "") == EDITOR_HOST_OK && !exists(root, "scripts/npc/org/sheep.npc"),
+        "revision: an emptied new record's save removes its file");
+    check(strcmp(slurp(root, "pack/org/npc.packsources"), k_list) == 0,
+        "revision: and its list line");
+    check(Editor_RecordsWhere(root, npc, "sheep", places, 4) == 0, "revision: the lookup no longer finds it");
+    /* Made and undone before any save: nothing is written. */
+    check(save(&host, "npc:lamb", "") == EDITOR_HOST_OK && !exists(root, "scripts/npc/org/lamb.npc")
+              && strcmp(slurp(root, "pack/org/npc.packsources"), k_list) == 0,
+        "revision: an empty new record's save writes no file and no line");
+    /* A record in a file with other blocks: only its block goes. */
+    put(root, "scripts/npc/org/rat.npc", "[rat_2]\nname=Rat\nvislevel=1\n\n[rat_3]\nname=Rat\nvislevel=2\n");
+    Editor_RecordsReset();
+    check(save(&host, "npc:rat_3", "") == EDITOR_HOST_OK
+              && strcmp(slurp(root, "scripts/npc/org/rat.npc"), "[rat_2]\nname=Rat\nvislevel=1\n\n") == 0
+              && strcmp(slurp(root, "pack/org/npc.packsources"), k_list) == 0,
+        "revision: an emptied record leaves its file's other blocks and its line");
+
+    /* Stated by two listed files: the packer refuses it, and so does a save. */
+    put(root, "scripts/areas/pen/org/pen.npc", "[goblin]\nname=Goblin\nvislevel=9\n");
+    put(root, "pack/org/npc.packsources",
+        "// org\nscripts/areas/farm/org/farm.npc\nscripts/areas/pen/org/pen.npc\nscripts/npc/org/rat.npc\n");
+    Editor_RecordsReset();
+    check(Editor_RecordsWhere(root, npc, "goblin", places, 4) == 2, "revision: both listed files state goblin");
+    check(!Editor_RecordsBase(root, npc, "goblin", places), "revision: so it has no one file");
+    check(load(&host, "npc:goblin", text, sizeof(text)) == EDITOR_HOST_REFUSED
+              && save(&host, "npc:goblin", "[goblin]\nname=Goblin\nvislevel=1\n") == EDITOR_HOST_REFUSED,
+        "revision: a record two listed files state is refused");
+    check(strstr(slurp(root, "scripts/areas/farm/org/farm.npc"), "wanderrange=6") != NULL
+              && strcmp(slurp(root, "scripts/areas/pen/org/pen.npc"), "[goblin]\nname=Goblin\nvislevel=9\n") == 0,
+        "revision: neither file is written");
+    put(root, "pack/org/npc.packsources", k_list);
+    remove_rel(root, "scripts/areas/pen/org/pen.npc");
+    Editor_RecordsReset();
     Editor_HostClose(&host);
 }
 
@@ -273,21 +297,18 @@ test_world(const char* scratch)
     const char* list;
     char list_kept[4096];
 
-    /* The organized tree above, and a world farmworld over it naming its files. */
-    snprintf(root, sizeof(root), "%s/organized", scratch);
+    /* The revision's tree above, and a world farmworld over it naming its files. */
+    snprintf(root, sizeof(root), "%s/revision", scratch);
     put(root, "pack/farmworld/pack_revconfig_farmworld.ini", "[sources]\nrev = org\n");
     put(root, "pack/farmworld/npc.packsources",
-        "// farmworld\nscripts/_unpack/org/all.npc\nscripts/areas/farm/org/farm.npc\n"
-        "scripts/npc/org/rat.npc\n");
+        "// farmworld\nscripts/areas/farm/org/farm.npc\nscripts/npc/org/rat.npc\n");
     Editor_AllocSetPackRevconfig("pack_revconfig_farmworld.ini");
     check(Editor_AllocSetActiveWorld(root) == EDITOR_ALLOC_WORLD_OWN, "world: farmworld is an own world");
     Editor_RecordsReset();
 
     check(Editor_HostDocPath(root, EDITOR_DOC_CFG, "npc:goblin", 0, rel, sizeof(rel))
               && strcmp(rel, "scripts/areas/farm/farmworld/farm.npc") == 0,
-        "world: a home record's document saves to the world's version of the home file, at its own path");
-    check(!Editor_HostDocPath(root, EDITOR_DOC_CFG, "npc:cow", 0, rel, sizeof(rel)),
-        "world: a record still in the revision's dump has no world document path (organize it first)");
+        "world: a revision record's document saves to the world's own file, the same feature and name");
     check(Editor_HostDocPath(root, EDITOR_DOC_CFG, "npc:sheep", 0, rel, sizeof(rel))
               && strcmp(rel, "scripts/npc/farmworld/sheep.npc") == 0,
         "world: a record no listed file states is the world's own, in scripts/npc/farmworld/");
@@ -330,10 +351,10 @@ test_world(const char* scratch)
     put(root, "scripts/areas/pen/org/pen.npc", "[pig]\nname=Pig\nvislevel=1\n");
     put(root, "scripts/areas/pen/farmworld/pen.npc", "[hen]\nname=Hen\n");
     put(root, "pack/org/npc.packsources",
-        "// org\nscripts/_unpack/org/all.npc\nscripts/areas/farm/org/farm.npc\n"
+        "// org\nscripts/areas/farm/org/farm.npc\n"
         "scripts/areas/pen/org/pen.npc\nscripts/npc/org/rat.npc\n");
     put(root, "pack/farmworld/npc.packsources",
-        "// farmworld\nscripts/_unpack/org/all.npc\nscripts/areas/pen/org/pen.npc\n"
+        "// farmworld\nscripts/areas/pen/org/pen.npc\n"
         "scripts/areas/farm/farmworld/farm.npc\nscripts/npc/org/rat.npc\n");
     Editor_RecordsReset();
     check(save(&host, "npc:pig", "[pig]\nname=Pig\nvislevel=4\n") == EDITOR_HOST_OK
@@ -349,7 +370,7 @@ test_world(const char* scratch)
         remove(gone);
     }
     put(root, "pack/farmworld/npc.packsources",
-        "// farmworld\nscripts/_unpack/org/all.npc\nscripts/areas/pen/org/pen.npc\n"
+        "// farmworld\nscripts/areas/pen/org/pen.npc\n"
         "scripts/areas/farm/farmworld/farm.npc\nscripts/areas/pen/farmworld/pen.npc\n"
         "scripts/npc/org/rat.npc\n");
     Editor_RecordsReset();
@@ -363,13 +384,15 @@ test_world(const char* scratch)
     check(strcmp(slurp(root, "scripts/areas/pen/org/pen.npc"), "[pig]\nname=Pig\nvislevel=1\n") == 0,
         "world: the revision's file is not written");
 
-    /* A dump record on a world: refused, nothing written (a record is stated
-     * once: the world could only state it twice, or copy the whole dump). */
-    check(save(&host, "npc:cow", "[cow]\nname=Cow\nvislevel=9\nwanderrange=default\n\n") == EDITOR_HOST_REFUSED
-              && !exists(root, "scripts/npc/farmworld/cow.npc") && !exists(root, "scripts/_unpack/farmworld"),
-        "world: a record still in the revision's dump is refused on a world, nothing written");
-    check(strstr(slurp(root, "scripts/_unpack/org/all.npc"), "[cow]\nname=Cow\nvislevel=2\n") != NULL,
-        "world: the revision's dump is not written");
+    /* The world's new record (Copy to new) and its undo. */
+    check(save(&host, "npc:sheep", "[sheep]\nname=Sheep\n") == EDITOR_HOST_OK
+              && strcmp(slurp(root, "scripts/npc/farmworld/sheep.npc"), "[sheep]\nname=Sheep\n") == 0
+              && strstr(slurp(root, "pack/farmworld/npc.packsources"), "\nscripts/npc/farmworld/sheep.npc\n") != NULL
+              && strstr(slurp(root, "pack/org/npc.packsources"), "sheep") == NULL,
+        "world: a new record is the world's own file, named in the world's list alone");
+    check(save(&host, "npc:sheep", "") == EDITOR_HOST_OK && !exists(root, "scripts/npc/farmworld/sheep.npc")
+              && strstr(slurp(root, "pack/farmworld/npc.packsources"), "sheep") == NULL,
+        "world: undone and saved, neither the file nor its list line stays");
     Editor_HostClose(&host);
     Editor_AllocSetPackRevconfig(NULL);
     Editor_AllocSetActiveWorld(NULL);
@@ -396,10 +419,10 @@ test_shared(const char* scratch)
 
     snprintf(root, sizeof(root), "%s/shared", scratch);
     put(root, "meta.ini", "[cache]\nrev_name = base\n\n[worlds]\nlist = base w1 w2\n");
-    put(root, "scripts/_unpack/base/all.npc", "[cow]\nname=Cow\n");
+    put(root, "scripts/npc/base/cow.npc", "[cow]\nname=Cow\n");
     put(root, "scripts/areas/barn/base/barn.npc", "[ox]\nname=Ox\n");
     put(root, "pack/base/npc.packsources",
-        "// base\nscripts/_unpack/base/all.npc\nscripts/areas/barn/base/barn.npc\n");
+        "// base\nscripts/npc/base/cow.npc\nscripts/areas/barn/base/barn.npc\n");
     put(root, "pack/base/pack_revconfig_base.ini", "[sources]\nrev = base\n");
     put(root, "weird/place/x.npc", "// pigs\n\n[pig]\nname=Pig\nvislevel=1\n");
     put(root, "elsewhere/mine/y.npc", "[hen]\nname=Hen\n");
@@ -416,9 +439,9 @@ test_shared(const char* scratch)
      * names it; x and y in no world's place; barn the revision's, which w1's
      * list names too. */
     put(root, "pack/w1/npc.packsources",
-        "// w1\nscripts/_unpack/base/all.npc\nweird/place/x.npc\nelsewhere/mine/y.npc\n"
+        "// w1\nscripts/npc/base/cow.npc\nweird/place/x.npc\nelsewhere/mine/y.npc\n"
         "scripts/pond/w2/z.npc\nscripts/pen/w1/q.npc\nscripts/areas/barn/base/barn.npc\n");
-    put(root, "pack/w2/npc.packsources", "// w2\nscripts/_unpack/base/all.npc\nweird/place/x.npc\nscripts/pen/w1/q.npc\n");
+    put(root, "pack/w2/npc.packsources", "// w2\nscripts/npc/base/cow.npc\nweird/place/x.npc\nscripts/pen/w1/q.npc\n");
     snprintf(list_w2, sizeof(list_w2), "%s", slurp(root, "pack/w2/npc.packsources"));
     snprintf(list_base, sizeof(list_base), "%s", slurp(root, "pack/base/npc.packsources"));
     Editor_AllocSetPackRevconfig("pack_revconfig_w1.ini");
@@ -432,8 +455,8 @@ test_shared(const char* scratch)
         "shared: so does w1's q.npc, which w2's list names too");
     check(Editor_RecordsWhere(root, npc, "hen", places, 4) == 1 && places[0].shared == 0,
         "shared: a file no other list names is shared with no one");
-    check(Editor_RecordsWhere(root, npc, "cow", places, 4) == 1 && places[0].rank == 0 && places[0].shared == 3,
-        "shared: the revision's dump is the revision's (and w2's list names it too)");
+    check(Editor_RecordsWhere(root, npc, "cow", places, 4) == 1 && places[0].shared == 3,
+        "shared: the revision's file that w2's list names too is shared with both (3)");
 
     Editor_HostOpenLocal(&host, root, NULL);
     check(host.vtable->session(host.user_data, 1) == EDITOR_HOST_OK, "shared: the session lock");
@@ -473,7 +496,7 @@ test_shared(const char* scratch)
         "shared: w1's list names its new file in that file's place, under the provenance note");
     check(strcmp(slurp(root, "pack/w2/npc.packsources"), list_w2) == 0, "shared: w2's list is unchanged");
     check(Editor_RecordsWhere(root, npc, "pig", places, 4) == 1 && strcmp(places[0].rel, "weird/place/w1/x.npc") == 0
-              && places[0].rank == 1,
+              && places[0].shared == 0,
         "shared: the lookup finds pig in w1's own file");
     check(save(&host, "npc:pig", "[pig]\nname=Pig\nvislevel=5\n") == EDITOR_HOST_OK
               && strstr(slurp(root, "weird/place/w1/x.npc"), "vislevel=5") != NULL
@@ -488,7 +511,7 @@ test_shared(const char* scratch)
         "shared: the revision's file gets w1 its own at the same relative name; the revision's file and list unchanged");
 
     /* A taken path that no list names is passed over, never written. */
-    put(root, "pack/w1/npc.packsources", "// w1\nscripts/_unpack/base/all.npc\nweird/place/x.npc\n");
+    put(root, "pack/w1/npc.packsources", "// w1\nscripts/npc/base/cow.npc\nweird/place/x.npc\n");
     put(root, "weird/place/w1/x.npc", "[sheep]\nname=Sheep\n");
     Editor_RecordsReset();
     check(save(&host, "npc:pig", "[pig]\nname=Pig\nvislevel=7\n") == EDITOR_HOST_OK
@@ -496,10 +519,11 @@ test_shared(const char* scratch)
               && strstr(slurp(root, "weird/place/w1/x_w1.npc"), "vislevel=7") != NULL,
         "shared: a free path is taken after one that holds a file no list names");
 
-    /* The revision's dump: refused on a world, nothing written. */
-    check(save(&host, "npc:cow", "[cow]\nname=Cow\nvislevel=9\n") == EDITOR_HOST_REFUSED
-              && strcmp(slurp(root, "scripts/_unpack/base/all.npc"), "[cow]\nname=Cow\n") == 0,
-        "shared: a record in the revision's dump is refused on a world");
+    /* The revision's file of one record: w1 gets its own file of it. */
+    check(save(&host, "npc:cow", "[cow]\nname=Cow\nvislevel=9\n") == EDITOR_HOST_OK
+              && strcmp(slurp(root, "scripts/npc/w1/cow.npc"), "[cow]\nname=Cow\nvislevel=9\n") == 0
+              && strcmp(slurp(root, "scripts/npc/base/cow.npc"), "[cow]\nname=Cow\n") == 0,
+        "shared: a revision record's file gets w1 its own file; the revision's is not written");
     Editor_HostClose(&host);
 
     /* The revision edits its own file, which w1's list names too: in place. */
@@ -528,7 +552,7 @@ main(
         fprintf(stderr, "usage: editor_records_lookup_test <scratch-dir>\n");
         return 2;
     }
-    test_organized(argv[1]);
+    test_revision(argv[1]);
     test_world(argv[1]);
     test_shared(argv[1]);
     printf("editor_records_lookup_test: %d checks, %d failed\n", g_checks, g_failures);

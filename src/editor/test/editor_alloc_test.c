@@ -32,6 +32,7 @@
 #include "editor/editor_cfg.h"
 #include "editor/editor_cmd.h"
 #include "editor/editor_doc.h"
+#include "editor/editor_worldfile.h"
 #include "mem/torirs_mem.h"
 #include "rscache_nameids.h"
 #include "torirsserver/torirs_server.h"
@@ -715,10 +716,8 @@ test_plan(const char* scratch_dir)
                       && strcmp(bare, "m50_50") == 0,
                 "world: a world square's key splits into its storage and square");
         }
-        Editor_AllocRecordKey("loc", "wt_crate", "torirs", key, sizeof(key));
-        check(strcmp(key, "loc:wt_crate@world:scripts/general/torirs/wt_crate.loc") == 0, "world: a world record's CFG key");
-        Editor_AllocRecordKey("loc", "wt_crate", NULL, key, sizeof(key));
-        check(strcmp(key, "loc:wt_crate") == 0, "world: the tree's record key");
+        Editor_AllocRecordKey("loc", "wt_crate", key, sizeof(key));
+        check(strcmp(key, "loc:wt_crate") == 0, "world: a record's CFG key is its plain key, in any world");
     }
 
     Editor_UndoFree(&undo);
@@ -850,7 +849,7 @@ test_copy_one(
     int fields = 0;
 
     /* A record of the revision, in the first file its list names that has
-     * one (every record has a home file in the revision's place: docs/ORGANIZE.md). */
+     * one: the one listed file that states it). */
     {
         char rel[4096];
 
@@ -1057,111 +1056,6 @@ test_copy(const char* content_dir)
 }
 
 
-/* ---- the server half of a copy (SAVE_AS's overlay plan) ------------------------- */
-
-/**
- * A copied npc fights as its source does: the source's server overlays -- a
- * generated layer and an authored one that restates part of it -- resolve to
- * one block in the copy's own overlay document, the authored value where both
- * state a field, a param by its name. Content-free.
- */
-static void
-test_copy_overlay(void)
-{
-    static const char generated[] = "[src_man]\n"
-                                    "hitpoints=3\n"
-                                    "defaultmode=wander\n"
-                                    "param=damagetype,2\n"
-                                    "param=attackrate,6\n"
-                                    "huntmode=none\n"
-                                    "\n";
-    static const char authored[] = "[src_man]\n"
-                                   "hitpoints=7\n"
-                                   "wanderrange=20\n"
-                                   "param=attackrate,4\n"
-                                   "param=attack_anim,human_unarmedpunch\n";
-    /* The winning statement of each field, in the order the record's rows
-     * resolve: the generated layer's own fields first, then what only the
-     * authored layer states. */
-    static const char expected[] = "[my_man]\n"
-                                   "hitpoints=7\n"
-                                   "defaultmode=wander\n"
-                                   "param=damagetype,2\n"
-                                   "param=attackrate,4\n"
-                                   "huntmode=none\n"
-                                   "wanderrange=20\n"
-                                   "param=attack_anim,human_unarmedpunch\n";
-    struct Editor_AllocOverlayLayer layers[2] = {
-        { "scripts/areas/area_town/osrs243/town.npc", authored, sizeof(authored) - 1 },
-        { "scripts/general/osrs243/server_fields.generated.npc", generated, sizeof(generated) - 1 },
-    };
-    struct Editor_Cmd* commands;
-    struct Editor_UndoStack undo;
-    struct Editor_DocHandle overlay;
-    char path[EDITOR_DOC_KEY_MAX];
-    char what[512];
-    int capacity;
-    int count;
-
-    /* In the place of the world (or revision) the copy is made in, of the
-     * copy's own feature: scripts/edited/<name>/<world>/. */
-    check(Editor_AllocCopyOverlayPath("npc", "my_man", "osrs243", path, sizeof(path))
-              && strcmp(path, "scripts/edited/my_man/osrs243/my_man.npc") == 0,
-        "overlay copy: the copy's server fields go to the record editor's own file, in the revision's place");
-    check(Editor_AllocCopyOverlayPath("npc", "my_man", "torirs", path, sizeof(path))
-              && strcmp(path, "scripts/edited/my_man/torirs/my_man.npc") == 0,
-        "overlay copy: on a world, in the world's place");
-    check(!Editor_AllocCopyOverlayPath("npc", "my_man", "osrs243", path, 8), "overlay copy: a path that does not fit says so");
-
-    capacity = Editor_AllocCopyOverlayBound(layers, 2);
-    commands = calloc((size_t)capacity, sizeof(*commands));
-    if( !commands )
-        exit(2);
-    check(Editor_AllocCopyOverlayPlan("npc", "src_man", "my_man", "osrs243", layers, 0, commands, capacity) == 0,
-        "overlay copy: no layer, no command");
-    check(Editor_AllocCopyOverlayPlan("npc", "src_man", "my_man", "osrs243", layers, 2, commands, 2) == -1,
-        "overlay copy: too few slots is refused, nothing emitted");
-    check(Editor_AllocCopyOverlayPlan("npc", "src_man",
-              "a_name_far_too_long_for_three_copies_of_it_to_fit_a_document_key", "osrs243", layers, 2, commands, capacity)
-              == -1,
-        "overlay copy: a name whose overlay key does not fit is refused");
-    {
-        struct Editor_AllocOverlayLayer other = { "scripts/areas/area_town/osrs243/town.npc", "[somebody_else]\nhitpoints=9\n", 28 };
-        check(Editor_AllocCopyOverlayPlan("npc", "src_man", "my_man", "osrs243", &other, 1, commands, capacity) == 0,
-            "overlay copy: a layer with no block of the source states nothing");
-    }
-    count = Editor_AllocCopyOverlayPlan("npc", "src_man", "my_man", "osrs243", layers, 2, commands, capacity);
-    snprintf(what, sizeof(what), "overlay copy: two layers plan as a block add and 7 lines (%d commands)", count);
-    check(count == 8, what);
-    if( count <= 0 )
-    {
-        free(commands);
-        return;
-    }
-    check(commands[0].kind == EDITOR_CMD_CFG_BLOCK && commands[0].doc_kind == EDITOR_DOC_CFG
-              && strcmp(commands[0].doc_key, "npc:my_man@scripts/edited/my_man/osrs243/my_man.npc") == 0,
-        "overlay copy: the block is added to the copy's overlay document");
-
-    memset(&g_doc, 0, sizeof(g_doc));
-    Editor_DocInit(&g_doc, NULL);
-    Editor_UndoInit(&undo);
-    check(Editor_DocOpen(&g_doc, EDITOR_DOC_CFG, commands[0].doc_key, &overlay) && overlay.text,
-        "overlay copy: the overlay document opens");
-    if( overlay.text )
-    {
-        Editor_TextDocSet(overlay.text, "", 0);
-        check(apply_all(&undo, commands, count) == count, "overlay copy: every command applies");
-        snprintf(what, sizeof(what), "overlay copy: the copy's overlay is the layers resolved (got: %.300s)",
-            overlay.text->text ? overlay.text->text : "");
-        check(overlay.text->length == sizeof(expected) - 1
-                  && memcmp(overlay.text->text, expected, sizeof(expected) - 1) == 0,
-            what);
-    }
-    free(commands);
-    Editor_UndoFree(&undo);
-    Editor_DocFree(&g_doc);
-}
-
 /** One pack revconfig against the fixture tree: Editor_AllocWorld's kind,
  *  `world` and `label`, and Editor_AllocSetActiveWorld agreeing with it. */
 static void
@@ -1275,6 +1169,42 @@ test_world(const char* scratch_dir)
  *  the same reason. The tool's "taken" rows (torirs, myart) are about making a
  *  NEW world beside existing folders, which the editor never does: here they
  *  are names like any other. */
+/** The worlds a window reads a path's world against: meta.ini's list as the
+ *  server said it, else the two names any window knows. */
+static void
+test_known_worlds(void)
+{
+    struct Editor_WorldFileWorlds worlds;
+
+    Editor_AllocSetPackRevconfig(NULL);
+    Editor_AllocAdoptWorld(EDITOR_ALLOC_WORLD_OWN, "torirs_extras");
+    Editor_AllocAdoptTreeRev("osrs243");
+    Editor_AllocAdoptWorlds("osrs243 torirs  torirs_extras");
+    Editor_AllocKnownWorlds(&worlds);
+    check(worlds.count == 3 && strcmp(worlds.names[0], "osrs243") == 0 && strcmp(worlds.names[1], "torirs") == 0
+              && strcmp(worlds.names[2], "torirs_extras") == 0,
+        "known worlds: the list the server said, every name");
+    {
+        char owner[64] = "";
+        check(Editor_WorldFileOwner("scripts/areas/area_thistlewick/torirs/thistle.npc", &worlds, owner, sizeof(owner))
+                  && strcmp(owner, "torirs") == 0,
+            "known worlds: a third world's file is read as that world's (torirs)");
+    }
+    {
+        char out[EDITOR_WORLDFILE_PATH_MAX];
+        check(Editor_WorldFileNew("torirs_extras", "scripts/areas/area_thistlewick/torirs/thistle.npc", &worlds, 0, out,
+                  sizeof(out))
+                  && strcmp(out, "scripts/areas/area_thistlewick/torirs_extras/thistle.npc") == 0,
+            "known worlds: ...so an edit's new file is torirs_extras's, same feature, same name");
+    }
+    Editor_AllocAdoptWorlds("");
+    Editor_AllocKnownWorlds(&worlds);
+    check(worlds.count == 2 && strcmp(worlds.names[0], "torirs_extras") == 0 && strcmp(worlds.names[1], "osrs243") == 0,
+        "known worlds: an older server says none: the active world and the tree's revision");
+    Editor_AllocAdoptWorld(EDITOR_ALLOC_WORLD_TREE, "");
+    Editor_AllocAdoptTreeRev("");
+}
+
 static void
 test_world_name(const char* scratch_dir)
 {
@@ -1360,12 +1290,12 @@ test_world_name(const char* scratch_dir)
         "a 40-character world is served, by its whole name");
     memset(copy_name, 'c', sizeof(copy_name) - 1);
     copy_name[sizeof(copy_name) - 1] = '\0';
-    snprintf(want, sizeof(want), "scripts/edited/%s/%s/%s.npc", copy_name, name40, copy_name);
-    check(Editor_AllocCopyOverlayPath("npc", copy_name, name40, path, sizeof(path)) && strcmp(path, want) == 0,
-        "Copy to new under a 40-character world: the overlay's path, whole");
-    snprintf(want, sizeof(want), "npc:%s@%s", copy_name, path);
-    check(strlen(want) < EDITOR_DOC_KEY_MAX,
-        "...and its document key fits for a 34-byte name, as it did before worlds");
+    snprintf(want, sizeof(want), "scripts/npc/%s/%s.npc", name40, copy_name);
+    check(Editor_WorldFile(name40, EDITOR_WORLDFILE_RECORD, copy_name, "npc", path, sizeof(path))
+              && strcmp(path, want) == 0,
+        "Copy to new under a 40-character world: the new record's file, whole");
+    snprintf(want, sizeof(want), "npc:%s", copy_name);
+    check(strlen(want) < EDITOR_DOC_KEY_MAX, "...and its document key, the plain key, fits for a 34-byte name");
 
     /* One past it: refused by the tool's rule, with the tool's reason, never
      * served under a name cut to fit. */
@@ -1397,9 +1327,9 @@ main(
     }
     test_world(argv[2]);
     test_world_name(argv[2]);
+    test_known_worlds();
     test_rules(argv[2]);
     test_plan(argv[2]);
-    test_copy_overlay();
     test_copy(argv[1]);
     test_against_loader(argv[1], argv[2], argv + 3, argc - 3);
     printf("editor_alloc_test: %d checks, %d failed\n", g_checks, g_failures);

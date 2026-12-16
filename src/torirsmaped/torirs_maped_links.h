@@ -118,8 +118,9 @@ ToriRSMapEd_CompileSetHas(
 
 /** Which other revconfigs' script lists name `rel`: 1 the revision's, 2
  *  another world's, both bits when both do; 0 none. For display (who else
- *  builds the file, and so sees an edit) and the official origin; whether a
- *  save writes in place is the path rule's (Editor_WorldFileInPlace). */
+ *  builds the file, and so sees an edit); whose file it is and whether a
+ *  save writes in place are the path rule's (Editor_WorldFileOwner,
+ *  Editor_WorldFileInPlace). */
 int
 ToriRSMapEd_CompileSetShared(
     const struct ToriRSMapEdCompileSet* set,
@@ -320,13 +321,10 @@ enum ToriRSMapEdLinkOrigin
      *  worlds' lists name it (they get the change). On a labelled revision,
      *  every file it lists. */
     TORIRSMAPED_LINK_OWN = 0,
-    /** The revision's file (its list names it): compiled by every world on
-     *  it whose list names it. Make this world's own file gives the world a
-     *  file of its own. */
-    TORIRSMAPED_LINK_OFFICIAL,
-    /** In another world's place (torirs's files, seen from torirs_extras):
-     *  an edit gives the world a file of its own. */
-    TORIRSMAPED_LINK_INHERITED,
+    /** In another world's place (the revision's, or another world's: whose
+     *  is the row's note, "osrs243's file"): an edit gives the world a file
+     *  of its own. */
+    TORIRSMAPED_LINK_OTHER,
 };
 
 struct ToriRSMapEdLink
@@ -342,11 +340,12 @@ struct ToriRSMapEdLink
     enum ToriRSMapEdLinkOrigin origin;
     /** 1 for the handler the engine runs for its trigger; 0 shadowed. */
     int effective;
-    /** For a config row: 1 own record, 2 own server section, 3 another
-     *  authored section the world builds, 4 the cache record, 5 generated.
-     *  0 for other rows. */
+    /** For a config row: 1 the world's own record file, 2 another world's
+     *  file (a record is stated once, whole: a world shows one). 0 for other
+     *  rows. */
     int config_rank;
-    /** A word or two for the picker: "official", "torirs's own file, made from ...". */
+    /** A word or two for the picker, whose file it is: "torirs's file, made
+     *  from ...", "osrs243's file: an edit gives torirs a file of its own". */
     char note[96];
 };
 

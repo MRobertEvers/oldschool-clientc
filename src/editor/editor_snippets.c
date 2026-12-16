@@ -364,10 +364,10 @@ static const struct snippet k_any[] = {
         "[debugproc,{s}_scene]\n"
         "~{s}_scene;\n" },
     { "Npc: patrol route (.npc)", EDITOR_SNIPPET_FILE_NPC,
-        "// Goes in a .npc file in the quest's world folder: a server overlay, these keys and no others.\n"
-        "// e.g. scripts/quests/quest_{q}/<world>/quest_{q}.npc\n"
-        "// A key the npc's own record states already (hans has maxrange and a patrol) is stated twice\n"
-        "// and refuses the RUN: change those in its record (Record panel), or patrol the quest's own npc.\n"
+        "// Goes in a .npc file: these keys go in the npc's own record block (Record panel).\n"
+        "// A record is stated once, by one listed file: a second [{s}] block elsewhere refuses the RUN.\n"
+        "// For the quest's own patrolling npc, Copy to new on the npc first and give the copy these keys,\n"
+        "// e.g. in scripts/quests/quest_{q}/<world>/quest_{q}.npc\n"
         "// {T} walks the route and starts it again. Each patrol line is a tile and the ticks to wait on it;\n"
         "// a tile is level_mapx_mapz_tilex_tilez. maxrange must reach the farthest tile from where it spawns.\n"
         "// [{s}] is the npc: put its name there (Copy name on the npc) if it is not already.\n"

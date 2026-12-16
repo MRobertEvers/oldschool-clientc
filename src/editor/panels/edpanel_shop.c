@@ -207,7 +207,8 @@ shop_record_field(
     const char* key)
 {
     const char* value = NULL;
-    /* The last source wins: a server overlay restates over the cache. */
+    /* A record is stated once: its block's statement of the key (the last
+     *  one, where the key is a list that repeats). */
     for( int i = 0; i < record->field_count; i++ )
     {
         if( record->fields[i].key && strcmp(record->fields[i].key, key) == 0 )
@@ -933,7 +934,14 @@ shop_check(
             for( int s = 0; s < record.source_count; s++ )
             {
                 const char* path = record.sources[s].path;
-                if( record.sources[s].provenance != TORIRSMAPED_PROV_OVERLAY || !Editor_WorldFileDocKey(path) )
+                /* Another shop's .inv (scripts/shop/) stocking the same
+                 * inv. The inv's own block (all.inv) is not one: the shop's
+                 * .inv states the stock beside it, as SHOPS_PLAN has it --
+                 * a second statement of the inv the owner has to rule on
+                 * (ruling 1: a record is stated once). */
+                if( record.sources[s].provenance != TORIRSMAPED_PROV_CACHE || !Editor_WorldFileDocKey(path) )
+                    continue;
+                if( strncmp(path, "scripts/shop/", 13) != 0 )
                     continue;
                 if( strcmp(path, self->inv_key + 4) == 0 )
                     continue;

@@ -242,9 +242,9 @@ long_name(
  * check: Builder_FileKey's model, script and dbrow (a 47-character subject;
  * the script is Editor_ScriptEditedPath's and an instance trigger's form),
  * Editor_ShopDocKeys (a 47-character key), Editor_QuestFilePath (a
- * 31-character quest), the authored overlay of Copy to new and of the
- * Record, NPC and Encounter panels (a 34-character name, the most its key
- * held before worlds) and the edited spawn.
+ * 31-character quest), a record the world makes (Copy to new, a 34-character
+ * name: its own file in the world's place, scripts/npc/<world>/) and the
+ * edited spawn.
  */
 static void
 test_long_world(
@@ -256,7 +256,7 @@ test_long_world(
     char quest[32];
     char record[35];
     char root[EDITOR_HOST_SERVER_ROOT_MAX];
-    char keys[7][EDITOR_DOC_KEY_MAX];
+    char keys[6][EDITOR_DOC_KEY_MAX];
     char path[1400];
     char rel[600];
     char cfg_key[EDITOR_DOC_KEY_MAX];
@@ -272,6 +272,10 @@ test_long_world(
     mkdir_p(path);
     snprintf(path, sizeof(path), "%s/pack/%s/pack_revconfig_%s.ini", content, world, world);
     write_text_file(path, "[sources]\n");
+    /* Its npc list (a record is found through the lists, and a new one's
+     * file joins its list in the same save). */
+    snprintf(path, sizeof(path), "%s/pack/%s/npc.packsources", content, world);
+    write_text_file(path, "// the long world\n");
     {
         char meta[200];
         snprintf(path, sizeof(path), "%s/meta.ini", content);
@@ -293,10 +297,9 @@ test_long_world(
     snprintf(keys[2], sizeof(keys[2]), "rs2:scripts/edited/%s/%s/%s.rs2", subject, world, subject);
     snprintf(keys[3], sizeof(keys[3]), "rs2:scripts/shop/edited/%s/%s/%s.rs2", subject, world, subject);
     snprintf(keys[4], sizeof(keys[4]), "rs2:scripts/shop/edited/%s/%s/%s.inv", subject, world, subject);
-    snprintf(keys[5], sizeof(keys[5]), "rs2:scripts/quests/quest_%s/%s/quest_%s.rs2", quest, world, quest);
-    n = snprintf(keys[6], sizeof(keys[6]), "rs2:scripts/edited/%s/%s/%s.npc", record, world, record);
-    check(n > 0 && (size_t)n < sizeof(keys[6]), "long world: the longest key fits a document key");
-    for( int i = 0; i < 7; i++ )
+    n = snprintf(keys[5], sizeof(keys[5]), "rs2:scripts/quests/quest_%s/%s/quest_%s.rs2", quest, world, quest);
+    check(n > 0 && (size_t)n < sizeof(keys[5]), "long world: the quest's key fits a document key");
+    for( int i = 0; i < 6; i++ )
     {
         char what[600];
         char body[EDITOR_DOC_KEY_MAX + 16];
@@ -321,13 +324,31 @@ test_long_world(
         Editor_HostBlobFree(&blob);
     }
 
-    /* The authored overlay as the record editor opens it: a CFG document. */
-    n = snprintf(cfg_key, sizeof(cfg_key), "npc:%s@scripts/edited/%s/%s/%s.npc", record, record, world, record);
-    check(n > 0 && (size_t)n < sizeof(cfg_key), "long world: a 34-character record's overlay key fits");
+    /* A record the world makes, as the record editor opens it: a CFG
+     * document keyed "<type>:<name>", saved into its own file in the world's
+     * place. */
+    n = snprintf(cfg_key, sizeof(cfg_key), "npc:%s", record);
+    check(n > 0 && (size_t)n < sizeof(cfg_key), "long world: a 34-character record's key fits");
     snprintf(cfg_text, sizeof(cfg_text), "[%s]\nhitpoints=7\n", record);
+    /* New in this run: the scratch outlives a run. */
+    snprintf(path, sizeof(path), "%s/scripts/npc/%s/%s.npc", content, world, record);
+    (void)remove(path);
     check(host->vtable->doc_save(host->user_data, EDITOR_DOC_CFG, cfg_key, 0, cfg_text, strlen(cfg_text))
               == EDITOR_HOST_OK,
-        "long world: the record's own overlay saves");
+        "long world: the new record saves");
+    snprintf(path, sizeof(path), "%s/scripts/npc/%s/%s.npc", content, world, record);
+    {
+        size_t size;
+        char* disk = slurp(path, &size);
+        check(disk && strcmp(disk, cfg_text) == 0, "long world: ...in its own file of the world's place, whole");
+        free(disk);
+        snprintf(path, sizeof(path), "%s/pack/%s/npc.packsources", content, world);
+        disk = slurp(path, &size);
+        snprintf(cfg_text, sizeof(cfg_text), "scripts/npc/%s/", world);
+        check(disk && strstr(disk, cfg_text) && strstr(disk, record), "long world: ...and the world's npc list names it");
+        free(disk);
+        snprintf(cfg_text, sizeof(cfg_text), "[%s]\nhitpoints=7\n", record);
+    }
     check(host->vtable->doc_load(host->user_data, EDITOR_DOC_CFG, cfg_key, 0, &blob) == EDITOR_HOST_OK && blob.data
               && blob.size >= strlen(cfg_text) && strstr(blob.data, "hitpoints=7"),
         "long world: ...and loads back");

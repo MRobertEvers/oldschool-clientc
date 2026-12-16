@@ -392,19 +392,6 @@ Editor_DocSquareSetStorage(
     const struct Editor_Square* square,
     const char* storage);
 
-/**
- * The key of the open CFG document that holds record `type`:`name`'s own
- * block: "<type>:<name>" (its base block, where the lists say) when that document is open and
- * not empty, else an open "<type>:<name>@world:<path>" (a world's own new
- * record, editor_alloc.h). 0 when neither is open.
- */
-int
-Editor_DocRecordKey(
-    struct Editor_Doc* doc,
-    const char* type,
-    const char* name,
-    char* out,
-    size_t out_size);
 
 /**
  * The open document (kind, key). Returns 1 and fills `out`, or 0 when it is

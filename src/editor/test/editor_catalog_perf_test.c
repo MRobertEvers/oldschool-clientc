@@ -211,14 +211,30 @@ write_tree(const char* root)
     make_dir(root, "scripts/npc");
     make_dir(root, "scripts/npc/t");
     make_dir(root, "scripts/areas");
+    make_dir(root, "scripts/areas/area_0");
+    make_dir(root, "scripts/areas/area_0/t");
     config = open_out(root, "scripts/general/t/all.loc");
     compack = open_out(root, "pack/t/loc.pack");
     for( int i = 0; i < PERF_LOCS; i++ )
     {
+        char block[512];
+
         loc_name(i, name, sizeof(name));
-        fprintf(config, "[%s]\nname=%s %d\n%s\n%s%s\n", name, i % 7 == 0 ? "Oak tree" : i % 11 == 0 ? "Door" : "Thing",
-            i, i % 11 == 0 ? "op1=Open" : "op1=Search", loc_model_rows(i), i % 5 == 0 ? "width=2\nlength=3\n" : "");
+        snprintf(block, sizeof(block), "[%s]\nname=%s %d\n%s\n%s%s", name,
+            i % 7 == 0 ? "Oak tree" : i % 11 == 0 ? "Door" : "Thing", i, i % 11 == 0 ? "op1=Open" : "op1=Search",
+            loc_model_rows(i), i % 5 == 0 ? "width=2\nlength=3\n" : "");
         fprintf(compack, "%d=%s\n", i, name);
+        /* perf_loc_5 is stated by a file of its own (a record is stated
+         * once, by one listed file), for the stale-record check. */
+        if( i == 5 )
+        {
+            char own[600];
+
+            snprintf(own, sizeof(own), "%sop2=Kick\n", block);
+            write_text(root, "scripts/areas/area_0/t/perf.loc", own);
+            continue;
+        }
+        fprintf(config, "%s\n", block);
     }
     fclose(config);
     fclose(compack);
@@ -248,8 +264,6 @@ write_tree(const char* root)
         }
     }
     fclose(scripts);
-    /* An authored overlay over loc 5, for the stale-record check. */
-    write_text(root, "scripts/areas/area_0/t/perf.loc", "[perf_loc_5]\nop2=Kick\n");
     /* Its record lists (editor/editor_records.h). */
     editor_test_lists_write(root, "t");
 }
@@ -418,8 +432,6 @@ ask_record(
             ToriRSMapEd_GetString(&reader, text, sizeof(text));
             if( strcmp(field_key, key) == 0 )
                 snprintf(value, value_size, "%s", text);
-            (void)ToriRSMapEd_GetU32(&reader);
-            ToriRSMapEd_GetString(&reader, text, sizeof(text));
             (void)ToriRSMapEd_GetU32(&reader);
         }
     }
@@ -796,15 +808,15 @@ test_synthetic(const char* root)
     CHECK(after.stats - before.stats <= 2, "the pick stats its own files only (%ld)", after.stats - before.stats);
     CHECK(after.merges == before.merges, "and merges nothing");
 
-    /* A record whose overlay changed: re-read alone, not by a tree scan. */
+    /* A record whose file changed: re-read alone, not by a tree scan. */
     CHECK(ask_record(catalog, TORIRSMAPED_CATALOG_LOC, "perf_loc_5", "op2", value, sizeof(value)) == 0
               && strcmp(value, "Kick") == 0,
-        "perf_loc_5 carries its overlay's op2 (%s)", value);
-    write_text(root, "scripts/areas/area_0/t/perf.loc", "[perf_loc_5]\nop2=Kick hard\n");
+        "perf_loc_5 reads its own file's op2 (%s)", value);
+    write_text(root, "scripts/areas/area_0/t/perf.loc", "[perf_loc_5]\nname=Thing 5\nop1=Search\nop2=Kick hard\n");
     before = counters(catalog);
     CHECK(ask_record(catalog, TORIRSMAPED_CATALOG_LOC, "perf_loc_5", "op2", value, sizeof(value)) == 0
               && strcmp(value, "Kick hard") == 0,
-        "the edited overlay is read back on the next view (%s)", value);
+        "the edited file is read back on the next view (%s)", value);
     after = counters(catalog);
     CHECK(after.merges == before.merges + 1 && after.stats - before.stats <= 6,
         "by re-reading the changed file alone (%ld stats, %ld merges)", after.stats - before.stats,

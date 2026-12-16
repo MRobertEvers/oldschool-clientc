@@ -57,11 +57,10 @@
  *                          added to the edited file.
  *   spawn-move <row> to <x> <z> [level]
  *                          the same, changing only the tile ("move spawn")
- *   cfg-set <type>:<name>[@<overlay>] <key[#n][@line]> <value|->
- *                          one CFG_FIELD on a record block: of
- *                          its base block (where the lists say), or with @<overlay> (a content
- *                          path under scripts/ ending .<type>) of that
- *                          server overlay. `-` removes the field.
+ *   cfg-set <type>:<name> <key[#n][@line]> <value|->
+ *                          one CFG_FIELD on a record block, in the one
+ *                          listed file that states it (where the lists
+ *                          say). `-` removes the field.
  *   areas                  the named areas and square collections
  *                          (editor/areas.txt), one record per line
  *   area-set <name> <level|all> <x0> <z0> <x1> <z1> [<x0> <z0> <x1> <z1>]...
@@ -1300,7 +1299,7 @@ cmd_spawn_add(
     return 0;
 }
 
-/** cfg-set: one CFG_FIELD on a record block (all.<type> or an overlay). */
+/** cfg-set: one CFG_FIELD on a record block, in the one listed file that states it. */
 /* ---- the named areas and square collections (editor_areas.h) ------------- */
 
 /** DOC_OPEN the AREAS document and parse it. 0 (said why) when it cannot. */
@@ -2721,7 +2720,7 @@ main(
             "  spawn-add <kind> <name> <x> <z> <level> [count] | spawn-remove <same row>\n"
             "  loc-add <mx> <mz> <loc id> <shape> <rotation> <level> <lx> <lz>\n"
             "    (kind npc|obj|-npc|-obj; name a pack symbol or #<id>; absolute tiles)\n"
-            "  cfg-set <type>:<name>[@<overlay content path>] <key[#n][@line]> <value|->\n"
+            "  cfg-set <type>:<name> <key[#n][@line]> <value|->\n"
             "  areas | area-remove <name> | collection-remove <name>\n"
             "  area-set <name> <level|all> <x0> <z0> <x1> <z1> [...] [colour <n|->] [note <text|->] [rename <new>]\n"
             "  collection-set <name> [<square key>...] [note <text|->] [rename <new>]\n"

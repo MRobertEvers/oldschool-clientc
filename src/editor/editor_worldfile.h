@@ -109,15 +109,15 @@ Editor_WorldFileWorldsList(
 
 enum Editor_WorldFileKind
 {
-    /** Record `of` of type `ext` that no listed file states: the world's new
-     *  record, a file of its own in the world's folder of the features the
-     *  revision's homes are in (npc for an npc, general otherwise; HOME),
-     *  named for the record. Never EDITED's place: the record's server
-     *  fields may be there (a copy's overlay), and a file states one block
-     *  of a record. */
+    /** Record `of` of type `ext` that no listed file states (a Copy to new,
+     *  a new record with no feature): the world's new record, one whole
+     *  record in a file of its own in the world's place of feature npc (an
+     *  npc) or general (any other type), named for the record. On a
+     *  revision `world` is the revision. */
     EDITOR_WORLDFILE_RECORD = 1,
-    /** The file `ext` ("rs2", "npc", "loc", "dbrow", "interaction") of the
-     *  thing `of` the editor's builders made: feature edited/<of>. */
+    /** The file `ext` ("rs2", "interaction", "dbrow") of the thing `of` the
+     *  editor's builders made: feature edited/<of>. Never a record's second
+     *  block: a record is stated once, whole, in its one file. */
     EDITOR_WORLDFILE_EDITED,
     /** The file `ext` ("rs2", "varp", "constant", ...) of quest `of`:
      *  feature quests/quest_<of>; `ext` NULL: the quest's folder. */
@@ -131,11 +131,7 @@ enum Editor_WorldFileKind
      *  is the revision): feature areas/world. `ext` NULL. */
     EDITOR_WORLDFILE_GENERATED,
     /** Feature `of`'s script (`of` a feature path). `ext` NULL. */
-    EDITOR_WORLDFILE_FEATURE,
-    /** A revision's home file of record family `of` (organize_apply.py's
-     *  family rule) of type `ext`, feature npc or general: `world` is the
-     *  revision. */
-    EDITOR_WORLDFILE_HOME
+    EDITOR_WORLDFILE_FEATURE
 };
 
 /** `names` (`count` of them, each one folder name) as a world list. */
@@ -243,7 +239,7 @@ editor_worldfile_parts(
     }
     else
     {
-        assert(kind == EDITOR_WORLDFILE_HOME || kind == EDITOR_WORLDFILE_RECORD);
+        assert(kind == EDITOR_WORLDFILE_RECORD);
         assert(ext);
         f = snprintf(feature, feature_size, "%s", strcmp(ext, "npc") == 0 ? "npc" : "general");
         n = snprintf(name, name_size, "%s.%s", of, ext);

@@ -91,8 +91,10 @@ main(void)
         "the FIRST world folder is the owner");
     CHECK(!Editor_WorldFileInPlace("scripts/a/osrs243/torirs/x.rs2", "torirs", &worlds),
         "a folder named for a world below the owner's is a subfolder");
-    CHECK(!Editor_WorldFileInPlace("clientscripts/torirs/x.rs2", "torirs", &worlds),
-        "a feature has at least one folder: clientscripts/<world>/ is no world's place");
+    CHECK(!Editor_WorldFileInPlace("scripts/torirs/x.rs2", "torirs", &worlds),
+        "a feature has at least one folder: scripts/<world>/ is no world's place");
+    CHECK(Editor_WorldFileInPlace("clientscripts/torirs/x.cs2", "torirs", &worlds),
+        "an asset's first folder named for a world is that world's place (clientscripts/<world>/)");
     CHECK(!Editor_WorldFileInPlace("scripts/_unpack/torirs/all.npc", "torirs", &worlds),
         "a revision's raw dump is no world's place");
     CHECK(!Editor_WorldFileInPlace("scripts/areas/torirs", "torirs", &worlds), "a folder is not a file");
@@ -178,8 +180,9 @@ main(void)
     check_path("osrs243", EDITOR_WORLDFILE_GENERATED, "m50_50", NULL, "scripts/areas/world/osrs243/m50_50.spawn");
     check_path("torirs", EDITOR_WORLDFILE_FEATURE, "areas/area_thistlewick", NULL,
         "scripts/areas/area_thistlewick/torirs/area_thistlewick.rs2");
-    check_path("osrs243", EDITOR_WORLDFILE_HOME, "goblin", "npc", "scripts/npc/osrs243/goblin.npc");
-    check_path("osrs243", EDITOR_WORLDFILE_HOME, "crate", "loc", "scripts/general/osrs243/crate.loc");
+    /* A new record on the revision itself: the same rule, the revision's place. */
+    check_path("osrs243", EDITOR_WORLDFILE_RECORD, "goblin_2", "npc", "scripts/npc/osrs243/goblin_2.npc");
+    check_path("osrs243", EDITOR_WORLDFILE_RECORD, "crate_7", "loc", "scripts/general/osrs243/crate_7.loc");
     check_path("torirs", EDITOR_WORLDFILE_EDITED, "fenwick", "rs2", "scripts/edited/fenwick/torirs/fenwick.rs2");
     check_path("osrs/243", EDITOR_WORLDFILE_EDITED, "fenwick", "rs2", NULL);
     {

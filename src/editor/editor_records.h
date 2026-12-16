@@ -8,12 +8,10 @@
  *
  * A revconfig's `pack/<world>/<type>.packsources` names every file its records
  * of <type> are built from ("Revconfigs spell out EVERY FILE ALWAYS"). Those
- * files are the only place a record is looked for: the revision's home files
- * (docs/ORGANIZE.md), the features' record files of every world
- * (scripts/<feature>/<world>/<file>.<type>) and the world's own files. The
- * revision's raw dump (`cachepack unpack`'s scripts/_unpack/<rev>/all.<type>)
- * is named by no list. No reader opens a file by a fixed path: what the lists
- * name is what is read.
+ * files are the only place a record is looked for: the features' record files
+ * of every world (scripts/<feature>/<world>/<file>.<type>). A record is stated
+ * once, whole, by one file a world's lists name; no file overrides another.
+ * No reader opens a file by a fixed path: what the lists name is what is read.
  *
  * The lists read are the open revconfig's (Editor_AllocPackRevconfigLabel);
  * with none open, the tree revision's own (pack/<rev>/). A tree with no list
@@ -89,30 +87,12 @@ Editor_RecordsListed(
     const char* content_dir,
     const char* rel);
 
-/**
- * Who else builds a listed record file of `type` (the packer reads only what
- * the lists name; every record is stated once, whole, in one listed file, and
- * no file overrides another), from the lists alone -- never a folder:
- *   0  the revision's list names it too (on a revision: every file it lists)
- *   1  no other revconfig's list names it: the open world's alone, which a
- *      save may write in place
- *   2  another world's list names it: a save makes the world a new file
- * The lookup lists places in this order, then by path.
- */
-int
-Editor_RecordsRank(
-    const char* content_dir,
-    int type,
-    const char* rel);
-
-/** One file stating a record: its path, the 1-based line of its header, its
- *  rank, and which other revconfigs' lists name the file
- *  (Editor_RecordsShared's bits). */
+/** One file stating a record: its path, the 1-based line of its header, and
+ *  which other revconfigs' lists name the file (Editor_RecordsShared's bits). */
 struct Editor_RecordsPlace
 {
     char rel[EDITOR_RECORDS_PATH_MAX];
     int line;
-    int rank;
     int shared;
 };
 
@@ -125,8 +105,10 @@ Editor_RecordsShared(
     const char* rel);
 
 /**
- * Every listed file of `type` whose `[name]` header states the record, in
- * merge order (rank, then path). Returns the count (at most `max`).
+ * Every listed file of `type` whose `[name]` header states the record, by
+ * path. A record is stated once, whole, by one listed file (cachepack refuses
+ * a second block of a name), so a count over 1 is content the packer
+ * refuses. Returns the count (at most `max`).
  */
 int
 Editor_RecordsWhere(
@@ -151,8 +133,8 @@ Editor_RecordsWhereIn(
     int max);
 
 /**
- * The record's BASE block: the first place in merge order (the record's home
- * or the file of the world that states it). 0 when no listed file states it.
+ * The one listed file that states the record. 0 when no listed file states
+ * it, or when more than one does (the packer refuses that content).
  */
 int
 Editor_RecordsBase(
@@ -160,36 +142,6 @@ Editor_RecordsBase(
     int type,
     const char* name,
     struct Editor_RecordsPlace* out);
-
-/**
- * Whether a listed file of `rank` holds records' BASE blocks (opened by the
- * plain document key): a file of any owner (ranks 0-2).
- */
-int
-Editor_RecordsIsBase(
-    const char* rel,
-    int rank);
-
-/** Whether `rel` is a revision's raw dump (scripts/_unpack/<rev>/all.<type>,
- *  RSCache_TreeUnpackDir). */
-int
-Editor_RecordsIsDump(const char* rel);
-
-/**
- * Where a revision's record that has no home goes (a record of the dump saved
- * on its revision, a new record): organize_apply.py's family rule,
- * scripts/<npc|general>/<rev>/<family>.<type> (editor_worldfile.h
- * EDITOR_WORLDFILE_HOME), `family` the name without its trailing numbers and
- * one form word. 0 when it does not fit `out_size` or the tree names no
- * revision.
- */
-int
-Editor_RecordsHomeFor(
-    const char* content_dir,
-    int type,
-    const char* name,
-    char* out,
-    size_t out_size);
 
 /** The open revconfig's world, NULL on a revision (a labelled revision with
  *  a folder of its own, osrs1, included): Editor_AllocActiveWorld's, as the
@@ -215,15 +167,12 @@ Editor_RecordsReset(void);
 
 /* ---- a snapshot for another thread ---------------------------------------- */
 
-/** Every listed record file of every type with its type, rank and sharing,
+/** Every listed record file of every type with its type and sharing,
  *  sorted by path. Owned by the caller. */
 struct Editor_RecordsSnapshot
 {
     char** paths;
     unsigned char* types;
-    unsigned char* ranks;
-    /** A file of records' base blocks (Editor_RecordsIsBase). */
-    unsigned char* bases;
     /** Which other revconfigs' lists name the file (Editor_RecordsShared's
      *  bits; 0 the open revconfig's alone). */
     unsigned char* shared;

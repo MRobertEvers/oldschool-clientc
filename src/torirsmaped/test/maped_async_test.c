@@ -438,8 +438,8 @@ pump_until(
     struct EditorHost* host,
     uint32_t ticket);
 
-/** A FACT_CATALOG_RECORD body: `sources` source paths (the cache block, then
- *  overlays), one field, and the NOWAIT tail. */
+/** A FACT_CATALOG_RECORD body: `sources` source paths, one field (key,
+ *  value, source), and the NOWAIT tail. */
 static uint32_t
 record_body(
     uint8_t* out,
@@ -472,8 +472,6 @@ record_body(
         ToriRSMapEd_PutString(&buf, "cost");
         ToriRSMapEd_PutString(&buf, "12");
         ToriRSMapEd_PutU32(&buf, 1);
-        ToriRSMapEd_PutString(&buf, "");
-        ToriRSMapEd_PutU32(&buf, TORIRSMAPED_CATALOG_NO_SOURCE);
     }
     ToriRSMapEd_PutU32(&buf, done);
     ToriRSMapEd_PutU32(&buf, total);
@@ -486,8 +484,8 @@ record_body(
 /**
  * A record asked while the server's catalog is still being read (the warm
  * build): the server answers BUSY at once with its progress -- not a record
- * without its layers -- and the asker asks again until the answer is the
- * whole record (package T's regression: a BUSY read as "no overlays").
+ * without its sources -- and the asker asks again until the answer is the
+ * whole record (package T's regression: a BUSY read as "no sources").
  */
 static void
 test_record_during_warm_build(
@@ -538,7 +536,7 @@ test_record_during_warm_build(
             whole = 1;
             CHECK(status == EDITOR_HOST_OK, "record: the last answer is OK");
             CHECK(record.source_count == 2 && strcmp(record.sources[1].path, "scripts/shop/torirs/shop.obj") == 0,
-                "record: with every layer (the cache block and the overlay)");
+                "record: with every source it names");
             CHECK(record.field_count == 1 && strcmp(record.fields[0].key, "cost") == 0, "record: and its fields");
         }
         Editor_HostCatalogRecordFree(&record);

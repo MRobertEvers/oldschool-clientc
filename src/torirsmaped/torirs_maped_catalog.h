@@ -118,14 +118,12 @@
  *                              u32 source_count, source_count * (string path,
  *                              u32 provenance bit [| SOURCE_SHARED], u32 line),
  *                              u32 field_count, field_count * (string key,
- *                              string value, u32 source, string
- *                              overridden_value, u32 overridden_source)
+ *                              string value, u32 source)
  *
  *     `source` indexes the source list; TORIRSMAPED_CATALOG_NO_SOURCE when a
- *     field has none (derived ones). A server overlay that restates a cache
- *     field carries the cache's value in `overridden_value`. Config blocks
- *     come back whole (every line, `default` included), read from disk at
- *     the indexed offset.
+ *     field has none (derived ones). A record is stated once, whole, by one
+ *     listed file: its block comes back whole (every line, `default`
+ *     included), read from disk at the indexed offset.
  *
  *     With TORIRSMAPED_CATALOG_RECORD_NOWAIT in `flags` (a client that saw
  *     TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT) the answer never waits for the
@@ -190,8 +188,8 @@
  *       SCRIPT     any other .rs2 line naming it as a word
  *       INTERFACE  an .if line naming it
  *       CS2        a .cs2 line naming it
- *       CONFIG     a server overlay field naming it (another record's
- *                  `next_loc_stage=<name>`, a shop's stock)
+ *       CONFIG     a listed record file's field naming it (another
+ *                  record's `next_loc_stage=<name>`, a shop's stock)
  *       PALETTE    an editor/palettes.txt slot `<kind>:<name>`
  *       STAMP      an editor/stamps/<s>.stamp loc row of its id
  *
@@ -380,12 +378,10 @@ enum ToriRSMapEdCatalogPageFlag
  *  is the union over its sources. */
 enum ToriRSMapEdCatalogProvenance
 {
-    /** A `[name]` block of a listed record file of base blocks. */
+    /** A `[name]` block of a listed record file: the record's one block. */
     TORIRSMAPED_PROV_CACHE = 1,
     /** pack/osrs243/<type>.pack or interfaces/<name>.compack. */
     TORIRSMAPED_PROV_COMPACK = 2,
-    /** A server section's block (a listed file over the base blocks). */
-    TORIRSMAPED_PROV_OVERLAY = 4,
     /** A line of pack/<rev>/<ns>.pack. */
     TORIRSMAPED_PROV_NAMES = 8,
     /** A pack/<table>.pack row. */
@@ -616,7 +612,7 @@ ToriRSMapEdCatalog_RefreshPathsIfChanged(
  * reads the tree, so without this the copy was the pick but in no list and
  * under no name until Save (2026-11-09): Find did not find it, Place and
  * "Use catalog pick" refused it, the Record panel could not look up its
- * layers.
+ * file.
  *
  * PendingAdd notes that record `name` of `kind` was given `id` (SAVE_AS calls
  * it). PendingSync, before a catalog request is answered, makes the index
@@ -641,30 +637,14 @@ ToriRSMapEdCatalog_PendingSync(
     struct ToriRSMapEdCatalog* catalog,
     struct Editor_Doc* doc);
 
-/** Bytes of one overlay path below (the CFG document key's limit). */
-#define TORIRSMAPED_CATALOG_OVERLAY_MAX 128
-
-/**
- * The server section files that state record `name` of `kind`, as paths from
- * the content root (listed files over the base blocks, editor_records.h rank
- * 3): what SAVE_AS reads the source's
- * server fields from (editor_alloc.h Editor_AllocCopyOverlayPlan). Each once,
- * in no particular order; a path that does not fit is left out. Returns how
- * many (at most `max`), 0 when the index has no such record, -1 while the
- * index is still being built.
- */
-int
-ToriRSMapEdCatalog_RecordOverlays(
-    struct ToriRSMapEdCatalog* catalog,
-    uint32_t kind,
-    const char* name,
-    char (*out)[TORIRSMAPED_CATALOG_OVERLAY_MAX],
-    int max);
+/** Bytes of one record file's path below (twice the CFG document key's
+ *  limit). */
+#define TORIRSMAPED_CATALOG_RECORD_PATH_MAX 256
 
 /** Every `[name]` block of record `name` of config type `type` ("npc") the
- *  index holds -- the revision's all.<type>, the world's own record files,
- *  every server overlay -- as content-relative path and 1-based line, in
- *  merge order: what the editor links' Open config ranks (no file read).
+ *  index holds -- the listed record files; one, unless the content is one
+ *  the packer refuses -- as content-relative path and 1-based line: what the
+ *  editor links' Open config shows (no file read).
  *  Returns how many (at most `max`), 0 when there is no such record, -1
  *  while the index is not there to ask (not built, or its build running). */
 int
@@ -672,7 +652,7 @@ ToriRSMapEdCatalog_RecordLines(
     struct ToriRSMapEdCatalog* catalog,
     const char* type,
     const char* name,
-    char (*rels)[TORIRSMAPED_CATALOG_OVERLAY_MAX * 2],
+    char (*rels)[TORIRSMAPED_CATALOG_RECORD_PATH_MAX],
     int* lines,
     int max);
 
@@ -697,7 +677,7 @@ ToriRSMapEdCatalog_Built(const struct ToriRSMapEdCatalog* catalog);
  *  service pass instead ("The saved index"). */
 #define TORIRSMAPED_CATALOG_VALIDATE_SLICE_MS 16.0
 #define TORIRSMAPED_CATALOG_WARM_SLICE_MS 6.0
-/** Bytes of one large config or overlay file (a revision's dump all.loc is 86 MB) a
+/** Bytes of one large record file a
  *  warm slice reads and parses at most; the parse also stops at the slice's
  *  deadline, at a block boundary. */
 #define TORIRSMAPED_CATALOG_SLICE_BYTES (4u * 1024u * 1024u)
@@ -1005,8 +985,8 @@ ToriRSMapEdCatalog_Entry(
     int record,
     struct ToriRSMapEdCatalogEntry* out);
 
-/** A summary field of the merged record (overlay over cache, derived ones
- *  included) copied into `out`. Returns 0 when the record has no such field. */
+/** A summary field of the merged record (its block, stats and derived
+ *  ones included) copied into `out`. Returns 0 when the record has no such field. */
 int
 ToriRSMapEdCatalog_Field(
     const struct ToriRSMapEdCatalog* catalog,

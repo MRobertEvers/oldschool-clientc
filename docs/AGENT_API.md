@@ -965,17 +965,16 @@ or `mention` (a config block, a spawn row, a coordinate literal); `origin` is
 whose the row's file is, by the save's one path rule (src/editor/
 editor_worldfile.h Editor_WorldFileInPlace): `own` (in the world's place:
 written in place, even when other worlds' lists name it, and they get the
-change; on a labelled revision every file it lists), `official` (the
-revision's file) or `inherited` (in another world's place, as torirs's files
-are seen from torirs_extras: a save or Make this world's own file gives the
+change; on a labelled revision every file it lists) or `other` (in another
+world's place, the revision's or another world's, and the row's note names
+whose: "osrs243's file"; a save or Make this world's own file gives the
 world a file of its own); `effective` is
 the handler the engine runs for that trigger (SSVM_ProviderGetByTrigger's
 order; `opheldu` never asks `[opheldu,_]`), the rest are shadowed. Config
-rows carry `config_rank`, by the same rule: 1 the world's own record (a file
-in its place), 2 its own server section, 3 another world's file (a save gives
-the world a file of its own), 4 the revision's record (its home, shared by
-every world on the revision), 5 generated (no record is any more: the layers
-are folded into the homes, docs/ORGANIZE.md).
+rows carry `config_rank`, by the same rule: 1 the world's own file (edited in
+place), 2 another world's file (a save gives the world a file of its own). A
+record is stated once, in one listed file, so a world shows one place for
+it.
 
 ### links
 `links entity=npc:hans` -> `{world, entity, category, triggers: [rows],

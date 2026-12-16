@@ -366,56 +366,22 @@ Editor_CfgKeySplit(
     char* out_name,
     size_t name_size);
 
-/**
- * OVERLAY KEYS. "<type>:<name>@<overlay>" addresses the record's `[name]`
- * block in a SERVER OVERLAY file -- `<overlay>` is its path from the content
- * root, ending in `.<type>` ("npc:giantspider1@scripts/areas/area_lumbridge/
- * osrs243/lumbridge.npc", "npc:giantspider1@scripts/general/osrs243/
- * server_fields.generated.npc") -- instead of in the record's base block. The
- * document is still just that block (a 10 MB generated overlay is never
- * loaded whole), saved back over it with every other byte kept. A key with
- * no '@' means the record's BASE block, in whatever file the open revconfig's
- * lists say holds it (editor_records.h; editor_host_local.c cfg_base_files):
- * the revision's home file, a world's own file.
+/* ---- a record (the record editor) ------------------------------------------
  *
- * Editor_CfgKeyOverlay: the overlay path of a key, or NULL for a base-block
- * key. Editor_CfgOverlayKey: the key for (type, name, overlay or NULL/"");
- * 0 when it does not fit EDITOR_DOC_KEY_MAX (128).
- */
-const char*
-Editor_CfgKeyOverlay(const char* key);
-
-int
-Editor_CfgOverlayKey(
-    char out[128],
-    const char* type,
-    const char* name,
-    const char* overlay);
-
-/* ---- a record across its layers (the record editor) ------------------------
+ * A record is stated ONCE, whole -- every field, the client's and the
+ * server's -- by one file the open world's lists name (cachepack cp_merge.h:
+ * a second block of a name is refused). Its CFG document is that block,
+ * "<type>:<name>": the host finds the file by the lists (editor_records.h),
+ * and a save on a world whose lists name another world's file gives the world
+ * a file of its own (editor_worldfile.h, the owner's place rule). There are
+ * no layers and no overlays: one key, one block, one file.
  *
- * The pack the server reads states each record ONCE, whole, in one file a
- * list names (cachepack cp_merge.h: a second block of a name is refused). The
- * record editor still holds a record as layers, ordered:
- *
- *   rank 0   the record's block (the revision's file, a world's own file,
- *            or the dump: editor_records.h)
- *   rank 1   a world's own new record ("@world:<path>", editor_alloc.h
- *            Editor_AllocRecordKey) or a `.generated.` file
- *   rank 2   every other `.<type>` file a document names
- *
- * so a record has one present layer; `param=<name>,<value>` lines are one
- * field per param name here.
- *
- * Editor_CfgRecord holds one block per layer (each a CFG document: the
- * all.<type> key, or an overlay key "<type>:<name>@<overlay>"), resolves
- * every field to the layer that WINS it, adds the field register's keys
- * (fields/<type>.ini) the record states nowhere, and turns an edit into the
- * CFG_BLOCK / CFG_FIELD commands that make it -- in the file that actually
- * holds the value, or ("override in <layer>") in another layer.
+ * Editor_CfgRecord holds that block, lists every field it states as a row
+ * (`param=<name>,<value>` lines are one field per param name), adds the field
+ * register's keys (fields/<type>.ini) the record does not state, and turns an
+ * edit into the CFG_BLOCK / CFG_FIELD commands that make it.
  */
 
-#define EDITOR_CFG_RECORD_LAYERS_MAX 16
 #define EDITOR_CFG_REGISTER_MAX 256
 
 /** One field of the register (fields/<type>.ini, every `[<type>.<key>]`
@@ -534,11 +500,10 @@ Editor_CfgRegisterClientSide(const struct Editor_CfgRegisterField* field);
  * panel lists it (design section 9: "a field unknown to the register is
  * marked and listed in Problems"):
  *
- *   UNKNOWN_KEY    a SERVER OVERLAY states a key fields/<type>.ini does not
- *                  list (the cache half's own opcodes are never this: the
- *                  register declares what lies beyond them)
- *   UNKNOWN_PARAM  an overlay's `param=<p>,...` names a param the register
- *                  does not list and the caller's known params do not hold
+ *   UNKNOWN_PARAM  a `param=<p>,...` the record states names a param the
+ *                  register does not list and the caller's known params do
+ *                  not hold (only judged when the caller passes its known
+ *                  params: Editor_CfgRecordType)
  *   NOT_NUMBER     a NUMBER row whose value is not an integer
  *   OUT_OF_RANGE   a NUMBER row outside its width's range
  *   NOT_BOOL       a BOOL row that is not yes / no / true / false / 1 / 0
@@ -547,7 +512,6 @@ Editor_CfgRegisterClientSide(const struct Editor_CfgRegisterField* field);
 enum Editor_CfgRowIssue
 {
     EDITOR_CFG_ISSUE_NONE = 0,
-    EDITOR_CFG_ISSUE_UNKNOWN_KEY,
     EDITOR_CFG_ISSUE_UNKNOWN_PARAM,
     EDITOR_CFG_ISSUE_NOT_NUMBER,
     EDITOR_CFG_ISSUE_OUT_OF_RANGE,
@@ -555,7 +519,7 @@ enum Editor_CfgRowIssue
     EDITOR_CFG_ISSUE_NOT_WORD,
 };
 
-/** "unknown key", "unknown param", "not a number", "out of range",
+/** "unknown param", "not a number", "out of range",
  *  "not yes or no", "not one of its words"; "" for NONE. */
 const char*
 Editor_CfgRowIssueText(int issue);
@@ -602,35 +566,20 @@ Editor_CfgRegisterParse(
     struct Editor_CfgRegisterField* out,
     int max);
 
-struct Editor_CfgRecordLayer
-{
-    /** The CFG document key: "npc:x" or "npc:x@<overlay>". */
-    char doc_key[EDITOR_DOC_KEY_MAX];
-    /** The base block's file (Editor_CfgRecord base_label) or the overlay
-     *  path from the content root. */
-    char label[EDITOR_DOC_KEY_MAX];
-    /** 0, 1 or 2 (above). */
-    int rank;
-    /** The layer holds a `[name]` block. */
-    int present;
-    struct Editor_CfgBlock block;
-};
-
 struct Editor_CfgRecordRow
 {
     /** The line key ("respawnrate", "param", "patrol2"). */
     char key[EDITOR_CMD_NAME_MAX];
     /** A param's name ("huntrange"), else "". */
     char sub[EDITOR_CMD_NAME_MAX];
-    /** Which statement of a key a layer repeats (a list key), 0 mostly. */
+    /** Which statement of a key the block repeats (a list key), 0 mostly. */
     int occurrence;
-    /** The winning value, without a param's "<name>," and without a
-     *  trailing `// comment`. */
+    /** The value, without a param's "<name>," and without a trailing
+     *  `// comment`. */
     char value[EDITOR_CMD_VALUE_MAX];
-    /** The layer that wins it, -1 when no layer states it. */
-    int layer;
-    /** Other layers stating it (beneath the winner). */
-    int shadowed;
+    /** 1 when the record's block states it, 0 for a register field it does
+     *  not state. */
+    int stated;
     /** From the register: its scope ("" when the register has no row). */
     char scope[16];
     /* Workbench 6.6: the typed row (Editor_CfgRecordResolve fills these). */
@@ -641,11 +590,11 @@ struct Editor_CfgRecordRow
      *  its value. */
     unsigned char kind;
     unsigned char value_kind;
-    /** Changing it needs a client pack: the winning layer is the cache half,
-     *  or the register says the client reads it. */
+    /** Changing it changes what the client reads, so a RUN needs a client
+     *  pack: the register says the client reads it, or the register does not
+     *  name the key (the cache's own opcode, or a `param=` line: cachepack
+     *  writes params into the client cache). Never a `server_param=` line. */
     unsigned char client_side;
-    /** Some server overlay (rank 1 or 2) states it. */
-    unsigned char in_overlay;
     /** enum Editor_CfgRowIssue. */
     unsigned char issue;
 };
@@ -654,22 +603,22 @@ struct Editor_CfgRecord
 {
     char type[32];
     char name[EDITOR_CMD_NAME_MAX];
-    /** The base layer's label: the file the open revconfig's lists say holds
-     *  the record's base block (the catalog's answer); "" until known. */
-    char base_label[EDITOR_DOC_KEY_MAX];
-    /** The base block states the record WHOLE (a home, the dump, a world's
-     *  copy: EdpRecordLayers.own is 0), so an edit may be written there
-     *  (Editor_CfgRecordWriteLayerFor); a base that does not takes no server
-     *  field, only its overlays do. */
-    int base_writable;
-    struct Editor_CfgRecordLayer layers[EDITOR_CFG_RECORD_LAYERS_MAX];
-    int layer_count;
+    /** Its CFG document: "<type>:<name>". */
+    char doc_key[EDITOR_DOC_KEY_MAX];
+    /** The listed file that states it, from the content root (the catalog's
+     *  answer); "" for a new record, or until known. */
+    char file[EDITOR_DOC_KEY_MAX];
+    /** The document holds the record's `[name]` block. */
+    int present;
+    struct Editor_CfgBlock block;
     /** Owned. */
     struct Editor_CfgRecordRow* rows;
     int row_count;
     int row_capacity;
 };
 
+/** `type`:`name` with no text yet. The key "<type>:<name>" must fit
+ *  EDITOR_DOC_KEY_MAX (a name is at most EDITOR_CMD_NAME_MAX - 1 bytes). */
 void
 Editor_CfgRecordInit(
     struct Editor_CfgRecord* record,
@@ -680,43 +629,20 @@ Editor_CfgRecordInit(
 void
 Editor_CfgRecordFree(struct Editor_CfgRecord* record);
 
-/** The rank of a layer: NULL / "" (the record's base block, wherever the
- *  lists put it) 0, a `.generated.` basename or a world's own record
- *  ("world:<path>") 1, else 2. The packer's rank merge, which this
- *  mirrors, goes at step 4 of the content plan (one block per record). */
-int
-Editor_CfgLayerRank(const char* overlay);
-
-/** The label of the base layer (`overlay` NULL) of layers added after it,
- *  and whether an edit may be written to it (base_writable). */
-void
-Editor_CfgRecordSetBase(
-    struct Editor_CfgRecord* record,
-    const char* label,
-    int writable);
-
 /**
- * Add a layer: `overlay` NULL for the record's base block, else its path from
- * the content root; `text` its CFG document's text (the block, or empty when
- * the file has no block for the record yet). Layers are kept in merge order
- * (rank, then path), so an index can move when a layer is added; find one
- * again by doc_key. Returns 1, 0 when full or the key does not fit.
+ * The record's file (`file`, "" when no listed file states it yet) and its
+ * CFG document's text (the block, or empty for a record not made yet).
+ * Replaces what was set before; call Editor_CfgRecordResolve after it.
  */
-int
-Editor_CfgRecordAddLayer(
+void
+Editor_CfgRecordSet(
     struct Editor_CfgRecord* record,
-    const char* overlay,
+    const char* file,
     const char* text,
     size_t length);
 
-/** Index of the layer with `doc_key`, or -1. */
-int
-Editor_CfgRecordFindLayer(
-    const struct Editor_CfgRecord* record,
-    const char* doc_key);
-
-/** Rebuild the rows from the layers, plus every register field the record
- *  states nowhere (`fields` may be NULL with count 0). */
+/** Rebuild the rows from the block, plus every register field the record
+ *  does not state (`fields` may be NULL with count 0). */
 void
 Editor_CfgRecordResolve(
     struct Editor_CfgRecord* record,
@@ -725,10 +651,11 @@ Editor_CfgRecordResolve(
 
 /**
  * The typed half of a resolve: every row's register field, kinds, client
- * side and issue. Editor_CfgRecordResolve calls it with no known params;
- * call it again with the params the catalog knows (`known_params`, which
- * may be NULL with count 0) so an overlay's `param=<p>` that names a real
- * param is not UNKNOWN_PARAM. Returns the rows with an issue.
+ * side and issue. `known_params` NULL means the caller does not know the
+ * params (Editor_CfgRecordResolve passes it): a `param=<p>` the register
+ * does not list is not judged. A list, empty or not (`known_count` 0..), is
+ * the params the catalog knows: a `param=<p>` neither it nor the register
+ * holds is UNKNOWN_PARAM. Returns the rows with an issue.
  */
 int
 Editor_CfgRecordType(
@@ -748,7 +675,7 @@ Editor_CfgRecordRowName(
 /**
  * The search inside a record (design section 9: "a loc record can hold forty
  * lines"): 1 when every whitespace-separated term of `query` is found,
- * case-insensitively, in the row's field name, its value, its layer's file
+ * case-insensitively, in the row's field name, its value, the record's file
  * name or its kind's name. An empty query matches every row.
  */
 int
@@ -760,8 +687,8 @@ Editor_CfgRecordRowMatches(
 /**
  * "Changed only": 1 when row `row` of `record` differs from what `base` (the
  * same record resolved earlier -- when it was opened, or last clean) says
- * for the same (key, sub, occurrence): another value, another winning layer
- * (compared by document key), stated now and not then, or the reverse.
+ * for the same (key, sub, occurrence): another value, stated now and not
+ * then, or the reverse.
  */
 int
 Editor_CfgRecordRowChanged(
@@ -776,14 +703,13 @@ Editor_CfgRecordRemovedSince(
     const struct Editor_CfgRecord* record,
     const struct Editor_CfgRecord* base);
 
-/** Does layer `layer` state row `row`'s field? Its line in the block (the
- *  header is 0) and its value (as the row's value is spelled: no param
- *  name, no trailing comment) into `out_value`; -1 when it does not. What a
- *  layer's tab lists, and the line a Problems row opens. */
+/** Does the record's block state row `row`'s field? Its line in the block
+ *  (the header is 0) and its value (as the row's value is spelled: no param
+ *  name, no trailing comment) into `out_value`; -1 when it does not. The
+ *  line a Problems row opens. */
 int
-Editor_CfgRecordLayerStates(
+Editor_CfgRecordStates(
     const struct Editor_CfgRecord* record,
-    int layer,
     int row,
     char* out_value,
     size_t value_size);
@@ -796,35 +722,12 @@ Editor_CfgRecordFindRow(
     const char* sub,
     int occurrence);
 
-/** Where a field nobody states is added: the highest-precedence layer that
- *  holds the record's block (the one whose statement would win), else 0.
- *  For most npcs that is the GENERATED overlay, which its generator rewrites:
- *  an editor writes through Editor_CfgRecordWriteLayerFor instead. */
-int
-Editor_CfgRecordAddLayerFor(const struct Editor_CfgRecord* record);
-
-/**
- * Where an edit of row `row` (-1: a field no row has yet) is written
- * (docs/NPC_EDITOR_DESIGN.md 3.8): the highest AUTHORED layer (rank 2) that
- * states the field; else the highest authored layer holding the record's
- * block; else the highest authored layer the record was opened with (one
- * the caller added for it, empty); -1 when the record has no authored layer
- * at all. Never a generated layer, never the cache half -- a client-side
- * field's edit (the cache block's `name`) is the caller's call.
- */
-int
-Editor_CfgRecordWriteLayerFor(
-    const struct Editor_CfgRecord* record,
-    int row);
-
 /**
  * The commands that set field (key, sub, occurrence) to `value` ("" removes
- * it) in layer `layer` (-1: the layer that wins it now, or for a field no
- * layer states, Editor_CfgRecordAddLayerFor). A layer with no block for the
- * record gets a CFG_BLOCK add first. A value keeps the old line's trailing
- * `// comment`. Returns the commands written, 0 when nothing changes, -1 when
- * the edit cannot be expressed (a key or value the codec refuses, a layer
- * out of range, `max` too small).
+ * it) in the record's block. A record with no block yet gets a CFG_BLOCK add
+ * first. A value keeps the old line's trailing `// comment`. Returns the
+ * commands written, 0 when nothing changes, -1 when the edit cannot be
+ * expressed (a key or value the codec refuses, `max` too small).
  */
 int
 Editor_CfgRecordFieldCommands(
@@ -833,7 +736,6 @@ Editor_CfgRecordFieldCommands(
     const char* sub,
     int occurrence,
     const char* value,
-    int layer,
     struct Editor_Cmd* out,
     int max);
 

@@ -601,7 +601,7 @@ locs_flags_value(
     const char* key)
 {
     int const row = Editor_CfgRecordFindRow(&self->flags_record, key, "", 0);
-    return row >= 0 && self->flags_record.rows[row].layer >= 0 ? self->flags_record.rows[row].value : "default";
+    return row >= 0 && self->flags_record.rows[row].stated ? self->flags_record.rows[row].value : "default";
 }
 
 /** A new subject: its record name, and its cache block open. */
@@ -626,7 +626,7 @@ locs_flags_subject(
     if( status == EDITOR_HOST_BUSY )
         self->flags_loc_id = -2;
     if( status == EDITOR_HOST_OK && record.name && strlen(record.name) < sizeof(self->flags_name)
-        && Editor_CfgOverlayKey(self->flags_key, "loc", record.name, NULL)
+        && snprintf(self->flags_key, sizeof(self->flags_key), "loc:%s", record.name) < (int)sizeof(self->flags_key)
         && edp_ensure_doc(ui, EDITOR_DOC_CFG, self->flags_key) )
         snprintf(self->flags_name, sizeof(self->flags_name), "%s", record.name);
     Editor_HostCatalogRecordFree(&record);
@@ -668,7 +668,7 @@ locs_flags_refresh(
 
     Editor_CfgRecordFree(&self->flags_record);
     Editor_CfgRecordInit(&self->flags_record, "loc", self->flags_name);
-    (void)Editor_CfgRecordAddLayer(&self->flags_record, NULL, handle.text->text, handle.text->length);
+    Editor_CfgRecordSet(&self->flags_record, "", handle.text->text, handle.text->length);
     Editor_CfgRecordResolve(&self->flags_record, NULL, 0);
 
     snprintf(line, sizeof(line), "Type flags: %s (every placement)", self->flags_name);
@@ -698,7 +698,7 @@ locs_flags_add(
     int* count)
 {
     int const made = Editor_CfgRecordFieldCommands(
-        &self->flags_record, key, "", 0, value, 0, self->flags_commands + *count, LOCS_FLAG_COMMANDS - *count);
+        &self->flags_record, key, "", 0, value, self->flags_commands + *count, LOCS_FLAG_COMMANDS - *count);
     if( made < 0 )
         return 0;
     *count += made;

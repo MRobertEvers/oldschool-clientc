@@ -1021,7 +1021,7 @@ Editor_AllocPlan(
     {
         if( count == max )
             goto no_room;
-        Editor_AllocRecordKey(state->ns, result->name, request->world, key, sizeof(key));
+        Editor_AllocRecordKey(state->ns, result->name, key, sizeof(key));
         Editor_CmdInit(&out[count], EDITOR_DOC_CFG, key, EDITOR_CMD_CFG_BLOCK);
         out[count].has_after = 1;
         snprintf(out[count].u.cfg_block.name, sizeof(out[count].u.cfg_block.name), "%s", result->name);
@@ -1213,7 +1213,6 @@ Editor_AllocCopyPlan(
     alloc.target = request->target;
     alloc.add_record = 1;
     alloc.names_file = request->names_file;
-    alloc.world = request->world;
     status = Editor_AllocPlan(state, &alloc, out, max, result);
     if( status != EDITOR_ALLOC_OK )
     {
@@ -1221,150 +1220,11 @@ Editor_AllocCopyPlan(
         return status;
     }
     count = result->command_count;
-    Editor_AllocRecordKey(request->ns, result->name, request->world, doc_key, sizeof(doc_key));
+    Editor_AllocRecordKey(request->ns, result->name, doc_key, sizeof(doc_key));
     count += copy_block_lines(&source, header, doc_key, result->name, out + count, max - count);
     Editor_CfgBlockFree(&source);
     result->command_count = count;
     return EDITOR_ALLOC_OK;
-}
-
-/* ---- the server half of a copy -------------------------------------------------- */
-
-int
-Editor_AllocCopyOverlayPath(
-    const char* ns,
-    const char* new_name,
-    const char* root,
-    char* out,
-    size_t out_size)
-{
-    assert(ns);
-    assert(new_name);
-    assert(root);
-    assert(root[0]);
-    assert(out);
-    /* The copy's server half is a new file of the world it is made in, at
-     * the editor's own place for what it makes (editor_worldfile.h); its
-     * path from the content root is what the caller keys it by. */
-    return Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, new_name, ns, out, out_size);
-}
-
-int
-Editor_AllocCopyOverlayBound(
-    const struct Editor_AllocOverlayLayer* layers,
-    int count)
-{
-    int lines = 1;
-
-    assert(layers || count == 0);
-    for( int l = 0; l < count; l++ )
-    {
-        assert(layers[l].text || layers[l].length == 0);
-        lines++;
-        for( size_t i = 0; i < layers[l].length; i++ )
-            lines += layers[l].text[i] == '\n';
-    }
-    /* The CFG_BLOCK add, then at most one command per line of every layer. */
-    return lines + 1;
-}
-
-int
-Editor_AllocCopyOverlayPlan(
-    const char* ns,
-    const char* source_name,
-    const char* new_name,
-    const char* world,
-    const struct Editor_AllocOverlayLayer* layers,
-    int count,
-    struct Editor_Cmd* out,
-    int max)
-{
-    struct Editor_CfgRecord* record;
-    struct Editor_CfgBlock merged;
-    char overlay[EDITOR_DOC_KEY_MAX];
-    char doc_key[EDITOR_DOC_KEY_MAX];
-    char* text;
-    size_t capacity = 16;
-    size_t used = 0;
-    int stated = 0;
-    int emitted = 0;
-
-    assert(ns);
-    assert(source_name);
-    assert(new_name);
-    assert(layers || count == 0);
-    assert(out || max == 0);
-
-    if( count == 0 )
-        return 0;
-    if( !Editor_AllocCopyOverlayPath(ns, new_name, world, overlay, sizeof(overlay))
-        || !Editor_CfgOverlayKey(doc_key, ns, new_name, overlay) )
-        return -1;
-    if( max < Editor_AllocCopyOverlayBound(layers, count) )
-        return -1;
-
-    /* The layers resolved the way the pack merges them (rank, then path; the
-     * last statement of a field wins, a param by its name): what the record
-     * panel shows as the winning rows is what the server reads. */
-    record = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*record));
-    assert(record);
-    Editor_CfgRecordInit(record, ns, source_name);
-    for( int l = 0; l < count; l++ )
-    {
-        assert(layers[l].overlay);
-        assert(layers[l].overlay[0]);
-        capacity += layers[l].length + 2;
-        if( !Editor_CfgRecordAddLayer(record, layers[l].overlay, layers[l].text, layers[l].length) )
-        {
-            Editor_CfgRecordFree(record);
-            ToriMem_Free(ToriMem_Editor(), record);
-            return -1;
-        }
-    }
-    Editor_CfgRecordResolve(record, NULL, 0);
-
-    /* One block of the winning statements: "[source]", then key=value. No
-     * line is longer than the layer line it came from. */
-    capacity += strlen(source_name) + 4;
-    text = ToriMem_Alloc(ToriMem_Editor(), capacity);
-    assert(text);
-    used += (size_t)snprintf(text + used, capacity - used, "[%s]\n", source_name);
-    for( int r = 0; r < record->row_count; r++ )
-    {
-        const struct Editor_CfgRecordRow* row = &record->rows[r];
-        int written;
-
-        /* A layer index of 0 is a server overlay here: no cache half was
-         * added. */
-        if( row->layer < 0 )
-            continue;
-        if( row->sub[0] )
-            written = snprintf(text + used, capacity - used, "%s=%s,%s\n", row->key, row->sub, row->value);
-        else
-            written = snprintf(text + used, capacity - used, "%s=%s\n", row->key, row->value);
-        assert(written > 0);
-        assert((size_t)written < capacity - used);
-        used += (size_t)written;
-        stated++;
-    }
-    Editor_CfgRecordFree(record);
-    ToriMem_Free(ToriMem_Editor(), record);
-    if( stated == 0 )
-    {
-        ToriMem_Free(ToriMem_Editor(), text);
-        return 0;
-    }
-
-    Editor_CfgBlockInit(&merged);
-    Editor_CfgBlockSet(&merged, text, used);
-    ToriMem_Free(ToriMem_Editor(), text);
-    Editor_CmdInit(&out[emitted], EDITOR_DOC_CFG, doc_key, EDITOR_CMD_CFG_BLOCK);
-    out[emitted].has_after = 1;
-    snprintf(out[emitted].u.cfg_block.name, sizeof(out[emitted].u.cfg_block.name), "%s", new_name);
-    emitted++;
-    emitted += copy_block_lines(&merged, Editor_CfgBlockHeader(&merged), doc_key, new_name, out + emitted, max - emitted);
-    Editor_CfgBlockFree(&merged);
-    return emitted;
 }
 
 /* ---- the active world ---------------------------------------------------------- */
@@ -1402,6 +1262,8 @@ static char g_active_world[EDITOR_WORLD_NAME_LEN_MAX + 1];
 static enum Editor_AllocWorldKind g_active_kind = EDITOR_ALLOC_WORLD_TREE;
 /* The content tree's own revision, when this process has the tree. */
 static char g_tree_rev[64];
+/* The tree's worlds (meta.ini's `[worlds] list`), read or adopted. */
+static struct Editor_WorldFileWorlds g_worlds;
 
 enum Editor_AllocWorldKind
 Editor_AllocSetActiveWorld(const char* content_dir)
@@ -1410,12 +1272,14 @@ Editor_AllocSetActiveWorld(const char* content_dir)
 
     g_active_world[0] = '\0';
     g_tree_rev[0] = '\0';
+    g_worlds.count = 0;
     g_active_kind = EDITOR_ALLOC_WORLD_TREE;
     /* null-sentinel: no content tree (a TCP editor server's own) has no world here */
     if( !content_dir || !content_dir[0] )
         return g_active_kind;
     if( !RSCache_TreeRev(content_dir, g_tree_rev, sizeof(g_tree_rev)) )
         g_tree_rev[0] = '\0';
+    (void)Editor_WorldFileWorldsRead(content_dir, &g_worlds);
     g_active_kind = Editor_AllocWorld(content_dir, g_active_world, sizeof(g_active_world), label, sizeof(label));
     return g_active_kind;
 }
@@ -1461,6 +1325,52 @@ Editor_AllocTreeRev(void)
     return g_tree_rev[0] ? g_tree_rev : NULL;
 }
 
+void
+Editor_AllocAdoptWorlds(const char* list)
+{
+    const char* at;
+
+    assert(list);
+    g_worlds.count = 0;
+    at = list;
+    while( *at )
+    {
+        size_t length;
+
+        while( *at == ' ' )
+            at++;
+        length = strcspn(at, " ");
+        /* A name no world could have (too long, a folder in it) is not one:
+         * the list is the server's, read as far as it is names. */
+        if( length > 0 && length < RSCACHE_WORLD_NAME_MAX && g_worlds.count < EDITOR_WORLDFILE_WORLDS_MAX
+            && !memchr(at, '/', length) )
+        {
+            snprintf(g_worlds.names[g_worlds.count], sizeof(g_worlds.names[0]), "%.*s", (int)length, at);
+            g_worlds.count++;
+        }
+        at += length;
+    }
+}
+
+void
+Editor_AllocKnownWorlds(struct Editor_WorldFileWorlds* out)
+{
+    const char* names[2];
+    int count = 0;
+
+    assert(out);
+    if( g_worlds.count > 0 )
+    {
+        *out = g_worlds;
+        return;
+    }
+    if( Editor_AllocActiveWorld() )
+        names[count++] = Editor_AllocActiveWorld();
+    if( Editor_AllocTreeRev() )
+        names[count++] = Editor_AllocTreeRev();
+    Editor_WorldFileWorldsSet(out, names, count);
+}
+
 const char*
 Editor_AllocTableWorld(void)
 {
@@ -1493,7 +1403,6 @@ void
 Editor_AllocRecordKey(
     const char* ns,
     const char* name,
-    const char* world,
     char* out,
     size_t out_size)
 {
@@ -1502,17 +1411,7 @@ Editor_AllocRecordKey(
     assert(ns);
     assert(name);
     assert(out);
-    if( world )
-    {
-        char file[512];
-
-        file[0] = '\0';
-        (void)Editor_WorldFile(world, EDITOR_WORLDFILE_RECORD, name, ns, file, sizeof(file));
-        assert(file[0]);
-        written = snprintf(out, out_size, "%s:%s@world:%s", ns, name, file);
-    }
-    else
-        written = snprintf(out, out_size, "%s:%s", ns, name);
+    written = snprintf(out, out_size, "%s:%s", ns, name);
     assert(written > 0 && (size_t)written < out_size);
     (void)written;
 }

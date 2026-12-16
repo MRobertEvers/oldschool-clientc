@@ -7,16 +7,18 @@
  *              bool, name (ref = obj), param (text = param), enum (values),
  *              indexed, client-side (scope = client, client = native,
  *              client = param:<p>); the kinds, ranges, words, ref types
- *   record     a synthetic npc over a cache block, a generated overlay and an
- *              authored one: every row's register field, kind, value kind,
- *              client side and issue (unknown key, unknown param, out of
- *              range, not a word, not yes or no; the cache half's own
- *              opcodes are never unknown), typed guesses for keys the
- *              register lacks, a param the caller knows
- *   search     terms over the field name, the value, the layer's file, the
- *              kind; all terms must match
- *   changed    against the record as it was: a value, a layer, a field
- *              added, a field removed
+ *   one block  a record is one block in one file: Set reads it, a block of
+ *              another name or none is not the record's, its CFG key is
+ *              "<type>:<name>"
+ *   record     a synthetic npc's one block: every row's register field, kind,
+ *              value kind, client side and issue (unknown param only when
+ *              the caller knows params, out of range, not a word, not yes
+ *              or no; a key the register lacks is the record's own, never an
+ *              issue), typed guesses for keys the register lacks
+ *   search     terms over the field name, the value, the record's file (for
+ *              a row the block states), the kind; all terms must match
+ *   changed    against the record as it was: a value, a field added, a
+ *              field taken out, a field removed
  *   check      a diagnostic and the summaries formatted and read back
  *
  *   ./editor_records_test
@@ -81,11 +83,11 @@ static const char k_register[] =
     "[obj.cost]\n"
     "type = int\n";
 
-static const char k_cache[] = "[goblin]\nname=Goblin\nsize=1\ndesc=An ugly green creature.\nparam=attackrate,4\n"
-                              "members=no\n\n";
-static const char k_generated[] = "[goblin]\nhitpoints=5\n";
-static const char k_authored[] = "[goblin]\nhitpoints=70000\nhuntmode=sleepy\nnomove=maybe\ncategory=goblins\n"
+/* The record's one block is "[goblin]", these lines, then the caller's. */
+static const char k_cache[] = "name=Goblin\nsize=1\ndesc=An ugly green creature.\nparam=attackrate,4\nmembers=no\n";
+static const char k_authored[] = "hitpoints=70000\nhuntmode=sleepy\nnomove=maybe\ncategory=goblins\n"
                                  "param=death_drop,bones\nparam=huntrange2,4\npatrol1=3200_3200,5\nrespawnrate=25\n";
+static const char k_file[] = "scripts/areas/area_lumbridge/osrs243/lumbridge.npc";
 
 static struct Editor_CfgRegisterField g_fields[EDITOR_CFG_REGISTER_MAX];
 static int g_field_count;
@@ -100,46 +102,47 @@ row_of(
     return at >= 0 ? &record->rows[at] : NULL;
 }
 
-/* The cache's own layer is spelled NULL (editor_cfg.h: Editor_CfgLayerRank,
- * Editor_CfgRecordAddLayer, Editor_CfgKeyOverlay all say so), and "" the same.
- * The Locs, Record, npc and encounter panels all pass NULL for it; an
- * assert(overlay) in Editor_CfgLayerRank aborted every one of them (a
- * segfault on the overlay[0] read in an NDEBUG build), first seen as the
- * map editor dying when a loc was picked in the Catalog. */
+/* A record is one block in one file (editor_cfg.h, "a record"): no layers,
+ * no overlays, one CFG key. */
 static void
-test_cache_layer_sentinel(void)
+test_one_block(void)
 {
     struct Editor_CfgRecord record;
-    static const char k_block[] = "[crate]\nname=Crate\n";
+    static const char k_block[] = "[crate]\nname=Crate\nop1=Search\n";
+    static const char k_other[] = "[barrel]\nname=Barrel\n";
 
-    CHECK(Editor_CfgLayerRank(NULL) == 0, "NULL is the cache's layer: rank 0");
-    CHECK(Editor_CfgLayerRank("") == 0, "\"\" is too");
-    CHECK(Editor_CfgLayerRank("world:scripts/general/torirs/crate.loc") == 1, "a world's own record is rank 1");
-    CHECK(Editor_CfgLayerRank("scripts/areas/area_x/osrs243/x.generated.loc") == 1, "a generated overlay is rank 1");
-    CHECK(Editor_CfgLayerRank("scripts/areas/area_x/osrs243/x.loc") == 2, "an authored overlay is rank 2");
     Editor_CfgRecordInit(&record, "loc", "crate");
-    /* The base layer is labelled by the file the lists say holds the block
-     * (the catalog's answer, editor_records.h); no path is assumed. */
-    Editor_CfgRecordSetBase(&record, "scripts/areas/area_x/osrs243/x.loc", 1);
-    CHECK(Editor_CfgRecordAddLayer(&record, NULL, k_block, strlen(k_block)), "a loc's cache layer is added");
-    CHECK(record.layer_count == 1 && record.layers[0].rank == 0 && record.layers[0].present
-              && strcmp(record.layers[0].label, "scripts/areas/area_x/osrs243/x.loc") == 0,
-        "as rank 0, labelled by the file that holds the block, holding it");
+    CHECK(strcmp(record.doc_key, "loc:crate") == 0, "one block: its CFG key is <type>:<name> (%s)", record.doc_key);
+    CHECK(!record.present && record.row_count == 0, "one block: a record not read yet states nothing");
+    Editor_CfgRecordSet(&record, "scripts/areas/area_x/osrs243/x.loc", k_block, strlen(k_block));
+    CHECK(record.present && strcmp(record.file, "scripts/areas/area_x/osrs243/x.loc") == 0,
+        "one block: Set reads the block and keeps the file the lists say states it");
+    Editor_CfgRecordResolve(&record, NULL, 0);
+    CHECK(record.row_count == 2 && record.rows[0].stated && record.rows[1].stated
+              && strcmp(record.rows[1].value, "Search") == 0,
+        "one block: every line of the block is a stated row (%d)", record.row_count);
+    CHECK(Editor_CfgRecordStates(&record, Editor_CfgRecordFindRow(&record, "op1", "", 0), NULL, 0) == 2,
+        "one block: a row's line in the block (the header is line 0)");
+    Editor_CfgRecordSet(&record, "scripts/areas/area_x/osrs243/x.loc", k_other, strlen(k_other));
+    Editor_CfgRecordResolve(&record, NULL, 0);
+    CHECK(!record.present && record.row_count == 0, "one block: another record's block is not this one's");
+    Editor_CfgRecordSet(&record, "", "", 0);
+    CHECK(!record.present && !record.file[0], "one block: a record no file states yet is empty, with no file");
     Editor_CfgRecordFree(&record);
 }
 
 static void
 make_record(
     struct Editor_CfgRecord* record,
-    const char* authored)
+    const char* fields)
 {
+    char text[1024];
+    int const n = snprintf(text, sizeof(text), "[goblin]\n%s%s", k_cache, fields);
+
+    CHECK(n > 0 && (size_t)n < sizeof(text), "the block fits");
     Editor_CfgRecordInit(record, "npc", "goblin");
-    CHECK(Editor_CfgRecordAddLayer(record, NULL, k_cache, strlen(k_cache)), "the cache layer");
-    CHECK(Editor_CfgRecordAddLayer(record, "scripts/areas/area_lumbridge/osrs243/lumbridge.npc", authored, strlen(authored)),
-        "the authored overlay");
-    CHECK(Editor_CfgRecordAddLayer(record, "scripts/npc/osrs243/server_fields.generated.npc", k_generated,
-              strlen(k_generated)),
-        "the generated overlay");
+    Editor_CfgRecordSet(record, k_file, text, strlen(text));
+    CHECK(record->present, "the record's block");
     Editor_CfgRecordResolve(record, g_fields, g_field_count);
 }
 
@@ -208,8 +211,7 @@ test_register(void)
               && Editor_CfgValueIssue(&g_fields[at], EDITOR_CFG_FIELD_ENUM, "2") == EDITOR_CFG_ISSUE_NONE
               && Editor_CfgValueIssue(&g_fields[at], EDITOR_CFG_FIELD_ENUM, "sleepy") == EDITOR_CFG_ISSUE_NOT_WORD,
         "register: an enum takes its words or a number");
-    CHECK(strcmp(Editor_CfgRowIssueText(EDITOR_CFG_ISSUE_UNKNOWN_KEY), "unknown key") == 0
-              && strcmp(Editor_CfgRowIssueText(EDITOR_CFG_ISSUE_UNKNOWN_PARAM), "unknown param") == 0
+    CHECK(strcmp(Editor_CfgRowIssueText(EDITOR_CFG_ISSUE_UNKNOWN_PARAM), "unknown param") == 0
               && Editor_CfgRowIssueText(EDITOR_CFG_ISSUE_NONE)[0] == '\0',
         "register: the issue texts the Problems rows carry");
 }
@@ -220,13 +222,14 @@ test_record(void)
     struct Editor_CfgRecord record;
     const struct Editor_CfgRecordRow* row;
     const char* known[] = { "huntrange2" };
+    const char* others[] = { "huntrange9" };
     int issues;
 
     make_record(&record, k_authored);
 
     row = row_of(&record, "hitpoints", "");
-    CHECK(row && strcmp(row->value, "70000") == 0 && row->shadowed == 1, "record: authored beats generated");
-    CHECK(row && row->kind == EDITOR_CFG_FIELD_NUMBER && row->reg >= 0 && !row->client_side && row->in_overlay,
+    CHECK(row && strcmp(row->value, "70000") == 0 && row->stated, "record: the block's statement");
+    CHECK(row && row->kind == EDITOR_CFG_FIELD_NUMBER && row->reg >= 0 && !row->client_side,
         "record: hitpoints is a server number row");
     CHECK(row && row->issue == EDITOR_CFG_ISSUE_OUT_OF_RANGE, "record: 70000 is past the u2 range");
 
@@ -238,20 +241,21 @@ test_record(void)
         "record: maybe is not yes or no");
 
     row = row_of(&record, "category", "");
-    CHECK(row && row->reg < 0 && row->issue == EDITOR_CFG_ISSUE_UNKNOWN_KEY && row->kind == EDITOR_CFG_FIELD_TEXT,
-        "record: an overlay key the register lacks is an unknown key");
+    CHECK(row && row->reg < 0 && row->issue == EDITOR_CFG_ISSUE_NONE && row->kind == EDITOR_CFG_FIELD_TEXT
+              && row->client_side,
+        "record: a key the register lacks is the record's own (the client's), never an issue");
 
     row = row_of(&record, "param", "death_drop");
     CHECK(row && row->kind == EDITOR_CFG_FIELD_PARAM && row->value_kind == EDITOR_CFG_FIELD_NAME
               && row->issue == EDITOR_CFG_ISSUE_NONE && strcmp(row->value, "bones") == 0,
         "record: a text = param field is a two-column param row with a name value");
     row = row_of(&record, "param", "huntrange2");
-    CHECK(row && row->kind == EDITOR_CFG_FIELD_PARAM && row->issue == EDITOR_CFG_ISSUE_UNKNOWN_PARAM,
-        "record: an overlay param the register lacks is an unknown param");
+    CHECK(row && row->kind == EDITOR_CFG_FIELD_PARAM && row->issue == EDITOR_CFG_ISSUE_NONE,
+        "record: a param the register lacks is not judged until the caller passes the params it knows");
     row = row_of(&record, "param", "attackrate");
     CHECK(row && row->reg >= 0 && row->value_kind == EDITOR_CFG_FIELD_NUMBER && row->client_side
-              && row->issue == EDITOR_CFG_ISSUE_NONE && !row->in_overlay,
-        "record: a cache param bound by client = param:<p> is that field, client side");
+              && row->issue == EDITOR_CFG_ISSUE_NONE && row->stated,
+        "record: a param bound by client = param:<p> is that field, client side");
 
     row = row_of(&record, "patrol1", "");
     CHECK(row && row->reg == Editor_CfgRegisterFind(g_fields, g_field_count, "patrol") && row->issue == 0,
@@ -263,7 +267,7 @@ test_record(void)
     row = row_of(&record, "name", "");
     CHECK(row && row->reg < 0 && row->kind == EDITOR_CFG_FIELD_TEXT && row->client_side
               && row->issue == EDITOR_CFG_ISSUE_NONE,
-        "record: the cache half's own opcodes are never unknown, and are client side");
+        "record: the record's own opcodes are never unknown, and are client side");
     row = row_of(&record, "size", "");
     CHECK(row && row->kind == EDITOR_CFG_FIELD_NUMBER && row->issue == 0, "record: an unlisted integer is a number");
     row = row_of(&record, "members", "");
@@ -271,10 +275,15 @@ test_record(void)
     row = row_of(&record, "desc", "");
     CHECK(row && row->client_side && row->reg >= 0, "record: desc is the register's client field");
 
+    issues = Editor_CfgRecordType(&record, g_fields, g_field_count, others, 1);
+    row = row_of(&record, "param", "huntrange2");
+    CHECK(row && row->issue == EDITOR_CFG_ISSUE_UNKNOWN_PARAM,
+        "record: a param neither the register nor the catalog knows is an unknown param");
+    CHECK(issues == 4, "record: four issues (hitpoints, huntmode, nomove, huntrange2): %d", issues);
     issues = Editor_CfgRecordType(&record, g_fields, g_field_count, known, 1);
     row = row_of(&record, "param", "huntrange2");
     CHECK(row && row->issue == EDITOR_CFG_ISSUE_NONE, "record: a param the catalog knows is not unknown");
-    CHECK(issues == 4, "record: four issues are left (hitpoints, huntmode, nomove, category): %d", issues);
+    CHECK(issues == 3, "record: three issues are left (hitpoints, huntmode, nomove): %d", issues);
     Editor_CfgRecordFree(&record);
 }
 
@@ -301,7 +310,14 @@ test_search(void)
         count_matches(&record, "HUNT"));
     CHECK(count_matches(&record, "bones") == 1, "search: values");
     CHECK(count_matches(&record, "lumbridge 700") == 1, "search: every term must match (the file and the value)");
-    CHECK(count_matches(&record, "generated") == 0, "search: a field the generated layer lost is not its file's");
+    {
+        int stated = 0;
+        for( int r = 0; r < record.row_count; r++ )
+            stated += record.rows[r].stated;
+        CHECK(count_matches(&record, "lumbridge.npc") == stated,
+            "search: the record's file names the rows its block states, not the register's (%d of %d)",
+            count_matches(&record, "lumbridge.npc"), stated);
+    }
     CHECK(count_matches(&record, "bool") == 2, "search: the kind (nomove, members): %d", count_matches(&record, "bool"));
     CHECK(count_matches(&record, "param:death") == 1, "search: the param row's name");
     CHECK(count_matches(&record, "zzz") == 0, "search: nothing");
@@ -319,7 +335,7 @@ test_changed(void)
 {
     struct Editor_CfgRecord base;
     struct Editor_CfgRecord now;
-    static const char k_edited[] = "[goblin]\nhitpoints=80\nhuntmode=sleepy\nnomove=maybe\n"
+    static const char k_edited[] = "hitpoints=80\nhuntmode=sleepy\nnomove=maybe\n"
                                    "param=death_drop,bones\nparam=huntrange2,4\npatrol1=3200_3200,5\nrespawnrate=25\n"
                                    "huntrange=6\n";
     int changed = 0;
@@ -345,14 +361,18 @@ test_changed(void)
     CHECK(Editor_CfgRecordRemovedSince(&now, &base) == 1, "changed: category went (no register row keeps it)");
     Editor_CfgRecordFree(&now);
 
-    /* The same value moved to another layer is a change. */
-    Editor_CfgRecordInit(&now, "npc", "goblin");
-    (void)Editor_CfgRecordAddLayer(&now, NULL, k_cache, strlen(k_cache));
-    (void)Editor_CfgRecordAddLayer(&now, "scripts/areas/area_lumbridge/osrs243/lumbridge.npc", "[goblin]\nname=Goblin\n", 21);
-    Editor_CfgRecordResolve(&now, g_fields, g_field_count);
-    CHECK(Editor_CfgRecordRowChanged(&now, Editor_CfgRecordFindRow(&now, "name", "", 0), &base),
-        "changed: a field another layer now wins");
-    Editor_CfgRecordFree(&now);
+    /* A register field the block stated and states no more is a change. */
+    {
+        static const char k_text[] = "[goblin]\nname=Goblin\nsize=1\nparam=attackrate,4\nmembers=no\n";
+        Editor_CfgRecordInit(&now, "npc", "goblin");
+        Editor_CfgRecordSet(&now, k_file, k_text, strlen(k_text));
+        Editor_CfgRecordResolve(&now, g_fields, g_field_count);
+        CHECK(Editor_CfgRecordFindRow(&now, "desc", "", 0) >= 0
+                  && !now.rows[Editor_CfgRecordFindRow(&now, "desc", "", 0)].stated
+                  && Editor_CfgRecordRowChanged(&now, Editor_CfgRecordFindRow(&now, "desc", "", 0), &base),
+            "changed: a field taken out of the block");
+        Editor_CfgRecordFree(&now);
+    }
     Editor_CfgRecordFree(&base);
 }
 
@@ -416,7 +436,8 @@ test_server_param_rows(void)
     int row;
 
     Editor_CfgRecordInit(&record, "npc", "goblin");
-    CHECK(Editor_CfgRecordAddLayer(&record, NULL, k_block, strlen(k_block)), "the block reads");
+    Editor_CfgRecordSet(&record, k_file, k_block, strlen(k_block));
+    CHECK(record.present, "the block reads");
     Editor_CfgRecordResolve(&record, g_fields, g_field_count);
     row = Editor_CfgRecordFindRow(&record, "server_param", "stabattack", 0);
     CHECK(row >= 0 && strcmp(record.rows[row].value, "7") == 0, "a server_param row, keyed by its param's name");
@@ -506,7 +527,7 @@ main(void)
     setvbuf(stdout, NULL, _IONBF, 0);
     ToriMem_Init();
     test_register();
-    test_cache_layer_sentinel();
+    test_one_block();
     test_record();
     test_search();
     test_changed();

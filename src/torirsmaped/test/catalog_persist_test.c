@@ -1008,7 +1008,7 @@ test_real(
             t_build, state.set.file_count, state.index.count, state.spawn_row_count);
         for( size_t e = 0; e < sizeof(entities) / sizeof(entities[0]); e++ )
         {
-            char rels[64][TORIRSMAPED_CATALOG_OVERLAY_MAX * 2];
+            char rels[64][TORIRSMAPED_CATALOG_RECORD_PATH_MAX];
             int lines[64];
             const char* names[64];
             int na;

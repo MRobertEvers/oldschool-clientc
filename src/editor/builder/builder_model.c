@@ -658,14 +658,13 @@ builder_file_ext(
     enum Builder_Subject subject,
     enum Builder_File file)
 {
+    (void)subject;
     switch( file )
     {
     case BUILDER_FILE_MODEL:
         return "interaction";
     case BUILDER_FILE_SCRIPT:
         return "rs2";
-    case BUILDER_FILE_CONFIG:
-        return subject == BUILDER_SUBJECT_NPC ? "npc" : "loc";
     case BUILDER_FILE_DBROW:
         return "dbrow";
     default:

@@ -2190,6 +2190,9 @@ world_decode(
         world->debug_port = (int)ToriRSMapEd_GetU32(&reader);
         ToriRSMapEd_GetString(&reader, world->debug_token, sizeof(world->debug_token));
     }
+    /* The tree's worlds (a newer server appends them). */
+    if( !reader.bad && reader.at < reader.length )
+        ToriRSMapEd_GetString(&reader, world->worlds, sizeof(world->worlds));
     if( reader.bad )
     {
         memset(world, 0, sizeof(*world));
@@ -3429,9 +3432,9 @@ catalog_record_decode(
     if( !fact )
         return EDITOR_HOST_IO_ERROR;
 
-    /* a source is at least 12 bytes, a field at least 20 */
+    /* a source is at least 12 bytes, a field at least 12 */
     source_bound = length / 12;
-    field_bound = length / 20;
+    field_bound = length / 12;
     mem = ToriMem_Alloc(ToriMem_Editor(), source_bound * sizeof(*out_record->sources)
                                               + field_bound * sizeof(*out_record->fields) + length + 1);
     assert(mem);
@@ -3468,17 +3471,10 @@ catalog_record_decode(
     {
         struct EditorHost_CatalogRecordField* field = &out_record->fields[i];
         uint32_t source;
-        uint32_t old_source;
         field->key = arena_string(&reader, &arena);
         field->value = arena_string(&reader, &arena);
         source = ToriRSMapEd_GetU32(&reader);
-        field->overridden_value = arena_string(&reader, &arena);
-        old_source = ToriRSMapEd_GetU32(&reader);
         field->source = source < (uint32_t)out_record->source_count ? (int)source : -1;
-        field->overridden_source =
-            old_source < (uint32_t)out_record->source_count ? (int)old_source : -1;
-        if( field->overridden_source < 0 && !field->overridden_value[0] )
-            field->overridden_value = NULL;
     }
     out_record->field_count = reader.bad ? 0 : (int)count;
     if( flags & TORIRSMAPED_CATALOG_RECORD_NOWAIT )

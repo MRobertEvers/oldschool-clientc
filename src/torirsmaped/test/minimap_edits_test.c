@@ -406,10 +406,10 @@ test_record_edits(const char* root)
         check(status == EDITOR_HOST_OK && id >= 0, what);
     }
     drain(&host);
-    check(open_record(&host, "loc:marker_mine@world:scripts/general/wt/marker_mine.loc"), "new icon type: the copy opens (the world record's key)");
-    check(set_field(&host, "loc:marker_mine@world:scripts/general/wt/marker_mine.loc", "mapfunction", "5", "6") == EDITOR_HOST_OK,
+    check(open_record(&host, "loc:marker_mine"), "new icon type: the copy opens (its plain key)");
+    check(set_field(&host, "loc:marker_mine", "mapfunction", "5", "6") == EDITOR_HOST_OK,
         "new icon type: CFG_FIELD mapfunction= is accepted");
-    check(Editor_HostMapEdSave(&host, EDITOR_DOC_CFG, "loc:marker_mine@world:scripts/general/wt/marker_mine.loc") == 1, "new icon type: SAVE writes it");
+    check(Editor_HostMapEdSave(&host, EDITOR_DOC_CFG, "loc:marker_mine") == 1, "new icon type: SAVE writes it");
     drain(&host);
     check(file_has(root, "scripts/general/wt/marker_mine.loc", "[marker_mine]")
               && file_has(root, "scripts/general/wt/marker_mine.loc", "mapfunction=6")
