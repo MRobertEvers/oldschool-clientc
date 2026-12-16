@@ -574,10 +574,14 @@ how to combine those data and names."
   encodings, the long script vars, `client.crcs`, and each raw group's
   member ids (`config_18.memberpack = ../../configs/osrs243/config_18.memberpack`,
   `gameval_obj.memberpack = ...`). A name the section does not hold is no
-  file. `[sources] statements = <dir>` is refused. (A revconfig with no
-  `[statements]` section, an unpack's tree or a test fixture, reads its own
-  folder's statements.) The list was confirmed by an open trace of each
-  world's build: no other statement file is opened.
+  file. The section is required: a revconfig without one is refused by
+  name (an empty section: the world reads none), and no folder is read for
+  a statement. `[sources] statements = <dir>` and `[sources] keys` are
+  refused. A raw config line names its file (`file("osrs243/config_18")`).
+  The list was confirmed by an open trace of each world's build: no other
+  statement file is opened. (`cachepack unpack`, `verify` and `pack --src`
+  take no revconfig: they write and read the tree they are given,
+  `pack/<rev>/`.)
 - **A world's names are its own folder's**: cachepack reads the asset index
   packs, `category.pack` and `stat.pack` of the world it builds, and the
   game server reads the boot world's own pack files (its interfaces, sound
