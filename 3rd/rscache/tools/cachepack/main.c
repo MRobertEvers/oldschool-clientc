@@ -51,8 +51,6 @@ usage(void)
         "                   (one output of a pack revconfig, through RSCache_PackBuild;\n"
         "                   [sources] in the revconfig names the content tree; the base\n"
         "                   cache is --base, never a revconfig key)\n"
-        "  cachepack pack   --revconfig FILE --out DIR --incremental [--base DIR] [--rev NAME] [--types a,b]\n"
-        "                   [--assets=<kinds> --archive-list FILE]\n"
         "  (either pack)    [--defaults=warn|error] [--defaults-report FILE]\n"
         "  cachepack verify --cache DIR --rev NAME --revconfig FILE [--types a,b]\n"
         "                   [--assets[=models,sprites]] [--tmp DIR]\n"
