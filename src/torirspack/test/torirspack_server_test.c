@@ -33,6 +33,13 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#ifdef _WIN32
+#include <direct.h>
+#define server_test_mkdir(path) _mkdir(path)
+#else
+#define server_test_mkdir(path) mkdir(path, 0755)
+#endif
+
 static int g_checks;
 static int g_failures;
 
@@ -63,7 +70,7 @@ put(
         if( *c == '/' )
         {
             *c = '\0';
-            mkdir(path, 0755);
+            server_test_mkdir(path);
             *c = '/';
         }
     }
@@ -418,8 +425,8 @@ test_build(void)
     snprintf(client_dir, sizeof(client_dir), "%s/client", g_dir);
     snprintf(server_dir, sizeof(server_dir), "%s/server", g_dir);
     snprintf(src, sizeof(src), "%s/src", g_dir);
-    mkdir(client_dir, 0755);
-    mkdir(server_dir, 0755);
+    server_test_mkdir(client_dir);
+    server_test_mkdir(server_dir);
     {
         struct RSCache_PackSource* files_source = RSCache_PackFileSourceNew(src);
         struct RSCache_PackBuildOptions options;
@@ -569,7 +576,7 @@ test_build(void)
         char other[700];
 
         snprintf(other, sizeof(other), "%s/server2", g_dir);
-        mkdir(other, 0755);
+        server_test_mkdir(other);
         server = TorirsPack_ServerNew(&l.config, output);
         CHECK(TorirsPack_ServerDeclare(server, "npc"));
         CHECK(TorirsPack_ServerAddBody(server, "npc", 7, "stranger", man, sizeof(man)));
@@ -628,7 +635,7 @@ test_build(void)
         if( nf.result == RSCACHE_PACKREV_OK )
         {
             snprintf(other, sizeof(other), "%s/server3", g_dir);
-            mkdir(other, 0755);
+            server_test_mkdir(other);
             server = TorirsPack_ServerNew(&nf.config, 0);
             CHECK(TorirsPack_ServerDeclare(server, "npc"));
             CHECK(TorirsPack_ServerAddRegister(server, "npc", k_register, sizeof(k_register) - 1));
@@ -718,7 +725,7 @@ test_scripts(void)
     }
     snprintf(dir, sizeof(dir), "%s/sw_out", g_dir);
     snprintf(scripts, sizeof(scripts), "%s/ssc", g_dir);
-    mkdir(dir, 0755);
+    server_test_mkdir(dir);
     RSCache_PackStampInit(&stamp, "pack_revconfig_test", l.config.hash, 0, "wide=", 5);
     server = TorirsPack_ServerNew(&l.config, 0);
     CHECK(TorirsPack_ServerScripts(server, scripts));
@@ -762,7 +769,7 @@ test_scripts(void)
     /* a blob that is another script's body refuses the build */
     put_bytes("ssc/blobs/4", a, a_size);
     snprintf(dir, sizeof(dir), "%s/sw_out2", g_dir);
-    mkdir(dir, 0755);
+    server_test_mkdir(dir);
     server = TorirsPack_ServerNew(&l.config, 0);
     CHECK(TorirsPack_ServerScripts(server, scripts));
     CHECK(!TorirsPack_ServerBuild(server, &stamp, dir, &crc, &err));
@@ -778,7 +785,7 @@ test_scripts(void)
     if( l.result == RSCACHE_PACKREV_OK )
     {
         snprintf(dir, sizeof(dir), "%s/sw_out3", g_dir);
-        mkdir(dir, 0755);
+        server_test_mkdir(dir);
         server = TorirsPack_ServerNew(&l.config, 0);
         CHECK(TorirsPack_ServerScripts(server, scripts));
         CHECK(!TorirsPack_ServerBuild(server, &stamp, dir, &crc, &err));
@@ -794,14 +801,26 @@ main(void)
     const char* tmp = getenv("TMPDIR");
     char command[700];
 
+#ifdef _WIN32
+    if( !tmp || !*tmp )
+        tmp = getenv("TEMP");
+#endif
     snprintf(g_dir, sizeof(g_dir), "%s/torirspack_server_test_%d", tmp && *tmp ? tmp : "/tmp",
              (int)getpid());
-    mkdir(g_dir, 0755);
+    server_test_mkdir(g_dir);
     test_section();
     test_record_ids_tag();
     test_build();
     test_scripts();
+#ifdef _WIN32
+    /* cmd.exe's rmdir: backslashes, double quotes. */
+    snprintf(command, sizeof(command), "rmdir /s /q \"%s\"", g_dir);
+    for( char* c = command; *c; c++ )
+        if( *c == '/' )
+            *c = '\\';
+#else
     snprintf(command, sizeof(command), "rm -rf '%s'", g_dir);
+#endif
     if( system(command) != 0 )
         fprintf(stderr, "could not remove %s\n", g_dir);
     printf("torirspack server: %d checks, %d failed\n", g_checks, g_failures);
