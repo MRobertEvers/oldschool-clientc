@@ -130,7 +130,7 @@ def tree(root):
     """The content tree: the revision's export, its record files, the lists;
     a world over it."""
     write(os.path.join(root, "meta.ini"), "[cache]\ngame = 1\nepoch = 2\nrevision = 243\nquirks = 0\n"
-                                          "rev_name = %s\n" % REV)
+                                          "rev_name = %s\n\n[worlds]\nlist = %s fxw\n" % (REV, REV))
     with open(os.path.join(HERE, "test_organize_fields_inv.ini"), encoding="utf-8") as f:
         write(os.path.join(root, "fields", "inv.ini"), f.read())
     names = ["fx_shop", "fx_bag", "fx_absent"]
@@ -138,8 +138,10 @@ def tree(root):
     write(os.path.join(root, "configs", REV, "all.inv"), EXPORT_HEADER +
           "[fx_shop]\nsize=10\nparam=default\nscope=shared\nrestock=yes\nallstock=no\nstackall=no\n"
           "stock1=fx_bread,5,100\n\n" + inv_block("fx_bag", 28, table) + inv_block("fx_absent", 5))
-    write(os.path.join(root, "configs", REV, "all.inv.compack"),
-          "".join("%d=%s\n" % (i, n) for i, n in enumerate(names)))
+    # Each world's id table restates every name it packs.
+    for world in (REV, "fxw"):
+        write(os.path.join(root, "pack", world, "inv.pack"),
+              "".join("%d=%s\n" % (i, n) for i, n in enumerate(names)))
     s = "server/scripts/%s/" % REV
     # a server-only record, whole, with comments
     write(os.path.join(root, s + "areas/area_town/configs/town.inv"),
@@ -168,7 +170,7 @@ def tree(root):
         write(os.path.join(d, "spawn.packsources"), "// spawns\n")
         for half in ("client", "server"):
             write(os.path.join(d, "2_configs.%s.pack" % half),
-                  "5 = inv @ ../../configs/%s/all.inv.compack\n" % REV)
+                  "5 = inv @ inv.pack\n")
         roots = "configs/%s server/scripts/%s" % (REV, REV) + (" server/scripts/fxw" if world == "fxw" else "")
         write(os.path.join(d, "pack_revconfig_%s.ini" % world),
               "[pack]\nrevision = 243\nepoch = dat2\n\n[ids]\nwide = none\n\n"
@@ -255,8 +257,7 @@ def main():
         src = os.path.join(work, "src")
         write(os.path.join(src, "meta.ini"), read(os.path.join(root, "meta.ini")))
         write(os.path.join(src, "configs", REV, "all.inv"), read(os.path.join(root, "configs", REV, "all.inv")))
-        write(os.path.join(src, "configs", REV, "all.inv.compack"),
-              read(os.path.join(root, "configs", REV, "all.inv.compack")))
+        write(os.path.join(src, "pack", REV, "inv.pack"), read(os.path.join(root, "pack", REV, "inv.pack")))
         write_lists(src, REV, ("inv",))
         cache = os.path.join(work, "cache")
         run([cp, "pack", "--src", src, "--out", cache, "--types", "inv"], "pack the base cache")

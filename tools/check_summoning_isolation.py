@@ -116,19 +116,18 @@ def check(tree: Path) -> int:
         if SYMBOL.search(code_of(path.read_text(encoding="utf-8", errors="replace"))):
             failures.append(f"Summoning name in a script other worlds compile: {path.relative_to(tree)}")
     bindings: list[str] = []
-    for path in sorted(list((tree / "configs" / WORLD).glob("*.names"))
+    for path in sorted(list((tree / "pack" / WORLD).glob("*.pack"))
                        + list((tree / "configs" / WORLD).glob("*.pack"))
-                       + [p for w in worlds for p in w.glob("*.names")]
                        + [p for w in worlds for p in w.glob("*.pack")]):
         for line_no, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
             line = line.split("//", 1)[0].strip()
             if line.split("=", 1)[-1].split()[0:1] == ["summoning"]:
                 bindings.append(f"{path.relative_to(tree)}:{line_no}: {line}")
     checks += 1
-    if len(bindings) != 1 or not bindings[0].startswith(f"configs/{WORLD}/stat.pack:") \
+    if len(bindings) != 1 or not bindings[0].startswith(f"pack/{WORLD}/stat.pack:") \
             or not bindings[0].endswith(": 24=summoning"):
         failures.append("the bare name 'summoning' must bind only stat 24 in "
-                        f"configs/{WORLD}/stat.pack; found " + (", ".join(bindings) or "none"))
+                        f"pack/{WORLD}/stat.pack; found " + (", ".join(bindings) or "none"))
 
     print(f"check_summoning_isolation: {checks} check(s)")
     if checks < 10:

@@ -2,29 +2,16 @@
 
 A var's name carries no id (docs/PACK_REVCONFIG.md, "Names, not ids, on
 disk"): `varp_<name>`, `varbit_<name>`, ours `varp_torirs_<name>`. A tool that
-needs the number reads it here, from the tables the server reads:
-`configs/osrs243/all.<kind>.compack`, and our names (the tree's
-`pack/<rev>/<kind>.names`, and with `world` that world's own
-`configs/<world>/<kind>.names`), whose ids are the build's (tools/name_ids.py:
-a server-only var's id is computed, never stored).
+needs the number reads it here, from the id table the server reads (the
+tree's revision's `pack/<rev>/<kind>.pack`, and with `world` that world's own
+`pack/<world>/<kind>.pack`); a server-only var's id is computed, never stored
+(tools/name_ids.py).
 
     from var_ids import var_ids
     ids = var_ids(content)          # {("varp", "varp_qp"): 101, ...}
     names = {v: k[1] for k, v in ids.items() if k[0] == "varbit"}
 """
 import os
-import re
-
-_LINE = re.compile(r"^(\d+)=(\S+)")
-
-
-def _read(path, kind, out):
-    if not os.path.exists(path):
-        return
-    for line in open(path, encoding="utf-8", errors="replace"):
-        m = _LINE.match(line)
-        if m:
-            out.setdefault((kind, m.group(2)), int(m.group(1)))
 
 
 def var_ids(content, world=None):
@@ -35,8 +22,6 @@ def var_ids(content, world=None):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import name_ids  # noqa: E402
     out = {}
-    for kind in ("varp", "varbit", "varc"):
-        _read(os.path.join(content, "configs", "osrs243", "all.%s.compack" % kind), kind, out)
     for kind in ("varp", "varbit", "varc"):
         table = None
         if world is not None:

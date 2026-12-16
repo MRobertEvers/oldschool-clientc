@@ -120,6 +120,13 @@ write_text(
     FILE* f;
 
     snprintf(path, sizeof(path), "%s/%s", root, relative);
+    /* Its folders first (a table of pack/<world>/ may be the first file there). */
+    for( char* slash = strchr(path + strlen(root) + 1, '/'); slash; slash = strchr(slash + 1, '/') )
+    {
+        *slash = '\0';
+        mkdir(path, 0755);
+        *slash = '/';
+    }
     f = fopen(path, "wb");
     if( !f )
     {
@@ -190,7 +197,7 @@ write_fixture(const char* root)
     /* Both can be clicked (op1), and a third cannot: the dialog notes it. */
     write_text(root, "configs/osrs243/all.loc",
         "[test_wall]\nname=Wall\nop1=Open\n\n[cave_entrance]\nname=Cave\nop1=Enter\n\n[dead_rock]\nname=Rock\n");
-    write_text(root, "configs/osrs243/all.loc.compack", "1902=test_wall\n1903=cave_entrance\n1904=dead_rock\n");
+    write_text(root, "pack/osrs243/loc.pack", "1902=test_wall\n1903=cave_entrance\n1904=dead_rock\n");
     write_text(root, "maps/m50_50.jm2", k_jm2_a);
     write_text(root, "maps/m50_50.jl2", k_jl2_a);
     write_text(root, "maps/m50_51.jm2", k_jm2_b);

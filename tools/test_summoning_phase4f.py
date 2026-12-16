@@ -17,7 +17,7 @@ import torirs_extras_world as world
 REPO = Path(__file__).resolve().parents[1]
 CONTENT = REPO / "OSRS-Content/osrs-content"
 INTERFACES = world.assets(CONTENT, "interfaces")
-# The Obelisk's id is the world's pin (configs/torirs_extras/loc.names).
+# The Obelisk's id is the world's pin (pack/torirs_extras/loc.pack).
 OBELISK = world.pinned(CONTENT, "loc")["summoning_obelisk"]
 SUMMONING_SCRIPTS = CONTENT / "server/scripts/torirs_extras/summoning"
 # Where the Obelisk (0_50_50_24_20) draws, standing on world.HOME in the
@@ -156,7 +156,7 @@ def main() -> int:
     charge_seq_id = allocated_id(seq_alloc, "summoning_obelisk_charge")
     infuse_seq_id = allocated_id(seq_alloc, "summoning_infuse_anim")
     idle_seq_id = allocated_id(seq_alloc, "summoning_seq_8510")
-    wolf_bones_id = named_config_id(CONTENT / "configs/osrs243/all.obj.compack", "wolf_bones")
+    wolf_bones_id = named_config_id(CONTENT / "pack/osrs243/obj.pack", "wolf_bones")
     for label, value in (
         ("Spirit wolf pouch id", pouch_id),
         ("Spirit shard id", shard_id),
@@ -403,7 +403,7 @@ def run_client(
 
 
 def allocated_id(alloc_path: Path, name: str) -> int | None:
-    """The id `name` is pinned at in a `.names` table, or None (absent, or a
+    """The id `name` is pinned at in an id table, or None (absent, or a
     bare server-only line)."""
     for line in read(alloc_path).splitlines():
         match = re.fullmatch(r"(\d+)=" + re.escape(name), line.strip())

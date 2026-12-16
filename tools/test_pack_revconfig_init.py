@@ -76,12 +76,10 @@ class Tree(unittest.TestCase):
             '1=hex hashname("[proc,hex]")\n'
             '2=plain\n'
             '3=commented hashname("3338")  // objectId pack\n')
-        put(r, "configs/osrs243/all.npc.compack", "0=hans\n1=man  // cache: npc_1\n")
-        put(r, "configs/osrs243/all.varp.compack", "0=mcannon\n")
-        # Our names (rscache_nameids.h): td_melee a client cache holds, the
-        # rest numbered by the build past the pinned high-water mark.
-        put(r, "pack/osrs243/npc.names", "// ours\n27400=td_melee\ntd_server\n")
-        put(r, "pack/osrs243/varp.names", "bankpin\n")
+        # The revision's id tables (rscache_nameids.h): pinned lines a client
+        # cache holds, bare lines the server's alone (the band).
+        put(r, "pack/osrs243/npc.pack", "0=hans\n1=man  // cache: npc_1\n// ours\n27400=td_melee\ntd_server\n")
+        put(r, "pack/osrs243/varp.pack", "0=mcannon\nbankpin\n")
         put(r, "gamevals/osrs243/gamevals.filepack", "10=gameval_10\n14=gameval_14\n")
         put(r, "pack/osrs243/stat.pack", "// skills\n0=attack\n1=defence\n")
         put(r, "pack/osrs243/category.pack", "5=cooked_meat\n")
@@ -138,23 +136,17 @@ class Tree(unittest.TestCase):
         self.assertNotIn("scripts =", rc)
         self.assertIsNone(stats["scripts"])
 
-        # Index 2: types name tables, a raw group names none. The source list,
+        # Index 2: a type names its one id table (pack/<rev>/<type>.pack) on
+        # both lines -- the loader gives the client its pinned lines, the
+        # server every line -- and a raw group names none. The source list,
         # 2_configs.pack, is left as it is.
         self.assertIn("2 = 2_configs.client.pack", rc)
         self.assertEqual(read(out, "2_configs.pack"), "// header\n9=npc\n16=varp\n18=config_18\n")
         self.assertEqual(body(read(out, "2_configs.client.pack")), [
-            "9 = npc @ ../../configs/osrs243/all.npc.compack tables/npc.client.names",
-            "16 = varp @ ../../configs/osrs243/all.varp.compack",
-            "18 = config_18"])
-        # The server output lists the server-only names too, with the ids the
-        # build gives them: the band, 0x01000000 + n per namespace.
+            "9 = npc @ npc.pack", "16 = varp @ varp.pack", "18 = config_18"])
         self.assertEqual(body(read(out, "2_configs.server.pack")), [
-            "9 = npc @ ../../configs/osrs243/all.npc.compack tables/npc.client.names "
-            "tables/npc.server.names",
-            "16 = varp @ ../../configs/osrs243/all.varp.compack tables/varp.server.names"])
-        self.assertEqual(body(read(out, "tables/npc.client.names")), ["27400=td_melee"])
-        self.assertEqual(body(read(out, "tables/npc.server.names")), ["16777216=td_server"])
-        self.assertEqual(body(read(out, "tables/varp.server.names")), ["16777216=bankpin"])
+            "9 = npc @ npc.pack", "16 = varp @ varp.pack"])
+        self.assertFalse(os.path.exists(os.path.join(out, "tables")))
         self.assertEqual(stats["restated"], 0)
 
         # The revision's own asset pack files are its sources, listed as they
@@ -298,14 +290,14 @@ class Tree(unittest.TestCase):
         rest stays the server's, pinned, and is a candidate. The
         revision's own source pack files are the cache's groups: one the
         cache lacks refuses the layout."""
-        put(self.root, "configs/osrs243/all.npc.compack", "0=hans\n1=man\n2=ours_in_all\n")
+        put(self.root, "pack/osrs243/npc.pack", "0=hans\n1=man\n2=ours_in_all\n27400=td_melee\ntd_server\n")
         inventory = {
             2: {9: {0, 1}, 16: {0}, 18: {0}},   # npc 2 is the tree's
             7: {0: {0}},                        # model 1 is not the cache's
             12: {0: {0}, 1: {0}, 2: {0}, 3: {0}},
             24: {0: set(), 1: set(), 3: set(), 4: set(), 10: set()},
         }
-        put(self.root, "configs/osrs243/all.varbit.compack", "0=varbit_x\n")
+        put(self.root, "pack/osrs243/varbit.pack", "0=varbit_x\n")
         for g, n in ((0, "gameval_obj"), (1, "gameval_npc"), (4, "gameval_varbit"),
                      (10, "gameval_10")):
             stated_gameval(self.root, "osrs243", n, {0: "x"})
@@ -320,16 +312,11 @@ class Tree(unittest.TestCase):
         self.assertNotIn("client =", rc)
         self.assertNotIn("[pure]", rc)
         self.assertIn("7 = 7_models.pack", rc)
-        configs = body(read(out, "2_configs.client.pack"))
-        self.assertIn("9 = npc @ tables/npc.cache.compack", configs)
-        self.assertEqual(body(read(out, "tables/npc.cache.compack")), ["0=hans", "1=man"])
-        self.assertEqual(body(read(out, "tables/npc.tree.compack")), ["2=ours_in_all"])
-        server = body(read(out, "2_configs.server.pack"))
-        npc = [l for l in server if l.startswith("9 = npc @")][0].split("@")[1].split()
-        # Every name is still the server's, client table first.
-        self.assertEqual(npc[0], "tables/npc.cache.compack")
-        self.assertIn("tables/npc.tree.compack", npc)
-        self.assertIn("tables/npc.client.names", npc)
+        # One table on both lines: what a pure client may hold is the
+        # packer's to hold it to (the base cache's groups), not a split table.
+        self.assertIn("9 = npc @ npc.pack", body(read(out, "2_configs.client.pack")))
+        self.assertIn("9 = npc @ npc.pack", body(read(out, "2_configs.server.pack")))
+        self.assertFalse(os.path.exists(os.path.join(out, "tables")))
         gv = body(read(out, "24_gamevals.pack"))
         self.assertNotIn("14 = gameval_14", gv)
         self.assertIn('10 = gameval_10 file("osrs243/gameval_10")', gv)  # the cache's, stated
@@ -345,17 +332,18 @@ class Tree(unittest.TestCase):
         with self.assertRaises(init.Gap) as e:
             init.generate(self.root, "osrs243", None, pure=True, inventory=inventory)
         self.assertIn("`mcannon_cache`, the tree `mcannon`", str(e.exception))
-        put(self.root, "configs/osrs243/all.varp.compack", "0=varp_mcannon_cache\n")
+        put(self.root, "pack/osrs243/varp.pack", "0=varp_mcannon_cache\nbankpin\n")
         init.generate(self.root, "osrs243", None, pure=True, inventory=inventory,
                       force=True)  # the tree's kind-carrying name, stripped, agrees
 
     def test_world(self):
         """--world-client configs/torirs: the world's records are named by its
-        own .names tables after the revision's, and its own files are
-        file("torirs/...")."""
+        own id tables (pack/torirs/<type>.pack, restating the revision's), and
+        its own files are file("torirs/...")."""
         put(self.root, "configs/torirs/.revision", "torirs\n")
-        put(self.root, "configs/torirs/npc.names", "// ours\n5=ours\n")
-        put(self.root, "configs/torirs/ours.npc", "[ours]\nname=O\n")
+        put(self.root, "pack/torirs/npc.pack", "0=hans\n1=man\n27400=td_melee\ntd_server\n5=ours\n")
+        put(self.root, "pack/torirs/varp.pack", "0=mcannon\nbankpin\n")
+        put(self.root, "configs/torirs/ours.npc", "[man]\nname=Ours\n\n[ours]\nname=O\n")
         put(self.root, "scripts/torirs/plain.cs2", "[proc,plain]\n")
         write_lists(self.root, "torirs", ["configs/torirs/ours.npc"])
         inventory = {2: {9: {0, 1}, 16: {0}, 18: {0}}, 7: {0: {0}},
@@ -368,8 +356,7 @@ class Tree(unittest.TestCase):
         self.assertIn("statements = ../osrs243", rc)
         self.assertNotIn("client =", rc)
         configs = body(read(out, "2_configs.client.pack"))
-        self.assertIn('9 = npc @ ../../configs/osrs243/all.npc.compack '
-                      '../../configs/torirs/npc.names', configs)
+        self.assertIn("9 = npc @ npc.pack", configs)
         # A world restates the revision's pack files (pack/osrs243/), the
         # model the cache lacks left out, its own files file()d.
         self.assertIn('2 = plain file("torirs/plain")', body(read(out, "12_clientscripts.pack")))
@@ -381,13 +368,8 @@ class Tree(unittest.TestCase):
             init.generate(self.root, "torirs", None, pure=True, inventory=inventory,
                           world_roots=["configs/torirs"], force=True)
         self.assertIn("scripts/torirs/nothing", str(e.exception))
-        # A record the world states that its tables do not name, likewise.
-        os.remove(os.path.join(self.root, "scripts/torirs/nothing.cs2"))
-        put(self.root, "configs/torirs/ours.npc", "[ours]\nname=O\n\n[stray]\nname=S\n")
-        with self.assertRaises(init.Gap) as e:
-            init.generate(self.root, "torirs", None, pure=True, inventory=inventory,
-                          world_roots=["configs/torirs"], force=True)
-        self.assertIn("stray", str(e.exception))
+        # (A record the world states that its table does not name fails the
+        # pack itself: cachepack, "no id", with the record's file:line.)
 
     def test_world_names_a_revision_record(self):
         """A world's table naming a record the revision's table holds is
@@ -407,14 +389,14 @@ class Tree(unittest.TestCase):
         self.assertIn("man", str(e.exception))
 
     def test_two_worlds(self):
-        """A world on another (torirs_extras on torirs): the last root's tables
-        are the world's and restate every earlier root's names; a record file
-        sits directly in its world folder."""
+        """A world on another (torirs_extras on torirs): the world's own tables
+        (pack/extras/) restate every name it packs; a record file sits directly
+        in its world folder."""
         put(self.root, "configs/torirs/.revision", "torirs\n")
-        put(self.root, "configs/torirs/npc.names", "5=ours\n")
         put(self.root, "configs/torirs/ours.npc", "[ours]\nname=O\n")
         put(self.root, "configs/extras/.revision", "extras\n")
-        put(self.root, "configs/extras/npc.names", "5=ours\n6=fam\n")
+        put(self.root, "pack/extras/npc.pack", "0=hans\n1=man\n27400=td_melee\ntd_server\n5=ours\n6=fam\n")
+        put(self.root, "pack/extras/varp.pack", "0=mcannon\nbankpin\n")
         put(self.root, "configs/extras/fam.npc", "[fam]\nname=F\n")
         write_lists(self.root, "extras", ["configs/torirs/ours.npc", "configs/extras/fam.npc"])
         inventory = {2: {9: {0, 1}, 16: {0}, 18: {0}}, 7: {0: {0}},
@@ -425,16 +407,8 @@ class Tree(unittest.TestCase):
         out = os.path.join(self.root, "pack/extras")
         self.assertIn("configs = configs/osrs243 configs/torirs configs/extras server/scripts/osrs243",
                       read(out, "pack_revconfig_extras.ini"))
-        self.assertIn("9 = npc @ ../../configs/osrs243/all.npc.compack ../../configs/extras/npc.names",
-                      body(read(out, "2_configs.client.pack")))
-        # The extras table must restate torirs's names.
-        put(self.root, "configs/extras/npc.names", "6=fam\n")
-        with self.assertRaises(init.Gap) as e:
-            init.generate(self.root, "extras", None, pure=True, inventory=inventory,
-                          world_roots=roots, force=True)
-        self.assertIn("ours", str(e.exception))
+        self.assertIn("9 = npc @ npc.pack", body(read(out, "2_configs.client.pack")))
         # A record in a subfolder of a world would pack as a server overlay.
-        put(self.root, "configs/extras/npc.names", "5=ours\n6=fam\n")
         os.makedirs(os.path.join(self.root, "configs/extras/sub"))
         os.rename(os.path.join(self.root, "configs/extras/fam.npc"),
                   os.path.join(self.root, "configs/extras/sub/fam.npc"))
@@ -468,14 +442,14 @@ class Tree(unittest.TestCase):
                                     '12850 = m50_50 file("torirs/m50_50")', "12851 = m50_51"])
 
     def test_world_server_names(self):
-        """A world's own server-only name (an unpinned line of its table) is
-        the server's alone: a generated server table states it with the
-        band's next id after every tree name, and the client line does not
-        list it. A client type's table must pin every line."""
+        """A world's own server-only name (a bare line of its table) is in the
+        one table both lines name: the loader keeps it from the client and
+        numbers it in the band (rscache_packrevconfig.h); no generated table
+        states it."""
         put(self.root, "configs/torirs/.revision", "torirs\n")
-        put(self.root, "configs/torirs/npc.names", "5=ours\n")
+        put(self.root, "pack/torirs/npc.pack", "0=hans\n1=man\n27400=td_melee\ntd_server\n5=ours\n")
         put(self.root, "configs/torirs/ours.npc", "[ours]\nname=O\n")
-        put(self.root, "configs/torirs/varp.names", "// the world's varps\nvarp_torirs_quest\n")
+        put(self.root, "pack/torirs/varp.pack", "0=mcannon\nbankpin\n// the world's varps\nvarp_torirs_quest\n")
         inventory = {2: {9: {0, 1}, 16: {0}, 18: {0}}, 7: {0: {0}},
                      12: {0: {0}, 1: {0}, 2: {0}, 3: {0}}, 24: {}}
         write_lists(self.root, "torirs", [p for p in ("configs/torirs/ours.npc",) if os.path.isfile(os.path.join(self.root, p))])
@@ -483,23 +457,10 @@ class Tree(unittest.TestCase):
                       world_roots=["configs/torirs"])
         out = os.path.join(self.root, "pack/torirs")
         client = [l for l in body(read(out, "2_configs.client.pack")) if l.startswith("16 = varp")]
-        self.assertEqual(len(client), 1)
-        self.assertNotIn("torirs", client[0])
         server = [l for l in body(read(out, "2_configs.server.pack")) if l.startswith("16 = varp")]
-        self.assertIn("tables/torirs.varp.server.names", server[0])
-        self.assertNotIn("configs/torirs/varp.names", server[0])
-        # bankpin is the tree's first server-only varp; the world's comes after.
-        self.assertEqual(body(read(out, "tables/torirs.varp.server.names")),
-                         ["%d=varp_torirs_quest" % (0x01000000 + 1)])
-        self.assertEqual(body(read(out, "tables/varp.server.names")), ["%d=bankpin" % 0x01000000])
-        # The world's pins-only npc table is still the client's table as it is.
-        self.assertIn("../../configs/torirs/npc.names", [l for l in body(read(out, "2_configs.client.pack"))
-                                                         if l.startswith("9 = npc")][0])
-        put(self.root, "configs/torirs/npc.names", "5=ours\nserver_npc\n")
-        with self.assertRaises(init.Gap) as e:
-            init.generate(self.root, "torirs", None, pure=True, inventory=inventory,
-                          world_roots=["configs/torirs"], force=True)
-        self.assertIn("npc record ships", str(e.exception))
+        self.assertEqual(client, ["16 = varp @ varp.pack"])
+        self.assertEqual(server, ["16 = varp @ varp.pack"])
+        self.assertFalse(os.path.exists(os.path.join(out, "tables")))
 
     def test_pure_is_the_labelled_default(self):
         self.assertTrue(init.is_labelled("osrs243"))
@@ -519,7 +480,7 @@ class Revision(unittest.TestCase):
         put(r, "meta.ini", "[cache]\nepoch = 2\nrevision = 243\nrev_name = osrs243\n")
         put(r, "pack/osrs243/2_configs.pack", "9=npc\n")
         put(r, "pack/osrs243/stat.pack", "0=attack_243\n")
-        put(r, "configs/osrs243/all.npc.compack", "0=hans\n")
+        put(r, "pack/osrs243/npc.pack", "0=hans\n")
         put(r, "server/scripts/build/scripts.pack", "0 = [proc,a]\n")
         put(r, "server/scripts/x/configs/m.spawn", "==== NPC ====\n")
         put(r, "fields/npc.ini", "")
@@ -534,15 +495,15 @@ class Revision(unittest.TestCase):
                                          '1=song_1 hashcode(-7) file("osrs1/song_1")\n')
         put(r, p + "5_maps.xteas.json", "[]\n")
         put(r, "configs/osrs1/groups.pack", "9=npc\n16=varp\n18=config_18\n32=hitsplat\n")
-        put(r, "configs/osrs1/all.npc.compack", "0=npc_0\n")
-        put(r, "configs/osrs1/all.varp.compack", "0=varp_0\n")
+        put(r, p + "npc.pack", "0=npc_0\n")
+        put(r, p + "varp.pack", "0=varp_0\n")
         put(r, "configs/osrs1/config_18.bin", "")
         put(r, p + "world.ini", "[sources]\nregisters = .\nids = engine_ids.ini\n"
                                 "scripts = server/scripts/osrs1/build\n"
-                                "[names]\nstat = server/scripts/osrs1/stat.pack\n")
+                                "[names]\nstat = pack/osrs1/stat.pack\n")
         put(r, p + "spawn.packsources", "// spawns\nserver/scripts/osrs1/t/configs/t.spawn\n")
         put(r, p + "engine_ids.ini", "inv = inv_93\n")
-        put(r, "server/scripts/osrs1/stat.pack", "0=attack\n")
+        put(r, p + "stat.pack", "0=attack\n")
         put(r, "server/scripts/osrs1/build/scripts.pack", "0 = [login,_]\n")
 
     def tearDown(self):
@@ -582,16 +543,14 @@ class Revision(unittest.TestCase):
             "master_index = 255", "2 = 2_configs.server.pack", "32 = 32_server.pack",
             "33 = ../../server/scripts/osrs1/build/scripts.pack", "34 = 34_mapspawns.pack"])
         self.assertEqual(body(read(out, "2_configs.pack")), [
-            "9 = npc @ ../../configs/osrs1/all.npc.compack",
-            "16 = varp @ ../../configs/osrs1/all.varp.compack",
-            "18 = config_18"])
+            "9 = npc @ npc.pack", "16 = varp @ varp.pack", "18 = config_18"])
         self.assertEqual(stats["absent"], ["hitsplat"])
         # The index pack files are content_assets.py's, left as they are.
         self.assertEqual(read(out, "5_maps.pack"),
                          '// files: maps/\n0=m50_50 file("osrs1/m50_50")\n')
         self.assertEqual(body(read(out, "32_server.pack")), [
             "0 = stamp", "1 = client_ids", "2 = fields", "3 = names", "4 = inputs",
-            "5 = scripts", "6 = engine_ids", "7 = stat @ ../../server/scripts/osrs1/stat.pack"])
+            "5 = scripts", "6 = engine_ids", "7 = stat @ stat.pack"])
 
     def test_nothing_unnamed(self):
         # Without world.ini (and without a spawn list) the world packs no

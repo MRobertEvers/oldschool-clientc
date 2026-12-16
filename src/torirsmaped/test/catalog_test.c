@@ -7,9 +7,9 @@
  * a ToriRSMapEd would take the tree's lock, which writes a file):
  *   - builds the index and prints how long it took, then refreshes with
  *     nothing changed and prints that;
- *   - every name in every pack/<rev>/<t>.pack, configs/osrs243/all.<type>.compack and
- *     interfaces/<name>.compack is found by exact search with its id, and
- *     every name in every pack/<rev>/<ns>.names with the id RSCache_NameIdsLoad
+ *   - every name in every pack/<rev>/<t>.pack and interfaces/<name>.compack
+ *     is found by exact search with its id, and every name of every id table
+ *     pack/<rev>/<type>.pack with the id RSCache_NameIdsLoad
  *     gives it;
  *   - the atlas holds every square on disk, the surface and a dungeon are
  *     claimed by the right world-map areas, the instance squares are not.
@@ -315,7 +315,7 @@ check_names_in(
     free(text);
 }
 
-/** Exact-search every name of the tree's pack/<rev>/<ns>.names under `kind`,
+/** Exact-search every name of the tree's id table pack/<rev>/<ns>.pack under `kind`,
  *  with the id the one rule gives it (RSCache_NameIdsLoad). */
 static void
 check_table_names(
@@ -330,7 +330,7 @@ check_table_names(
     char line[1024];
     int records[64];
 
-    snprintf(line, sizeof(line), "%s.names loads", ns);
+    snprintf(line, sizeof(line), "%s.pack loads", ns);
     check(RSCache_NameIdsLoad(content, ns, &ids, err, (int)sizeof(err)), line);
     tally->files++;
     for( int r = 0; r < ids.count; r++ )
@@ -339,8 +339,6 @@ check_table_names(
         int found = 0;
         int count;
 
-        if( row->world || row->repeat )
-            continue;
         count = ToriRSMapEdCatalog_Query(catalog, kind, row->name, TORIRSMAPED_CATALOG_EXACT, records, 64);
         for( int i = 0; i < count && i < 64 && !found; i++ )
         {
@@ -352,7 +350,7 @@ check_table_names(
         if( !found )
         {
             if( tally->missing < 10 )
-                fprintf(stderr, "FAIL: %s.names: %s (id %u) not found by exact search\n", ns, row->name,
+                fprintf(stderr, "FAIL: %s.pack: %s (id %u) not found by exact search\n", ns, row->name,
                     row->id);
             tally->missing++;
         }
@@ -377,7 +375,6 @@ check_every_pack_name(
 {
     struct name_tally packs = { 0, 0, 0 };
     struct name_tally tables = { 0, 0, 0 };
-    struct name_tally compacks = { 0, 0, 0 };
     struct name_tally ifaces = { 0, 0, 0 };
     char dir_path[1024];
     DIR* dir;
@@ -401,38 +398,13 @@ check_every_pack_name(
             if( strchr(stem, '.') || strcmp(stem, "24_gamevals") == 0 || strcmp(stem, "32_server") == 0
                 || strcmp(stem, "33_scripts") == 0 || strcmp(stem, "34_mapspawns") == 0 )
                 continue;
-            check_names_in(catalog, path, pack_table_kind(stem), "", &packs);
+            /* A config type's id table: every name, pinned and bare, with
+             * the id the one rule gives it. */
+            if( config_kind(stem) >= 0 )
+                check_table_names(catalog, content, stem, (uint32_t)config_kind(stem), &tables);
+            else
+                check_names_in(catalog, path, pack_table_kind(stem), "", &packs);
         }
-        else if( ends_with(entry->d_name, ".names") )
-        {
-            int kind;
-            snprintf(stem, sizeof(stem), "%.*s", (int)(strlen(entry->d_name) - 6), entry->d_name);
-            kind = config_kind(stem);
-            check(kind >= 0, "every pack/<rev>/<ns>.names names a config kind");
-            if( kind >= 0 )
-                check_table_names(catalog, content, stem, (uint32_t)kind, &tables);
-        }
-    }
-    if( dir )
-        closedir(dir);
-
-    /* The tree's records are its revision's, configs/<rev>/. */
-    check(RSCache_TreeConfigsDir(content, dir_path, sizeof(dir_path)), "the content names its records folder");
-    dir = opendir(dir_path);
-    check(dir != NULL, "configs/<rev>/ opens");
-    while( dir && (entry = readdir(dir)) != NULL )
-    {
-        char path[2048];
-        char type[256];
-        int kind;
-        if( strncmp(entry->d_name, "all.", 4) != 0 || !ends_with(entry->d_name, ".compack") )
-            continue;
-        snprintf(type, sizeof(type), "%.*s", (int)(strlen(entry->d_name) - 12), entry->d_name + 4);
-        kind = config_kind(type);
-        check(kind >= 0, "every configs/<rev>/all.<type>.compack names a config kind");
-        snprintf(path, sizeof(path), "%s/%s", dir_path, entry->d_name);
-        if( kind >= 0 )
-            check_names_in(catalog, path, (uint32_t)kind, "", &compacks);
     }
     if( dir )
         closedir(dir);
@@ -457,16 +429,14 @@ check_every_pack_name(
         closedir(dir);
 
     printf("catalog: exact search found %ld/%ld names in %ld pack/<rev>/*.pack, %ld/%ld in %ld "
-           ".names, %ld/%ld in %ld config compacks, %ld/%ld components in %ld interfaces\n",
+           "id tables, %ld/%ld components in %ld interfaces\n",
         packs.names - packs.missing, packs.names, packs.files, tables.names - tables.missing,
-        tables.names, tables.files, compacks.names - compacks.missing, compacks.names,
-        compacks.files, ifaces.names - ifaces.missing, ifaces.names, ifaces.files);
+        tables.names, tables.files, ifaces.names - ifaces.missing, ifaces.names, ifaces.files);
     snprintf(line, sizeof(line), "every name in pack/<rev>/*.pack is found (%ld missing)", packs.missing);
-    check(packs.missing == 0 && packs.names > 100000, line);
-    snprintf(line, sizeof(line), "every name in pack/<rev>/*.names is found with its id (%ld missing)", tables.missing);
-    check(tables.missing == 0 && tables.names > 1000, line);
-    snprintf(line, sizeof(line), "every compack name is found (%ld missing)", compacks.missing);
-    check(compacks.missing == 0 && compacks.names > 100000, line);
+    check(packs.missing == 0 && packs.names > 10000, line);
+    snprintf(line, sizeof(line), "every name of every id table pack/<rev>/<type>.pack is found with its id (%ld missing)",
+        tables.missing);
+    check(tables.missing == 0 && tables.names > 100000, line);
     snprintf(line, sizeof(line), "every interface component is found (%ld missing)", ifaces.missing);
     check(ifaces.missing == 0 && ifaces.names > 10000, line);
 }
@@ -791,7 +761,7 @@ build_scratch(
      * overlay.packsources name, copied below as one configs/t/all.<type>. */
     static const char* const floors[] = { "underlay", "overlay" };
     static const char* const copies[] = {
-        "configs/osrs243/all.underlay.compack", "configs/osrs243/all.overlay.compack", "maps/m50_50.jm2",
+        "pack/osrs243/underlay.pack", "pack/osrs243/overlay.pack", "maps/m50_50.jm2",
         "maps/m50_50.jl2",
         "worldmap/areas/details.wma", "worldmap/areas/compositemap.wmc",
         "server/scripts/osrs243/areas/world/configs/m50_50.spawn",
@@ -810,10 +780,10 @@ build_scratch(
     for( size_t i = 0; i < sizeof(copies) / sizeof(copies[0]); i++ )
     {
         tree_path(content, copies[i], from, sizeof(from));
-        /* The tree's records are its revision's; the scratch's are its own,
-         * configs/t/. */
-        if( strncmp(copies[i], "configs/osrs243/", 16) == 0 )
-            snprintf(path, sizeof(path), "%s/configs/t/%s", root, copies[i] + 16);
+        /* The tree's tables are its revision's; the scratch's are its own,
+         * pack/t/. */
+        if( strncmp(copies[i], "pack/osrs243/", 13) == 0 )
+            snprintf(path, sizeof(path), "%s/pack/t/%s", root, copies[i] + 13);
         else
             snprintf(path, sizeof(path), "%s/%s", root, copies[i]);
         ok &= copy_file(from, path);
@@ -843,11 +813,11 @@ build_scratch(
         ok &= write_text(path, text);                                                              \
     } while( 0 )
     WRITE("configs/t/all.loc", k_all_loc);
-    WRITE("configs/t/all.loc.compack", "0=test_door\n1=test_switch\n");
+    WRITE("pack/t/loc.pack", "0=test_door\n1=test_switch\n");
     WRITE("configs/t/all.npc", "[test_guide]\nname=Guide\nop1=Talk-to\n");
-    WRITE("configs/t/all.npc.compack", "0=test_guide\n");
+    WRITE("pack/t/npc.pack", "0=test_guide\n");
     WRITE("configs/t/all.varbit", "[varb9000_test_state]\nbasevar=varp1_x\nstartbit=0\nendbit=1\n");
-    WRITE("configs/t/all.varbit.compack", "9000=varb9000_test_state\n");
+    WRITE("pack/t/varbit.pack", "9000=varb9000_test_state\n");
     WRITE("server/scripts/test_area/configs/test.loc", k_overlay_loc);
     WRITE("server/scripts/test_area/scripts/test.rs2",
         "[opnpc1,test_guide]\n~chatnpc(\"hi\");\n\n[oploc1,test_door]\n~open();\n");
@@ -947,14 +917,14 @@ part_b(const char* root)
     if( page.row_count == 1 )
     {
         const struct EditorHost_CatalogField* field = row_field(&page.rows[0], "category");
-        check(page.rows[0].id == 0, "test_door has its compack id");
+        check(page.rows[0].id == 0, "test_door has its table id");
         check(strcmp(page.rows[0].display, "Test door") == 0, "display is the name= field");
         check(field && strcmp(field->value, "overlay_cat") == 0, "the overlay's category wins the summary");
         check(row_field(&page.rows[0], "op2") == NULL, "default fields are not summarised");
         check((page.rows[0].provenance & (TORIRSMAPED_PROV_CACHE | TORIRSMAPED_PROV_OVERLAY
-                                             | TORIRSMAPED_PROV_COMPACK))
-                  == (TORIRSMAPED_PROV_CACHE | TORIRSMAPED_PROV_OVERLAY | TORIRSMAPED_PROV_COMPACK),
-            "provenance names cache, overlay and compack");
+                                             | TORIRSMAPED_PROV_NAMES))
+                  == (TORIRSMAPED_PROV_CACHE | TORIRSMAPED_PROV_OVERLAY | TORIRSMAPED_PROV_NAMES),
+            "provenance names cache, overlay and the id table");
     }
     Editor_HostCatalogPageFree(&page);
     check(Editor_HostMapEdCatalogQuery(&host, TORIRSMAPED_CATALOG_ANY, "multivar=varb9000", 0, 0, 0, &page)
@@ -1007,7 +977,7 @@ part_b(const char* root)
         const struct EditorHost_CatalogRecordField* op1 = record_field(&record, "op1");
         const struct EditorHost_CatalogRecordField* op2 = record_field(&record, "op2");
         const struct EditorHost_CatalogRecordField* extra = record_field(&record, "extra_overlay_field");
-        check(record.source_count == 3, "three sources: compack, the cache block, the overlay");
+        check(record.source_count == 3, "three sources: the id table, the cache block, the overlay");
         check(category && strcmp(category->value, "overlay_cat") == 0, "the overlay's value is the record's");
         check(category && category->source >= 0
                   && strcmp(record.sources[category->source].path, "server/scripts/test_area/configs/test.loc") == 0

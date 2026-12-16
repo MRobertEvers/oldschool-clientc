@@ -80,7 +80,7 @@ class Tree:
     def __init__(self):
         self.root = tempfile.mkdtemp(prefix="servpack_test.")
         self.content = os.path.join(self.root, "content")
-        for rel in ("configs/osrs243/all.obj", "fields/obj.ini", "pack/osrs243/obj.names",
+        for rel in ("configs/osrs243/all.obj", "fields/obj.ini", "pack/osrs243/obj.pack",
                     "interfaces/bank.compack", "interfaces/notes.txt",
                     "server/scripts/a.rs2", "server/scripts/area/b.obj",
                     "pack/torirs_extras/script.packsources", "configs/torirs_extras/y.obj"):
@@ -189,7 +189,7 @@ def case_fingerprint_scope():
     tree = Tree()
     try:
         base, _ = pf.servpack_input_fingerprint()
-        moves = ["configs/osrs243/all.obj", "fields/obj.ini", "pack/osrs243/obj.names", "interfaces/bank.compack",
+        moves = ["configs/osrs243/all.obj", "fields/obj.ini", "pack/osrs243/obj.pack", "interfaces/bank.compack",
                  "server/scripts/area/b.obj", "pack/torirs_extras/script.packsources",
                  "configs/torirs_extras/y.obj"]
         stays = ["server/scripts/a.rs2", "interfaces/notes.txt"]

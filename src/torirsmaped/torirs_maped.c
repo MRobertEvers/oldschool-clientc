@@ -1651,15 +1651,18 @@ handle_cmd(
         send_status(session, TORIRSMAPED_REQ_CMD, EDITOR_HOST_ABSENT);
         return;
     }
-    /* A world's edit of a revision record goes to its whole copy of the
-     * revision file, which keeps the revision's names and ids: nothing to
-     * pin in the world's name table (cfg_base_files, editor_host_local.c). */
-    if( !Editor_CmdApply(&maped->doc, &command, EDITOR_CMD_FORWARD) )
     {
-        send_status(session, TORIRSMAPED_REQ_CMD, v1 ? EDITOR_HOST_IO_ERROR : EDITOR_HOST_REFUSED);
-        return;
+        /* A cache record's edit on a world needs no table line: the world's id
+         * table restates every name it packs (docs/PACK_REVCONFIG.md, "One id
+         * table per world and type"). */
+        if( !Editor_CmdApply(&maped->doc, &command, EDITOR_CMD_FORWARD) )
+        {
+            send_status(
+                session, TORIRSMAPED_REQ_CMD, v1 ? EDITOR_HOST_IO_ERROR : EDITOR_HOST_REFUSED);
+            return;
+        }
+        Editor_UndoPush(&maped->undo, &command);
     }
-    Editor_UndoPush(&maped->undo, &command);
 
     /* Broadcast before the ack: the requester's mirror must have the echo in
      * hand by the time its intent call returns. */
@@ -2368,7 +2371,7 @@ save_as_overlay_plan(
  * "Save as new").
  *
  * The copy is a cache record with model data, so a client must hold it: it
- * is a PINNED line of pack/<rev>/<type>.names, `id=name` at the namespace's next
+ * is a PINNED line of pack/<rev>/<type>.pack, `id=name` at the namespace's next
  * pinned id (editor_alloc.h), numbered over the tree's name tables and
  * member indexes with the table and the member index read from their OPEN
  * documents when they are open — a copy not saved yet holds its id, one an
@@ -2397,16 +2400,12 @@ handle_save_as(
     struct Editor_TextDoc* source;
     struct Editor_TextDoc* target;
     struct Editor_TextDoc* table;
-    struct Editor_TextDoc* index = NULL;
-    struct Editor_TextDoc* world_table = NULL;
-    struct Editor_DocHandle handle;
     struct Editor_AllocNs state;
     struct Editor_AllocCopyRequest request;
     char world[64];
     char world_label[64];
     enum Editor_AllocWorldKind world_kind;
     struct Editor_AllocText table_text;
-    struct Editor_AllocText index_text;
     struct Editor_AllocResult result;
     struct Editor_Cmd* commands;
     struct Editor_Cmd* overlay_commands = NULL;
@@ -2439,8 +2438,8 @@ handle_save_as(
     }
     /* The types whose records are a block of fields and an id a name table
      * pins. The floors are two of them (the Palette's New underlay / New
-     * overlay): their ids are pinned in pack/<rev>/<type>.names too -- a world's
-     * underlays are in its configs/<world>/underlay.names the same way -- and a
+     * overlay): their ids are pinned in pack/<rev>/<type>.pack too -- a world's
+     * underlays are in its pack/<world>/underlay.pack the same way -- and a
      * map states one as the id + 1. */
     if( strcmp(type, "loc") != 0 && strcmp(type, "npc") != 0 && strcmp(type, "obj") != 0
         && strcmp(type, "underlay") != 0 && strcmp(type, "overlay") != 0 )
@@ -2479,8 +2478,8 @@ handle_save_as(
     }
     if( world_kind == EDITOR_ALLOC_WORLD_OWN )
     {
-        /* The world's own record file and its name table, open in the
-         * authority before a command names them (and the record file empty). */
+        /* The world's own record file, open in the authority before a
+         * command names it (and empty). */
         char world_key[EDITOR_DOC_KEY_MAX];
 
         Editor_AllocRecordKey(type, new_name, world, world_key, sizeof(world_key));
@@ -2491,32 +2490,23 @@ handle_save_as(
             send_status(session, TORIRSMAPED_REQ_SAVE_AS, EDITOR_HOST_REFUSED);
             return;
         }
-        snprintf(doc_key, sizeof(doc_key), "configs:%s/%s.names", world, type);
-        world_table = authority_text_doc(maped, EDITOR_DOC_TEXT, doc_key);
-        if( !world_table )
-        {
-            send_status(session, TORIRSMAPED_REQ_SAVE_AS, EDITOR_HOST_IO_ERROR);
-            return;
-        }
     }
-    Editor_AllocDocKey(type, "names", doc_key, sizeof(doc_key));
+    /* The world's id table: the copy's line is appended to it. */
+    Editor_AllocLearnTreeRev(maped->content_dir);
+    if( !Editor_AllocDocKey(type, "names", doc_key, sizeof(doc_key)) )
+    {
+        send_status(session, TORIRSMAPED_REQ_SAVE_AS, EDITOR_HOST_REFUSED);
+        return;
+    }
     table = authority_text_doc(maped, EDITOR_DOC_TEXT, doc_key);
     if( !table )
     {
         send_status(session, TORIRSMAPED_REQ_SAVE_AS, EDITOR_HOST_IO_ERROR);
         return;
     }
-    /* The member index is read from disk unless someone has it open. */
-    Editor_AllocDocKey(type, "index", doc_key, sizeof(doc_key));
-    if( Editor_DocFind(&maped->doc, EDITOR_DOC_TEXT, doc_key, &handle) && handle.text
-        && handle.text->loaded )
-        index = handle.text;
 
     table_text = alloc_text_of(table);
-    if( index )
-        index_text = alloc_text_of(index);
-    if( !Editor_AllocNsLoadWith(
-            &state, maped->content_dir, type, index ? &index_text : NULL, &table_text) )
+    if( !Editor_AllocNsLoadWith(&state, maped->content_dir, type, NULL, &table_text) )
     {
         TORIRS_LOG("torirsmaped: SAVE_AS %s -> %s refused: %s\n", key, new_key, state.error);
         Editor_AllocNsFree(&state);
@@ -2533,10 +2523,7 @@ handle_save_as(
     request.target = EDITOR_ALLOC_CLIENT;
     request.names_file = table_text;
     if( world_kind == EDITOR_ALLOC_WORLD_OWN )
-    {
         request.world = world;
-        request.world_names_file = alloc_text_of(world_table);
-    }
     capacity = Editor_AllocCopyCommandBound(&request);
     commands = ToriMem_Alloc(ToriMem_Editor(), sizeof(*commands) * (size_t)capacity);
     assert(commands);

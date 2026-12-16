@@ -1,4 +1,5 @@
 #include "rscache_packrevconfig.h"
+#include "rscache_nameids.h"
 #include "rscache_packline.h"
 #include "rscache_alloc.h"
 
@@ -711,6 +712,9 @@ struct pr_ctx
     /* Where the revision was first stated, for a disagreement's message. */
     char* revision_file;
     uint32_t have_master;
+    /* The client outputs (RSCache_PackRevOutputIsClient): a type table's
+     * bare line is in none of them. */
+    uint32_t client_outputs;
 
     int index_capacity;
     int type_capacity;
@@ -1666,6 +1670,8 @@ pr_read_tables(
     struct RSCache_PackRevType* type = ctx->config->types[type_slot];
     struct pr_map* names = &ctx->record_maps[type_slot];
     int capacity = 0;
+    /* The type's bare lines so far, in table order then line order. */
+    uint32_t bare = 0;
 
     for( int t = 0; t < type->table_count; t++ )
     {
@@ -1728,8 +1734,28 @@ pr_read_tables(
             record->name = name_copy;
             record->id = id;
             record->pinned = (uint8_t)pinned;
+            record->numbered = 0;
             record->id_class = -1;
             record->outputs = table->outputs;
+            if( !pinned && RSCache_NameIdsMustPin(type->name) )
+            {
+                record->name = NULL;
+                RSCACHE_FREE(name_copy);
+                return pr_fail(ctx->err, table->path, line_no,
+                               "a bare %s line: every %s record ships in the world's client, "
+                               "so its table pins it (`id=name`)",
+                               type->name, type->name);
+            }
+            if( !pinned )
+            {
+                /* A world's id table numbers its bare lines itself
+                 * (rscache_nameids.h): the same id every reader gives the
+                 * name, whatever an earlier build issued. */
+                record->id = RSCACHE_SERVER_ONLY_BAND + bare++;
+                record->pinned = 1;
+                record->numbered = 1;
+                record->outputs = table->outputs & ~ctx->client_outputs;
+            }
             record->table = t;
             record->line = line_no;
             pr_map_put(names, record->name, type->record_count);
@@ -2414,6 +2440,11 @@ RSCache_PackRevLoad(
     }
     if( ok )
         ok = pr_read_packs(&ctx);
+    for( int o = 0; ok && o < out->output_count; o++ )
+    {
+        if( RSCache_PackRevOutputIsClient(out->outputs[o].name) )
+            ctx.client_outputs |= 1u << o;
+    }
     for( int t = 0; ok && t < out->type_count; t++ )
         ok = pr_read_tables(&ctx, t);
     if( ok && options->state )
@@ -2461,6 +2492,13 @@ RSCache_PackRevLoad(
 }
 
 /* ---- lookups ------------------------------------------------------------ */
+
+int
+RSCache_PackRevOutputIsClient(const char* name)
+{
+    assert(name);
+    return strcmp(name, "client") == 0;
+}
 
 int
 RSCache_PackRevOutputNamed(

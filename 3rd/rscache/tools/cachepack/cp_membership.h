@@ -15,7 +15,7 @@
  * ## Names, never ids
  *
  * A line here is a bare entity name. The id comes from the one place it has ever
- * come from — `configs/osrs243/all.<ns>.compack`, the member index the two sides *share*
+ * come from — `pack/osrs243/<ns>.pack`, the member index the two sides *share*
  * — because the whole point of the design is that ids and names stay in one
  * namespace per data type and only membership is split. A membership file that
  * carried an id would be a second id authority, and worse: an id has nothing to
@@ -96,7 +96,7 @@ enum CP_MembershipSide
  */
 struct CP_Membership
 {
-    /** Namespace as `configs/osrs243/all.<ns>.compack` spells it. */
+    /** Namespace as `pack/osrs243/<ns>.pack` spells it. */
     char ns[48];
     enum CP_MembershipSide side;
     char** names;

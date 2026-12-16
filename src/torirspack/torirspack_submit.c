@@ -671,6 +671,8 @@ submit_run(
 
 struct submit_world
 {
+    /** The world's own name: its folder pack/<world>/ holds its id tables. */
+    char world[128];
     char rev[64];
     char roots[SUBMIT_ROOTS][256];
     int root_count;
@@ -774,6 +776,7 @@ submit_world_layout(
     char value[4096];
 
     memset(out, 0, sizeof(*out));
+    snprintf(out->world, sizeof(out->world), "%s", world);
     snprintf(path, sizeof(path), "%s/pack/%s", content, world);
     if( submit_kind(path) != 2 )
     {
@@ -1107,10 +1110,9 @@ TorirsPack_SubmitTool(
             printf("\n");
             return 0;
         }
-        printf("--pack %s/pack/%s --pack %s/configs/%s", content, layout.rev, content, layout.rev);
-        for( int r = 0; r < layout.root_count; r++ )
-            printf(" --pack %s/%s", content, layout.roots[r]);
-        printf("\n");
+        /* The world's own folder: its index packs and its id tables, which
+         * restate every name it packs (nothing of another world's is read). */
+        printf("--pack %s/pack/%s\n", content, layout.world);
         return 0;
     }
     fprintf(stderr, "usage: torirspack stamp-unchanged <stamp> [args...]\n"
@@ -2468,18 +2470,10 @@ submit_compile_resident(
         int pack_count = 0;
         struct SSC_ServiceConfig config;
 
-        snprintf(packs[pack_count], sizeof(packs[0]), "%s/pack/%s", content, rev);
+        /* The world's own folder: its index packs and its id tables. */
+        snprintf(packs[pack_count], sizeof(packs[0]), "%s/pack/%s", content, layout->world);
         pack_list[pack_count] = packs[pack_count];
         pack_count++;
-        snprintf(packs[pack_count], sizeof(packs[0]), "%s/configs/%s", content, rev);
-        pack_list[pack_count] = packs[pack_count];
-        pack_count++;
-        for( int r = 0; r < layout->root_count; r++ )
-        {
-            snprintf(packs[pack_count], sizeof(packs[0]), "%s/%s", content, layout->roots[r]);
-            pack_list[pack_count] = packs[pack_count];
-            pack_count++;
-        }
         memset(&config, 0, sizeof(config));
         config.content_root = content;
         config.sources_list = sources;
@@ -2781,18 +2775,12 @@ TorirsPack_Submit(
     av_add(&ssc_args, sources);
     av_add(&ssc_args, "--out");
     av_add(&ssc_args, scripts);
+    /* The world's names: its own pack folder, whose id tables restate every
+     * name it packs (docs/PACK_REVCONFIG.md, "One id table per world and
+     * type"). */
     av_add(&ssc_args, "--pack");
-    snprintf(path, sizeof(path), "%s/pack/%s", content, layout.rev);
+    snprintf(path, sizeof(path), "%s/pack/%s", content, world);
     av_add(&ssc_args, path);
-    av_add(&ssc_args, "--pack");
-    snprintf(path, sizeof(path), "%s/configs/%s", content, layout.rev);
-    av_add(&ssc_args, path);
-    for( int r = 0; r < layout.root_count; r++ )
-    {
-        av_add(&ssc_args, "--pack");
-        snprintf(path, sizeof(path), "%s/%s", content, layout.roots[r]);
-        av_add(&ssc_args, path);
-    }
     av_add(&ssc_args, "--content-root");
     av_add(&ssc_args, content);
     /* Last: what precedes it heads the compile's stamp. */

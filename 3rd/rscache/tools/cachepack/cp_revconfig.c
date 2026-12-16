@@ -359,102 +359,22 @@ cp_rev_open(
     else if( !cp_check_base_identity(ctx->srcdir, g_rv.base) )
         return rv_fail(err, g_rv.base, 0, "is not the cache %s/meta.ini was unpacked from",
                        ctx->srcdir);
+    /* The world's id tables are its layout's own folder (pack/<world>/
+     * <type>.pack, restating every name it packs): never another world's. */
+    {
+        const char* slash = strrchr(config->path, '/');
+        const char* back = strrchr(config->path, '\\');
+        char tables[1100];
+
+        if( back && (!slash || back > slash) )
+            slash = back;
+        snprintf(tables, sizeof(tables), "%.*s", slash ? (int)(slash - config->path) : 1,
+                 slash ? config->path : ".");
+        cp_tables_dir(tables);
+    }
     if( !cp_names_load(&ctx->names, ctx->srcdir) )
         return rv_fail(err, ctx->srcdir, 0, "the names did not load (see above)");
     g_rv.open = 1;
-    /* A world's own name tables: the `<type>.names` in a configs root marked
-     * `.revision` (configs/torirs/), beside the records the world states.
-     * Its pins are the records its client ships; its unpinned names are its
-     * own server-only records, numbered after the tree's. Exactly the tables
-     * the layout names, never a folder's listing (every pack names its
-     * sources): a pack line's `../../configs/<world>/<type>.names`, or the
-     * split tools/pack_revconfig_init.py made of one,
-     * `tables/<world>.<type>.client.names` / `.server.names`, which stands
-     * for the world root's `<type>.names`. Per root in [sources] order, its
-     * types by name. */
-    for( int r = 0; r < g_rv.root_count; r++ )
-    {
-        char dir[1100];
-        char marker[1200];
-        struct stat st;
-        const char* world = strrchr(g_rv.roots[r], '/');
-        char* tables[CP_TYPE_COUNT];
-        const struct RSCache_PackRevTable* named[CP_TYPE_COUNT];
-        int table_count = 0;
-
-        world = world ? world + 1 : g_rv.roots[r];
-        snprintf(dir, sizeof(dir), "%s/%s", ctx->srcdir, g_rv.roots[r]);
-        snprintf(marker, sizeof(marker), "%s/.revision", dir);
-        if( stat(marker, &st) != 0 )
-            continue;
-        for( int t = 0; t < config->type_count; t++ )
-        {
-            const struct RSCache_PackRevType* type = config->types[t];
-            const struct RSCache_PackRevTable* first = NULL;
-            char own[600];
-            char split[600];
-            size_t own_length;
-            size_t split_length;
-
-            snprintf(own, sizeof(own), "/%s/%s.names", g_rv.roots[r], type->name);
-            snprintf(split, sizeof(split), "/tables/%s.%s.", world, type->name);
-            own_length = strlen(own);
-            split_length = strlen(split);
-            for( int k = 0; k < type->table_count && !first; k++ )
-            {
-                const char* path = type->tables[k].path;
-                size_t length = strlen(path);
-
-                if( length > own_length && strcmp(path + length - own_length, own) == 0 )
-                    first = &type->tables[k];
-                else if( strstr(path, split) &&
-                         (strcmp(strstr(path, split) + split_length, "client.names") == 0 ||
-                          strcmp(strstr(path, split) + split_length, "server.names") == 0) )
-                {
-                    char source[1400];
-
-                    /* A split of the world's table: its source is in the one
-                     * world root that holds it (configs/<world>/, not
-                     * server/scripts/<world>/). */
-                    snprintf(source, sizeof(source), "%s/%s.names", dir, type->name);
-                    if( stat(source, &st) == 0 )
-                        first = &type->tables[k];
-                }
-            }
-            if( !first )
-                continue;
-            assert(table_count < CP_TYPE_COUNT);
-            tables[table_count] = type->name;
-            named[table_count] = first;
-            table_count++;
-        }
-        /* By type name, the order the folder's listing gave them. */
-        for( int a = 1; a < table_count; a++ )
-        {
-            for( int b = a; b > 0 && strcmp(tables[b - 1], tables[b]) > 0; b-- )
-            {
-                char* swap_name = tables[b];
-                const struct RSCache_PackRevTable* swap_table = named[b];
-
-                tables[b] = tables[b - 1];
-                named[b] = named[b - 1];
-                tables[b - 1] = swap_name;
-                named[b - 1] = swap_table;
-            }
-        }
-        for( int t = 0; t < table_count; t++ )
-        {
-            char path[1400];
-
-            snprintf(path, sizeof(path), "%s/%s.names", dir, tables[t]);
-            if( stat(path, &st) != 0 )
-                return rv_fail(err, named[t]->pack, named[t]->pack_line,
-                               "names %s's table %s, which is not a file", tables[t], path);
-            if( !cp_names_load_world_table(&ctx->names, ctx->srcdir, tables[t], path) )
-                return rv_fail(err, named[t]->pack, named[t]->pack_line,
-                               "%s: the world's name table does not load (see above)", path);
-        }
-    }
     if( !tool_dat2_open(g_rv.base, &ctx->profile, &ctx->cache) )
         return rv_fail(err, g_rv.base, 0, "the base cache does not open");
     ctx->cache_open = true;

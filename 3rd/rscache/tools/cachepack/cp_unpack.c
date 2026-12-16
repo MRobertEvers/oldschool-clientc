@@ -1,5 +1,6 @@
 #include <assert.h>
 #include "cachepack.h"
+#include "rscache_nameids.h"
 #include "cp_order.h"
 #include "cp_text.h"
 #include "cp_unpack.h"
@@ -1869,11 +1870,30 @@ cp_unpack_dump_run(
         cp_tree_rev(ctx->srcdir, opts->previous_rev);
         cp_config_member_index(path, sizeof(path), ctx->srcdir, cp_type(t)->name);
         cp_tree_rev(ctx->srcdir, ctx->rev_name);
-        if( !lc_pack_load(prev, path, cp_type(t)->name, 1) )
+        /* The previous revision's table, its pins (a bare line is a server-only
+         * name of that revision's, no record of any cache). */
+        memset(prev, 0, sizeof(*prev));
+        snprintf(prev->type, sizeof(prev->type), "%s", cp_type(t)->name);
         {
-            fprintf(stderr, "cachepack: failed to read %s\n", path);
-            organized_free(&organized);
-            return 0;
+            struct stat st;
+            struct RSCache_NameIds ids;
+            char err[1600];
+
+            if( stat(path, &st) == 0 )
+            {
+                if( !RSCache_NameIdsLoadTable(path, cp_type(t)->name, &ids, err, (int)sizeof(err)) )
+                {
+                    fprintf(stderr, "cachepack: %s\n", err);
+                    organized_free(&organized);
+                    return 0;
+                }
+                for( int r = 0; r < ids.count; r++ )
+                {
+                    if( ids.rows[r].pinned )
+                        lc_pack_set(prev, (int)ids.rows[r].id, ids.rows[r].name);
+                }
+                RSCache_NameIdsFree(&ids);
+            }
         }
         if( pack->count > 0 || prev->count <= 0 || !cp_group_open(ctx, t, &group) )
             continue;
@@ -1967,11 +1987,8 @@ cp_unpack_dump_run(
         snprintf(dir, sizeof(dir), "%s", path);
         *strrchr(dir, '/') = '\0';
         ensure_dir_p(dir);
-        if( !lc_pack_save(pack, path) )
-        {
-            fprintf(stderr, "cachepack: failed to write %s\n", path);
+        if( !cp_id_table_save(pack, path, ctx->rev_name, NULL) )
             ok = 0;
-        }
         else
             printf("  %-11s %6d names added -> %s\n", cp_type(t)->name, added + carried[t], path);
     }

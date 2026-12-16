@@ -25,7 +25,7 @@ generic world npc (seen, unrelated), another player's (a follower, a pet), or th
         --quest 'fourdiamonds|deserttreasure|^fd_|diamond'
 
 Transcript formats: `id=SYM (N)` (current) and `NAME (id=N)` (older; the cache symbol is looked up
-from configs/osrs243/all.npc.compack by id).
+from pack/osrs243/npc.pack by id).
 """
 import argparse
 import collections
@@ -45,10 +45,10 @@ SCRIPT_EXT = (".rs2", ".npc", ".constant", ".enum", ".dbrow", ".spawn")
 
 
 def cache_symbols(content):
-    """id -> symbol from the cache's npc table, configs/osrs243/all.npc.compack
+    """id -> symbol from the cache's npc table, pack/osrs243/npc.pack
     (for the older transcript format)."""
     out = {}
-    with open(os.path.join(content, "configs", "osrs243", "all.npc.compack"), encoding="utf-8",
+    with open(os.path.join(content, "pack", "osrs243", "npc.pack"), encoding="utf-8",
               errors="replace") as f:
         for line in f:
             m = re.match(r"^(\d+)=([a-z0-9_]+)", line.strip())

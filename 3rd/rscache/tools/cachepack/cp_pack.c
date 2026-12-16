@@ -168,7 +168,7 @@ resolve_id(
     }
     fprintf(
         stderr,
-        "cachepack: %s [%s] has no id — add a line to configs/<rev>/all.%s.compack\n",
+        "cachepack: %s [%s] has no id — add a line to the world's id table, pack/<world>/%s.pack\n",
         cp_type(type)->name,
         debugname,
         cp_type(type)->name);
@@ -1006,7 +1006,7 @@ server_band_build(
  * The second client clause is CONTENT_PACK_PLAN §0's substrate rule stated as a
  * lookup, and it is what lets `<ns>.client` be a *subset* rather than a roster:
  * restating every cache record would be 143,435 lines that have to agree with
- * `configs/<rev>/all.<ns>.compack` by hand (§8.2). It is a genuine second source and
+ * `pack/<rev>/<ns>.pack` by hand (§8.2). It is a genuine second source and
  * not provenance renamed — the answer comes from the cache this pack is building
  * on, which is open anyway, rather than from which directory a block was found
  * in. The two are held against each other here and the disagreements are counted:
@@ -1100,7 +1100,7 @@ routing_load(
 
     memset(routing, 0, sizeof(*routing));
     /* No membership files (docs/PACK_REVCONFIG.md, phase 6): a record of ours
-     * a client cache holds is pinned in pack/<rev>/<ns>.names (`client_ours`), and
+     * a client cache holds is pinned in pack/<rev>/<ns>.pack (`client_ours`), and
      * a band is written for a record that states a server field. The two
      * sets stay empty, `present` 0. */
     cp_membership_init(&routing->client, type->name, CP_MEMBERSHIP_CLIENT);
@@ -1258,7 +1258,7 @@ routing_client_member(
         if( id < 0 )
             cp_warn(ctx, &routing->cell_c,
                     "%s [%s] is named by neither %s.client nor %s.server and "
-                    "configs/<rev>/all.%s.compack gives it no id — nothing can claim it",
+                    "the world's id table (pack/<world>/%s.pack) gives it no id — nothing can claim it",
                     type->name, rec->debugname, type->name, type->name, type->name);
         else
             cp_warn(ctx, &routing->cell_c,
@@ -1830,7 +1830,7 @@ pack_server_type(
         {
             cp_warn(ctx, &ctx->warn_unresolved_name,
                     "%s [%s] states server fields but has no id — add a line to "
-                    "configs/<rev>/all.%s.compack",
+                    "the world's id table, pack/<world>/%s.pack",
                     type->name, rec->debugname, type->name);
             unnamed++;
             continue;
@@ -2054,7 +2054,7 @@ states_param(
 }
 
 /*
- * Is `name` a server-only param: one of ours (a `pack/<rev>/param.names` row) that no
+ * Is `name` a server-only param: one of ours (a `pack/<rev>/param.pack` row) that no
  * table pins? A client body must never carry one (docs/PACK_REVCONFIG.md, "The
  * wire"): no client cache holds the param, its id is ours to renumber, and in
  * the band (0x01000000 + n) opcode 249's 24-bit key cannot even hold it. A
@@ -2277,7 +2277,7 @@ client_view_build(
              * and the tables say no client holds the param: they disagree. */
             fprintf(stderr,
                     "cachepack: %s [%s]: `client = param:%s` projects onto a server-only param "
-                    "-- pin it in pack/<rev>/param.names, or route the field to the server\n",
+                    "-- pin it in pack/<rev>/param.pack, or route the field to the server\n",
                     fields->type, rec->debugname, field->param_name);
             (*out_errors)++;
             continue;
@@ -2292,7 +2292,7 @@ client_view_build(
         if( param_id < 0 )
         {
             cp_warn(ctx, &ctx->warn_unresolved_name,
-                    "%s [%s]: `client = param:%s` names no param in configs/<rev>/all.param.compack",
+                    "%s [%s]: `client = param:%s` names no param in pack/<rev>/param.pack",
                     fields->type, rec->debugname, field->param_name);
             continue;
         }

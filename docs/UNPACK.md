@@ -42,7 +42,7 @@ Ours differs in four ways, all forced by our tree:
 |---|---|---|
 | where | `scripts/_unpack/<rev>/all.<type>` | `server/scripts/<rev>/_unpack/all.<type>` (each revision's records live under its own `server/scripts/<rev>/`) |
 | names for new ids | always `type_id` | the cache's own gameval name when it has one, else `<type>_<id>` |
-| id tables | one `pack/<type>.pack` for the world | one per revision (today `configs/<rev>/all.<type>.compack`, moving to `pack/<rev>/<type>.pack`); a new revision's starts as a copy of the previous one's |
+| id tables | one `pack/<type>.pack` for the world | one per world and type, `pack/<world>/<type>.pack` (a revision is a world: `pack/osrs243/npc.pack`); each restates every name its world packs, and a new revision's starts as a copy of the previous one's |
 | a revision's first dump | (none: LostCity is one world) | a full dump of every record, when a revision is unpacked on its own (osrs243 today) |
 
 And one rule LostCity has by accident: our dump holds only what the cache states.
@@ -86,8 +86,9 @@ owner's checkout) and `cachepack=3rd/rscache/tools/cachepack/cachepack`.
    - `all.<type>.removed`: `id=name` of each record osrs243 had and osrs244 drops;
 
    and a file is written only when it has something in it. It also writes the
-   revision's id table (osrs243's names for every id osrs244 still holds, plus a
-   name for every new id: the cache's gameval name, else `<type>_<id>`) and the
+   revision's id table, `pack/osrs244/<type>.pack` (osrs243's names for every id
+   osrs244 still holds, plus a name for every new id: the cache's gameval name,
+   else `<type>_<id>`), comparing against osrs243's `pack/osrs243/<type>.pack`, and the
    stored opcode order of every record (`configs/osrs244/all.<type>.order`, which
    moves beside the id table with it). The run prints, per type, `N new, N
    changed, N removed`.

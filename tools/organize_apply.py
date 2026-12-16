@@ -162,7 +162,8 @@ class Revision:
                     continue  # not the revision's (a world's own file)
                 for n, _ in headers(path):
                     kind[t].setdefault(n, []).append(p)
-            self.ids[t] = read_ids(os.path.join(content, "configs", rev, "all.%s.compack" % t))
+            # The revision's id table's pins (pack/<rev>/<type>.pack).
+            self.ids[t] = read_ids(os.path.join(content, "pack", rev, "%s.pack" % t))
         sroot = os.path.join(content, root)
         for dp, dn, fn in os.walk(sroot):
             dn[:] = [d for d in dn if not d.startswith(".")]

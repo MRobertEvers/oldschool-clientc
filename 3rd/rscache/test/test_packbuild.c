@@ -127,7 +127,7 @@ struct content
 static struct content g_content[] = {
     { 2, "npc", "hans", 0, TEXT("hans' definition"), 3 },
     { 2, "npc", "far", 70000, TEXT("a record past 65535"), 3 },
-    { 2, "npc", "new_one", 70001, TEXT("unpinned, after the highest pin"), 3 },
+    { 2, "npc", "new_one", 70001, TEXT("pinned after the far one"), 3 },
     { 2, "npc", "boss", 70002, TEXT("only one output's"), 2 },
     { 7, "single", NULL, 0, TEXT("a one-file group is its bytes"), 3 },
     { 7, "big_group", NULL, 0, NULL, 0, 3 },
@@ -167,8 +167,8 @@ write_layout(void)
         "12 = 12.pack\n");
     put("layout/2.pack", "9 = npc @ npc.compack\n");
     put("layout/2.server.pack", "npc @ npc.server.compack\n");
-    put("layout/npc.compack", "0=hans\n70000=far\nnew_one\n");
-    put("layout/npc.server.compack", "boss\n");
+    put("layout/npc.compack", "0=hans\n70000=far\n70001=new_one\n");
+    put("layout/npc.server.compack", "70002=boss\n");
     put("layout/7.pack", "0 = single\n70000 = big_group\nmulti\n");
     put("layout/12.pack", "scripts/a\n");
 

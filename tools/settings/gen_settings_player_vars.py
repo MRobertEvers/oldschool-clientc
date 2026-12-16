@@ -185,26 +185,17 @@ def listed_blocks(content, kind):
 
 
 def load(content):
-    configs = os.path.join(content, "configs")
     enums = listed_blocks(content, "enum")
     structs = listed_blocks(content, "struct")
     varbit_blocks = listed_blocks(content, "varbit")
-    for kind, files in (("varb", [os.path.join(configs, "osrs243", "all.varbit.compack")]),
-                        ("varp", [os.path.join(configs, "osrs243", "all.varp.compack")])):
-        for path in files:
-            if not os.path.exists(path):
-                continue
-            for line in open(path, errors="replace"):
-                m = re.match(r"^(\d+)=(\S+)", line)
-                if m:
-                    NAME_IDS[(kind, m.group(2))] = int(m.group(1))
-                    ID_NAMES[(kind, int(m.group(1)))] = m.group(2)
-    # Our varps (pack/<rev>/varp.names, every lane's too), with the build's ids.
+    # The revision's id tables (pack/<rev>/<type>.pack), every name with the
+    # build's id, our server-only varps too.
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     import name_ids  # noqa: E402
-    for name, ident in name_ids.id_map(content, "varp").items():
-        NAME_IDS[("varp", name)] = ident
-        ID_NAMES[("varp", ident)] = name
+    for kind, ns in (("varb", "varbit"), ("varp", "varp")):
+        for name, ident in name_ids.id_map(content, ns).items():
+            NAME_IDS[(kind, name)] = ident
+            ID_NAMES[(kind, ident)] = name
     widths = {}
     bases = {}
     for name, kv in varbit_blocks.items():

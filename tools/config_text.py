@@ -332,7 +332,7 @@ def complete_new_blocks(kind, text, src, rev="osrs239", cachepack=None):
     stays partial, as an overlay may. Generators pass their output through this
     before writing it, so a regenerated file is the file the tree keeps."""
     cache_names = set()
-    path = os.path.join(src, "configs", "osrs243", "all.%s.compack" % kind)
+    path = os.path.join(src, "pack", "osrs243", "%s.pack" % kind)
     if os.path.isfile(path):
         for line in read_text(path).splitlines():
             if "=" in line and not line.startswith("//"):
@@ -616,7 +616,7 @@ class Names:
         if kind == "synth":
             return self._map(kind, os.path.join(name_ids.tree_pack(self.content), "4_soundeffects.pack"))
         return self._map(kind, os.path.join(
-            self.content, "configs", "osrs243", "all.%s.compack" % kind))
+            self.content, "pack", "osrs243", "%s.pack" % kind))
 
     def id(self, kind, name):
         """The id `name` has in namespace `kind`; KeyError when it has none."""

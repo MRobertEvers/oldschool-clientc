@@ -8851,7 +8851,7 @@ test-poh-servants:
 TORIRSSERVER_SCRIPT_OUT ?= $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build
 
 # No allocation step: a `.enum` or `.dbtable` block declares a record by name,
-# and its id is the name table's (pack/<rev>/<ns>.names, numbered by
+# and its id is the name table's (pack/<rev>/<ns>.pack, numbered by
 # 3rd/rscache/src/rscache_nameids.c at load), so nothing runs before sscompile.
 #
 # It carries only the staleness checks (check-content-staleness): a generated
@@ -9183,7 +9183,7 @@ test-summoning-phase4f: torirsserver-servcache-torirs_extras
 # the same content and cache readers but none of the socket or tick code, and it
 # is run by hand rather than as part of a build.
 #
-# The name tables (pack/<rev>/<ns>.names) come in through rscache_unity.o's
+# The name tables (pack/<rev>/<ns>.pack) come in through rscache_unity.o's
 # rscache_nameids.c, the one loader every reader of them shares.
 TORIRSSERVER_PACK_SRCS = torirsserver/torirs_server_pack.c torirsserver/torirs_server_content.c \
 	torirsserver/torirs_server_listdir.c \
@@ -9794,7 +9794,6 @@ test-port: test-summoning-phase5b test-summoning-phase6 test-summoning-scroll-as
 	@cd $(REPO_ROOT) && python3 tools/ss_unresolved.py \
 		--src $(TORIRSSERVER_CONTENT_DIR)/server/scripts/$(OSRS_REV) \
 		--pack $(TORIRSSERVER_CONTENT_DIR)/pack/$(OSRS_REV) \
-		--pack $(TORIRSSERVER_CONTENT_DIR)/configs/$(OSRS_REV) \
 		--check
 	@cd $(REPO_ROOT) && python3 tools/port_name_diff.py \
 		--tree $(TORIRSSERVER_CONTENT_DIR) --check
@@ -9823,7 +9822,7 @@ test-dbindex:
 
 # The compiler's symbol table, against the register and the live tree.
 #
-# Exists because `pack/npc.pack` moving to `configs/osrs243/all.npc.compack` and three
+# Exists because `pack/npc.pack` moving to `pack/osrs243/npc.pack` and three
 # namespaces being renamed silently cost sscompile almost every symbol, and the
 # stale `script.dat` on disk meant the server kept booting. The corpus tests run
 # against a vendored LostCity tree and cannot see any of that.
@@ -11200,20 +11199,18 @@ WORLD_SERVCACHE_OUT ?= $(REPO_ROOT)/build/servcache/$(WORLD)
 WORLD_TREE = $(abspath $(TORIRSSERVER_CONTENT_DIR))
 WORLD_PACK = $(WORLD_TREE)/pack/$(WORLD)
 WORLD_SOURCES = $(WORLD_PACK)/script.packsources
-# world.ini's `[sources] scripts` (sscompile's output) and the directories of
-# its `[names]` tables, read when the recipe runs.
-WORLD_INI_READ = python3 -c 'import configparser,os,sys; c=configparser.ConfigParser(inline_comment_prefixes=(";",),allow_no_value=True,delimiters=("=",)); c.optionxform=str; c.read(sys.argv[1]); print(sys.argv[2]=="scripts" and c["sources"]["scripts"] or " ".join(sorted(set("--pack "+os.path.dirname(v) for v in (c["names"].values() if c.has_section("names") else [])))))' $(WORLD_PACK)/world.ini
+# world.ini's `[sources] scripts` (sscompile's output), read when the recipe
+# runs. The world's names are its own pack folder's id tables.
+WORLD_INI_READ = python3 -c 'import configparser,sys; c=configparser.ConfigParser(inline_comment_prefixes=(";",),allow_no_value=True,delimiters=("=",)); c.optionxform=str; c.read(sys.argv[1]); print(c["sources"]["scripts"])' $(WORLD_PACK)/world.ini
 .PHONY: torirsserver-servcache-world
 torirsserver-servcache-world: $(SSC_BIN)
 	@$(WORLD_FILES_CHECK) $(WORLD)
 	@$(MAKE) --no-print-directory torirspack
 	@if [ -f $(WORLD_SOURCES) ]; then \
 		scripts=$(WORLD_TREE)/$$($(WORLD_INI_READ) scripts) && \
-		names="$$(cd $(WORLD_TREE) && $(WORLD_INI_READ) names)" && \
 		mkdir -p $$scripts && cd $(WORLD_TREE) && \
 		$(abspath $(SSC_BIN)) --sources $(WORLD_SOURCES) --out $$scripts \
-			--pack pack/$(WORLD) --pack configs/$(WORLD) $$names \
-			--content-root . || exit 1; \
+			--pack pack/$(WORLD) --content-root . || exit 1; \
 	fi
 	@mkdir -p $(WORLD_SERVCACHE_OUT)
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \

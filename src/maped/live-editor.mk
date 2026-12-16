@@ -258,7 +258,7 @@ endif
 maped-run-tools: maped-live-seed
 	@$(SUBMAKE) --no-print-directory -C $(RSCACHE_DIR)/tools cachepack > /dev/null
 
-# No id step: a var or record of ours is a bare line of pack/<rev>/<ns>.names and
+# No id step: a var or record of ours is a bare line of pack/<world>/<ns>.pack and
 # both halves number the tree's tables themselves, by the one rule
 # (3rd/rscache/src/rscache_nameids.h), so they agree without a write between
 # them (until the name tables, tools/ss_allocate.py ran here first and wrote
@@ -357,10 +357,7 @@ test-cp-incremental:
 		case $$l in */underlay.packsources|*/overlay.packsources|*/varp.packsources) ;; \
 		*) printf '// nothing: the miniature packs three types\n' > $$l;; esac; \
 	done
-	cp $(EDITOR_CONTENT_DIR)/configs/osrs243/all.underlay.compack \
-		$(EDITOR_CONTENT_DIR)/configs/osrs243/all.overlay.compack \
-		$(EDITOR_CONTENT_DIR)/configs/osrs243/all.varp.compack \
-		$(EDITOR_CONTENT_DIR)/configs/osrs243/config_* $(OBJ_DIR)/tmp/cp_incremental/src/configs/osrs243/
+	cp $(EDITOR_CONTENT_DIR)/configs/osrs243/config_* $(OBJ_DIR)/tmp/cp_incremental/src/configs/osrs243/
 	./$(OBJ_DIR)/cp_incremental_test $(abspath $(OBJ_DIR)/tmp/cp_incremental) $(CACHEPACK_BIN) \
 		$(MAKE) $(SRC_DIR)
 

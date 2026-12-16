@@ -102,7 +102,7 @@ def revision_blocks(tree):
 
 def load_name_ids(tree):
     name2id = {}
-    with open(os.path.join(tree, "configs", "osrs243", "all.loc.compack"), encoding="utf8", errors="replace") as f:
+    with open(os.path.join(tree, "pack", "osrs243", "loc.pack"), encoding="utf8", errors="replace") as f:
         for line in f:
             line = line.strip()
             if "=" in line:

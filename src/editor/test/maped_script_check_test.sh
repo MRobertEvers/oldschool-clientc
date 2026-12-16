@@ -137,8 +137,7 @@ code=$?
 [ "$code" = 0 ]
 check $? "without --world only the revision's list is compiled, not the world's script: clean (exit $code)"
 
-out=$("$tool" "$ssc" "$t/content" "$t/work" --world tw --pack "$t/content/pack/t" \
-    --pack "$t/content/configs/tw")
+out=$("$tool" "$ssc" "$t/content" "$t/work" --world tw --pack "$t/content/pack/tw")
 code=$?
 [ "$code" = 1 ]
 check $? "with --world tw the world's own broken script is compiled and fails (exit $code)"
@@ -152,8 +151,8 @@ cmp -s "$t/content/pack/tw/dbtable.packsources" "$t/work/world_tw/pack/tw/dbtabl
 check $? "with the record lists beside it"
 grep -q -- "--content-root $t/work/world_tw " "$t/work/world_tw/args"
 check $? "read under the world's stage, never the content tree"
-grep -q -- "--pack $t/content/pack/t --pack $t/content/configs/tw" "$t/work/world_tw/args"
-check $? "against the world's packs, in order"
+grep -q -- "--pack $t/content/pack/tw" "$t/work/world_tw/args"
+check $? "against the world's own pack folder (its id tables)"
 # The tool resolves the tree; Git Bash's pwd -W says it the way a Windows
 # program does (C:/...), pwd -P elsewhere.
 real_content="$(cd "$t/content" && { pwd -W 2>/dev/null || pwd -P; })"

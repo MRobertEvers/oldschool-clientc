@@ -581,7 +581,7 @@ if part copy; then
         $(ok $(echo "$copy_cfg" | grep -q "configs/$world/\|server/scripts/$world/" && ! echo "$copy_cfg" | grep -q "osrs243"; echo $?)) \
         "$copy_cfg"
     check "its name is in the world's name table" \
-        $(ok $(grep -q "thistle_elder_e2e" "$dir/content/configs/$world/npc.names"; echo $?)) ""
+        $(ok $(grep -q "=thistle_elder_e2e$" "$dir/content/pack/$world/npc.pack"; echo $?)) ""
     for f in $copy_cfg; do
         list=$(basename "$f" | sed 's/.*\.//').packsources
         check "the copy's file $f is named by the world's $list" \

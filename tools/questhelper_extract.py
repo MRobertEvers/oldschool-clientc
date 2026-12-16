@@ -37,16 +37,16 @@ DEFAULT_QH = Path(
 )
 DEFAULT_CONTENT = REPO / "OSRS-Content" / "osrs-content"
 
-# gameval kind → (compack file, optional alternate files)
+# gameval kind → (id table, optional alternate files)
 KIND_COMPACK = {
-    "NpcID": ("all.npc.compack",),
-    "ObjectID": ("all.loc.compack",),
-    "ItemID": ("all.obj.compack",),
-    "VarbitID": ("all.varbit.compack",),
-    "VarPlayerID": ("all.varp.compack",),
-    "VarClientID": ("all.varc.compack",),
-    "AnimationID": ("all.seq.compack",),
-    "SpotanimID": ("all.spotanim.compack",),
+    "NpcID": ("npc.pack",),
+    "ObjectID": ("loc.pack",),
+    "ItemID": ("obj.pack",),
+    "VarbitID": ("varbit.pack",),
+    "VarPlayerID": ("varp.pack",),
+    "VarClientID": ("varc.pack",),
+    "AnimationID": ("seq.pack",),
+    "SpotanimID": ("spotanim.pack",),
 }
 
 GAMEVAL_RE = re.compile(
@@ -113,7 +113,7 @@ QUEST_DBROW_HINTS = {
 
 
 def load_our_names(content: Path, ns: str) -> set[str]:
-    """Our `ns` names (`pack/<rev>/<ns>.names`, the tree's and every lane's:
+    """Our `ns` names (`pack/<rev>/<ns>.pack`, the tree's and every lane's:
     tools/name_ids.py), lower-cased like load_compack_names."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import name_ids  # noqa: E402
@@ -202,7 +202,7 @@ def extract(helper_dir: Path, content: Path) -> dict:
     configs = content / "configs"
     # Both layers of the namespace: the cache's member index and our name
     # tables (quest rows the server adds live in the latter).
-    dbrow_names = load_compack_names(configs / "osrs243/all.dbrow.compack")
+    dbrow_names = load_compack_names(configs.parent / "pack/osrs243/dbrow.pack")
     dbrow_names |= load_our_names(content, "dbrow")
     resolved: dict[str, list[tuple[str, bool, str]]] = {}
     unresolved: list[tuple[str, str]] = []
@@ -210,7 +210,7 @@ def extract(helper_dir: Path, content: Path) -> dict:
         files = KIND_COMPACK.get(kind, ())
         pack_names: set[str] = set()
         for fname in files:
-            pack_names |= load_compack_names(configs / fname)
+            pack_names |= load_compack_names(configs.parent / "pack" / "osrs243" / fname)
             # ...and our names of the namespace, if any.
             ns = fname[len("all."):-len(".compack")]
             pack_names |= load_our_names(content, ns)

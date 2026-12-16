@@ -202,9 +202,9 @@ write_fixture(const char* root)
     write_text(root, "meta.ini", "[cache]\nrev_name = t\n"); /* its tables: pack/t/ */
     write_text(root, "configs/t/all.npc",
         "[goblin]\nname=Goblin\nvislevel=2\nattack=1\nstrength=1\ndefence=1\n\n[guard]\nname=Guard\n");
-    write_text(root, "configs/t/all.npc.compack", "0=goblin\n1=guard\n");
+    write_text(root, "pack/t/npc.pack", "0=goblin\n1=guard\n");
     write_text(root, "configs/t/all.obj", "[bones]\nname=Bones\n");
-    write_text(root, "configs/t/all.obj.compack", "0=bones\n");
+    write_text(root, "pack/t/obj.pack", "0=bones\n");
     write_text(root, GENERATED_PATH, k_generated);
     write_text(root, "server/scripts/osrs243/areas/test/configs/test.npc", k_authored);
     write_text(root, "server/scripts/osrs243/drop_tables/scripts/goblin.rs2", k_drops);

@@ -34,7 +34,7 @@ def locname(i):
     if _LOCNAME is None:
         import re
         _LOCNAME = {}
-        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "OSRS-Content", "osrs-content", "configs", "osrs243", "all.loc.compack")
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "OSRS-Content", "osrs-content", "pack", "osrs243", "loc.pack")
         for m in re.finditer(r"^(\d+)=(\S+)", open(root, errors="replace").read(), re.M):
             _LOCNAME[int(m.group(1))] = m.group(2)
     return _LOCNAME.get(i)

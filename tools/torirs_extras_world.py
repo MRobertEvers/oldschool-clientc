@@ -41,7 +41,7 @@ def content(path: Path | str | None = None) -> Path:
 
 
 def configs(root: Path = DEFAULT_CONTENT) -> Path:
-    """configs/torirs_extras/: name tables, records, the world's index packs."""
+    """configs/torirs_extras/: records, the world's index packs."""
     return root / "configs" / WORLD
 
 
@@ -56,20 +56,22 @@ def assets(root: Path, kind: str) -> Path:
 
 
 def pack_dir(root: Path = DEFAULT_CONTENT) -> Path:
-    """pack/torirs_extras/: the generated pack revconfig and script.packsources."""
+    """pack/torirs_extras/: its pack revconfig, id tables, pack files and lists."""
     return root / "pack" / WORLD
 
 
 def table(root: Path, ns: str) -> Path:
-    """configs/torirs_extras/<ns>.names, the world's one table for `ns`."""
-    return configs(root) / f"{ns}.names"
+    """pack/torirs_extras/<ns>.pack, the world's one id table of `ns` (it
+    restates every name the world packs)."""
+    return pack_dir(root) / f"{ns}.pack"
 
 
 def pinned(root: Path, ns: str) -> dict[str, int]:
-    """{name: id} of the world table's pinned lines (`id=name`): the records
-    the world's client cache holds."""
-    return {name: ident for ident, name in name_ids.read_table(str(table(root, ns)))
-            if ident is not None}
+    """{name: id} of the world's own pinned names (its table's, not the
+    revision's): the records the world adds to its client cache."""
+    return {name: ident for name, ident, pin, which
+            in name_ids.name_ids(str(root), ns, world=str(table(root, ns)))
+            if which == name_ids.WORLD and pin}
 
 
 def ids(root: Path, ns: str) -> dict[str, int]:

@@ -103,19 +103,6 @@ sessionrecs_ledger(int kind)
     return sessionrecs_doc(EDITOR_DOC_TEXT, key);
 }
 
-/** The active world's own table of `kind` (configs/<world>/<type>.names),
- *  where a world's Copy to new is pinned; NULL with no world. */
-static struct Editor_TextDoc*
-sessionrecs_world_ledger(int kind)
-{
-    char key[EDITOR_DOC_KEY_MAX];
-
-    if( !Editor_AllocActiveWorld() )
-        return NULL;
-    snprintf(key, sizeof(key), "configs:%s/%s.names", Editor_AllocActiveWorld(), k_sessionrec_types[kind]);
-    return sessionrecs_doc(EDITOR_DOC_TEXT, key);
-}
-
 /** Editor_RecDefResolveFn over the server's catalog. */
 static int
 sessionrecs_resolve(
@@ -321,7 +308,6 @@ sessionrecs_absent(
     int id)
 {
     struct Editor_TextDoc* ledger;
-    struct Editor_TextDoc* world_ledger;
     uint32_t revision;
     char name[EDITOR_CMD_NAME_MAX];
 
@@ -334,11 +320,10 @@ sessionrecs_absent(
     ledger = sessionrecs_ledger(kind);
     if( !ledger )
         return 0;
-    world_ledger = sessionrecs_world_ledger(kind);
     if( g_sessionrecs.coming )
         return 0; /* a table on its way: asked again on a later frame */
-    /* Either table moving can answer it now. */
-    revision = ledger->revision ^ (world_ledger ? world_ledger->revision * 2654435761u : 0u);
+    /* The table moving can answer it now. */
+    revision = ledger->revision;
     /* "Not found" is an answer, kept until the ledger that gave it moves: a
      * ghost over an id nobody defines asks every frame. */
     if( g_sessionrecs.miss_revision[kind] != revision )
@@ -354,9 +339,6 @@ sessionrecs_absent(
         if( g_sessionrecs.misses[i].kind == kind && g_sessionrecs.misses[i].id == id )
             return 0;
     if( Editor_RecDefLedgerName(ledger->text, ledger->length, id, name, sizeof(name))
-        && Editor_SessionRecords_Define(kind, id, name, -1, NULL) )
-        return 1;
-    if( world_ledger && Editor_RecDefLedgerName(world_ledger->text, world_ledger->length, id, name, sizeof(name))
         && Editor_SessionRecords_Define(kind, id, name, -1, NULL) )
         return 1;
     /* A record document on its way is not a miss: no answer is kept. */

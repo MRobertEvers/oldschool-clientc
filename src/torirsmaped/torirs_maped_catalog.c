@@ -106,7 +106,7 @@ typedef pthread_t cat_warm_thread_t;
 enum cat_src_type
 {
     CAT_SRC_PACK = 0,
-    /** pack/<rev>/<ns>.names: our names, numbered by RSCache_NameIdsLoad. */
+    /** pack/<rev>/<ns>.pack: our names, numbered by RSCache_NameIdsLoad. */
     CAT_SRC_NAMES,
     CAT_SRC_COMPACK,
     CAT_SRC_CONFIG,
@@ -1265,12 +1265,12 @@ cat_parse_idname(
 static char g_cat_world[64];
 
 /**
- * pack/<rev>/<ns>.names, the tree's table: every name with the id the
- * build gives it (RSCache_NameIdsLoad, the one rule every reader numbers by:
- * a pinned line's id, else the server-only id its place in the tree's tables
- * gives it). A pinned name is the client's half too (PROV_CLIENT), a bare one
- * server-only (PROV_SERVER). A table that does not load lists nothing; the
- * reason is logged.
+ * The world's id table of `ns`, pack/<world>/<ns>.pack (the active world's,
+ * else the tree revision's; docs/PACK_REVCONFIG.md, "One id table per world
+ * and type"): every name with the id every reader gives it
+ * (RSCache_NameIdsLoadTable). A pinned name is the client's half too
+ * (PROV_CLIENT), a bare one server-only (PROV_SERVER). A table that does not
+ * load lists nothing; the reason is logged.
  */
 static void
 cat_parse_names(
@@ -1281,27 +1281,16 @@ cat_parse_names(
 {
     struct RSCache_NameIds ids;
     char err[512];
-    int loaded;
+    char table[CAT_PATH_MAX * 2];
 
     err[0] = '\0';
-    /* The active world's own table follows the tree's (its pins are the
-     * world's client records, its bare names number after the tree's). */
     if( g_cat_world[0] )
-    {
-        char world_table[CAT_PATH_MAX * 2];
-        struct stat st;
-
-        snprintf(world_table, sizeof(world_table), "%s/configs/%s/%s.names", catalog->content_dir, g_cat_world, ns);
-        if( stat(world_table, &st) == 0 )
-            loaded = RSCache_NameIdsLoadWorld(catalog->content_dir, ns, world_table, &ids, err, (int)sizeof(err));
-        else
-            loaded = RSCache_NameIdsLoad(catalog->content_dir, ns, &ids, err, (int)sizeof(err));
-    }
+        snprintf(table, sizeof(table), "%s/pack/%s/%s.pack", catalog->content_dir, g_cat_world, ns);
     else
-        loaded = RSCache_NameIdsLoad(catalog->content_dir, ns, &ids, err, (int)sizeof(err));
-    if( !loaded )
+        snprintf(table, sizeof(table), "%s/%s/%s.pack", catalog->content_dir, catalog->pack_rel, ns);
+    if( !RSCache_NameIdsLoadTable(table, ns, &ids, err, (int)sizeof(err)) )
     {
-        TORIRS_LOG("torirsmaped: catalog: %s.names does not load: %s\n", ns, err);
+        TORIRS_LOG("torirsmaped: catalog: %s does not load: %s\n", table, err);
         return;
     }
     for( int i = 0; i < ids.count; i++ )
@@ -1309,8 +1298,6 @@ cat_parse_names(
         const struct RSCache_NameId* row = &ids.rows[i];
         struct cat_contrib* c;
 
-        if( row->repeat )
-            continue;
         c = cat_contrib_add(
             src, kind, TORIRSMAPED_PROV_NAMES | (row->pinned ? TORIRSMAPED_PROV_CLIENT : TORIRSMAPED_PROV_SERVER));
         c->id = (int)row->id;
@@ -2175,7 +2162,7 @@ cat_parse_source(
     if( src->type == CAT_SRC_PENDING )
     {
         /* What the table line and the block will say once they are files:
-         * the id (pinned in pack/<rev>/<type>.names: a copy is a client record),
+         * the id (pinned in pack/<rev>/<type>.pack: a copy is a client record),
          * then the block. */
         struct cat_contrib* c =
             cat_contrib_add(src, src->kind, TORIRSMAPED_PROV_NAMES | TORIRSMAPED_PROV_CLIENT);
@@ -2430,17 +2417,16 @@ cat_classify_pack(
         if( strchr(stem, '.') || strcmp(stem, "24_gamevals") == 0 || strcmp(stem, "32_server") == 0
             || strcmp(stem, "33_scripts") == 0 || strcmp(stem, "34_mapspawns") == 0 )
             return 0;
+        /* A config type's id table (pack/<rev>/<type>.pack): numbered by the
+         * one loader, the active world's own read in its place. */
+        if( cat_config_kind(stem, strlen(stem)) >= 0 )
+        {
+            *out_kind = cat_config_kind(stem, strlen(stem));
+            *out_type = CAT_SRC_NAMES;
+            return 1;
+        }
         *out_type = CAT_SRC_PACK;
         *out_kind = cat_pack_kind(stem);
-        return 1;
-    }
-    if( strcmp(ext, "names") == 0 )
-    {
-        int kind = cat_config_kind(stem, strlen(stem));
-        if( kind < 0 )
-            return 0;
-        *out_kind = kind;
-        *out_type = CAT_SRC_NAMES;
         return 1;
     }
     return 0;
@@ -2716,7 +2702,6 @@ cat_classify_configs(
     int* out_type,
     int* out_kind)
 {
-    const char* type = name + 4;
     const char* dot;
     int kind;
     if( !g_cat_tree_configs[0] || strcmp(rel_dir, g_cat_tree_configs) != 0 )
@@ -2736,22 +2721,8 @@ cat_classify_configs(
         *out_kind = kind;
         return 1;
     }
-    /* A config type's member index (`all.<type>.compack`, step 5 moves it);
-     * else a record file by its extension, a source when a list names it
-     * (cat_list_source). */
-    if( strncmp(name, "all.", 4) == 0 )
-    {
-        dot = strchr(type, '.');
-        if( dot && strcmp(dot, ".compack") == 0 )
-        {
-            kind = cat_config_kind(type, (size_t)(dot - type));
-            if( kind < 0 )
-                return 0;
-            *out_type = CAT_SRC_COMPACK;
-            *out_kind = kind;
-            return 1;
-        }
-    }
+    /* A record file by its extension, a source when a list names it
+     * (cat_list_source). The ids are the world's table (pack/<world>/). */
     dot = strrchr(name, '.');
     if( !dot || dot == name )
         return 0;
@@ -3255,10 +3226,10 @@ cat_fp_mix(
 /**
  * What the parses read besides their own files, as one number: the active
  * world and the tree's folders, the pack files cat_named reads (an
- * interface's symbol), and the active world's name tables
- * (configs/<world>/<ns>.names: cat_parse_names numbers a table's
- * server-only names after them). None of these is a source, so no scan
- * notices them moving. Read after cat_world_note.
+ * interface's symbol), and the active world's id tables
+ * (pack/<world>/<ns>.pack, which cat_parse_names reads in place of the tree
+ * revision's). None of these is a source, so no scan notices them moving.
+ * Read after cat_world_note.
  */
 static uint64_t
 cat_context_fingerprint(const struct ToriRSMapEdCatalog* catalog)
@@ -3291,7 +3262,7 @@ cat_context_fingerprint(const struct ToriRSMapEdCatalog* catalog)
             if( src->type != CAT_SRC_NAMES )
                 continue;
             cat_stem(src->path, stem, sizeof(stem));
-            snprintf(path, sizeof(path), "%s/configs/%s/%s.names", catalog->content_dir, g_cat_world, stem);
+            snprintf(path, sizeof(path), "%s/pack/%s/%s.pack", catalog->content_dir, g_cat_world, stem);
             if( !TRDir_Stat(path, &facts[1], &facts[0], &is_dir) )
             {
                 facts[0] = -1;
@@ -4326,16 +4297,6 @@ cat_finish(
     /* What a parse reads besides its own file (the world's name tables, the
      * pack files that name interfaces) moved: what reads it is parsed again. */
     cat_context_check(catalog);
-    /* A name table's server-only ids hang on its kind's compack (the
-     * high-water mark): a compack that moved renumbers the table. */
-    for( int i = 0; i < catalog->source_count; i++ )
-    {
-        if( !catalog->sources[i].dirty || catalog->sources[i].type != CAT_SRC_COMPACK )
-            continue;
-        for( int j = 0; j < catalog->source_count; j++ )
-            if( catalog->sources[j].type == CAT_SRC_NAMES && catalog->sources[j].kind == catalog->sources[i].kind )
-                catalog->sources[j].dirty = 1;
-    }
     {
         /* TORIRS_CATALOG_TRACE=1: where the parse time went, by source type */
         static const char* const type_names[] = { "pack", "names",
