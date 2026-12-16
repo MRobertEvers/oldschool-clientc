@@ -750,13 +750,20 @@ def step_tables(args, report: list[str]) -> None:
     rows = []
     pinned_moved = 0
     news: set[tuple[str, int]] = set()
-    for ns in name_ids.namespaces(str(tree)):
-        for name, ident, pinned, lane in name_ids.name_ids(str(tree), ns):
+    # Numbered by the band rule (name_ids), read from the `.names` this step
+    # wrote. These are the intermediate tables tools/world_tables.py turns into
+    # pack/<world>/<type>.pack, so the loader's later rules (every loc, npc and
+    # obj pinned) are not asked of them.
+    for ns in kinds:
+        written_lines = list(name_ids._lines(str(tree_pack(tree) / f"{ns}.names")))
+        written_ids = name_ids._number(written_lines)
+        for pin, name, _number in written_lines:
+            ident, pinned = written_ids[name], pin is not None
             before = old.get((ns, name))
             if pinned and before is not None and before != ident:
                 pinned_moved += 1
             news.add((ns, ident))
-            rows.append((ns, before, ident, name, lane or "main"))
+            rows.append((ns, before, ident, name, "main"))
     report.append(f"tables: {len(rows)} names; old->new "
                   + ("is a bijection" if len(news) == len(rows) == len({(r[0], r[1]) for r in rows}) else
                      "is NOT a bijection")
