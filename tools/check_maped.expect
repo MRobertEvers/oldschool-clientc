@@ -182,10 +182,6 @@ test-cache-provider-invalidate fast
 # ---- end to end: a world build each ----
 test-torirsserver-servcache-reload slow timeout=1800
 test-torirspack-incremental slow timeout=3600
-# A world's copies of revision record files, on the real tree (8 world pairs).
-test-world-copies slow timeout=2400
-  windows absent
-  linux fail *the world's client is byte-identical to the tree's (another path)*
 # Every editor-server request delayed 1.5 s, three Make copy rounds: 15 to 20
 # minutes on a loaded machine, past the 900 s default.
 test-verb-waits slow timeout=1800
@@ -245,6 +241,10 @@ test-server-param fast
 
 # ---- server_param everywhere (tools/server_param_convert.py; package pk7, append-only) ----
 test-server-param-convert fast
+
+# ---- a world's record files at any path, the labelled revision's refusals, the
+# ---- listed-file backstop (tools/test_world_files.py; package pk10, append-only) ----
+test-world-files fast
 
 # ---- the editor finds records through the lists (editor/editor_records.h; package er, append-only) ----
 test-editor-records-lookup fast
