@@ -2,18 +2,39 @@
 #define EDITOR_WORLDFILE_H
 
 /*
- * WHERE A WORLD'S NEW FILE GOES: the one place that decides it.
+ * WHERE A WORLD'S NEW FILE GOES: the one place that knows the tree's layout.
  *
  * A world's lists (pack/<world>/<kind>.packsources) spell out every file it is
  * built from. Nothing overrides anything, and no build reads a meaning from a
- * path: which file a world uses is what its list names. A path is only chosen,
- * here, when the editor makes a file, and everything else finds the file
- * through the list that names it. So a change of the tree's layout is a change
- * of this header alone; no other code may take a world or a feature back out
- * of a path.
+ * path: which file a world uses is what its list names, and a list may name a
+ * file of any world. A path is only chosen, here, when the editor makes a
+ * file; everything else finds a file through the list that names it. So a
+ * change of the tree's layout (docs/handoff: scripts/<feature>/<world>/) is a
+ * change of this header alone: no other code may build a path of the layout
+ * or take a world or a feature back out of one.
+ *
+ * What the header answers:
+ *   Editor_WorldFile          the path of a new file of a world
+ *   Editor_WorldFileIsOf      whether a file is in a world's own tree (the
+ *                             editor writes into its own world's files only;
+ *                             a world's version of another's file is a new
+ *                             file of its own, EDITOR_WORLDFILE_VERSION)
+ *   Editor_WorldFileOwner     whose tree a file is in (what the editor says
+ *                             of it; never what a build does with it)
+ *   Editor_WorldFileRoot      the folders of a world's own tree (the lists
+ *                             check reports a file there that no list names)
+ *   Editor_WorldFileDocKey    a script-tree path as the "rs2:" document key
+ *   Editor_WorldFileDumpType / Editor_WorldFileExportType
+ *                             a revision's raw dump and its old export file
+ *   the version note          `// version of <path> hash <h>` above a list
+ *                             line: the file on that line is the world's
+ *                             version of <path> (Make copy, a world's first
+ *                             save of a record another file states); the
+ *                             links draw their arrows from it and nothing
+ *                             else
  *
  * Header-only (static inline): the pure editor modules (alloc, builder, shop,
- * snippets) and their tests use it without another object to link.
+ * snippets), the links and their tests use it without another object to link.
  */
 
 #include <assert.h>
@@ -25,20 +46,25 @@
 #define EDITOR_WORLDFILE_SCRIPTS "server/scripts/"
 /** The folder of a world's records that belong to no feature. */
 #define EDITOR_WORLDFILE_CONFIGS "configs/"
+/** The note above a list line: the line's file is the world's version of the
+ *  file it names ("// version of <path>" or "... hash <16 hex>"). */
+#define EDITOR_WORLDFILE_NOTE "// version of "
+#define EDITOR_WORLDFILE_NOTE_HASH " hash "
 
 enum Editor_WorldFileKind
 {
-    /** The world's own version of the listed file `of` (an official file, or
-     *  another world's): the same path in the world's tree. `ext` NULL. */
+    /** The world's own version of the listed file `of` (a revision's file,
+     *  or another world's): the same path in the world's tree. `ext` NULL. */
     EDITOR_WORLDFILE_VERSION = 0,
     /** Record `of` of type `ext`, which no listed file states. */
     EDITOR_WORLDFILE_RECORD,
-    /** The file `ext` ("rs2", "npc", "interaction") of the thing `of` the
-     *  editor's builders made. */
+    /** The file `ext` ("rs2", "npc", "loc", "dbrow", "interaction") of the
+     *  thing `of` the editor's builders made. */
     EDITOR_WORLDFILE_EDITED,
-    /** The file `ext` of quest `of`. */
+    /** The file `ext` ("rs2", "varp", "constant", ...) of quest `of`; `ext`
+     *  NULL: the quest's folder. */
     EDITOR_WORLDFILE_QUEST,
-    /** The file `ext` of shop `of`. */
+    /** The file `ext` ("rs2", "inv") of shop `of`. */
     EDITOR_WORLDFILE_SHOP,
     /** The edited spawns of square `of` ("m50_50"). `ext` NULL. */
     EDITOR_WORLDFILE_SPAWN,
@@ -47,7 +73,10 @@ enum Editor_WorldFileKind
     /** The script beside the record file `of` (a listed file of any owner), in
      *  the world's tree. `ext` NULL. 0 for a file of no feature (a revision's
      *  dump or export of every record of a type). */
-    EDITOR_WORLDFILE_BESIDE
+    EDITOR_WORLDFILE_BESIDE,
+    /** A revision's home file of record family `of` (organize_apply.py's
+     *  family rule) of type `ext`: `world` is the revision. */
+    EDITOR_WORLDFILE_HOME
 };
 
 /** `path` after "<root><owner>/", or NULL when it is under neither root. */
@@ -114,9 +143,11 @@ Editor_WorldFile(
     }
     else if( kind == EDITOR_WORLDFILE_QUEST )
     {
-        assert(ext);
-        written = snprintf(out, out_size, EDITOR_WORLDFILE_SCRIPTS "%s/quests/quest_%s/%s/quest_%s.%s", world, of,
-            strcmp(ext, "rs2") == 0 ? "scripts" : "configs", of, ext);
+        if( !ext )
+            written = snprintf(out, out_size, EDITOR_WORLDFILE_SCRIPTS "%s/quests/quest_%s", world, of);
+        else
+            written = snprintf(out, out_size, EDITOR_WORLDFILE_SCRIPTS "%s/quests/quest_%s/%s/quest_%s.%s", world, of,
+                strcmp(ext, "rs2") == 0 ? "scripts" : "configs", of, ext);
     }
     else if( kind == EDITOR_WORLDFILE_SHOP )
     {
@@ -128,6 +159,12 @@ Editor_WorldFile(
         written = snprintf(out, out_size, EDITOR_WORLDFILE_SCRIPTS "%s/areas/edited/configs/%s.spawn", world, of);
     else if( kind == EDITOR_WORLDFILE_FEATURE )
         written = snprintf(out, out_size, EDITOR_WORLDFILE_SCRIPTS "%s/%s/scripts/%s.rs2", world, of, of);
+    else if( kind == EDITOR_WORLDFILE_HOME )
+    {
+        assert(ext);
+        written = snprintf(out, out_size, EDITOR_WORLDFILE_SCRIPTS "%s/%s/configs/%s.%s", world,
+            strcmp(ext, "npc") == 0 ? "npc" : "general", of, ext);
+    }
     else
     {
         /* <feature path>/configs/<file> -> <feature path>/scripts/<feature>.rs2,
@@ -157,7 +194,10 @@ Editor_WorldFile(
             length = (int)(file - rest);
             if( length > 8 && strncmp(file - 8, "/configs", 8) == 0 )
                 length -= 8;
-            else if( length == 7 && strncmp(rest, "configs", 7) == 0 )
+            else if( length > 8 && strncmp(file - 8, "/scripts", 8) == 0 )
+                length -= 8;
+            else if( (length == 7 && strncmp(rest, "configs", 7) == 0)
+                     || (length == 7 && strncmp(rest, "scripts", 7) == 0) )
                 return 0;
             feature = rest + length;
             while( feature > rest && feature[-1] != '/' )
@@ -173,9 +213,9 @@ Editor_WorldFile(
 }
 
 /**
- * Whether `rel`, which the open world's list names, is `owner`'s own file (is
- * in its tree): what the editor says of a listed file, and whether a save may
- * write into it. Never what a build does with it.
+ * Whether `rel` is in `owner`'s own tree: what the editor says of a listed
+ * file, and whether a save may write into it. Never what a build does with
+ * it (that is only what the lists name).
  */
 static inline int
 Editor_WorldFileIsOf(
@@ -190,6 +230,179 @@ Editor_WorldFileIsOf(
     if( !editor_worldfile_rest(rel, &root) )
         return 0;
     return strncmp(rel + root, owner, length) == 0 && rel[root + length] == '/';
+}
+
+/** The world (or revision) whose tree `rel` is in, to `out`. 0 (out "") when
+ *  `rel` is in no world's tree or the name does not fit. */
+static inline int
+Editor_WorldFileOwner(
+    const char* rel,
+    char* out,
+    size_t out_size)
+{
+    size_t root = 0;
+    const char* rest;
+    size_t length;
+
+    assert(rel);
+    assert(out);
+    assert(out_size > 0);
+    out[0] = '\0';
+    rest = editor_worldfile_rest(rel, &root);
+    if( !rest )
+        return 0;
+    length = (size_t)(rest - 1 - (rel + root));
+    if( length == 0 || length >= out_size )
+        return 0;
+    memcpy(out, rel + root, length);
+    out[length] = '\0';
+    return 1;
+}
+
+/** The `index`th folder of `world`'s own tree (0 and 1 today), to `out`;
+ *  0 past the last. */
+static inline int
+Editor_WorldFileRoot(
+    const char* world,
+    int index,
+    char* out,
+    size_t out_size)
+{
+    int written;
+
+    assert(world);
+    assert(world[0]);
+    assert(out);
+    assert(out_size > 0);
+    out[0] = '\0';
+    if( index == 0 )
+        written = snprintf(out, out_size, EDITOR_WORLDFILE_CONFIGS "%s", world);
+    else if( index == 1 )
+        written = snprintf(out, out_size, EDITOR_WORLDFILE_SCRIPTS "%s", world);
+    else
+        return 0;
+    if( written > 0 && (size_t)written < out_size )
+        return 1;
+    out[0] = '\0';
+    return 0;
+}
+
+/** The "rs2:" document key's part of a script-tree path (what follows
+ *  "rs2:"), or NULL when `rel` is not under the scripts folder. */
+static inline const char*
+Editor_WorldFileDocKey(const char* rel)
+{
+    size_t const scripts = sizeof(EDITOR_WORLDFILE_SCRIPTS) - 1;
+
+    assert(rel);
+    return strncmp(rel, EDITOR_WORLDFILE_SCRIPTS, scripts) == 0 && rel[scripts] ? rel + scripts : NULL;
+}
+
+/** The type part of a revision's raw dump path "<scripts><rev>/_unpack/all.<type>"
+ *  (the caller checks it names a type), or NULL. */
+static inline const char*
+Editor_WorldFileDumpType(const char* rel)
+{
+    size_t const scripts = sizeof(EDITOR_WORLDFILE_SCRIPTS) - 1;
+    const char* at;
+
+    assert(rel);
+    if( strncmp(rel, EDITOR_WORLDFILE_SCRIPTS, scripts) != 0 )
+        return NULL;
+    at = strchr(rel + scripts, '/');
+    if( !at || strncmp(at, "/_unpack/all.", 13) != 0 || strchr(at + 13, '/') || strchr(at + 13, '.') || !at[13] )
+        return NULL;
+    return at + 13;
+}
+
+/** The type part of a revision's old export "<configs><rev>/all.<type>", or
+ *  NULL. */
+static inline const char*
+Editor_WorldFileExportType(const char* rel)
+{
+    size_t const configs = sizeof(EDITOR_WORLDFILE_CONFIGS) - 1;
+    const char* at;
+
+    assert(rel);
+    if( strncmp(rel, EDITOR_WORLDFILE_CONFIGS, configs) != 0 )
+        return NULL;
+    at = strchr(rel + configs, '/');
+    if( !at || strncmp(at, "/all.", 5) != 0 || strchr(at + 5, '/') || strchr(at + 5, '.') || !at[5] )
+        return NULL;
+    return at + 5;
+}
+
+/** The version note for a list line: "// version of <of>" and, when `hash`
+ *  is given, " hash <hash>". 0 when it does not fit. */
+static inline int
+Editor_WorldFileNote(
+    const char* of,
+    const char* hash,
+    char* out,
+    size_t out_size)
+{
+    int written;
+
+    assert(of);
+    assert(of[0]);
+    assert(out);
+    assert(out_size > 0);
+    if( hash && hash[0] )
+        written = snprintf(out, out_size, EDITOR_WORLDFILE_NOTE "%s" EDITOR_WORLDFILE_NOTE_HASH "%s", of, hash);
+    else
+        written = snprintf(out, out_size, EDITOR_WORLDFILE_NOTE "%s", of);
+    if( written > 0 && (size_t)written < out_size )
+        return 1;
+    out[0] = '\0';
+    return 0;
+}
+
+/** Whether the `length` bytes at `line` (no newline; trailing blanks
+ *  allowed) are a version note: its path to `of`, its hash ("" when it has
+ *  none) to `hash`. */
+static inline int
+Editor_WorldFileNoteParse(
+    const char* line,
+    size_t length,
+    char* of,
+    size_t of_size,
+    char* hash,
+    size_t hash_size)
+{
+    size_t const prefix = sizeof(EDITOR_WORLDFILE_NOTE) - 1;
+    size_t const mark = sizeof(EDITOR_WORLDFILE_NOTE_HASH) - 1;
+    size_t path_end;
+    size_t end = length;
+
+    assert(line);
+    assert(of);
+    assert(of_size > 0);
+    assert(hash);
+    assert(hash_size > 0);
+    of[0] = '\0';
+    hash[0] = '\0';
+    while( end > 0 && (line[end - 1] == ' ' || line[end - 1] == '\t' || line[end - 1] == '\r') )
+        end--;
+    if( end <= prefix || memcmp(line, EDITOR_WORLDFILE_NOTE, prefix) != 0 )
+        return 0;
+    path_end = prefix;
+    while( path_end < end && line[path_end] != ' ' && line[path_end] != '\t' )
+        path_end++;
+    if( path_end == prefix || path_end - prefix >= of_size )
+        return 0;
+    if( path_end < end )
+    {
+        size_t const hash_length = end - path_end - mark;
+
+        if( end - path_end <= mark || memcmp(line + path_end, EDITOR_WORLDFILE_NOTE_HASH, mark) != 0
+            || hash_length >= hash_size )
+            return 0;
+        memcpy(hash, line + path_end + mark, hash_length);
+        hash[hash_length] = '\0';
+    }
+    memcpy(of, line + prefix, path_end - prefix);
+    of[path_end - prefix] = '\0';
+    return 1;
 }
 
 #endif
