@@ -132,15 +132,23 @@ block() { awk -v want="[$2]" '$0 == want { on = 1; print; next } /^\[/ { on = 0 
 
 # records: the editor's record edits, one config type each, then Copy to new
 # of an npc and of a loc (a new name in a world table), the copy renamed and
-# deleted, and a floor recoloured in the world's whole copy of the revision
-# file that holds it (its list line takes the official file's). Each is built
-# following the previous case and from nothing, and compared.
+# deleted, and a floor recoloured in a file of the world's own that holds the
+# revision's record (its list names it instead of the revision's file). Each is
+# built following the previous case and from nothing, and compared.
 records() {
 	local npc=configs/$WORLD/thistle.npc loc=configs/$WORLD/thistle.loc
 	case_ "an npc record's field" "$npc" 's/^name=Elder Bramwen$/name=Elder Bramwyn/'
 	case_ "a loc record's field" "$loc" 's/^name=Cellar door$/name=Cellar hatch/'
-	case_ "an enum's value (the world's copy of a revision file)" \
-		"server/scripts/$WORLD/replaces/minigames/minigame_colosseum/configs/colosseum.enum" 's/^val=0,5 fps$/val=0,6 fps/'
+	# The world's own colosseum.enum (a revision's records, the world's file:
+	# wherever its list says it is).
+	local colosseum
+	colosseum=$(grep -m1 '/colosseum\.enum$' "$TREE/pack/$WORLD/enum.packsources")
+	case "$colosseum" in
+	server/scripts/$REV/*) echo "FAIL: pack/$WORLD names the revision's colosseum.enum, not a world's" >&2; exit 1 ;;
+	"") echo "FAIL: pack/$WORLD names no colosseum.enum" >&2; exit 1 ;;
+	esac
+	case_ "an enum's value (a world's own file of revision records)" \
+		"$colosseum" 's/^val=0,5 fps$/val=0,6 fps/'
 	case_ "a shop's stock (an inv record)" \
 		"server/scripts/$REV/minigames/minigame_motherlode/configs/motherlode_shop.inv" \
 		's/^stock1=motherlode_reward_hat,100,1$/stock1=motherlode_reward_hat,99,1/'
@@ -194,19 +202,22 @@ records() {
 	for f in "${holds[@]}" "configs/$WORLD/loc.names"; do
 		cp -p --remove-destination "$S/saved_$(basename "$f")" "$TREE/$f"
 	done
-	# A floor recoloured: the world's whole copy of the revision file that
-	# holds underlay_63, named in place of it (a record is stated once).
+	# A floor recoloured: a file of the world's own holding the revision file's
+	# records whole, underlay_63's colour changed, named by the world's list
+	# instead of the revision's file (a record is stated once; the file's
+	# folder decides nothing).
 	local official="" copy
 	for f in $(grep -x "server/scripts/$REV/.*\.underlay" "$TREE/pack/$WORLD/underlay.packsources"); do
 		grep -q '^\[underlay_63\]' "$TREE/$f" && official=$f && break
 	done
 	[ -n "$official" ] || { echo "FAIL: no listed revision file holds underlay_63" >&2; exit 1; }
-	copy=server/scripts/$WORLD/replaces/${official#server/scripts/$REV/}
+	copy=server/scripts/$WORLD/${official#server/scripts/$REV/}
+	[ ! -e "$TREE/$copy" ] || { echo "FAIL: $copy is already a file of the tree" >&2; exit 1; }
 	mkdir -p "$(dirname "$TREE/$copy")"
 	awk '/^\[/ { on = $0 == "[underlay_63]" } on && /^colour=/ { print "colour=0x4060E0"; next } { print }' \
 		"$TREE/$official" > "$TREE/$copy"
 	list_del "$official"; list_add "$copy"
-	regen; pair "a floor recoloured (the world's copy of the revision's file)"
+	regen; pair "a floor recoloured (the world's own file of the revision's records)"
 	rm -f "$TREE/$copy"; rmdir -p "$(dirname "$TREE/$copy")" 2>/dev/null
 	list_del "$copy"; list_add "$official"
 	regen
