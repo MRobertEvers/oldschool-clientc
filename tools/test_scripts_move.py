@@ -100,7 +100,9 @@ def fixture(c, r):
           S + "areas/zeb/configs/zeb.spawn\n" + S + "areas/amy/configs/amy.spawn\n")
     write(c, "pack/torirs/script.packsources", "// sorted.\n" + S + "areas/area_town/configs/town.constant\n" +
           "// official-hash 12 of " + S + "areas/area_town/scripts/hans.rs2\n" +
-          T + "replaces/areas/area_town/scripts/hans.rs2\n" + T + "thistle/quest_thistlewick/scripts/quest.rs2\n")
+          T + "replaces/areas/area_town/scripts/hans.rs2\n" +
+          "// version of " + S + "player/login.rs2 hash 0123456789abcdef\n" +
+          T + "thistle/quest_thistlewick/scripts/quest.rs2\n")
     write(c, "pack/torirs/npc.packsources", "// sorted.\nconfigs/torirs/thistle.npc\n" +
           S + "areas/area_town/configs/town.npc\n")
     write(c, "pack/torirs/pack_revconfig_torirs.ini", "scripts = ../../server/scripts/build_torirs\n")
@@ -153,6 +155,9 @@ def main():
         at = lines.index("scripts/areas/area_town/torirs/hans.rs2")
         check(lines[at - 1] == "// official-hash 12 of scripts/areas/area_town/osrs243/hans.rs2",
               "a note above a path travels with it and names the new path")
+        at = lines.index("scripts/quests/quest_thistlewick/torirs/quest.rs2")
+        check(lines[at - 1] == "// version of scripts/player/osrs243/login.rs2 hash 0123456789abcdef",
+              "a `version of` note names the other world's file where it moved")
         for f in sorted(now):
             if f.endswith(".packsources"):
                 named = [x for x in read(c, f).split("\n") if x and not x.startswith("//")]
