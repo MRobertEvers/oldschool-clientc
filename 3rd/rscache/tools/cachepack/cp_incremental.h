@@ -97,8 +97,6 @@ cp_lookup_digest(
  *   @M             it minted a name: never reused
  *   @N             what it added to the build's counters (unresolved names,
  *                  defaults, membership errors), replayed when reused
- *   @K<entry>      a `[sources] client_keys` entry it used, replayed when
- *                  reused, so the stale-entry check still sees every one
  *
  * Its own reads are the files its walk found and its `<type>.names`; every
  * other read it made (a table loaded on first use, a register, a marker) is
@@ -119,7 +117,6 @@ struct CP_TypeRecord
     struct CP_ReadSet* pseudo;
     int unresolved;
     int defaults;
-    uint8_t* hits;
     /* Asked of its own names, of these assets' (record_lookup). */
     int own_named;
     uint64_t assets_named;

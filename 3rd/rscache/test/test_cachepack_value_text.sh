@@ -41,12 +41,12 @@ mkdir -p "$TMP/tree/configs/osrs239" "$TMP/tree/pack/osrs239" "$TMP/tree/interfa
 # ---- synthetic -------------------------------------------------------------
 T="$TMP/tree"
 printf '0=e_coord\n1=e_obj\n2=e_str\n3=e_bool\n4=e_comp\n5=e_empty\n6=e_varbit\n7=e_synth\n' \
-    >"$T/configs/osrs239/all.enum.compack"
-printf '0=p_coord\n1=p_bool\n2=p_obj\n3=p_synth\n4=p_str\n5=p_dbrow\n' >"$T/configs/osrs239/all.param.compack"
-printf '0=s_one\n' >"$T/configs/osrs239/all.struct.compack"
-printf '0=coins\n1=bones\n' >"$T/configs/osrs239/all.obj.compack"
-printf '0=bank_tab_1\n' >"$T/configs/osrs239/all.varbit.compack"
-printf '0=row_one\n' >"$T/configs/osrs239/all.dbrow.compack"
+    >"$T/pack/osrs239/enum.pack"
+printf '0=p_coord\n1=p_bool\n2=p_obj\n3=p_synth\n4=p_str\n5=p_dbrow\n' >"$T/pack/osrs239/param.pack"
+printf '0=s_one\n' >"$T/pack/osrs239/struct.pack"
+printf '0=coins\n1=bones\n' >"$T/pack/osrs239/obj.pack"
+printf '0=bank_tab_1\n' >"$T/pack/osrs239/varbit.pack"
+printf '0=row_one\n' >"$T/pack/osrs239/dbrow.pack"
 # The names folder is the revision's, pack/<rev>/ (--rev osrs239 below; the
 # tree has no meta.ini to state its own).
 printf '7=tone\n' >"$T/pack/osrs239/4_soundeffects.pack"
@@ -175,7 +175,6 @@ if ! "$CP" pack --src "$T" --out "$TMP/c1" --rev osrs239 --types "$TYPES" \
     exit 1
 fi
 
-cp "$T"/configs/osrs239/*.compack "$TMP/un/configs/osrs239/"
 cp -R "$T/pack" "$TMP/un/"
 "$CP" unpack --cache "$TMP/c1" --rev osrs239 --src "$TMP/un" --types "$TYPES" \
     >"$TMP/un.log" 2>&1 || { echo "cachepack-value-text: FAILED — unpack"; cat "$TMP/un.log"; exit 1; }
@@ -256,7 +255,6 @@ if ! "$CP" pack --src "$TMP/re" --out "$TMP/c2" --rev osrs239 --types "$TYPES" \
 else
     rm -rf "$TMP/un2"
     mkdir -p "$TMP/un2/configs/osrs239"
-    cp "$TMP/un/configs/osrs239/"*.compack "$TMP/un2/configs/osrs239/"
     cp -R "$TMP/un/pack" "$TMP/un2/"
     "$CP" unpack --cache "$TMP/c2" --rev osrs239 --src "$TMP/un2" --types "$TYPES" \
         >/dev/null 2>&1
@@ -271,7 +269,7 @@ fi
 
 # The retired spellings are refused, not read: one spelling per field.
 mkdir -p "$TMP/old/configs/osrs239"
-cp "$T"/configs/osrs239/*.compack "$TMP/old/configs/osrs239/"
+cp -R "$T/pack" "$TMP/old/"
 cat >"$TMP/old/configs/osrs239/all.enum" <<'EOF'
 [e_str]
 inputtype=int

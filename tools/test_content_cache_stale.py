@@ -41,7 +41,7 @@ def build_fixture(root: Path, now: float) -> tuple[Path, Path, Path]:
     old = now - 100
     tree = root / "content"
     put(tree / "configs/osrs243/all.npc", "[maiden]\n", mtime=old)
-    put(tree / "pack/osrs243/npc.names", "0=maiden\n", mtime=old)
+    put(tree / "pack/osrs243/npc.pack", "0=maiden\n", mtime=old)
     put(tree / "fields/npc.ini", "hitpoints=1\n", mtime=old)
     put(tree / "models/rs_model_1.ob3", mtime=old)
     put(tree / "interfaces/161/0.ifb", mtime=old)
@@ -103,7 +103,7 @@ def main() -> int:
         for label, member in (
             ("exported config", "configs/osrs243/all.npc"),
             ("authored config beside its scripts", "server/scripts/minigame_tob/configs/tob.npc"),
-            ("name table", "pack/osrs243/npc.names"),
+            ("name table", "pack/osrs243/npc.pack"),
             ("field register", "fields/npc.ini"),
             ("asset payload", "models/rs_model_1.ob3"),
             ("interface", "interfaces/161/0.ifb"),

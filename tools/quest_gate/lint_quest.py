@@ -266,7 +266,7 @@ def load_compack(name):
     `id=symbol`, one per line (verified against the file on disk, not
     assumed: `29=cookquest` in all.varp.compack, `4626=cook` in
     all.npc.compack)."""
-    path = os.path.join(CONFIGS_DIR, "osrs243", "all.%s.compack" % name)
+    path = os.path.join(os.path.dirname(CONFIGS_DIR), "pack", "osrs243", "%s.pack" % name)
     symbols = set()
     if not os.path.isfile(path):
         return symbols
@@ -318,20 +318,15 @@ PACK_VAR_BARE = "var_bare"  # load_packs() key: {bare name: prefixed name}
 # `varp_cookquest`, `varbit_cutscene_status`, `varc_...`.
 VAR_PREFIX_RE = re.compile(r'^var(p|bit|c)_(\w+)$')
 VAR_KIND_LETTER = {'p': 'p', 'bit': 'b', 'c': 'c'}
-VAR_NAME_SOURCES = (
-    # (directory, revision, file, the prefix letter every name in it carries)
-    (CONFIGS_DIR, "osrs243", "all.varp.compack", "p"),
-    (CONFIGS_DIR, "osrs243", "all.varbit.compack", "b"),
-    (CONFIGS_DIR, "osrs243", "all.varc.compack", "c"),
-)
-# Our varps (`pack/<rev>/varp.names`): their ids come from tools/name_ids.py.
-VAR_NAME_OURS = (("varp", "p"),)
+# The revision's var id tables (pack/<rev>/<ns>.pack), each with the prefix
+# letter every name in it carries; the ids are tools/name_ids.py's.
+VAR_NAME_TABLES = (("varp", "p"), ("varbit", "b"), ("varc", "c"))
 VAR_NAMES_DOC = "OSRS-Content/docs/VAR_NAMES.md"
 
 
 def load_var_names():
     """{bare name: prefixed name} for every var the content declares, read
-    from the compacks and our varp names (`29=varp_cookquest` ->
+    from the revision's var id tables (`29=varp_cookquest` ->
     `cookquest: varp_cookquest`), and {prefixed name: itself}. Asserts each
     line's prefix carries its own kind -- a table that disagrees with itself is
     not one to lint against. A var's name carries no id any more
@@ -342,20 +337,12 @@ def load_var_names():
     shared = set()
 
     def lines():
-        for directory, rev, filename, letter in VAR_NAME_SOURCES:
-            path = os.path.join(directory, rev, filename)
+        for ns, letter in VAR_NAME_TABLES:
+            path = name_ids.table_path(CONTENT_DIR, ns)
             if not os.path.isfile(path):
                 raise SystemExit("lint_quest: %s is missing: no var names to check against" % path)
-            with open(path, "r", encoding="utf-8", errors="replace") as handle:
-                for line in handle:
-                    line = line.strip()
-                    if not line or line.startswith("//"):
-                        continue
-                    var_id, _, symbol = line.partition("=")
-                    yield filename, letter, line, var_id, symbol
-        for ns, letter in VAR_NAME_OURS:
             for symbol, var_id in name_ids.id_map(CONTENT_DIR, ns).items():
-                yield "pack/<rev>/%s.names" % ns, letter, "%d=%s" % (var_id, symbol), str(var_id), symbol
+                yield "pack/<rev>/%s.pack" % ns, letter, "%d=%s" % (var_id, symbol), str(var_id), symbol
 
     for filename, letter, line, var_id, symbol in lines():
         symbol = symbol.split("//")[0].strip()

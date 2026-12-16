@@ -90,39 +90,6 @@ imp_fnv(
 
 #define IMP_FNV_SEED 2166136261u
 
-/** "a/b/../c" -> "a/c", in place: pack lines name files relative to the
- *  pack folder ("../../configs/osrs243/all.loc.compack"). */
-static void
-imp_normalise(char* path)
-{
-    char* parts[64];
-    int count = 0;
-    char buf[1024];
-    char* save;
-
-    snprintf(buf, sizeof(buf), "%s", path);
-    for( char* part = strtok_r(buf, "/", &save); part; part = strtok_r(NULL, "/", &save) )
-    {
-        if( strcmp(part, ".") == 0 )
-            continue;
-        if( strcmp(part, "..") == 0 )
-        {
-            if( count > 0 )
-                count--;
-            continue;
-        }
-        if( count < 64 )
-            parts[count++] = part;
-    }
-    path[0] = '\0';
-    for( int i = 0; i < count; i++ )
-    {
-        strcat(path, parts[i]);
-        if( i + 1 < count )
-            strcat(path, "/");
-    }
-}
-
 const char*
 ToriRSMapEdImport_TypeName(enum ToriRSMapEdImportType type)
 {
@@ -130,15 +97,6 @@ ToriRSMapEdImport_TypeName(enum ToriRSMapEdImportType type)
     assert((int)type >= 0);
     assert((int)type < TORIRSMAPED_IMPORT_TYPE_COUNT);
     return names[type];
-}
-
-static int
-imp_type_parse(const char* name)
-{
-    for( int i = 0; i < TORIRSMAPED_IMPORT_TYPE_COUNT; i++ )
-        if( strcmp(name, ToriRSMapEdImport_TypeName((enum ToriRSMapEdImportType)i)) == 0 )
-            return i;
-    return -1;
 }
 
 /* ---- name tables ----------------------------------------------------------- */
@@ -561,42 +519,14 @@ ToriRSMapEdImport_WorldLoad(
         out->square_paths = paths;
     }
 
-    /* The ids: the record namespaces' lines of the client configs pack. */
-    snprintf(rel, sizeof(rel), "pack/%s/2_configs.client.pack", name);
-    text = imp_read(content_dir, rel, NULL);
-    if( text )
-    {
-        char* save;
-        for( char* line = strtok_r(text, "\n", &save); line; line = strtok_r(NULL, "\n", &save) )
-        {
-            char type[32];
-            char* at = strchr(line, '=');
-            char* files;
-            int t;
-            char* save2;
-
-            if( !at || line[0] == ';' )
-                continue;
-            if( sscanf(at + 1, " %31s", type) != 1 )
-                continue;
-            t = imp_type_parse(type);
-            files = strchr(line, '@');
-            if( t < 0 || !files )
-                continue;
-            for( char* tok = strtok_r(files + 1, " \t\r", &save2); tok; tok = strtok_r(NULL, " \t\r", &save2) )
-            {
-                char path[1024];
-                if( strchr(tok, '(') )
-                    continue;
-                snprintf(path, sizeof(path), "pack/%s/%s", name, tok);
-                imp_normalise(path);
-                imp_names_read(&out->names[t], content_dir, path);
-            }
-        }
-        free(text);
-    }
+    /* The ids: the world's own id table of each type, pack/<world>/<type>.pack
+     * (it restates every name the world packs; docs/PACK_REVCONFIG.md). */
     for( int t = 0; t < TORIRSMAPED_IMPORT_TYPE_COUNT; t++ )
+    {
+        snprintf(rel, sizeof(rel), "pack/%s/%s.pack", name, ToriRSMapEdImport_TypeName((enum ToriRSMapEdImportType)t));
+        imp_names_read(&out->names[t], content_dir, rel);
         imp_names_finish(&out->names[t]);
+    }
     out->readable = 1;
 }
 

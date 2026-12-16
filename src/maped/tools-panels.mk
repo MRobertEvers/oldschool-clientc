@@ -81,8 +81,9 @@ test-editor-panels:
 			cp $(EDITOR_CONTENT_DIR)/$$f $(OBJ_DIR)/tmp/editor_panels/$$to; \
 		done; \
 	done
-	cp $(EDITOR_CONTENT_DIR)/configs/osrs243/all.underlay.compack \
-		$(EDITOR_CONTENT_DIR)/configs/osrs243/all.overlay.compack $(OBJ_DIR)/tmp/editor_panels/configs/t/
+	mkdir -p $(OBJ_DIR)/tmp/editor_panels/pack/t
+	cp $(EDITOR_CONTENT_DIR)/pack/$(OSRS_REV)/underlay.pack \
+		$(EDITOR_CONTENT_DIR)/pack/$(OSRS_REV)/overlay.pack $(OBJ_DIR)/tmp/editor_panels/pack/t/
 	cp -R $(EDITOR_CONTENT_DIR)/worldmap/areas $(OBJ_DIR)/tmp/editor_panels/worldmap/
 	# The fixture's revision is t (meta.ini): its generated spawns are t's.
 	cp $(EDITOR_CONTENT_DIR)/server/scripts/osrs243/areas/world/configs/m50_50.spawn \

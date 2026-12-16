@@ -178,7 +178,7 @@ def read_db(content: Path) -> tuple[dict[str, config_text.DbTable], list[Row]]:
     server-only rows, which have no client id."""
     tables, rows = config_text.read_db(content)
     names = config_text.Names(content)
-    _, cache_rows = read_compack(content / "configs/osrs243/all.dbrow.compack")
+    _, cache_rows = read_compack(content / "pack/osrs243/dbrow.pack")
     return tables, [Row(row, names) for name, row in rows.items() if name in cache_rows]
 
 
@@ -224,8 +224,8 @@ def table_rows(blocks: Iterable[Row], table: str) -> list[Row]:
 def validate(content: Path) -> dict[str, object]:
     configs = content / "configs"
     tables, rows = read_db(content)
-    row_id_to_name, row_name_to_id = read_compack(configs / "osrs243/all.dbrow.compack")
-    table_id_to_name, table_name_to_id = read_compack(configs / "osrs243/all.dbtable.compack")
+    row_id_to_name, row_name_to_id = read_compack(configs.parent / "pack/osrs243/dbrow.pack")
+    table_id_to_name, table_name_to_id = read_compack(configs.parent / "pack/osrs243/dbtable.pack")
 
     errors: list[str] = []
     for table, expected in EXPECTED_TABLE_SCHEMAS.items():

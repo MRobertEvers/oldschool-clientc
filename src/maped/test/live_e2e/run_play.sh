@@ -66,7 +66,7 @@ done
 [ -x "$play_bin" ] || { say "missing the play client $play_bin (LIVE_E2E_PLAY_BIN)"; exit 2; }
 
 before_map=$(cksum < "$content_src/maps/$content_rev/m50_50.jm2")
-before_names=$(cat "$content_src/pack/$content_rev"/*.names | cksum)
+before_names=$(cat "$content_src/pack/$content_rev"/*.pack | cksum)
 
 rm -rf "$dir"
 mkdir -p "$dir/live"
@@ -183,8 +183,8 @@ check "no js5_server runs (the game server's own JS5 served the pair)" $([ $? = 
 
 check "OSRS-Content m50_50.jm2 untouched" \
     $([ "$(cksum < "$content_src/maps/$content_rev/m50_50.jm2")" = "$before_map" ] && echo 1 || echo 0) ""
-check "OSRS-Content pack/$content_rev/*.names untouched" \
-    $([ "$(cat "$content_src/pack/$content_rev"/*.names | cksum)" = "$before_names" ] && echo 1 || echo 0) ""
+check "OSRS-Content pack/$content_rev/*.pack untouched" \
+    $([ "$(cat "$content_src/pack/$content_rev"/*.pack | cksum)" = "$before_names" ] && echo 1 || echo 0) ""
 
 kill $maped_pid 2>/dev/null
 wait $maped_pid 2>/dev/null

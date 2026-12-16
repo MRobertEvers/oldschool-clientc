@@ -23752,7 +23752,7 @@ ToriRSServer_WorldSelftest(void)
              * the five namespaces whose ids are *ours*, and what is worth pinning
              * is the whole allocation chain rather than any one number:
              * `tools/ss_allocate.py` gave the table an id off layer 0's
-             * high-water mark, `configs/osrs243/all.dbtable.compack` records it,
+             * high-water mark, `pack/osrs243/dbtable.pack` records it,
              * `torirs_server_db.c` looks it up by that id, and the row's `npc` and
              * `namedobj` columns hold ids it resolved through the *packs* — not
              * ids copied from the reference, where the same names are npc 1379
@@ -28097,7 +28097,7 @@ ToriRSServer_WorldSelftest(void)
          * The ids were reached by *looking at the sprite* and calling 2270
          * "blue" and 3521 "red", which is how a purple star and a red icon
          * passed. Asserting the ids here is the cheap half;
-         * OSRS-Content/osrs-content/configs/osrs243/all.hitsplat.compack records
+         * OSRS-Content/osrs-content/pack/osrs243/hitsplat.pack records
          * that the method is the cache's gameval name and never the colour,
          * which is the half that stops it recurring.
          */
@@ -31805,7 +31805,7 @@ ToriRSServer_WorldSelftest(void)
         const char* op3 = tree >= 0 ? ToriRSServer_SceneLocOp(tree, 3) : NULL;
         const char* op1 = tree >= 0 ? ToriRSServer_SceneLocOp(tree, 1) : NULL;
 
-        SELFTEST_CHECK(tree >= 0, "`tree` should be in configs/osrs243/all.loc.compack, got %d", tree);
+        SELFTEST_CHECK(tree >= 0, "`tree` should be in the loc id table (pack/<world>/loc.pack), got %d", tree);
         SELFTEST_CHECK(op3 && strcmp(op3, "hidden") == 0,
                        "trees.loc authors op3=hidden and the server reads it, got `%s`",
                        op3 ? op3 : "(none)");
@@ -31916,7 +31916,7 @@ ToriRSServer_WorldSelftest(void)
             int loc = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, k_ops[i].loc);
             const char* op = loc >= 0 ? ToriRSServer_SceneLocOp(loc, k_ops[i].op) : NULL;
 
-            SELFTEST_CHECK(loc >= 0, "`%s` should be in configs/osrs243/all.loc.compack", k_ops[i].loc);
+            SELFTEST_CHECK(loc >= 0, "`%s` should be in the loc id table (pack/<world>/loc.pack)", k_ops[i].loc);
             SELFTEST_CHECK(loc < 0 || (k_ops[i].want ? (op && strcmp(op, k_ops[i].want) == 0)
                                                      : op == NULL),
                            "`%s` op%d should read as the cache states it (`%s`), got `%s`",
@@ -57431,7 +57431,7 @@ ToriRSServer_WorldSelftest(void)
                 int carrier = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_itkeepgatelock");
 
                 SELFTEST_CHECK(carrier >= 0,
-                               "itkeepgatelock should resolve in configs/osrs243/all.varp.compack");
+                               "itkeepgatelock should resolve in the varp id table (pack/<world>/varp.pack)");
                 SELFTEST_CHECK(carrier >= 0 && ToriRSServer_ContentVarp(carrier) != NULL &&
                                    ToriRSServer_ContentVarp(carrier)->transmit,
                                "itkeepgatelock (observatory_starsign/scopelooked/cutscene_seen "
@@ -61066,7 +61066,7 @@ ToriRSServer_WorldSelftest(void)
             /*
              * C-side check the RS2 layer cannot make on its own: after
              * ~restless_ghost_take_skull's npc_add, the spawned skull_skeleton
-             * (npc type 924, per configs/osrs243/all.npc.compack) must actually carry
+             * (npc type 924, per pack/osrs243/npc.pack) must actually carry
              * the huntmode/stats quest_priest.npc now authors. Before that
              * file existed, skull_skeleton had no authored `.npc` block
              * anywhere, so it silently got engine defaults (hitpoints=10,

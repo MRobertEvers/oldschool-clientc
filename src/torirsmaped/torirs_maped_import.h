@@ -53,7 +53,7 @@
  *                                the two worlds number it differently);
  *     MISSING in the target      COPY (the record's blocks become the target
  *                                world's own file configs/<world>/<name>.<type>
- *                                with a pinned id in configs/<world>/<type>.names,
+ *                                with a pinned id in pack/<world>/<type>.pack,
  *                                placements remapped to it) or SKIP (its
  *                                placements are left out);
  *     DIFFERS in the target      KEEP (use the target's record of that name) or

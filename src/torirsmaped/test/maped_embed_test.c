@@ -1419,14 +1419,14 @@ main(
         struct Editor_DocHandle handle;
         int id = -1;
         char const* npc_text = "// one npc\n\n[src_npc]\nname=Src\nop1=Talk-to\n";
-        char const* names_text = "// our npc names\n";
+        char const* names_text = "// our npc ids\n0=src_npc\n";
         FILE* f;
 
         snprintf(dir, sizeof(dir), "%s/configs", scratch);
         mkdir_p_or_die(dir);
         snprintf(dir, sizeof(dir), "%s/configs/t", scratch);
         mkdir_p_or_die(dir);
-        /* The scratch names its revision, t: its name tables are in pack/t/. */
+        /* The scratch names its revision, t: its id tables are in pack/t/. */
         snprintf(dir, sizeof(dir), "%s/pack", scratch);
         mkdir_p_or_die(dir);
         snprintf(dir, sizeof(dir), "%s/pack/t", scratch);
@@ -1447,14 +1447,7 @@ main(
             fputs(npc_text, f);
             fclose(f);
         }
-        snprintf(path, sizeof(path), "%s/configs/t/all.npc.compack", scratch);
-        f = fopen(path, "wb");
-        if( f )
-        {
-            fputs("0=src_npc\n", f);
-            fclose(f);
-        }
-        snprintf(path, sizeof(path), "%s/pack/t/npc.names", scratch);
+        snprintf(path, sizeof(path), "%s/pack/t/npc.pack", scratch);
         f = fopen(path, "wb");
         if( f )
         {
@@ -1503,12 +1496,12 @@ main(
         }
 
         /* Client 2's mirror holds the name table: it must follow. */
-        check(open_doc_into(&b, mb.doc, EDITOR_DOC_TEXT, "pack:npc.names"),
-            "a second Client mirrors pack:npc.names");
+        check(open_doc_into(&b, mb.doc, EDITOR_DOC_TEXT, "table:t/npc"),
+            "a second Client mirrors table:t/npc");
         check(Editor_HostMapEdSaveAs(&a, EDITOR_DOC_CFG, "npc:src_npc", "npc:copy_npc", &id)
                   == EDITOR_HOST_OK,
             "SAVE_AS copies npc:src_npc to npc:copy_npc");
-        /* The compack's highest is 0: a copy is a client record, pinned at the
+        /* The table's highest is 0: a copy is a client record, pinned at the
          * next id (rscache_nameids.h). */
         check(id == 1, "the copy takes the next pinned npc id (1)");
         /* Its server half, in the same step: the overlays resolved (the
@@ -1553,7 +1546,7 @@ main(
             Editor_HostCatalogPageFree(&page);
         }
         drain(&b, &mb);
-        check(Editor_DocFind(mb.doc, EDITOR_DOC_TEXT, "pack:npc.names", &handle) && handle.text
+        check(Editor_DocFind(mb.doc, EDITOR_DOC_TEXT, "table:t/npc", &handle) && handle.text
                   && handle.text->length == strlen(names_text) + strlen("1=copy_npc\n")
                   && memcmp(handle.text->text + strlen(names_text), "1=copy_npc\n", 11) == 0,
             "the other Client's mirror receives the pinned table line as FACT_CMDs");
@@ -1567,7 +1560,7 @@ main(
             "the copy opens as [copy_npc] with every field of the source");
         Editor_HostDocTextFree(&text);
         memset(&text, 0, sizeof(text));
-        check(Editor_HostMapEdDocOpen(&a2, EDITOR_DOC_TEXT, "pack:npc.names", &text) == EDITOR_HOST_OK
+        check(Editor_HostMapEdDocOpen(&a2, EDITOR_DOC_TEXT, "table:t/npc", &text) == EDITOR_HOST_OK
                   && text.part_count == 1 && text.parts[0].data
                   && strstr((char const*)text.parts[0].data, "\n1=copy_npc\n") != NULL,
             "the name table pins 1=copy_npc");
@@ -1580,7 +1573,7 @@ main(
             "SAVE_AS of a square is UNSUPPORTED (that is DOC_CREATE)");
         check(Editor_HostMapEdUndo(&a) > 0, "undo takes the copy back");
         drain(&b, &mb);
-        check(Editor_DocFind(mb.doc, EDITOR_DOC_TEXT, "pack:npc.names", &handle) && handle.text
+        check(Editor_DocFind(mb.doc, EDITOR_DOC_TEXT, "table:t/npc", &handle) && handle.text
                   && handle.text->length == strlen(names_text),
             "and the other mirror's name table is its old bytes");
         {
@@ -1626,7 +1619,7 @@ main(
             fputs("[underlay_0]\ncolour=0x282820\n", f);
             fclose(f);
         }
-        snprintf(path, sizeof(path), "%s/configs/t/all.underlay.compack", scratch);
+        snprintf(path, sizeof(path), "%s/pack/t/underlay.pack", scratch);
         f = fopen(path, "wb");
         if( f )
         {
@@ -1645,7 +1638,7 @@ main(
             "the copy opens as [my_grass] with the source's colour");
         Editor_HostDocTextFree(&text);
         memset(&text, 0, sizeof(text));
-        check(Editor_HostMapEdDocOpen(&a2, EDITOR_DOC_TEXT, "pack:underlay.names", &text) == EDITOR_HOST_OK
+        check(Editor_HostMapEdDocOpen(&a2, EDITOR_DOC_TEXT, "table:t/underlay", &text) == EDITOR_HOST_OK
                   && text.part_count == 1 && text.parts[0].data
                   && strstr((char const*)text.parts[0].data, "\n1=my_grass\n") != NULL,
             "the new name table pins 1=my_grass, so the cache build packs the record");
@@ -1796,12 +1789,12 @@ main(
         struct ToriRSMapEd* server = Editor_HostMapEdEmbedServer(&a);
         FILE* f;
 
-        snprintf(path, sizeof(path), "%s/configs/t/all.varp.compack", scratch);
+        snprintf(path, sizeof(path), "%s/pack/t/varp.pack", scratch);
         f = fopen(path, "wb");
         assert(f);
         fputs("29=varp_cookquest\n", f);
         fclose(f);
-        snprintf(path, sizeof(path), "%s/configs/t/all.varbit.compack", scratch);
+        snprintf(path, sizeof(path), "%s/pack/t/varbit.pack", scratch);
         f = fopen(path, "wb");
         assert(f);
         fputs("1200=varbit_golem_a\n", f);

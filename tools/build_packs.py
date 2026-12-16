@@ -7,7 +7,7 @@
 
 In parallel: the script pack and the server pack.
 There is no id-allocation step: our names' ids are computed from
-`pack/<rev>/<ns>.names` by every reader (rscache_nameids.h). Each pack is
+`pack/<rev>/<ns>.pack` by every reader (rscache_nameids.h). Each pack is
 incremental (docs/serverpack.md), so a build with nothing to do costs a
 fraction of a second and there is no separate freshness check to run first.
 

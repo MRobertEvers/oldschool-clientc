@@ -47,7 +47,9 @@ def run(root, *extra):
 
 
 def tree(root, bull_client_param="param=stabattack,4"):
-    write(root, "pack/osrs243/param.names", "// ours\nhuntrange\n12=pinned_ours\n")
+    write(root, "meta.ini", "[cache]\nrev_name = osrs243\n\n[worlds]\nlist = osrs243 w w2\n")
+    # The world's id table: its params, pinned and bare (server-only).
+    write(root, "pack/w/param.pack", "// ours\nhuntrange\n12=pinned_ours\n")
     write(root, "fields/npc.ini", "[npc.hitpoints]\nscope = server\n\n[npc.name]\nscope = client\nclient = native\n")
     write(root, "configs/w/.revision", "w\n")
     write(root, "configs/w/farm.npc",

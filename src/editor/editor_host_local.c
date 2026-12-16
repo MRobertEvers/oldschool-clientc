@@ -1087,8 +1087,8 @@ local_square_list(
  * table binds, and a save turns each id the tree allocated back into its
  * name. Jagex's locs keep their ids on disk; they are facts of the cache.
  *
- * The tables: the main tree's `pack/<rev>/loc.names` and, for a world's own
- * square (`maps/<world>/`), the world's `configs/<world>/loc.names`, with
+ * The tables: the main tree's `pack/<rev>/loc.pack` and, for a world's own
+ * square (`maps/<world>/`), the world's `pack/<world>/loc.pack`, with
  * the ids the build gives their names
  * (rscache_nameids.h: a pinned line's id, else the server-only id the rule
  * numbers it).
@@ -1133,8 +1133,12 @@ jl2_names_add(
     names->count++;
 }
 
-/** The loc tables a square at `relative` (content-relative) reads, with the
- *  ids RSCache_NameIdsLoad gives them. */
+/** The locs a square at `relative` (content-relative) writes by name, with
+ *  their ids: a world's own square (maps/<world>/) names the world's own locs,
+ *  the pins of its table (pack/<world>/loc.pack) the tree revision's table
+ *  does not hold; every other square names none (the cache's locs are ids).
+ *  `world` is the active world's folder (Editor_AllocActiveWorld's rule),
+ *  frozen or not: reading its squares is not saving them. */
 static void
 jl2_names_load(
     const struct local_host* host,
@@ -1142,37 +1146,43 @@ jl2_names_load(
     struct jl2_names* out)
 {
     struct RSCache_NameIds ids;
+    struct RSCache_NameIds tree;
     char err[512];
     char world[64];
     char label[64];
-    int loaded;
+    char table[1200];
 
     memset(out, 0, sizeof(*out));
     err[0] = '\0';
-    /* A world's own square (maps/<world>/) names the world's locs too: its
-     * table follows the tree's. Every other square names only the tree's.
-     * `world` is the active world's folder (Editor_AllocActiveWorld's rule),
-     * frozen or not: reading its squares is not saving them. */
-    (void)Editor_AllocWorld(host->content_dir, world, sizeof(world), label, sizeof(label));
-    if( world[0] && strncmp(relative, "maps/", 5) == 0 && strncmp(relative + 5, world, strlen(world)) == 0
-        && relative[5 + strlen(world)] == '/' )
-    {
-        char table[1200];
-
-        snprintf(table, sizeof(table), "%s/configs/%s/loc.names", host->content_dir, world);
-        loaded = RSCache_NameIdsLoadWorld(host->content_dir, "loc", table, &ids, err, (int)sizeof(err));
-    }
-    else
-        loaded = RSCache_NameIdsLoad(host->content_dir, "loc", &ids, err, (int)sizeof(err));
-    if( !loaded )
+    /* A world's own square (maps/<world>/) names the world's own locs: the
+     * pins of its table (pack/<world>/loc.pack) the revision's table does not
+     * state. Jagex's locs stay numbers; a labelled revision's squares name
+     * nothing. */
+    if( Editor_AllocWorld(host->content_dir, world, sizeof(world), label, sizeof(label)) == EDITOR_ALLOC_WORLD_FROZEN )
+        return;
+    if( !world[0] || strncmp(relative, "maps/", 5) != 0 || strncmp(relative + 5, world, strlen(world)) != 0
+        || relative[5 + strlen(world)] != '/' )
+        return;
+    snprintf(table, sizeof(table), "%s/pack/%s/loc.pack", host->content_dir, world);
+    if( !RSCache_NameIdsLoadTable(table, "loc", &ids, err, (int)sizeof(err)) )
     {
         /* No names: a square naming one of ours fails its load at the line
          * that names it. */
-        TORIRS_LOG("editor: the loc name tables do not load: %s\n", err);
+        TORIRS_LOG("editor: the world's loc table does not load: %s\n", err);
+        return;
+    }
+    if( !RSCache_NameIdsLoad(host->content_dir, "loc", &tree, err, (int)sizeof(err)) )
+    {
+        TORIRS_LOG("editor: the tree's loc table does not load: %s\n", err);
+        RSCache_NameIdsFree(&ids);
         return;
     }
     for( int i = 0; i < ids.count; i++ )
-        jl2_names_add(out, ids.rows[i].name, (int)ids.rows[i].id);
+    {
+        if( ids.rows[i].pinned && !RSCache_NameIdsFind(&tree, ids.rows[i].name) )
+            jl2_names_add(out, ids.rows[i].name, (int)ids.rows[i].id);
+    }
+    RSCache_NameIdsFree(&tree);
     RSCache_NameIdsFree(&ids);
 }
 
@@ -2186,17 +2196,13 @@ Editor_HostDocPath(
                 return 0;
             written = snprintf(out, out_size, "pack/%s/%s", rev, key + 5);
         }
-        else if( strncmp(key, "compack:", 8) == 0 )
+        else if( strncmp(key, "table:", 6) == 0 )
         {
-            char rev[128];
+            /* A world's id table of a namespace (editor_alloc.h). */
+            const char* slash = strchr(key + 6, '/');
 
-            if( !RSCache_TreeRev(content_dir, rev, sizeof(rev)) )
-                return 0;
-            written = snprintf(out, out_size, "configs/%s/all.%s.compack", rev, key + 8);
+            written = snprintf(out, out_size, "pack/%.*s/%s.pack", (int)(slash - (key + 6)), key + 6, slash + 1);
         }
-        else if( strncmp(key, "configs:", 8) == 0 )
-            /* A world's own name table (editor_alloc.h). */
-            written = snprintf(out, out_size, "configs/%s", key + 8);
         else if( strncmp(key, "fields:", 7) == 0 )
             written = snprintf(out, out_size, "fields/%s", key + 7);
         else if( strncmp(key, "sources:", 8) == 0 )

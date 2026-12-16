@@ -540,10 +540,11 @@ cache is `torirsserver-servcache` (osrs243), `torirsserver-servcache-torirs`,
 WORLD=osrs1`. Gating inside a world is a constant: `torirs_extras.constant`
 carries `^summoning_enabled` and `^curses_enabled`.
 
-**No seams.** A world that changes an official script keeps its own copy
-(`server/scripts/<world>/replaces/...`), and its `pack/<world>/script.packsources`
-has a line `<official> -> <copy>`. Nothing in the shared tree calls into a
-script that may be absent, so there is no default-definition directory and no
+**No seams.** A world that changes an official script keeps its own copy, a
+new file of its own (`server/scripts/<world>/...`), and its
+`pack/<world>/script.packsources` names the copy instead of the official file:
+a world's files are whatever its lists name. Nothing in the shared tree calls
+into a script that may be absent, so there is no default-definition directory and no
 weak source root to maintain.
 
 ### 3.6 Phase 0 — the gaps that make this confusing today

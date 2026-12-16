@@ -122,11 +122,11 @@ def pack_cache(cp, work, rev, number, records, table, out, inv=False):
     write(os.path.join(tree, "meta.ini"), meta(rev, number))
     write(os.path.join(tree, "configs", rev, "all.npc"),
           "".join(block(keys, n, records[n]) for n in records))
-    write(os.path.join(tree, "configs", rev, "all.npc.compack"), table)
+    write(os.path.join(tree, "pack", rev, "npc.pack"), table)
     types = "npc"
     if inv:
         write(os.path.join(tree, "configs", rev, "all.inv"), "[pu_inv]\nsize=5\nparam=default\n\n")
-        write(os.path.join(tree, "configs", rev, "all.inv.compack"), "0=pu_inv\n")
+        write(os.path.join(tree, "pack", rev, "inv.pack"), "0=pu_inv\n")
         types = "npc,inv"
     write_lists(tree, rev, types.split(","))
     run(cp, ["pack", "--src", tree, "--out", out, "--types", types],
@@ -199,7 +199,7 @@ def main():
         root = os.path.join(work, "root")
         table_242 = "0=pu_a\n1=pu_b\n"
         write(os.path.join(root, "meta.ini"), meta("osrs242", 242))
-        write(os.path.join(root, "configs", "osrs242", "all.npc.compack"), table_242)
+        write(os.path.join(root, "pack", "osrs242", "npc.pack"), table_242)
         pristine = os.path.join(work, "pristine")
         shutil.copytree(root, pristine)
 
@@ -216,7 +216,7 @@ def main():
             print("got:\n" + got)
         check("\r" not in got and not got.startswith("//"), "no CR, no header")
         check(unpack_files(root, "osrs242") == ["all.npc"], "a full dump writes all.npc alone")
-        check(read(os.path.join(root, "configs", "osrs242", "all.npc.compack")) == table_242,
+        check(read(os.path.join(root, "pack", "osrs242", "npc.pack")) == table_242,
               "a table that names every id is not rewritten")
         origin = os.path.join(root, "pack", "osrs242", "unpack.origin")
         check(os.path.isfile(origin) and read(origin) ==
@@ -273,12 +273,12 @@ def main():
         check(merge == ("// --------\n" + dump_block(keys, "pu_a", dict(A, op1="Trade")) +
                         dump_block(keys, "pu_a", A)),
               ".merge is exactly the changed record: new block, then old block")
-        table_243 = os.path.join(cmp_root, "configs", "osrs243", "all.npc.compack")
+        table_243 = os.path.join(cmp_root, "pack", "osrs243", "npc.pack")
         lines = [l for l in read(table_243).splitlines() if l and not l.startswith("//")] \
             if os.path.exists(table_243) else []
         check(lines == ["0=pu_a", "1=pu_b", "2=npc_2"],
               "the new revision's table: the previous names carried, the new id's placeholder added")
-        check(read(os.path.join(cmp_root, "configs", "osrs242", "all.npc.compack")) == table_242,
+        check(read(os.path.join(cmp_root, "pack", "osrs242", "npc.pack")) == table_242,
               "the previous revision's table is untouched")
         before = snapshot(cmp_root)
         run(cp, ["unpack", "osrs243", new_cache, prev_cache, "--src", cmp_root], "the comparison again")
@@ -298,7 +298,7 @@ def main():
         removed = os.path.join(d2, "all.npc.removed")
         check(os.path.exists(removed) and read(removed) == "2=npc_2\n",
               ".removed names the dropped id by the previous revision's name")
-        check(read(os.path.join(cmp_root, "configs", "osrs242", "all.npc.compack")) == table_242,
+        check(read(os.path.join(cmp_root, "pack", "osrs242", "npc.pack")) == table_242,
               "no name is written for an id the cache does not hold")
 
         # ---- (b) a comparison into a full dump: by its marker, and with none

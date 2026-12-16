@@ -208,7 +208,7 @@ def read_transcript(path, who):
 
 def compack(name):
     out = {}
-    path = os.path.join(ROOT, "OSRS-Content/osrs-content/configs", name)
+    path = os.path.join(ROOT, "OSRS-Content/osrs-content/pack/osrs243", name)
     if os.path.exists(path):
         for line in open(path, errors="replace"):
             k, _, v = line.rstrip("\n").partition("=")
@@ -221,9 +221,9 @@ def read_ours(path, pid=0):
     """Our tick log's hit_player rows for player `pid`, attributed the same way. A projectile
     row's target is the wire's: -(pid + 1) a player, slot + 1 an npc, 0 a tile (kept when it
     lands on the player's tile). Coords are packed level << 28 | x << 14 | z."""
-    spot = compack("all.spotanim.compack")
-    npcs = compack("all.npc.compack")
-    seqs = compack("all.seq.compack")
+    spot = compack("spotanim.pack")
+    npcs = compack("npc.pack")
+    seqs = compack("seq.pack")
     pray = {}
     tile = {}
     shots, projs, swings, hits, tiles = [], [], [], [], []

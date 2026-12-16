@@ -930,11 +930,11 @@ write_fixture(const char* root)
         cat += (size_t)snprintf(compack + cat, sizeof(compack) - cat, "%d=thing_%03d\n", i, i);
     }
     write_text(root, "configs/t/all.loc", config);
-    write_text(root, "configs/t/all.loc.compack", compack);
+    write_text(root, "pack/t/loc.pack", compack);
     write_text(root, "configs/t/all.npc", "[test_guard]\nname=Guard\n");
-    write_text(root, "configs/t/all.npc.compack", "0=test_guard\n");
+    write_text(root, "pack/t/npc.pack", "0=test_guard\n");
     write_text(root, "configs/t/all.obj", "[test_knife]\nname=Knife\n");
-    write_text(root, "configs/t/all.obj.compack", "0=test_knife\n");
+    write_text(root, "pack/t/obj.pack", "0=test_knife\n");
     /* Its lists (editor/editor_records.h: records are found through them). */
     editor_test_lists_write(root, "t");
 }
@@ -1537,7 +1537,7 @@ test_atlas_locs(const char* base)
     make_dir(root, "pack/t");
     write_text(root, "meta.ini", "[cache]\nrev_name = t\n"); /* its tables: pack/t/ */
     write_text(root, "configs/t/all.loc", "[fence_wood]\nname=Fence\nshape1=0,100\n");
-    write_text(root, "configs/t/all.loc.compack", "0=fence_wood\n");
+    write_text(root, "pack/t/loc.pack", "0=fence_wood\n");
     write_text(root, "maps/m50_50.jl2", "==== LOC ====\n0 1 2: 0 0 0\n0 3 4: 0 0 1\n");
     /* Its lists (editor/editor_records.h: records are found through them). */
     editor_test_lists_write(root, "t");

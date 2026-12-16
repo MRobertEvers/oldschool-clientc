@@ -82,8 +82,8 @@ enum RSCache_RegisterClient
 /**
  * What a server section may state for a key the client reads (`server_section`
  * row). The client half of a record the cache holds is the cache's; this only
- * decides what a server section's line for the key means (cachepack
- * client_keys_check).
+ * decides whether a server-routed key leaves a record's client view (cachepack
+ * client_view_finish).
  */
 enum RSCache_RegisterServerSection
 {

@@ -227,11 +227,11 @@ config_type_valid(
     return 1;
 }
 
-/** "<ns>.names" (a name table) or "<ns>.pack". */
+/** "<ns>.pack": an index pack of the tree's revision folder. */
 static int
 pack_file_valid(const char* file)
 {
-    static const char* const suffixes[] = { ".names", ".pack" };
+    static const char* const suffixes[] = { ".pack" };
     size_t length = strlen(file);
 
     for( size_t i = 0; i < sizeof(suffixes) / sizeof(suffixes[0]); i++ )
@@ -334,28 +334,26 @@ Editor_DocKeyValid(
             return relative_path_valid(key + 4);
         if( strncmp(key, "cs2:", 4) == 0 )
             return name_valid(key + 4);
-        /* The name tables a new record appends to (editor_alloc.h) and the
-         * non-config member indexes: pack/<rev>/<ns>.{names,pack}. */
+        /* An index pack of a namespace with no id table: pack/<rev>/<ns>.pack. */
         if( strncmp(key, "pack:", 5) == 0 )
             return pack_file_valid(key + 5);
-        /* A world's own name table, configs/<world>/<ns>.names (editor_alloc.h,
-         * the active world). */
-        if( strncmp(key, "configs:", 8) == 0 )
+        /* A world's id table of a namespace, pack/<world>/<ns>.pack, the one a
+         * new record's line is appended to (editor_alloc.h). */
+        if( strncmp(key, "table:", 6) == 0 )
         {
-            const char* slash = strchr(key + 8, '/');
-            size_t const length = strlen(key + 8);
+            const char* slash = strchr(key + 6, '/');
+            char world[EDITOR_DOC_KEY_MAX];
 
-            return slash && !strchr(slash + 1, '/') && length > 6
-                   && strcmp(key + 8 + length - 6, ".names") == 0 && relative_path_valid(key + 8);
+            if( !slash || slash == key + 6 || (size_t)(slash - (key + 6)) >= sizeof(world) )
+                return 0;
+            snprintf(world, sizeof(world), "%.*s", (int)(slash - (key + 6)), key + 6);
+            return name_valid(world) && config_type_valid(slash + 1, strlen(slash + 1));
         }
         /* A world's script list, pack/<world>/script.packsources: a save of
          * a world's version of a file puts its line and version note there
          * (editor_host_local.c, editor_worldfile.h). */
         if( strncmp(key, "sources:", 8) == 0 )
             return name_valid(key + 8);
-        /* A config type's member index, configs/osrs243/all.<type>.compack. */
-        if( strncmp(key, "compack:", 8) == 0 )
-            return config_type_valid(key + 8, strlen(key + 8));
         /* A type's field register, fields/<type>.ini (what the record
          * editor offers to add); read, never edited. */
         if( strncmp(key, "fields:", 7) == 0 )

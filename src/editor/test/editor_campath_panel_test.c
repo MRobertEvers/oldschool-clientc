@@ -183,7 +183,7 @@ write_fixture(const char* root)
         make_dir(root, dirs[i]);
     write_text(root, "meta.ini", "[cache]\nrev_name = t\n"); /* its tables: pack/t/ */
     write_text(root, "configs/t/all.loc", "[test_wall]\nname=Wall\n");
-    write_text(root, "configs/t/all.loc.compack", "1902=test_wall\n");
+    write_text(root, "pack/t/loc.pack", "1902=test_wall\n");
     write_text(root, "maps/m50_50.jm2", "==== MAP ====\n0 10 10: h5 u2\n");
     write_text(root, "maps/m50_50.jl2", "==== LOC ====\n0 10 10: 1902 0 1\n");
 }

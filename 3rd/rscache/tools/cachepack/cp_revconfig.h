@@ -30,9 +30,10 @@
  *
  *   [sources]
  *   content = <content tree, relative to the revconfig's directory>
- *   base    = <the base cache directory>
  *   rev     = <cachepack profile name, e.g. osrs243>
- *   configs = <walk roots under content; the first is rank 0>
+ *
+ * The files read are what pack/<world>/<type>.packsources name; `configs`
+ * (and `base`: the base cache is the build's argument) is refused.
  *
  * A group's reference-table name hash is its line's hashname("...") /
  * hashcode(N) (RSCache_PackRevGroup.hash), else its name's.

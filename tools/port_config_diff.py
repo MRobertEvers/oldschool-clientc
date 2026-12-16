@@ -10,7 +10,7 @@ port_config_diff — the server-allocated config gate (triage §9 step 3c).
 The five namespaces this covers — `param`, `struct`, `enum`, `dbtable`, `dbrow` —
 are the ones whose ids are *ours*: nothing in cache.osrs239 names a param, a
 struct or an enum the server defines, so each is a bare name in our
-`pack/<rev>/<ns>.names` and the build numbers it past layer 0's high-water mark
+`pack/<rev>/<ns>.pack` and the build numbers it past layer 0's high-water mark
 (tools/name_ids.py). Triage §4
 group C: a 0 % name-resolution rate against the cache is the correct answer here,
 which is exactly why the name-resolution gate (§14) sees nothing in this family.
@@ -148,7 +148,7 @@ class Tree:
         for ns in ("obj", "npc", "loc", "seq", "spotanim", "inv", "param",
                    "struct", "enum", "dbtable", "dbrow", "varp", "varbit"):
             self.packs[ns] = load_pack(
-                os.path.join(tree, "configs", "osrs243", "all.%s.compack" % ns))
+                os.path.join(tree, "pack", "osrs243", "%s.pack" % ns))
             # The namespace's second layer: our name tables (tools/name_ids.py).
             # A ported name listed there is just as landed.
             self.packs[ns].update(name_ids.id_map(tree, ns))
@@ -352,7 +352,7 @@ HEADER = """\
 #
 #   namespace  name  disposition  reason
 #
-# `landed`/`present` assert the name IS in this tree's configs/osrs243/all.<ns>.compack.
+# `landed`/`present` assert the name IS in this tree's pack/osrs243/<ns>.pack.
 # Every other disposition asserts it is NOT — so copying a deferred block in
 # without changing its row is a build failure, which is the whole point of the
 # file. See tools/port_config_diff.py's docstring for the disposition list and
@@ -418,11 +418,11 @@ def check(tree, ref, verbose):
             continue
         here = name in tree_obj.packs[ns]
         if disp in IN_TREE and not here:
-            print("%s `%s` is %s but has no id in configs/osrs243/all.%s.compack — it was "
+            print("%s `%s` is %s but has no id in pack/osrs243/%s.pack — it was "
                   "removed, or never landed" % (ns, name, disp, ns), file=sys.stderr)
             problems += 1
         if disp in NOT_IN_TREE and here:
-            print("%s `%s` is %s (%s) but IS in configs/osrs243/all.%s.compack — a deferred "
+            print("%s `%s` is %s (%s) but IS in pack/osrs243/%s.pack — a deferred "
                   "block was landed without its row being changed"
                   % (ns, name, disp, reason, ns), file=sys.stderr)
             problems += 1
@@ -437,14 +437,14 @@ def check(tree, ref, verbose):
     # one is a rank-1 override of a record nobody meant to override.
     # Since `cachepack organize` (docs/ORGANIZE.md) every record of the cache is
     # authored whole in a home under server/scripts/<rev>/: a block whose name
-    # the cache holds (configs/osrs243/all.<ns>.compack) is Jagex's own record in
+    # the cache holds (pack/osrs243/<ns>.pack) is Jagex's own record in
     # its home, not a port decision, and another revision's tree (osrs1) is its
     # own cache's records. The bar is over the rest: what this tree added.
     scripts = os.path.join(tree, "server", "scripts")
     declared = 0
     authored = set(k for k, (d, _) in rows.items() if d in MUST_BE_AUTHORED)
     for ns in NAMESPACES:
-        cache_names = set(load_pack(os.path.join(tree, "configs", "osrs243", "all.%s.compack" % ns)).keys())
+        cache_names = set(load_pack(os.path.join(tree, "pack", "osrs243", "%s.pack" % ns)).keys())
         for f in walk(scripts, ns):
             if os.path.relpath(f, scripts).replace(os.sep, "/").startswith("osrs1/"):
                 continue

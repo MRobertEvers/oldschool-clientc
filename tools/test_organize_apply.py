@@ -79,7 +79,7 @@ def tree(root):
         "ov_npc", "tree_npc", "two_npc", "ans_npc", "rule_npc", "stay_npc", "loose_npc", "fb_npc",
         "spelt_npc", "bad_npc", "kept_npc", "ru_stay_npc", "ru_loose_npc", "follow_npc", "follow_left_npc",
         "late_npc", "unused_npc", "table_npc", "empty_npc"))
-    write(os.path.join(c, "configs/rv/all.npc.compack"),
+    write(os.path.join(c, "pack/rv/npc.pack"),
           "".join("%d=%s\n" % (i, n) for i, n in enumerate(
               ["ov_npc", "tree_npc", "two_npc", "ans_npc", "rule_npc", "stay_npc", "loose_npc",
                "fb_npc", "spelt_npc", "bad_npc", "kept_npc", "ru_stay_npc", "ru_loose_npc", "follow_npc",

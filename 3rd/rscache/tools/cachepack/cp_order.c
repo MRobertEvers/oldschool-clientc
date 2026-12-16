@@ -225,11 +225,11 @@ parse_int(
  * A token naming an opcode `in` does not have is passed over.
  *
  * `drop_unnamed` 0: an opcode of `in` the line does not name (a field added
- * since) follows the named ones. 1: it is left out (a labelled revision's pure
- * client: the line is every opcode the cache stated, and a key the cache did
- * not state is the server's alone); `filtered` then receives `in`'s named
- * opcodes in pack's order, terminator included (`*filtered_size`), for the
- * caller's meaning check.
+ * since) follows the named ones. 1: a labelled revision's pure client, whose
+ * row is every opcode the cache stated: an unnamed one is refused (0, said),
+ * never left out -- the caller has refused it by name first
+ * (cp_order_unnamed); `filtered` then receives `in`'s opcodes in pack's order,
+ * terminator included (`*filtered_size`), for the caller's meaning check.
  */
 static uint32_t
 order_rearrange(
@@ -356,7 +356,12 @@ order_rearrange(
         for( int i = 0; i < count; i++ )
         {
             if( !used[i] )
-                continue;
+            {
+                fprintf(stderr, "cachepack: %s: opcode %d is not one its order row names\n",
+                        cp_type(type_id)->name, toks[i].code);
+                ok = 0;
+                break;
+            }
             if( f + (uint32_t)toks[i].len + 1 > capacity )
             {
                 ok = 0;
@@ -864,6 +869,103 @@ cp_order_apply(
     free(meaning_a);
     free(ordered);
     return size;
+}
+
+/* The codes `line` names: each token's, and the one it was stored as (`<n>`).
+ * 1 when `code` is one, 0 when it is not, -1 when `line` does not parse. */
+static int
+line_names(const char* line, int code)
+{
+    for( const char* p = line; *p; )
+    {
+        int written;
+
+        while( *p == ' ' )
+            p++;
+        if( !*p )
+            break;
+        p = parse_int(p, &written);
+        if( !p )
+            return -1;
+        if( written == code )
+            return 1;
+        if( *p == '<' )
+        {
+            p = parse_int(p + 1, &written);
+            if( !p )
+                return -1;
+            if( written == code )
+                return 1;
+        }
+        while( *p && *p != ' ' )
+            p++;
+    }
+    return 0;
+}
+
+static const char*
+order_line(struct CP_Ctx* ctx, enum CP_TypeId type_id, int id)
+{
+    struct OrderFile* file = &g_order[type_id];
+
+    if( !cp_order_full_rows(type_id) || !cp_order_type_has(ctx, type_id) )
+        return NULL;
+    if( !file->loaded )
+        order_load(ctx, type_id);
+    return id >= 0 && id < file->capacity ? file->lines[id] : NULL;
+}
+
+int
+cp_order_row_has(
+    struct CP_Ctx* ctx,
+    enum CP_TypeId type_id,
+    int id,
+    int code)
+{
+    const char* line;
+
+    assert(ctx);
+    line = order_line(ctx, type_id, id);
+    return line ? line_names(line, code) : -1;
+}
+
+int
+cp_order_unnamed(
+    struct CP_Ctx* ctx,
+    enum CP_TypeId type_id,
+    int id,
+    const uint8_t* buffer,
+    uint32_t size,
+    int* codes,
+    int max)
+{
+    const char* line;
+    struct OrderTok* toks;
+    int count;
+    int n = 0;
+
+    assert(ctx);
+    assert(buffer);
+    assert(codes);
+    if( size == 0 )
+        return -1;
+    line = order_line(ctx, type_id, id);
+    if( !line )
+        return 0;
+    toks = malloc(ORDER_MAX_TOKENS * sizeof(*toks));
+    assert(toks);
+    count = order_tokenize(ctx, type_id, buffer, (int)size, toks, ORDER_MAX_TOKENS);
+    for( int i = 0; i < count && n < max; i++ )
+    {
+        int dup = 0;
+
+        for( int k = 0; k < n; k++ )
+            dup |= codes[k] == toks[i].code;
+        if( !dup && line_names(line, toks[i].code) == 0 )
+            codes[n++] = toks[i].code;
+    }
+    free(toks);
+    return count < 0 ? -1 : n;
 }
 
 int

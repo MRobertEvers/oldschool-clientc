@@ -44,11 +44,11 @@ def table(path):
     return out
 
 
-NPC = table(os.path.join(ROOT, "configs", "osrs243", "all.npc.compack"))
-SEQ = table(os.path.join(ROOT, "configs", "osrs243", "all.seq.compack"))
-SPOT = table(os.path.join(ROOT, "configs", "osrs243", "all.spotanim.compack"))
-LOC = table(os.path.join(ROOT, "configs", "osrs243", "all.loc.compack"))
-OBJ = table(os.path.join(ROOT, "configs", "osrs243", "all.obj.compack"))
+NPC = table(os.path.join(ROOT, "pack", "osrs243", "npc.pack"))
+SEQ = table(os.path.join(ROOT, "pack", "osrs243", "seq.pack"))
+SPOT = table(os.path.join(ROOT, "pack", "osrs243", "spotanim.pack"))
+LOC = table(os.path.join(ROOT, "pack", "osrs243", "loc.pack"))
+OBJ = table(os.path.join(ROOT, "pack", "osrs243", "obj.pack"))
 SYNTH = table(os.path.join(name_ids.tree_pack(ROOT), "4_soundeffects.pack"))
 MIDI = table(os.path.join(name_ids.tree_pack(ROOT), "6_musictracks.pack"))
 JINGLE = table(os.path.join(name_ids.tree_pack(ROOT), "11_musicjingles.pack"))

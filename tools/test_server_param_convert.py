@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tools/server_param_convert.py on a small tree it writes: (a) a server-only
-param (a bare param.names name) becomes server_param in the revision's and a
+param (a bare name of param.pack) becomes server_param in the revision's and a
 world's files; (b) a labelled revision's Jagex param its order row's 249[...]
 does not list becomes server_param, one the row lists stays; a world's own
 Jagex param stays; position, value and comment kept; `param=default` stated
@@ -46,9 +46,9 @@ def tree(root, extra_rev="", extra_world_server=""):
     rev = "osrs243"
     write(root, "pack/%s/pack_revconfig_%s.ini" % (rev, rev), "[sources]\nrev = %s\nconfigs = configs/%s\n" % (rev, rev))
     write(root, "pack/w/pack_revconfig_w.ini", "[sources]\nrev = %s\nconfigs = configs/%s configs/w\n" % (rev, rev))
-    write(root, "pack/%s/param.names" % rev, "// ours\ndeath_drop\n3000=pinned_ours\n")
-    write(root, "configs/%s/all.param.compack" % rev, "14=attackrate\n0=stabattack\n")
-    write(root, "configs/%s/all.npc.compack" % rev, "1=man\n2=woman\n")
+    for world in (rev, "w"):
+        write(root, "pack/%s/param.pack" % world, "14=attackrate\n0=stabattack\n// ours\ndeath_drop\n3000=pinned_ours\n")
+    write(root, "pack/%s/npc.pack" % rev, "1=man\n2=woman\n")
     write(root, "configs/%s/all.npc.order" % rev, "1=2 249[14]\n2=2\n")
     write(root, "pack/%s/client.crcs" % rev, "group=9 crc=0 ids=0-2\n")
     write(root, "pack/%s/npc.serverfields" % rev, "hitpoints=1\nparam=death_drop,null\n")

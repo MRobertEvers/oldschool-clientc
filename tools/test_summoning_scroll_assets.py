@@ -145,13 +145,13 @@ def main() -> int:
         expect(f"data=icon,{guide_only_name}\n" in fetch_row,
                "Fetch Casket's rev-727 guide row is not bound to its packed object")
 
-        # Client-visible: pinned (`id=name`) in the world's obj.names.
+        # Client-visible: pinned (`id=name`) in the world's obj.pack.
         obj_pinned = {ident: name for name, ident in world.pinned(tree, "obj").items()}
         allocated = {obj_id: name for obj_id, name in obj_pinned.items() if name in packed_names}
         expect(len(allocated) == 68 and set(allocated.values()) == packed_names,
                "all 68 visible guide scroll objs are not uniquely pinned")
         expect(packed_names <= set(obj_pinned.values()),
-               "one or more scroll objs are not pinned in the world's obj.names")
+               "one or more scroll objs are not pinned in the world's obj.pack")
 
         model_pack = world.pack_files(tree, "7_models.pack")
         model_ids = {int(record["model"]) for record in records.values()}

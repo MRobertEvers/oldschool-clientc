@@ -246,7 +246,7 @@ def build_rows(tree, ref, refs_index):
     rows = []
     for ns, spec in sorted(NAMESPACES.items()):
         this_names, _this_ids = read_pack(
-            os.path.join(tree, "configs", "osrs243", "all.%s.compack" % ns))
+            os.path.join(tree, "pack", "osrs243", "%s.pack" % ns))
         # every `ns` record osrs243's list names (each whole in its home)
         this_records = {}
         for rel in home_blocks.listed(tree, "osrs243", ns):
@@ -405,7 +405,7 @@ def collisions(tree, ref, limit):
     out = []
     for ns in COLLISION_NAMESPACES:
         this_names, this_ids = read_pack(
-            os.path.join(tree, "configs", "osrs243", "all.%s.compack" % ns))
+            os.path.join(tree, "pack", "osrs243", "%s.pack" % ns))
         if not this_names:
             this_names, this_ids = read_pack(
                 os.path.join(name_ids.tree_pack(tree), "%s.pack" % ns))

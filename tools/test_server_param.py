@@ -36,9 +36,10 @@ def main():
     try:
         root = os.path.join(work, "content")
         t.tree(root)
-        # A param of ours the server holds (pack/<rev>/param.names: a bare
-        # line is server-only) and its record, named by the param list.
-        t.write(os.path.join(root, "pack", t.REV, "param.names"), "// ours\nfx_price\n")
+        # A param of ours the server holds (each world's pack/<world>/param.pack:
+        # a bare line is server-only) and its record, named by the param list.
+        for world in (t.REV, "fxw"):
+            t.write(os.path.join(root, "pack", world, "param.pack"), "// ours\nfx_price\n")
         t.write(os.path.join(root, "server/scripts", t.REV, "shop/configs/fx.param"),
                 "[fx_price]\ntype=int\ndefault=0\nautodisable=yes\n")
         for world in (t.REV, "fxw"):
@@ -46,8 +47,8 @@ def main():
                     "server/scripts/%s/shop/configs/fx.param\n" % t.REV)
         src = os.path.join(work, "src")
         t.write(os.path.join(src, "meta.ini"), t.read(os.path.join(root, "meta.ini")))
-        for f in ("all.inv", "all.inv.compack"):
-            t.write(os.path.join(src, "configs", t.REV, f), t.read(os.path.join(root, "configs", t.REV, f)))
+        t.write(os.path.join(src, "configs", t.REV, "all.inv"), t.read(os.path.join(root, "configs", t.REV, "all.inv")))
+        t.write(os.path.join(src, "pack", t.REV, "inv.pack"), t.read(os.path.join(root, "pack", t.REV, "inv.pack")))
         t.write_lists(src, t.REV, ("inv",))
         cache = os.path.join(work, "cache")
         t.run([cp, "pack", "--src", src, "--out", cache, "--types", "inv"], "pack the base cache")
@@ -56,20 +57,23 @@ def main():
               "state the base cache's groups")
         t.write(os.path.join(root, "pack", t.REV, "2_configs.groups"),
                 t.read(os.path.join(old, "pack", t.REV, "2_configs.groups")))
-        town = "server/scripts/%s/areas/area_town/configs/town.inv" % t.REV
+        town = "configs/%s/all.inv" % t.REV
         before = t.pack(cp, root, "fxw", cache, os.path.join(work, "before"))
 
         set_line(root, town, "stock1=fx_bread,5,100\n", "server_param=fx_price,7")
         sp = t.pack(cp, root, "fxw", cache, os.path.join(work, "server_param"))
         t.check(sp["client"] == before["client"], "server_param: the client pack is the same bytes without it")
 
-        # A server-only param (a bare name of param.names) stated `param`:
+        # A server-only param (a bare name of param.pack) stated `param`:
         # refused, naming the record and its file:line.
+        # (A record's `param=default` says it has no param: a real `param`
+        # line takes its place, in the one block that states the record.)
         text = t.read(os.path.join(root, town)).replace("server_param=fx_price,7", "param=fx_price,7")
+        text = text.replace("[fx_shop]\nsize=10\nparam=default\n", "[fx_shop]\nsize=10\n")
         t.write(os.path.join(root, town), text)
         out = t.pack(cp, root, "fxw", cache, os.path.join(work, "param"), want_rc=1,
                      what="a server-only param stated as param")
-        t.check("[fx_shop]: " in out and "town.inv:" in out
+        t.check("[fx_shop]: " in out and "all.inv:" in out
                 and "param `fx_price` is server only: write server_param" in out,
                 "a server-only param stated `param`: refused at its file:line")
 

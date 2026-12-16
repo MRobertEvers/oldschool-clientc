@@ -111,7 +111,7 @@ Editor_RecDefObj(
     struct Editor_RecDefReport* report);
 
 /**
- * A name table's pinned `id=name` lines (the text of pack/<rev>/<type>.names; a
+ * A name table's pinned `id=name` lines (the text of pack/<rev>/<type>.pack; a
  * bare `name` line is server-only, no client draws it): the name
  * bound to `id`, 1 when there is one. Comment lines and anything that is not
  * `<number>=<name>` are skipped. Pure; exposed for the tests.

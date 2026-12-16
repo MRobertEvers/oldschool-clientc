@@ -216,7 +216,8 @@ struct EditorHost_VTable
  * the ONE place a document key becomes a file name (see doc_load for the
  * table). A "pack:" key is a file of the tree's own revision folder,
  * pack/<rev>/ (RSCache_TreePackDir: meta.ini's rev_name), so the tree is
- * read for it. Returns 0 when the key or part names nothing a document may
+ * read for it; a "table:<world>/<ns>" key is the world's id table,
+ * pack/<world>/<ns>.pack. Returns 0 when the key or part names nothing a document may
  * address, or the tree names no revision; keys arrive off the wire, so that
  * is an answer, not an assert.
  */
@@ -893,7 +894,7 @@ Editor_HostMapEdDocCreate(
 /**
  * SAVE_AS: copy a document under a new key in the authority (design #save
  * "Save as new"). Today a CFG record of a loc, npc or obj type: "loc:<name>"
- * to "loc:<new name>", with a fresh id pinned in pack/<rev>/<type>.names (a
+ * to "loc:<new name>", with a fresh id pinned in pack/<rev>/<type>.pack (a
  * client cache holds the copy) and every field of the source, broadcast as
  * one undo step (editor_alloc.h Editor_AllocCopyPlan). `out_id` (may be
  * NULL) gets the new id. REFUSED when the new name is taken or not a name,

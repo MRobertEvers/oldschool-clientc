@@ -336,7 +336,7 @@ scripts_newer_than_pack(const char* dir, char* out_path, size_t out_len, long* o
      * Our name tables, which live outside the script tree. Compiled bytecode
      * carries resolved ids — `(table << 12) | column` constants, enum and
      * varp numbers — and the build numbers a table's names
-     * (rscache_nameids.h), so an edited `pack/<rev>/<ns>.names` re-points them
+     * (rscache_nameids.h), so an edited `pack/<rev>/<ns>.pack` re-points them
      * while the script sources' mtimes say nothing changed. The tree is
      * `<content>/server/scripts`; the tables sit two levels up in the
      * tree's revision folder, `<content>/pack/<rev>` (RSCache_TreePackDir).
@@ -360,7 +360,10 @@ scripts_newer_than_pack(const char* dir, char* out_path, size_t out_len, long* o
             char child[1200];
             struct stat sbuf;
 
-            if( !dot || strcmp(dot, ".names") != 0 )
+            /* An id table: `<type>.pack` (a digit first is an index's pack
+             * file, two dots the generated layout). */
+            if( !dot || strcmp(dot, ".pack") != 0 || strchr(ent->d_name, '.') != dot
+                || (ent->d_name[0] >= '0' && ent->d_name[0] <= '9') )
                 continue;
             snprintf(child, sizeof(child), "%s/%s", packdir, ent->d_name);
             if( stat(child, &sbuf) != 0 )

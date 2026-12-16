@@ -238,7 +238,7 @@ test_organized(const char* scratch)
 
     snprintf(root, sizeof(root), "%s/organized", scratch);
     put(root, "meta.ini", "[cache]\nrev_name = org\n");
-    put(root, "configs/org/all.npc.compack", "0=cow\n1=rat_2\n2=zombie\n3=goblin\n");
+    put(root, "pack/org/npc.pack", "0=cow\n1=rat_2\n2=zombie\n3=goblin\n");
     put(root, "server/scripts/org/_unpack/all.npc", k_dump);
     put(root, "server/scripts/org/areas/farm/configs/farm.npc", k_home);
     put(root, "pack/org/npc.packsources",

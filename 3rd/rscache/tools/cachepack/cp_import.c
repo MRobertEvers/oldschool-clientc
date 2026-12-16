@@ -588,7 +588,7 @@ static int reserve_dest_allocations(
     int ok = 1;
 
     if( !m->dest[0] ) return 1;
-    snprintf(path, sizeof(path), "%s/%s/pack/%s.names", m->to_tree, m->dest, kind);
+    snprintf(path, sizeof(path), "%s/%s/pack/%s.pack", m->to_tree, m->dest, kind);
     alloc = fopen(path, "rb");
     if( !alloc )
     {
@@ -864,7 +864,7 @@ static int emit_config(struct CP_Ctx* ctx, enum CP_TypeId type, int id,
     struct CP_Lines lines; cp_lines_init(&lines);
     const struct CP_Type* t = cp_type(type);
     int ok = t->unpack(ctx, id, bytes, size, &lines);
-    /* A ported record is a new record: it states every key, like rank 0. */
+    /* A ported record is a new record: it states every key, like a dump. */
     if( ok ) ok = cp_keys_check_lines(ctx, t, name, &lines);
     if( ok ) cp_lines_write(&lines, name, out);
     cp_lines_free(&lines);
@@ -875,7 +875,7 @@ static int save_alloc(struct CP_Ctx* ctx, enum CP_TypeId type, const char* tree,
 {
     /* `id=name` lines: an imported record is the destination cache's, so pinned
      * (rscache_nameids.h). */
-    char path[1400]; snprintf(path, sizeof(path), "%s/%s/pack/%s.names", tree, dest, cp_type(type)->name);
+    char path[1400]; snprintf(path, sizeof(path), "%s/%s/pack/%s.pack", tree, dest, cp_type(type)->name);
     char dir[1400]; snprintf(dir, sizeof(dir), "%s/%s/pack", tree, dest); mkdir_p(dir);
     return lc_pack_save(&ctx->names.alloc[type], path);
 }
@@ -894,7 +894,7 @@ static int save_client_membership(const struct Import_Manifest* m, const char* n
                                   const struct Import_Ints* ids, const char* closure_kind)
 {
     /* No membership file (docs/PACK_REVCONFIG.md, phase 6): an imported
-     * record is pinned in the destination's pack/<ns>.names (save_alloc), and a
+     * record is pinned in the destination's pack/<world>/<ns>.pack (save_alloc), and a
      * pinned name is the client's. */
     (void)m;
     (void)ns;

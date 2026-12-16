@@ -342,13 +342,13 @@ CATEGORY_PACK = Path(name_ids.tree_pack(str(CONTENT_TREE))) / "category.pack"
 
 
 def our_names(ns: str) -> set[str]:
-    """Every name our tables list for `ns` (pack/<rev>/<ns>.names, the tree's and
+    """Every name our tables list for `ns` (pack/<rev>/<ns>.pack, the tree's and
     every lane's). A server-only name stores no id: the build numbers it."""
     return set(name_ids.id_map(str(CONTENT_TREE), ns))
 
 
 def our_pinned(ns: str) -> dict[str, int]:
-    """name -> id of the names the tree's pack/<rev>/<ns>.names pins (`id=name`):
+    """name -> id of the names the tree's pack/<rev>/<ns>.pack pins (`id=name`):
     the records the client cache holds, at the ids that cache fixes."""
     pinned = name_ids.pinned(str(CONTENT_TREE), ns)
     return {n: i for n, i in name_ids.id_map(str(CONTENT_TREE), ns).items() if n in pinned}
@@ -361,8 +361,8 @@ def _load_var_names() -> dict[str, str]:
     tree = ROOT / "OSRS-Content/osrs-content"
     names = {}
     spelled = []
-    for path in (tree / "configs/osrs243/all.varbit.compack", tree / "configs/osrs243/all.varp.compack",
-                 tree / "configs/osrs243/all.varc.compack"):
+    for path in (tree / "pack/osrs243/varbit.pack", tree / "pack/osrs243/varp.pack",
+                 tree / "pack/osrs243/varc.pack"):
         spelled += re.findall(r"^\d+=(\S+)", path.read_text(errors="replace"), re.M)
     spelled += sorted(our_names("varp"))
     for name in spelled:
@@ -863,7 +863,7 @@ def check_owned_npc_runtime() -> None:
         "NPC-local variable VM",
     )
     require({"chompy_baiter", "chompy_target_toad"} <= our_names("varn"),
-            "NPC-local variable names (pack/<rev>/varn.names)")
+            "NPC-local variable names (pack/<rev>/varn.pack)")
 
 
 def check_witches_experiment() -> None:
@@ -1271,7 +1271,7 @@ def check_grand_tree() -> None:
         "elemental weakness combat mechanics",
     )
     require({"elemental_weakness", "elemental_weakness_percent"} <= our_names("param"),
-            "elemental weakness params missing from pack/<rev>/param.names")
+            "elemental weakness params missing from pack/<rev>/param.pack")
 
 
 def check_underground_pass() -> None:
@@ -2429,7 +2429,7 @@ def check_priest_in_peril() -> None:
         "Priest in Peril fixed monuments and swaps",
     )
     require("varp_torirs_priestperil_mausoleum" in our_names("varp"),
-            "Priest in Peril: durable monument varp missing from pack/<rev>/varp.names")
+            "Priest in Peril: durable monument varp missing from pack/<rev>/varp.pack")
 
     gates = PIP_GATES.read_text()
     require_text(
@@ -3779,7 +3779,7 @@ def check_in_search_of_the_myreque() -> None:
                  "In Search of the Myreque login reconciliation hook")
     require({"varp_torirs_routequest_hound_active", "varp_torirs_routequest_hound_death"}
             <= our_names("varp"),
-            "In Search of the Myreque: private varps missing from pack/<rev>/varp.names")
+            "In Search of the Myreque: private varps missing from pack/<rev>/varp.pack")
 
 
 def _npc_block(text: str, name: str) -> list[str]:

@@ -14,7 +14,7 @@
  * against the July 2026 loss, so it is checked at both ends: the unpacker's
  * output before it is written (an emitter that forgot a key fails the unpack,
  * not a woodcutting animation three months later), and every client record the
- * packer is about to encode (a hand-written new record, or a rank-0 file someone
+ * packer is about to encode (a hand-written new record, or a dumped file someone
  * truncated, fails the pack).
  *
  * An INDEXED key is a family spelled with a number after the stem -- spotanim's

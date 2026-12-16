@@ -47,7 +47,7 @@
 
 #define SUBMIT_PATH 2048
 #define SUBMIT_ARGS 64
-#define SUBMIT_ROOTS 16
+#define SUBMIT_WORLDS 16
 /* tools/unchanged_stamp.py */
 #define SUBMIT_STAMP_HEADER "pack-revconfig-stamp 1"
 #define SUBMIT_RACY_NS 2000000000LL
@@ -672,9 +672,13 @@ submit_run(
 
 struct submit_world
 {
+    /** The world's own name: its folder pack/<world>/ holds its id tables. */
+    char world[128];
     char rev[64];
-    char roots[SUBMIT_ROOTS][256];
-    int root_count;
+    /** `[world] assets`: the worlds whose own asset files its pack files
+     *  name, in order (the generator's `--world` arguments). */
+    char worlds[SUBMIT_WORLDS][128];
+    int world_count;
     char wide[256];
 };
 
@@ -763,82 +767,35 @@ submit_labelled(const char* name)
     return 1;
 }
 
-/* The folders of the tables pack/<rev>/world.ini's [names] section names
- * (`stat = server/scripts/osrs1/_tables/stat.pack` -> server/scripts/osrs1/_tables),
- * each once, sorted, as `make torirsserver-servcache-world` (WORLD_INI_READ)
- * gives them to sscompile. A revision with no world.ini (osrs243, the tree's)
- * has none. */
+/* Is `world` on meta.ini's `[worlds] list` (name_ids.listed_worlds)? */
 static int
-submit_labelled_tables(
+submit_world_listed(
     const char* content,
-    const char* world,
-    struct submit_world* out,
-    char* why,
-    size_t why_size)
+    const char* world)
 {
-    char path[SUBMIT_PATH];
-    char line[4096];
-    int in_names = 0;
-    FILE* file;
+    char meta[SUBMIT_PATH];
+    char list[4096];
+    char* at = list;
 
-    snprintf(path, sizeof(path), "%s/pack/%s/world.ini", content, world);
-    file = fopen(path, "rb");
-    if( !file )
-        return 1;
-    while( fgets(line, sizeof(line), file) )
+    snprintf(meta, sizeof(meta), "%s/meta.ini", content);
+    if( !submit_ini_get(meta, "worlds", "list", list, sizeof(list)) )
+        return 0;
+    while( *at )
     {
-        char* eq;
-        char* slash;
-        char dir[256];
-        int seen = 0;
-
-        submit_trim(line);
-        if( line[0] == ';' || line[0] == '#' || !line[0] )
-            continue;
-        if( line[0] == '[' )
-        {
-            in_names = strcmp(line, "[names]") == 0;
-            continue;
-        }
-        eq = strchr(line, '=');
-        if( !in_names || !eq )
-            continue;
-        snprintf(dir, sizeof(dir), "%s", eq + 1);
-        /* An inline comment needs whitespace before its `;` (configparser). */
-        for( char* p = dir; *p; p++ )
-            if( *p == ';' && p > dir && (p[-1] == ' ' || p[-1] == '\t') )
-            {
-                *p = '\0';
-                break;
-            }
-        submit_trim(dir);
-        slash = strrchr(dir, '/');
-        if( !slash )
-            continue;
-        *slash = '\0';
-        for( int r = 0; r < out->root_count && !seen; r++ )
-            seen = strcmp(out->roots[r], dir) == 0;
-        if( seen )
-            continue;
-        if( out->root_count == SUBMIT_ROOTS )
-        {
-            fclose(file);
-            snprintf(why, why_size, "%s names tables in more than %d folders", path, SUBMIT_ROOTS);
-            return 0;
-        }
-        snprintf(out->roots[out->root_count++], sizeof(out->roots[0]), "%s", dir);
+        char* token;
+        while( *at == ' ' || *at == '\t' )
+            at++;
+        if( !*at )
+            break;
+        token = at;
+        while( *at && *at != ' ' && *at != '\t' )
+            at++;
+        if( *at )
+            *at++ = '\0';
+        if( strcmp(token, world) == 0 )
+            return 1;
     }
-    fclose(file);
-    /* Sorted, as the makefile's python gives them. */
-    for( int i = 1; i < out->root_count; i++ )
-        for( int j = i; j > 0 && strcmp(out->roots[j - 1], out->roots[j]) > 0; j-- )
-        {
-            char swap[sizeof(out->roots[0])];
-            memcpy(swap, out->roots[j], sizeof(swap));
-            memcpy(out->roots[j], out->roots[j - 1], sizeof(swap));
-            memcpy(out->roots[j - 1], swap, sizeof(swap));
-        }
-    return 1;
+    return 0;
 }
 
 static int
@@ -853,6 +810,7 @@ submit_world_layout(
     char value[4096];
 
     memset(out, 0, sizeof(*out));
+    snprintf(out->world, sizeof(out->world), "%s", world);
     snprintf(path, sizeof(path), "%s/pack/%s", content, world);
     if( submit_kind(path) != 2 )
     {
@@ -870,11 +828,10 @@ submit_world_layout(
             snprintf(meta, sizeof(meta), "%s/meta.ini", content);
             submit_ini_get(meta, "cache", "rev_name", out->rev, sizeof(out->rev));
         }
-        if( !submit_ini_get(path, "sources", "configs", value, sizeof(value)) )
+        if( !submit_ini_get(path, "world", "assets", value, sizeof(value)) )
             value[0] = '\0';
         while( *at )
         {
-            char own[128];
             char* token;
             while( *at == ' ' || *at == '\t' )
                 at++;
@@ -885,16 +842,13 @@ submit_world_layout(
                 at++;
             if( *at )
                 *at++ = '\0';
-            snprintf(own, sizeof(own), "configs/%s", out->rev);
-            if( strncmp(token, "configs/", 8) != 0 || strcmp(token, own) == 0 )
-                continue;
-            if( out->root_count == SUBMIT_ROOTS )
+            if( out->world_count == SUBMIT_WORLDS )
             {
-                snprintf(why, why_size, "pack/%s/pack_revconfig_%s.ini names more than %d world roots", world, world,
-                    SUBMIT_ROOTS);
+                snprintf(why, why_size, "pack/%s/pack_revconfig_%s.ini [world] assets names more than %d worlds",
+                    world, world, SUBMIT_WORLDS);
                 return 0;
             }
-            snprintf(out->roots[out->root_count++], sizeof(out->roots[0]), "%s", token);
+            snprintf(out->worlds[out->world_count++], sizeof(out->worlds[0]), "%s", token);
         }
         if( !submit_ini_get(path, "ids", "wide", out->wide, sizeof(out->wide)) || !out->wide[0] )
             snprintf(out->wide, sizeof(out->wide), "none");
@@ -903,16 +857,6 @@ submit_world_layout(
             snprintf(why, why_size, "pack/%s/pack_revconfig_%s.ini states no [sources] rev and meta.ini no rev_name",
                 world, world);
             return 0;
-        }
-        /* A labelled revision has no world roots; its scripts compile against
-         * the folders of the tables its world.ini names (osrs1's
-         * server/scripts/osrs1/_tables), as `make torirsserver-servcache-world`
-         * compiles them. */
-        if( submit_labelled(world) )
-        {
-            out->root_count = 0;
-            if( !submit_labelled_tables(content, world, out, why, why_size) )
-                return 0;
         }
         return 1;
     }
@@ -1189,17 +1133,16 @@ TorirsPack_SubmitTool(
         if( strcmp(argv[4], "pack") == 0 )
         {
             printf("--wire %s", layout.rev);
-            for( int r = 0; r < layout.root_count; r++ )
-                printf(" --world-client %s", layout.roots[r]);
+            for( int w = 0; w < layout.world_count; w++ )
+                printf(" --world %s", layout.worlds[w]);
             if( strcmp(layout.wide, "none") != 0 )
                 printf(" --wide %s", layout.wide);
             printf("\n");
             return 0;
         }
-        printf("--pack %s/pack/%s --pack %s/configs/%s", content, layout.rev, content, layout.rev);
-        for( int r = 0; r < layout.root_count; r++ )
-            printf(" --pack %s/%s", content, layout.roots[r]);
-        printf("\n");
+        /* The world's own folder: its index packs and its id tables, which
+         * restate every name it packs (nothing of another world's is read). */
+        printf("--pack %s/pack/%s\n", content, layout.world);
         return 0;
     }
     fprintf(stderr, "usage: torirspack stamp-unchanged <stamp> [args...]\n"
@@ -2553,23 +2496,15 @@ submit_compile_resident(
         TorirsPack_SubmitCompilerClose(1);
     if( !g_ssc.handle )
     {
-        char packs[2 + SUBMIT_ROOTS][SUBMIT_PATH];
-        const char* pack_list[2 + SUBMIT_ROOTS];
+        char packs[2 + SUBMIT_WORLDS][SUBMIT_PATH];
+        const char* pack_list[2 + SUBMIT_WORLDS];
         int pack_count = 0;
         struct SSC_ServiceConfig config;
 
-        snprintf(packs[pack_count], sizeof(packs[0]), "%s/pack/%s", content, rev);
+        /* The world's own folder: its index packs and its id tables. */
+        snprintf(packs[pack_count], sizeof(packs[0]), "%s/pack/%s", content, layout->world);
         pack_list[pack_count] = packs[pack_count];
         pack_count++;
-        snprintf(packs[pack_count], sizeof(packs[0]), "%s/configs/%s", content, rev);
-        pack_list[pack_count] = packs[pack_count];
-        pack_count++;
-        for( int r = 0; r < layout->root_count; r++ )
-        {
-            snprintf(packs[pack_count], sizeof(packs[0]), "%s/%s", content, layout->roots[r]);
-            pack_list[pack_count] = packs[pack_count];
-            pack_count++;
-        }
         memset(&config, 0, sizeof(config));
         config.content_root = content;
         config.sources_list = sources;
@@ -2786,19 +2721,17 @@ TorirsPack_Submit(
     /* The refusals `make maped-world-pair` made, in its words. A labelled
      * revision (osrs243, osrs1) builds its own pair as a world does: the
      * pure client, its cache byte for byte (cp_client_crcs_check), and its
-     * server half. */
+     * server half. A world is one meta.ini's [worlds] list names (never a
+     * marker file in a folder). */
     labelled = submit_labelled(world);
-    if( labelled )
-        snprintf(path, sizeof(path), "%s/pack/%s/pack_revconfig_%s.ini", content, world, world);
-    else
-        snprintf(path, sizeof(path), "%s/configs/%s/.revision", content, world);
-    if( submit_kind(path) != 1 )
+    snprintf(path, sizeof(path), "%s/pack/%s/pack_revconfig_%s.ini", content, world, world);
+    if( labelled ? submit_kind(path) != 1 : !submit_world_listed(content, world) )
     {
         if( labelled )
             printf("maped-world-pair: %s has no pack revconfig (no pack/%s/pack_revconfig_%s.ini)\n", world, world,
                 world);
         else
-            printf("maped-world-pair: %s is not a world (no configs/%s/.revision)\n", world, world);
+            printf("maped-world-pair: %s is not a world (meta.ini [worlds] list does not name it)\n", world);
         return 2;
     }
     if( !pair_out[0] )
@@ -2913,18 +2846,12 @@ TorirsPack_Submit(
     av_add(&ssc_args, sources);
     av_add(&ssc_args, "--out");
     av_add(&ssc_args, scripts);
+    /* The world's names: its own pack folder, whose id tables restate every
+     * name it packs (docs/PACK_REVCONFIG.md, "One id table per world and
+     * type"). */
     av_add(&ssc_args, "--pack");
-    snprintf(path, sizeof(path), "%s/pack/%s", content, layout.rev);
+    snprintf(path, sizeof(path), "%s/pack/%s", content, world);
     av_add(&ssc_args, path);
-    av_add(&ssc_args, "--pack");
-    snprintf(path, sizeof(path), "%s/configs/%s", content, layout.rev);
-    av_add(&ssc_args, path);
-    for( int r = 0; r < layout.root_count; r++ )
-    {
-        av_add(&ssc_args, "--pack");
-        snprintf(path, sizeof(path), "%s/%s", content, layout.roots[r]);
-        av_add(&ssc_args, path);
-    }
     av_add(&ssc_args, "--content-root");
     av_add(&ssc_args, content);
     /* Last: what precedes it heads the compile's stamp. */
@@ -2981,10 +2908,10 @@ TorirsPack_Submit(
         av_add(&pk_args, path);
         av_add(&pk_args, "--wire");
         av_add(&pk_args, layout.rev);
-        for( int r = 0; r < layout.root_count; r++ )
+        for( int w = 0; w < layout.world_count; w++ )
         {
-            av_add(&pk_args, "--world-client");
-            av_add(&pk_args, layout.roots[r]);
+            av_add(&pk_args, "--world");
+            av_add(&pk_args, layout.worlds[w]);
         }
         if( strcmp(layout.wide, "none") != 0 )
         {

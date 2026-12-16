@@ -1309,10 +1309,10 @@ main(int argc, char** argv)
     else if( strcmp(command, "membership") == 0 )
     {
         /* There are no membership files (docs/PACK_REVCONFIG.md, phase 6):
-         * a record of ours a client cache holds is pinned in pack/<rev>/<ns>.names,
+         * a record of ours a client cache holds is pinned in pack/<rev>/<ns>.pack,
          * and a band is written for a record that states a server field. */
         fprintf(stderr, "cachepack: `membership` is gone: pin a record of ours a client holds "
-                        "in pack/<rev>/<ns>.names (id=name)\n");
+                        "in pack/<rev>/<ns>.pack (id=name)\n");
         (void)check_only;
         rc = 2;
     }

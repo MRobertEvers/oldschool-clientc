@@ -87,14 +87,12 @@ for f in $(git -C "$CONTENT" ls-files --others --exclude-standard | grep 'server
 done
 echo "reverted $reverted in-flight script(s), removed $removed untracked"
 
-# --content-root is the isolated tree; --pack is stated because this tree
-# borrows the shared `configs/` while keeping its own `pack/<rev>/`, which is
-# not the default pair.
+# --content-root is the isolated tree; --pack is its own `pack/<rev>/`, whose
+# id tables are every name it compiles against.
 compile() {
     "$SSC" --src "$ISO/server/scripts" --out "$OUT" \
         --content-root "$ISO" \
-        --pack "$ISO/pack/$REV" \
-        --pack "$CONTENT/configs" 2>&1 | sed "s|$ISO/server/scripts/||"
+        --pack "$ISO/pack/$REV" 2>&1 | sed "s|$ISO/server/scripts/||"
 }
 
 if [ "$1" = "--selftest" ]; then

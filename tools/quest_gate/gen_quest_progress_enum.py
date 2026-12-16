@@ -31,7 +31,7 @@ from var_ids import var_ids  # noqa: E402
 # A var's name carries no id; its table has it (tools/var_ids.py).
 VAR_IDS = var_ids(CONTENT)
 CS2 = os.path.join(CONTENT, "scripts", "quest_progress_get.cs2")
-DBROWS = os.path.join(CONTENT, "configs", "osrs243", "all.dbrow.compack")
+DBROWS = os.path.join(CONTENT, "pack", "osrs243", "dbrow.pack")
 OUT = os.path.join(CONTENT, "server", "scripts", "osrs243", "quests", "configs", "quest_progress.enum")
 OUT_PROC = os.path.join(CONTENT, "server", "scripts", "osrs243", "quests", "scripts", "quest_progress.rs2")
 

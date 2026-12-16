@@ -4,13 +4,13 @@
  *
  *   editor_alloc_test <content-dir> <scratch-dir> <namespace>...
  *
- * The agreement: for every namespace given, every name of every table of the
- * real tree has, in the editor's state, the id RSCache_NameIdsLoad gives it,
- * and the mark and the server-only base agree. Then a server-only name and a
- * client name are coined, one after the other; after each the root's table
- * with the new line in it is written to a scratch tree (beside copies of what
- * the loader reads of the real tree's configs/) and loaded again by
- * RSCache_NameIdsLoad:
+ * The agreement: for every namespace given, every name of the tree
+ * revision's id table (pack/<rev>/<ns>.pack) has, in the editor's state, the
+ * id RSCache_NameIdsLoad gives it, the server-only base agrees and the mark is
+ * at least the table's (every other listed world's pins count too). Then a
+ * server-only name and a client name are coined, one after the other; after
+ * each the table with the new line in it is written to a scratch tree and
+ * loaded again by RSCache_NameIdsLoad:
  * the coined name must have the id the editor handed out, and every other
  * name the id the editor now gives it.
  *
@@ -18,9 +18,9 @@
  * configs line names torirs first, osrs243, osrs1 with its `.revision`, no
  * pack revconfig, a world not made). Then the rules on fixture trees written
  * under the scratch directory (the
- * mark from the compack and every pin, a world's too, first appearance in
- * the root's table, a world's own table, a malformed table, two pins of one
- * name, a var's spelling, the varp
+ * mark from the table's pins and every other listed world's, bare lines in
+ * line order, a world's own table, a malformed table, a name stated twice,
+ * a var's spelling, the varp
  * ceiling, a composed namespace), the plan and its undo, copies of real
  * records, and the server half of a copy.
  *
@@ -221,9 +221,9 @@ agree(
     }
     snprintf(line, sizeof(line), "%s: %s loads in the editor too (%s)", what, ns, state->error);
     check(state->valid, line);
-    snprintf(line, sizeof(line), "%s: %s's mark is the loader's (%lld, loader %lld)", what, ns,
+    snprintf(line, sizeof(line), "%s: %s's mark is at least the table's (%lld, loader %lld)", what, ns,
         (long long)state->high_water, (long long)ids.high_water);
-    check(state->high_water == ids.high_water, line);
+    check(state->high_water >= ids.high_water, line);
     snprintf(line, sizeof(line), "%s: %s's server-only base is the loader's (%lld, loader %u)", what, ns,
         (long long)state->server_base, ids.server_base);
     check(state->server_base == (int64_t)ids.server_base, line);
@@ -251,87 +251,8 @@ agree(
     }
 }
 
-/** Copy `from` to `to` when `from` exists (its folders made). */
-static void
-copy_if_present(
-    const char* from,
-    const char* to)
-{
-    size_t size;
-    FILE* f = fopen(from, "rb");
-    char* data;
-
-    /* Byte for byte, not through slurp: the copy is what the loader reads. */
-    if( !f )
-        return;
-    fseek(f, 0, SEEK_END);
-    size = (size_t)ftell(f);
-    rewind(f);
-    data = malloc(size + 1);
-    assert(data);
-    if( size > 0 && fread(data, 1, size, f) != size )
-    {
-        fprintf(stderr, "cannot read %s\n", from);
-        exit(2);
-    }
-    fclose(f);
-    write_bytes(to, data, size);
-    free(data);
-}
-
-/**
- * What RSCache_NameIdsLoad reads of `content_dir`'s configs/ for `ns`, copied
- * under `scratch`/configs/: the tree's member index (configs/<rev>/
- * all.<ns>.compack) and every world folder's `.revision` and <ns>.names.
- * Copies, not a link to the real configs/: a symbolic link needs a privilege
- * a Windows account does not have by default, and these few files are all
- * the loader opens there (rscache_nameids.c).
- */
-static void
-scratch_configs(
-    const char* scratch,
-    const char* content_dir,
-    const char* rev,
-    const char* ns)
-{
-    char from[4096];
-    char to[4096];
-    char configs[4096];
-    DIR* dir;
-    struct dirent* entry;
-
-    snprintf(from, sizeof(from), "%s/configs/%s/all.%s.compack", content_dir, rev, ns);
-    snprintf(to, sizeof(to), "%s/configs/%s/all.%s.compack", scratch, rev, ns);
-    copy_if_present(from, to);
-    snprintf(configs, sizeof(configs), "%s/configs", content_dir);
-    dir = opendir(configs);
-    if( !dir )
-    {
-        fprintf(stderr, "cannot list %s\n", configs);
-        exit(2);
-    }
-    while( (entry = readdir(dir)) != NULL )
-    {
-        char marker[4096];
-        struct stat st;
-
-        if( entry->d_name[0] == '.' )
-            continue;
-        snprintf(marker, sizeof(marker), "%s/%s/.revision", configs, entry->d_name);
-        if( stat(marker, &st) != 0 )
-            continue;
-        snprintf(to, sizeof(to), "%s/configs/%s/.revision", scratch, entry->d_name);
-        copy_if_present(marker, to);
-        snprintf(from, sizeof(from), "%s/%s/%s.names", configs, entry->d_name, ns);
-        snprintf(to, sizeof(to), "%s/configs/%s/%s.names", scratch, entry->d_name, ns);
-        copy_if_present(from, to);
-    }
-    closedir(dir);
-}
-
-/** A scratch tree which names the real tree's revision, whose configs/ holds
- *  what the loader reads of the real tree's (scratch_configs), and whose
- *  pack/<rev>/<ns>.names is `text`. */
+/** A scratch tree which names the real tree's revision, no other world, and
+ *  whose pack/<rev>/<ns>.pack is `text`. */
 static void
 scratch_tree(
     const char* scratch,
@@ -341,21 +262,25 @@ scratch_tree(
     size_t length)
 {
     char path[4096];
+    char rev[64];
+    char meta[128];
+    int const named = RSCache_TreeRev(content_dir, rev, sizeof(rev));
 
-    {
-        char rev[64];
-        char meta[128];
+    assert(named);
+    (void)named;
+    snprintf(meta, sizeof(meta), "[cache]\nrev_name = %s\n", rev);
+    write_text(scratch, "meta.ini", meta);
+    snprintf(path, sizeof(path), "%s/pack/%s/%s.pack", scratch, rev, ns);
+    write_bytes(path, text, length);
+}
 
-        int const named = RSCache_TreeRev(content_dir, rev, sizeof(rev));
-
-        assert(named);
-        (void)named;
-        snprintf(meta, sizeof(meta), "[cache]\nrev_name = %s\n", rev);
-        write_text(scratch, "meta.ini", meta);
-        snprintf(path, sizeof(path), "%s/pack/%s/%s.names", scratch, rev, ns);
-        write_bytes(path, text, length);
-        scratch_configs(scratch, content_dir, rev, ns);
-    }
+/** No active world: a state is the tree revision's table. */
+static void
+no_world(void)
+{
+    Editor_AllocSetPackRevconfig(NULL);
+    Editor_AllocAdoptWorld(EDITOR_ALLOC_WORLD_TREE, "");
+    Editor_AllocAdoptTreeRev("");
 }
 
 static void
@@ -368,6 +293,8 @@ test_against_loader(
     int rows = 0;
     int coined = 0;
 
+    /* The real tree's own revision tables (an earlier test adopted t). */
+    no_world();
     for( int n = 0; n < count; n++ )
     {
         const char* ns = namespaces[n];
@@ -399,6 +326,15 @@ test_against_loader(
             const struct RSCache_NameId* row;
 
             snprintf(what, sizeof(what), "%s: a %s name is coined", ns, i == 0 ? "server-only" : "client");
+            if( i == 0 && RSCache_NameIdsMustPin(ns) )
+            {
+                snprintf(what, sizeof(what), "%s: a server-only name is refused (every %s ships)", ns, ns);
+                check(Editor_AllocNsCoin(&state, target, "editor_alloc_probe_server", &ids[i], names[i],
+                          sizeof(names[i]))
+                          == EDITOR_ALLOC_REFUSED,
+                    what);
+                continue;
+            }
             check(Editor_AllocNsCoin(&state, target, i == 0 ? "editor_alloc_probe_server" : "editor_alloc_probe_client",
                       &ids[i], names[i], sizeof(names[i]))
                       == EDITOR_ALLOC_OK,
@@ -412,7 +348,7 @@ test_against_loader(
                 row = RSCache_NameIdsFind(&ids_after, names[i]);
                 snprintf(what, sizeof(what), "%s: the loader gives `%s` the id the editor handed out (%lld, %lld)", ns,
                     names[i], (long long)ids[i], row ? (long long)row->id : -1LL);
-                check(row && (int64_t)row->id == ids[i] && row->pinned == (i == 1) && !row->world, what);
+                check(row && (int64_t)row->id == ids[i] && row->pinned == (i == 1), what);
                 RSCache_NameIdsFree(&ids_after);
             }
             coined++;
@@ -433,48 +369,48 @@ test_rules(const char* scratch_dir)
     int64_t id;
     int64_t sb;
 
-    /* The mark: the cache's compack and every pin, a world's too. First
-     * appearance: the root's table, in line order. */
+    no_world();
+    /* The mark: the table's pins and every other listed world's. Bare lines
+     * number in line order. */
     snprintf(root, sizeof(root), "%s/rules_enum", scratch_dir);
-    fixture_tree(root);
-    write_text(root, "configs/t/all.enum.compack", "// cache\n5=a\n7=b  // cache: b\n\n");
-    write_text(root, "configs/t/all.enum", "[enum_900]\nx=1\n");
-    write_text(root, "pack/t/enum.names", "// ours\n100=mine\n  ours_one\nours_two // a note\n# hash\n; semi\n");
-    write_text(root, "configs/w/.revision", "w\n");
-    write_text(root, "configs/w/enum.names", "150=world_pin\n");
+    write_text(root, "meta.ini", "[cache]\nrev_name = t\n\n[worlds]\nlist = t w\n");
+    write_text(root, "pack/t/enum.pack",
+        "// the table\n5=a\n7=b  // cache: b\n100=mine\n  ours_one\nours_two // a note\n# hash\n; semi\n");
+    write_text(root, "pack/w/enum.pack", "5=a\n150=world_pin\n");
     check(Editor_AllocNsLoad(&state, root, "enum"), "rules: the fixture loads");
-    check(state.high_water == 150, "rules: the mark is the highest of the compacks and the pins");
+    check(state.high_water == 150, "rules: the mark is the highest of the table's pins and every other world's");
     check(state.server_base == (int64_t)RSCache_ServerOnlyIdBase(state.high_water),
         "rules: server-only ids start where the loader's rule says");
     sb = state.server_base;
-    check(agree(&state, root, "enum", "rules") == 3, "rules: the loader agrees, line for line");
-    check(Editor_AllocNsLookup(&state, "ours_one", &id, NULL, 0) && id == sb, "rules: the root's first bare name");
+    check(agree(&state, root, "enum", "rules") == 5, "rules: the loader agrees, line for line");
+    check(Editor_AllocNsLookup(&state, "ours_one", &id, NULL, 0) && id == sb, "rules: the table's first bare name");
     check(Editor_AllocNsLookup(&state, "ours_two", &id, NULL, 0) && id == sb + 1, "rules: then the next");
-    check(Editor_AllocNsLookup(&state, "world_pin", &id, NULL, 0) && id == 150, "rules: a world's pin is bound");
+    check(Editor_AllocNsLookup(&state, "world_pin", &id, NULL, 0) && id == 150, "rules: another world's pin is bound");
     check(Editor_AllocNsLookup(&state, "b", &id, name, sizeof(name)) && id == 7 && strcmp(name, "b") == 0,
-        "rules: a compack name is bound, a trailing // note not part of it");
-    check(!Editor_AllocNsLookup(&state, "enum_900", &id, NULL, 0), "rules: a numeric block is no name");
+        "rules: a pinned name is bound, a trailing // note not part of it");
+    check(Editor_AllocNsInTable(&state, "a") && !Editor_AllocNsInTable(&state, "world_pin"),
+        "rules: the state knows which names its own table states");
     check(Editor_AllocNsNextId(&state, EDITOR_ALLOC_SERVER_ONLY) == sb + 2,
-        "rules: a bare name appended to the root's table takes the next root place");
+        "rules: a bare name appended to the table takes the next bare rank");
     check(Editor_AllocNsNextId(&state, EDITOR_ALLOC_CLIENT) == 151, "rules: a pinned one takes mark + 1");
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "fresh", &id, name, sizeof(name)) == EDITOR_ALLOC_OK
               && id == sb + 2 && strcmp(name, "fresh") == 0,
         "rules: a fresh server-only name");
     check(state.table_length[0] > 6 && memcmp(state.table_text[0] + state.table_length[0] - 6, "fresh\n", 6) == 0,
-        "rules: the root's table ends with the bare line, no id");
+        "rules: the table ends with the bare line, no id");
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_CLIENT, "pinned", &id, name, sizeof(name)) == EDITOR_ALLOC_OK
               && id == 151,
         "rules: a fresh client name is pinned at mark + 1");
     check(Editor_AllocNsLookup(&state, "fresh", &id, NULL, 0) && id == sb + 2,
         "rules: and no server-only id moves (they start at the band, not past the pins)");
-    write_text(root, "pack/t/enum.names", state.table_text[0]);
-    check(agree(&state, root, "enum", "rules after two coins") == 5, "rules: the loader agrees after both");
+    write_text(root, "pack/t/enum.pack", state.table_text[0]);
+    check(agree(&state, root, "enum", "rules after two coins") == 7, "rules: the loader agrees after both");
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "a", &id, name, sizeof(name)) == EDITOR_ALLOC_EXISTS
               && id == 5,
-        "rules: a name a compack binds exists");
+        "rules: a name the table pins exists");
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_CLIENT, "world_pin", &id, name, sizeof(name)) == EDITOR_ALLOC_EXISTS
               && id == 150,
-        "rules: a name a world's table pins exists");
+        "rules: a name another world's table pins exists");
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "bad name", &id, name, sizeof(name))
               == EDITOR_ALLOC_BAD_NAME,
         "rules: a name a header cannot carry is refused");
@@ -482,72 +418,74 @@ test_rules(const char* scratch_dir)
         "rules: so is one a table would read as a pin");
     Editor_AllocNsFree(&state);
 
-    /* A world's own table (configs/<world>/<ns>.names, `.revision`): its
-     * pins are ids its client ships, so a client record the tree adds takes
-     * none of them, and its names are taken. The tree's server-only ids do
-     * not move. */
+    /* A world's table restates the revision's: a world's state is its own
+     * table, and a client record the revision adds takes none of a world's
+     * pins (the world restates the revision, so they would meet). */
     snprintf(root, sizeof(root), "%s/rules_world", scratch_dir);
-    fixture_tree(root);
-    write_text(root, "configs/t/all.loc.compack", "5=cache_loc\n");
-    write_text(root, "pack/t/loc.names", "tree_server_loc\n");
-    write_text(root, "configs/torirs/.revision", "torirs\n");
-    write_text(root, "configs/torirs/loc.names", "300=world_loc\n");
+    write_text(root, "meta.ini", "[cache]\nrev_name = t\n\n[worlds]\nlist = t torirs\n");
+    write_text(root, "pack/t/loc.pack", "5=cache_loc\n");
+    write_text(root, "pack/torirs/loc.pack", "5=cache_loc\n300=world_loc\n");
     check(Editor_AllocNsLoad(&state, root, "loc"), "rules: a tree with a world loads");
     check(Editor_AllocNsNextId(&state, EDITOR_ALLOC_CLIENT) == 301,
-        "rules: a client record the tree adds takes none of a world's pins");
+        "rules: a client record the revision adds takes none of a world's pins");
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_CLIENT, "world_loc", &id, name, sizeof(name)) == EDITOR_ALLOC_EXISTS
               && id == 300,
         "rules: and a world's name is taken");
-    sb = state.server_base;
-    check(Editor_AllocNsLookup(&state, "tree_server_loc", &id, NULL, 0) && id == sb,
-        "rules: the tree's server-only ids are where they were");
-    check(agree(&state, root, "loc", "rules (world)") == 1, "rules: the loader agrees on the tree's tables");
+    check(agree(&state, root, "loc", "rules (world)") == 1, "rules: the loader agrees on the revision's table");
     Editor_AllocNsFree(&state);
 
-    /* A malformed table and two pins of one name: nothing is coined. */
+    /* A malformed table and a name stated twice: nothing is coined. */
     snprintf(root, sizeof(root), "%s/rules_bad", scratch_dir);
     fixture_tree(root);
-    write_text(root, "pack/t/npc.names", "ok\nx1=bad\n");
-    check(!Editor_AllocNsLoad(&state, root, "npc") && strstr(state.error, "pack/t/npc.names:2") != NULL,
+    write_text(root, "pack/t/npc.pack", "1=ok\nx1=bad\n");
+    check(!Editor_AllocNsLoad(&state, root, "npc") && strstr(state.error, "pack/t/npc.pack:2") != NULL,
         "rules: a malformed table says where");
     check(agree(&state, root, "npc", "rules (malformed)") == -1, "rules: and the loader refuses it too");
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "y", &id, name, sizeof(name)) == EDITOR_ALLOC_REFUSED,
         "rules: nothing is coined from it");
     Editor_AllocNsFree(&state);
-    write_text(root, "pack/t/loc.names", "1=dup\n2=dup\n");
-    check(!Editor_AllocNsLoad(&state, root, "loc") && strstr(state.error, "dup") != NULL,
-        "rules: two pins of one name say which");
-    check(agree(&state, root, "loc", "rules (two pins)") == -1, "rules: the loader refuses them too");
+    write_text(root, "pack/t/loc.pack", "1=dup\n2=dup\n");
+    check(!Editor_AllocNsLoad(&state, root, "loc") && strstr(state.error, "dup") != NULL
+              && strstr(state.error, "line 1") != NULL,
+        "rules: a name stated twice says both lines");
+    check(agree(&state, root, "loc", "rules (twice)") == -1, "rules: the loader refuses it too");
+    Editor_AllocNsFree(&state);
+    write_text(root, "pack/t/obj.pack", "1=one\n1=other\n");
+    check(!Editor_AllocNsLoad(&state, root, "obj") && strstr(state.error, "pack/t/obj.pack:2") != NULL
+              && strstr(state.error, "`one` on line 1") != NULL,
+        "rules: an id pinned to two names says both lines");
+    Editor_AllocNsFree(&state);
+    write_text(root, "pack/t/npc.pack", "1=a\nbare_npc\n");
+    check(!Editor_AllocNsLoad(&state, root, "npc") && strstr(state.error, "not pinned") != NULL,
+        "rules: a bare npc line is refused (every npc ships in the world's client)");
     Editor_AllocNsFree(&state);
 
-    /* RSCache_NameIdsLoadOverlay: an open document's text stands for its
-     * file, the table's and the member index's alike. */
+    /* RSCache_NameIdsLoadOverlay: an open document's text stands for the
+     * table's file. */
     snprintf(root, sizeof(root), "%s/rules_overlay", scratch_dir);
     fixture_tree(root);
-    write_text(root, "pack/t/npc.names", "1=a\nb\n");
-    write_text(root, "configs/t/all.npc.compack", "1=a\n");
+    write_text(root, "pack/t/enum.pack", "1=a\nb\n");
     {
         struct RSCache_NameIds ids;
-        struct RSCache_NameIdsText texts[2] = {
-            { "pack/t/npc.names", "1=a\nb\nc\n", 10 },
-            { "configs/t/all.npc.compack", "1=a\n700=big\n", 13 },
+        struct RSCache_NameIdsText texts[1] = {
+            { "pack/t/enum.pack", "1=a\nb\n700=big\nc\n", 18 },
         };
         const struct RSCache_NameId* c;
         char err[256];
 
-        check(RSCache_NameIdsLoadOverlay(root, "npc", NULL, texts, 2, &ids, err, (int)sizeof(err)),
-            "overlay: the open texts load");
+        check(RSCache_NameIdsLoadOverlay(root, "enum", NULL, texts, 1, &ids, err, (int)sizeof(err)),
+            "overlay: the open text loads");
         c = RSCache_NameIdsFind(&ids, "c");
         check(c && c->id == ids.server_base + 1, "overlay: a line only the open table has numbers in it");
-        check(ids.high_water == 700, "overlay: the open index's ids are the mark");
+        check(ids.high_water == 700, "overlay: the open table's pins are the mark");
         RSCache_NameIdsFree(&ids);
-        check(RSCache_NameIdsLoadOverlay(root, "npc", NULL, NULL, 0, &ids, err, (int)sizeof(err))
+        check(RSCache_NameIdsLoadOverlay(root, "enum", NULL, NULL, 0, &ids, err, (int)sizeof(err))
                   && !RSCache_NameIdsFind(&ids, "c") && ids.high_water == 1,
-            "overlay: with none, the files");
+            "overlay: with none, the file");
         RSCache_NameIdsFree(&ids);
         texts[0].text = NULL;
         texts[0].length = 0;
-        check(RSCache_NameIdsLoadOverlay(root, "npc", NULL, texts, 1, &ids, err, (int)sizeof(err)) && ids.count == 0,
+        check(RSCache_NameIdsLoadOverlay(root, "enum", NULL, texts, 1, &ids, err, (int)sizeof(err)) && ids.count == 0,
             "overlay: an empty open table is empty, not the file");
         RSCache_NameIdsFree(&ids);
     }
@@ -556,23 +494,21 @@ test_rules(const char* scratch_dir)
      * table's header. */
     snprintf(root, sizeof(root), "%s/rules_empty", scratch_dir);
     fixture_tree(root);
-    write_text(root, "configs/t/all.seq.compack", "9=walk\n");
     check(Editor_AllocNsLoad(&state, root, "seq") && state.table_length[0] == 0, "rules: no table is an empty one");
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "dance", &id, name, sizeof(name)) == EDITOR_ALLOC_OK
               && id == state.server_base,
         "rules: the first server-only name is the first server-only id");
-    check(strncmp(state.table_text[0], "// Our seq names", 16) == 0
+    check(strncmp(state.table_text[0], "// The world's seq ids", 22) == 0
               && memcmp(state.table_text[0] + state.table_length[0] - 6, "dance\n", 6) == 0,
         "rules: a new table starts with its header");
-    write_text(root, "pack/t/seq.names", state.table_text[0]);
+    write_text(root, "pack/t/seq.pack", state.table_text[0]);
     check(agree(&state, root, "seq", "rules (new table)") == 1, "rules: the loader reads the new table");
     Editor_AllocNsFree(&state);
 
     /* Vars: the kind and `torirs`, a bare name known by its spelling. */
     snprintf(root, sizeof(root), "%s/rules_varp", scratch_dir);
     fixture_tree(root);
-    write_text(root, "configs/t/all.varp.compack", "318=varp_troll_varbit\n");
-    write_text(root, "pack/t/varp.names", "varp_torirs_mine\n");
+    write_text(root, "pack/t/varp.pack", "318=varp_troll_varbit\nvarp_torirs_mine\n");
     check(Editor_AllocNsLoad(&state, root, "varp"), "rules: varps load");
     check(Editor_AllocNsLookup(&state, "troll_varbit", &id, name, sizeof(name)) && id == 318
               && strcmp(name, "varp_troll_varbit") == 0,
@@ -601,7 +537,7 @@ test_rules(const char* scratch_dir)
 
         fixture_tree(root);
         snprintf(last, sizeof(last), "%d=varp_last\n", TORIRSSERVER_VARP_COUNT - 2);
-        write_text(root, "configs/t/all.varp.compack", last);
+        write_text(root, "pack/t/varp.pack", last);
         check(Editor_AllocNsLoad(&state, root, "varp"), "rules: a nearly full varp space loads");
         check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_CLIENT, "one_more", &id, name, sizeof(name))
                       == EDITOR_ALLOC_OK
@@ -637,27 +573,30 @@ test_plan(const char* scratch_dir)
     struct Editor_UndoStack undo;
     struct Editor_TextDoc* table;
     struct Editor_DocHandle record;
-    struct Editor_AllocText empty = { NULL, 0 };
+    static const char k_start[] = "6399=varp_jagex_last\n";
+    struct Editor_AllocText start = { k_start, sizeof(k_start) - 1 };
     char root[4096];
     int64_t next;
 
     memset(&g_doc, 0, sizeof(g_doc));
     Editor_DocInit(&g_doc, NULL);
     Editor_UndoInit(&undo);
+    no_world();
+    Editor_AllocAdoptTreeRev("t");
 
     snprintf(root, sizeof(root), "%s/plan", scratch_dir);
 
     fixture_tree(root);
-    write_text(root, "configs/t/all.varp.compack", "6399=varp_jagex_last\n");
-    /* The table on disk says one thing; the open document (empty) is what
-     * the state numbers. */
-    write_text(root, "pack/t/varp.names", "varp_torirs_on_disk\n");
-    check(Editor_AllocNsLoadWith(&state, root, "varp", NULL, &empty), "plan: the state loads from the open text");
+    /* The table on disk says one thing; the open document (one cache varp)
+     * is what the state numbers. */
+    write_text(root, "pack/t/varp.pack", "6399=varp_jagex_last\nvarp_torirs_on_disk\n");
+    check(Editor_AllocNsLoadWith(&state, root, "varp", NULL, &start), "plan: the state loads from the open text");
     check(!Editor_AllocNsLookup(&state, "varp_torirs_on_disk", NULL, NULL, 0),
         "plan: the open document stands for the file");
 
-    /* Into an empty table: header + line. */
+    /* Into the open table: the line after its last. */
     memset(&request, 0, sizeof(request));
+    request.names_file = start;
     request.ns = "varp";
     request.name = "flag";
     request.target = EDITOR_ALLOC_SERVER_ONLY;
@@ -671,15 +610,15 @@ test_plan(const char* scratch_dir)
     check(Editor_AllocPlan(&state, &request, commands, 8, &result) == EDITOR_ALLOC_OK, "plan: the plan is made");
     check(result.id == (int64_t)RSCACHE_SERVER_ONLY_BAND && strcmp(result.name, "varp_torirs_flag") == 0, "plan: the coined var");
     check(result.command_count == 2, "plan: the table line and the record");
-    check(commands[0].doc_kind == EDITOR_DOC_TEXT && strcmp(commands[0].doc_key, "pack:varp.names") == 0,
-        "plan: the line goes to pack:varp.names");
+    check(commands[0].doc_kind == EDITOR_DOC_TEXT && strcmp(commands[0].doc_key, "table:t/varp") == 0,
+        "plan: the line goes to the world's table, table:t/varp");
     check(commands[1].doc_kind == EDITOR_DOC_CFG && commands[1].kind == EDITOR_CMD_CFG_BLOCK
               && strcmp(commands[1].doc_key, "varp:varp_torirs_flag") == 0 && commands[1].has_after
               && !commands[1].has_before,
         "plan: the record is a CFG_BLOCK add for <ns>:<name>");
 
-    table = open_text("pack:varp.names", NULL, 0);
-    check(table != NULL, "plan: the name table opens as a TEXT document");
+    table = open_text("table:t/varp", k_start, sizeof(k_start) - 1);
+    check(table != NULL, "plan: the id table opens as a TEXT document");
     check(Editor_DocOpen(&g_doc, EDITOR_DOC_CFG, "varp:varp_torirs_flag", &record) && record.text,
         "plan: the new record opens empty");
     if( record.text )
@@ -688,7 +627,7 @@ test_plan(const char* scratch_dir)
         return;
 
     check(apply_all(&undo, commands, result.command_count) == 2, "plan: the plan applies as one stroke");
-    check(strncmp(table->text, "// Our varp names", 17) == 0, "plan: an empty table gets the header");
+    check(strncmp(table->text, k_start, sizeof(k_start) - 1) == 0, "plan: the table's lines stay first");
     check(table->length > 18 && strcmp(table->text + table->length - 18, "\nvarp_torirs_flag\n") == 0,
         "plan: then the bare name, no id");
     check(!strstr(table->text, "16777216"), "plan: no id is written for a server-only name");
@@ -723,7 +662,7 @@ test_plan(const char* scratch_dir)
     Editor_AllocNsFree(&state);
 
     check(Editor_UndoUndo(&undo, &g_doc, NULL, NULL) == 2, "plan: one undo takes the first plan back");
-    check(table->length == 0 && record.text->length == 0, "plan: every document is as it was");
+    check(table->length == sizeof(k_start) - 1 && record.text->length == 0, "plan: every document is as it was");
 
     /* An append past one splice is split at the bound and lands whole. */
     {
@@ -734,17 +673,17 @@ test_plan(const char* scratch_dir)
 
         for( size_t i = 0; i < sizeof(big); i++ )
             big[i] = (char)('a' + (int)(i % 26));
-        count = Editor_AllocEmitAppend("pack:varp.names", &current, big, sizeof(big), split, 4);
+        count = Editor_AllocEmitAppend("table:t/varp", &current, big, sizeof(big), split, 4);
         check(count == 3 && split[0].u.text_splice.after_len == EDITOR_CMD_SPLICE_MAX
                   && split[2].u.text_splice.after_len == sizeof(big) - 2 * EDITOR_CMD_SPLICE_MAX,
             "plan: 2500 bytes are three splices at the bound");
-        check(Editor_AllocEmitAppend("pack:varp.names", &current, big, sizeof(big), split, 2) == -1,
+        check(Editor_AllocEmitAppend("table:t/varp", &current, big, sizeof(big), split, 2) == -1,
             "plan: too few slots for the split is -1");
-        check(apply_all(&undo, split, count) == 3 && table->length == sizeof(big)
-                  && memcmp(table->text, big, sizeof(big)) == 0,
+        check(apply_all(&undo, split, count) == 3 && table->length == sizeof(k_start) - 1 + sizeof(big)
+                  && memcmp(table->text + sizeof(k_start) - 1, big, sizeof(big)) == 0,
             "plan: the split append lands whole and in order");
         Editor_UndoUndo(&undo, &g_doc, NULL, NULL);
-        check(table->length == 0, "plan: and undoes as one stroke");
+        check(table->length == sizeof(k_start) - 1, "plan: and undoes as one stroke");
     }
 
     {
@@ -753,15 +692,19 @@ test_plan(const char* scratch_dir)
         check(Editor_AllocDocKey("3_interfaces", "index", key, sizeof(key))
                   && strcmp(key, "pack:3_interfaces.pack") == 0,
             "plan: a non-config namespace's member index is its pack");
-        check(Editor_AllocDocKey("loc", "names", key, sizeof(key)) && strcmp(key, "pack:loc.names") == 0,
-            "plan: the name table's key");
+        check(Editor_AllocDocKey("loc", "names", key, sizeof(key)) && strcmp(key, "table:t/loc") == 0,
+            "plan: the id table's key is the world's");
+        check(!Editor_AllocDocKey("loc", "index", key, sizeof(key)), "plan: a namespace with a table has no index");
         check(!Editor_AllocDocKey("loc", "alloc", key, sizeof(key)), "plan: there is no ledger key");
-        check(Editor_DocKeyValid(EDITOR_DOC_TEXT, "pack:loc.names"), "plan: pack:<ns>.names is a TEXT key");
-        check(Editor_DocKeyValid(EDITOR_DOC_TEXT, "compack:loc"), "plan: compack:<type> is a TEXT key");
+        check(Editor_DocKeyValid(EDITOR_DOC_TEXT, "table:torirs/loc"), "plan: table:<world>/<ns> is a TEXT key");
+        check(!Editor_DocKeyValid(EDITOR_DOC_TEXT, "pack:loc.names"), "plan: the old name table key is refused");
+        check(!Editor_DocKeyValid(EDITOR_DOC_TEXT, "compack:loc"), "plan: so is the old member index key");
+        check(!Editor_DocKeyValid(EDITOR_DOC_TEXT, "table:../loc") && !Editor_DocKeyValid(EDITOR_DOC_TEXT, "table:t/x/y"),
+            "plan: a path in table: is refused");
         check(!Editor_DocKeyValid(EDITOR_DOC_TEXT, "pack:loc.alloc"), "plan: the old ledger key is refused");
         check(!Editor_DocKeyValid(EDITOR_DOC_TEXT, "pack:loc.client"), "plan: so is the old membership key");
-        check(!Editor_DocKeyValid(EDITOR_DOC_TEXT, "pack:../x.names"), "plan: a path in pack: is refused");
-        check(Editor_DocKeyValid(EDITOR_DOC_TEXT, "configs:torirs/varp.names"), "world: a world's table is a TEXT key");
+        check(!Editor_DocKeyValid(EDITOR_DOC_TEXT, "pack:../x.pack"), "plan: a path in pack: is refused");
+        check(!Editor_DocKeyValid(EDITOR_DOC_TEXT, "configs:torirs/varp.names"), "world: the old world table key is refused");
         check(Editor_DocStorageValid("maps/torirs"), "world: maps/<world> is a square storage");
         check(!Editor_DocStorageValid("maps/torirs/x") && !Editor_DocStorageValid("maps/") && !Editor_DocStorageValid("maps/../x"),
             "world: a path below maps/<world>, an empty world and .. are not");
@@ -927,7 +870,7 @@ test_copy_one(
 
         assert(named);
         (void)named;
-        snprintf(path, sizeof(path), "%s/%s.names", tree_pack, ns);
+        snprintf(path, sizeof(path), "%s/%s.pack", tree_pack, ns);
     }
     table_file = slurp(path, &table_length);
 
@@ -1306,7 +1249,7 @@ test_world(const char* scratch_dir)
         "world nopack: the refusal names its missing pack revconfig");
     Editor_AllocSetPackRevconfig(NULL);
     check(Editor_AllocWorldDescribe(root, line, sizeof(line)) == EDITOR_ALLOC_WORLD_TREE && strstr(line, "NO world")
-              && strstr(line, "pack/t/<type>.packsources") && strstr(line, "pack/t/<ns>.names"),
+              && strstr(line, "pack/t/<type>.packsources") && strstr(line, "pack/t/<ns>.pack"),
         "no pack revconfig: the line says no world, and the tree's files it writes");
     Editor_AllocSetPackRevconfig("pack_revconfig_torirs_extras.ini");
     check(Editor_AllocWorldDescribe(root, line, sizeof(line)) == EDITOR_ALLOC_WORLD_OWN

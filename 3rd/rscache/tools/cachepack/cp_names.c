@@ -38,115 +38,21 @@ pack_name_at(
     return id >= 0 ? lc_pack_name(pack, id) : NULL;
 }
 
-/**
- * Merge the rows of our name tables (rscache_nameids.h) from the tree's table
- * (`world` 0) or a world's own (`world` 1) into `target`, without giving
- * either collision a winner. Pinned rows also go to `client` when it is not NULL: a client cache
- * holds them, so they route to the client (`routing_client_member`).
- */
-static int
-merge_name_rows(
-    struct LC_Pack* target,
-    struct LC_Pack* client,
-    const struct RSCache_NameIds* ids,
-    int world,
-    const char* type,
-    const char* source)
+static char g_tables_dir[1100];
+
+void
+cp_tables_dir(const char* dir)
 {
-    char where[1200];
-
-    /* Where the rows come from, for the messages: a world's own table, or the
-     * tree's (pack/<rev>/<type>.names). */
-    if( source )
-        snprintf(where, sizeof(where), "%s", source);
-    else
-        snprintf(where, sizeof(where), "the tree's %s.names", type);
-    for( int r = 0; r < ids->count; r++ )
-    {
-        const struct RSCache_NameId* row = &ids->rows[r];
-        const char* at_id;
-        int at_name;
-
-        if( row->world != world )
-            continue;
-        at_id = pack_name_at(target, (int)row->id);
-        at_name = lc_pack_find(target, row->name);
-        if( at_id && strcmp(at_id, row->name) != 0 )
-        {
-            fprintf(stderr,
-                    "cachepack: %s %u is `%s` in an earlier name table and `%s` in %s "
-                    "-- ids must be disjoint\n",
-                    type, row->id, at_id, row->name, where);
-            return 0;
-        }
-        if( at_name >= 0 && at_name != (int)row->id )
-        {
-            fprintf(stderr,
-                    "cachepack: `%s` is %s %d in an earlier name table and %s %u in %s "
-                    "-- one name cannot mean two ids\n",
-                    row->name, type, at_name, type, row->id, where);
-            return 0;
-        }
-        if( !at_id && !lc_pack_set(target, (int)row->id, row->name) )
-            return 0;
-        if( client && row->pinned && lc_pack_find(client, row->name) < 0 && !lc_pack_set(client, (int)row->id, row->name) )
-            return 0;
-    }
-    return 1;
-}
-
-/* A world's own name table (`configs/torirs/<type>.names`, pinned `id=name`
- * lines): its records' ids, layered over the tree's. */
-int
-cp_names_load_world_table(
-    struct CP_Names* names,
-    const char* srcdir,
-    const char* type,
-    const char* path)
-{
-    int type_id = cp_type_by_name(type);
-
-    assert(names);
-    assert(path);
-    if( type_id < 0 )
-    {
-        fprintf(stderr, "cachepack: %s: %s is not a config type cachepack encodes\n", path,
-                type);
-        return 0;
-    }
-    {
-        struct RSCache_NameIds ids;
-        char err[1600];
-        int ok;
-
-        /* The one reader (rscache_nameids.h), the tree's tables first so the
-         * world's server-only names number after them: a pin routes to the
-         * world's client like the root's pins, an unpinned name is the
-         * world's own server-only record. */
-        assert(srcdir);
-        if( !RSCache_NameIdsLoadWorld(srcdir, type, path, &ids, err, (int)sizeof(err)) )
-        {
-            fprintf(stderr, "cachepack: %s\n", err);
-            return 0;
-        }
-        ok = merge_name_rows(&names->alloc[type_id], &names->client_ours[type_id], &ids,
-                             1, type, path);
-        RSCache_NameIdsFree(&ids);
-        return ok;
-    }
+    /* null-sentinel: the tree revision's pack folder */
+    snprintf(g_tables_dir, sizeof(g_tables_dir), "%s", dir ? dir : "");
 }
 
 /**
- * Where a config type's member index lives: `configs/<rev>/all.<type>.compack`.
- *
- * A config record is a *file* of a config archive — `[swarm_walk]` is file 0 of
- * archive 12 — so the file binding `0=swarm_walk` is a member index, the same kind
- * of thing as `interfaces/bankmain.compack` and `textures/texture_0.compack`. It
- * used to be `configs/<rev>/all.seq.compack`, which put it beside the archive-level packs and gave
- * it their extension, so `pack/` held both levels of index under one name and only
- * the reader's knowledge told them apart.
- *
- * Beside the archive it indexes, like every other member index.
+ * Where a config type's ids are: the world's id table, `<tables>/<type>.pack`
+ * (docs/PACK_REVCONFIG.md, "One id table per world and type"), one file per
+ * world and type restating every name the world packs, as LostCity keeps
+ * `pack/<type>.pack`. `<tables>` is the layout's own folder (cp_tables_dir),
+ * else the tree revision's pack folder.
  */
 void
 cp_config_member_index(
@@ -157,8 +63,11 @@ cp_config_member_index(
 {
     char dir[1100];
 
-    cp_tree_dir(dir, sizeof(dir), srcdir, "configs");
-    snprintf(out, out_size, "%s/all.%s.compack", dir, type);
+    if( g_tables_dir[0] )
+        snprintf(dir, sizeof(dir), "%s", g_tables_dir);
+    else
+        cp_tree_dir(dir, sizeof(dir), srcdir, "pack");
+    snprintf(out, out_size, "%s/%s.pack", dir, type);
 }
 
 static char g_names_rev[64];
@@ -190,6 +99,12 @@ cp_tree_rev(const char* srcdir, const char* rev)
         snprintf(g_tree_rev, sizeof(g_tree_rev), "%s", rev);
     else if( !RSCache_TreeRev(srcdir, g_tree_rev, sizeof(g_tree_rev)) )
         g_tree_rev[0] = '\0';
+}
+
+const char*
+cp_tree_rev_name(void)
+{
+    return g_tree_rev;
 }
 
 void
@@ -274,89 +189,54 @@ cp_names_load(
     {
         const struct CP_Type* t = cp_type(i);
         char path[1200];
+        struct stat st;
+        struct RSCache_NameIds ids;
+        char err[1600];
+
+        snprintf(names->packs[i].type, sizeof(names->packs[i].type), "%s", t->name);
+        snprintf(names->alloc[i].type, sizeof(names->alloc[i].type), "%s", t->name);
+        /* The world's id table: its pins are the records a client cache holds
+         * (`packs`), its bare lines the server-only ones (`alloc`), each with
+         * the id every reader gives it (rscache_nameids.h). One file, so the
+         * two never bind one name or id twice: the loader refuses it. */
         cp_config_member_index(path, sizeof(path), srcdir, t->name);
-        if( !lc_pack_load(&names->packs[i], path, t->name, 1) )
+        if( stat(path, &st) != 0 )
+            continue;
+        if( !RSCache_NameIdsLoadTable(path, t->name, &ids, err, (int)sizeof(err)) )
         {
-            fprintf(stderr, "cachepack: failed to read %s\n", path);
+            fprintf(stderr, "cachepack: %s\n", err);
             return 0;
         }
-        /* The server's allocation ledger, layered beside the member index.
-         * Absence is the common case — a namespace the server never allocated
-         * into has no file — and `lc_pack_load` reports it by zeroing the
-         * struct. Loaded into `alloc`, never `packs`: the save and gameval
-         * paths walk `packs` alone, which is what keeps a server name out of
-         * the machine-owned files by construction. */
+        /* The backstop: a world restating another (torirs_extras restates
+         * torirs, both restate osrs243) gives every name the id the other
+         * gives it, and every id the name. */
         {
-            /* Our names (`pack/<rev>/<type>.names`, rscache_nameids.h): the ids the
-             * build gives them. Pinned ones are records a client cache holds,
-             * and route there (`client_ours`). A revision on its own names
-             * (cp_tree_names_revision) holds the cache's names only: the
-             * tree's tables are not its, and one of its own is not read, so
-             * it is refused rather than ignored. */
-            if( cp_tree_names_rev() )
-            {
-                char dir[1100];
-                FILE* table;
+            char world[256];
+            const char* slash;
+            size_t length = strlen(path) - strlen(t->name) - strlen(".pack") - 1;
 
-                cp_tree_dir(dir, sizeof(dir), srcdir, "pack");
-                snprintf(path, sizeof(path), "%s/%s.names", dir, t->name);
-                table = fopen(path, "rb");
-                if( table )
-                {
-                    fclose(table);
-                    fprintf(stderr,
-                            "cachepack: %s: a revision's own table of our names is not read "
-                            "(names = revision holds the cache's names only)\n",
-                            path);
-                    return 0;
-                }
-            }
-            else
+            snprintf(world, sizeof(world), "%.*s", (int)length, path);
+            slash = strrchr(world, '/');
+            memmove(world, slash ? slash + 1 : world, strlen(slash ? slash + 1 : world) + 1);
+            if( !RSCache_NameIdsCheckRestated(srcdir, world, t->name, &ids, path, err, (int)sizeof(err)) )
             {
-                struct RSCache_NameIds ids;
-                char err[1600];
-
-                if( !RSCache_NameIdsLoad(srcdir, t->name, &ids, err, (int)sizeof(err)) )
-                {
-                    fprintf(stderr, "cachepack: %s\n", err);
-                    return 0;
-                }
-                if( !merge_name_rows(&names->alloc[i], &names->client_ours[i], &ids, 0, t->name, NULL) )
-                {
-                    RSCache_NameIdsFree(&ids);
-                    return 0;
-                }
+                fprintf(stderr, "cachepack: %s\n", err);
                 RSCache_NameIdsFree(&ids);
+                return 0;
             }
         }
-
-        /* The two layers must be disjoint — in ids and in names. A line bound
-         * in both is how a server name creeps back into the machine-owned file
-         * (and from there into `--gamevals`, the client cache's own symbol
-         * table), so it is a load error for every mode rather than a silent
-         * shadow — the same rule validate_name_layers stated for the old
-         * `names/` layer, and validate_symbols states in the runtime. */
-        LC_PACK_FOR_EACH(&names->alloc[i], id)
+        for( int r = 0; r < ids.count; r++ )
         {
-            const char* aname = lc_pack_name(&names->alloc[i], id);
-            if( lc_pack_name(&names->packs[i], id) )
+            const struct RSCache_NameId* row = &ids.rows[r];
+
+            if( !lc_pack_set(row->pinned ? &names->packs[i] : &names->alloc[i], (int)row->id,
+                             row->name) )
             {
-                fprintf(stderr,
-                        "cachepack: %s %d is bound in both configs/<rev>/all.%s.compack (`%s`) "
-                        "and %s.names (`%s`) — the layers must be disjoint\n",
-                        t->name, id, t->name, lc_pack_name(&names->packs[i], id), t->name, aname);
-                return 0;
-            }
-            if( lc_pack_find(&names->packs[i], aname) >= 0 )
-            {
-                fprintf(stderr,
-                        "cachepack: `%s` is named by both configs/<rev>/all.%s.compack (%s %d) "
-                        "and %s.names (%s %d) — the layers must be disjoint\n",
-                        aname, t->name, t->name, lc_pack_find(&names->packs[i], aname),
-                        t->name, t->name, id);
+                RSCache_NameIdsFree(&ids);
                 return 0;
             }
         }
+        RSCache_NameIdsFree(&ids);
     }
 
     for( int i = 0; i < CP_ASSET_COUNT; i++ )
@@ -384,6 +264,92 @@ cp_names_load(
         snprintf(path, sizeof(path), "%s/category.pack", dir);
         lc_pack_load(&names->category, path, "category", 1);
     }
+    return 1;
+}
+
+/*
+ * Write a world's id table (rscache_nameids.h) from `pack`'s names: a line is
+ * never rewritten or reordered, because a bare line's id is its rank among the
+ * bare lines and a pin may carry a person's comment. Every id `pack` names that
+ * the file does not name is appended, `id=name`, in id order; a new file gets
+ * the table's header first. An id the file pins to another name is refused.
+ */
+int
+cp_id_table_save(
+    const struct LC_Pack* pack,
+    const char* path,
+    const char* world,
+    int* out_added)
+{
+    struct RSCache_NameIds have;
+    char err[1600];
+    FILE* out;
+    int exists;
+    int added = 0;
+    struct stat st;
+
+    assert(pack);
+    assert(path);
+    assert(world);
+    exists = stat(path, &st) == 0;
+    memset(&have, 0, sizeof(have));
+    if( exists && !RSCache_NameIdsLoadTable(path, pack->type, &have, err, (int)sizeof(err)) )
+    {
+        fprintf(stderr, "cachepack: %s\n", err);
+        return 0;
+    }
+    out = fopen(path, "ab");
+    if( !out )
+    {
+        fprintf(stderr, "cachepack: cannot write %s\n", path);
+        RSCache_NameIdsFree(&have);
+        return 0;
+    }
+    if( !exists )
+        fprintf(out,
+                "// The %s world's %s ids (docs/PACK_REVCONFIG.md, \"One id table per world\n"
+                "// and type\"): every %s the world packs, its records in the files\n"
+                "// %s.packsources names. `id=name`: the id is fixed (a client cache holds it).\n"
+                "// `name` alone: server-only, numbered by the build from 0x01000000 in line\n"
+                "// order, so a new one goes at the end. A name no record states, or a record\n"
+                "// this table does not name, fails the pack. Restates every name the world packs.\n\n",
+                world, pack->type, pack->type, pack->type);
+    LC_PACK_FOR_EACH(pack, id)
+    {
+        const char* name = lc_pack_name(pack, id);
+        const struct RSCache_NameId* row;
+
+        if( !name || !name[0] )
+            continue;
+        row = RSCache_NameIdsFind(&have, name);
+        if( row && row->id == (uint32_t)id )
+            continue;
+        if( row )
+        {
+            fprintf(stderr, "cachepack: %s:%d: `%s` is %u here, and the cache's id is %d\n", path,
+                    row->line, name, row->id, id);
+            fclose(out);
+            RSCache_NameIdsFree(&have);
+            return 0;
+        }
+        for( int r = 0; r < have.count; r++ )
+        {
+            if( have.rows[r].pinned && have.rows[r].id == (uint32_t)id )
+            {
+                fprintf(stderr, "cachepack: %s:%d: id %d is `%s` here, and the cache names it `%s`\n",
+                        path, have.rows[r].line, id, have.rows[r].name, name);
+                fclose(out);
+                RSCache_NameIdsFree(&have);
+                return 0;
+            }
+        }
+        fprintf(out, "%d=%s\n", id, name);
+        added++;
+    }
+    fclose(out);
+    RSCache_NameIdsFree(&have);
+    if( out_added )
+        *out_added = added;
     return 1;
 }
 
@@ -417,15 +383,14 @@ cp_names_save(
          * `cp_name_ensure` only ever fills an id that has no name. That is what makes
          * it safe to drop the `cp_register_may_write_pack` gate here — the gate was
          * against *regenerating* a hand-written file, and adding a line for an id
-         * that has none is not that. `configs/<rev>/all.param.compack`'s 58-line header
+         * that has none is not that. `pack/<rev>/param.pack`'s 58-line header
          * survives, which is the case that put the gate there.
          */
         cp_config_member_index(path, sizeof(path), srcdir, cp_type(i)->name);
-        if( !lc_pack_save(&names->packs[i], path) )
-        {
-            fprintf(stderr, "cachepack: failed to write %s\n", path);
+        if( names->packs[i].count == 0 )
+            continue;
+        if( !cp_id_table_save(&names->packs[i], path, cp_tree_rev_name(), NULL) )
             return 0;
-        }
     }
     /*
      * Asset packs are written **in full**, and neither the sparse rule nor the
@@ -480,7 +445,7 @@ cp_names_save(
      * The config table's archive index.
      *
      * Every other cache index has a pack naming its archives; index 2's archives are
-     * the config *groups*, and nothing named them — `configs/<rev>/all.npc.compack` names the records
+     * the config *groups*, and nothing named them — `pack/<rev>/npc.pack` names the records
      * inside archive 9, not the archive. So the twenty groups were the only archives
      * in the cache with no index entry anywhere, and "which archive is a seq in?" was
      * answerable only by reading `cp_types.c`.
@@ -500,7 +465,7 @@ cp_names_save(
         }
         /* Only when the file has none: a save lets the caller's comments win, so
          * setting this unconditionally would overwrite an edited header every run —
-         * which is how `configs/<rev>/all.param.compack` lost its 58 lines the first time. */
+         * which is how `pack/<rev>/param.pack` lost its 58 lines the first time. */
         if( !configs.preamble )
             configs.preamble = strdup(
                 "// The archives of cache index 2, the config table. Each one holds the\n"
@@ -549,7 +514,6 @@ cp_names_free(struct CP_Names* names)
     {
         lc_pack_free(&names->packs[i]);
         lc_pack_free(&names->alloc[i]);
-        lc_pack_free(&names->client_ours[i]);
     }
     for( int i = 0; i < CP_ASSET_COUNT; i++ )
         lc_pack_free(&names->asset_packs[i]);

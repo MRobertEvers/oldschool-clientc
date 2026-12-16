@@ -15,7 +15,7 @@ import sys
 from collections import Counter,defaultdict
 CONTENT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'OSRS-Content', 'osrs-content')
 objn={}
-for line in open(os.path.join(CONTENT, 'configs', 'osrs243', 'all.obj.compack'),encoding='latin-1'):
+for line in open(os.path.join(CONTENT, 'pack', 'osrs243', 'obj.pack'),encoding='latin-1'):
     k,_,v=line.strip().partition('=')
     if k.isdigit(): objn[int(k)]=v
 snd={}

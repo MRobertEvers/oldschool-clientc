@@ -57,7 +57,7 @@ SIDEBAR_DISMISS = (SIDEBAR_GROUP << 16) | 29
 
 # The familiar's persisted varps. A save names its varps, so the runtime
 # reads and writes them by name. `active` is a client record (the summoning
-# orb reads it: configs/torirs_extras/varp.names pins it at 6275); the other
+# orb reads it: pack/torirs_extras/varp.pack pins it at 6275); the other
 # three are server-only, listed bare and numbered by the build.
 VARP_ACTIVE = "varp_torirs_summoning_familiar_active"
 VARP_ACCUMULATOR = "varp_torirs_summoning_familiar_point_accumulator"
@@ -350,15 +350,15 @@ def static_contract(expect: object) -> None:
     ):
         check(constants.get(name) == value, f"{name}={constants.get(name)!r}, expected {value}")
 
-    # configs/torirs_extras/varp.names: `active` pinned for the orb, the rest
+    # pack/torirs_extras/varp.pack: `active` pinned for the orb, the rest
     # bare (server-only, no id written).
     listed = dict((name, ident) for ident, name in name_ids.read_table(str(names_path)))
     check(listed.get(VARP_ACTIVE) == VARP_ACTIVE_ID,
-          f"{VARP_ACTIVE} is not pinned at {VARP_ACTIVE_ID} in the world's varp.names: "
+          f"{VARP_ACTIVE} is not pinned at {VARP_ACTIVE_ID} in the world's varp.pack: "
           f"{listed.get(VARP_ACTIVE, 'absent')!r}")
     for name in SERVER_ONLY_VARPS:
         check(name in listed and listed[name] is None,
-              f"{name} is not a bare (server-only) line of the world's varp.names: {listed.get(name, 'absent')!r}")
+              f"{name} is not a bare (server-only) line of the world's varp.pack: {listed.get(name, 'absent')!r}")
     varp_cfg = config_text.filter_text(read(varp_cfg_path))
     for name in (
         "varp_torirs_summoning_familiar_active",

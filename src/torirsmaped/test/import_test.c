@@ -592,17 +592,16 @@ test_world_reader(const char* root)
     struct ToriRSMapEdImportSpawns rows = { 0 };
 
     put(root, "configs/osrs243/all.loc", "[door]\nname=Door\n\n[table]\nname=Table\nwidth=2\nlength=3\n");
-    put(root, "configs/osrs243/all.loc.compack", "1=door\n2=table\n");
+    put(root, "pack/osrs243/loc.pack", "1=door\n2=table\n");
     put(root, "configs/wb/wb.loc", "// the world's own\n[wb_fountain]\nname=Fountain\r\n\r\n");
-    put(root, "configs/wb/loc.names", "// header\n100=wb_fountain\n");
+    put(root, "pack/wb/loc.pack", "// header\n1=door\n2=table\n100=wb_fountain\n");
     put(root, "server/scripts/wb/areas/x/configs/x.loc", "[table]\nblockwalk=no\n");
     put(root, "pack/wb/pack_revconfig_wb.ini",
         "[pack]\nrevision = 243\n[sources]\ncontent = ../..\nconfigs = configs/osrs243 configs/wb server/scripts/wb\n");
     put(root, "pack/wb/spawn.packsources",
         "// wb\nserver/scripts/wb/areas/a/configs/a.spawn\nserver/scripts/wb/areas/edited/configs/m50_50.spawn\n");
     put(root, "pack/wb/5_maps.pack", "; generated\n12850 = m50_50 file(\"wb/m50_50\")\n12851 = m50_51 file(\"osrs243/m50_51\")\n");
-    put(root, "pack/wb/2_configs.client.pack",
-        "6 = loc @ ../../configs/osrs243/all.loc.compack ../../configs/wb/loc.names\n");
+    put(root, "pack/wb/2_configs.client.pack", "6 = loc @ loc.pack\n");
     put(root, "server/scripts/wb/areas/a/configs/a.spawn",
         "==== NPC ====\ngoblin 3201 3202 0\ncow 3203 3204 0\nrat 3400 3204 0\nimp 3205 3205 1\n");
     put(root, "server/scripts/wb/areas/edited/configs/m50_50.spawn", "==== NPC ====\n-cow 3203 3204 0\n");

@@ -965,7 +965,7 @@ write_content(const char* content)
     mkdirs(path);
     snprintf(path, sizeof(path), "%s/maps", content);
     mkdirs(path);
-    snprintf(path, sizeof(path), "%s/pack", content);
+    snprintf(path, sizeof(path), "%s/pack/osrs243", content);
     mkdirs(path);
     snprintf(path, sizeof(path), "%s/server/scripts/osrs243/quests/scripts", content);
     mkdirs(path);
@@ -977,17 +977,17 @@ write_content(const char* content)
     write_text(path, "[cache]\nrev_name = osrs243\n"); /* its records: configs/osrs243/ */
     snprintf(path, sizeof(path), "%s/configs/osrs243/all.varp", content);
     write_text(path, "[varp_cookquest]\nscope=perm\n\n[varp_tutorial]\nscope=perm\n\n[varp_millcheck_multi]\nscope=perm\n");
-    snprintf(path, sizeof(path), "%s/configs/osrs243/all.varp.compack", content);
+    snprintf(path, sizeof(path), "%s/pack/osrs243/varp.pack", content);
     write_text(path, "29=varp_cookquest\n281=varp_tutorial\n695=varp_millcheck_multi\n");
     snprintf(path, sizeof(path), "%s/configs/osrs243/all.varbit", content);
     write_text(path, "[varbit_arceuus_soulbearer_story]\nbasevar=varp_millcheck_multi\nstartbit=30\nendbit=31\n");
-    snprintf(path, sizeof(path), "%s/configs/osrs243/all.varbit.compack", content);
+    snprintf(path, sizeof(path), "%s/pack/osrs243/varbit.pack", content);
     write_text(path, "5078=varbit_arceuus_soulbearer_story\n");
     snprintf(path, sizeof(path), "%s/configs/osrs243/all.obj", content);
     write_text(path, "[coins]\nname=Coins\nstackable=yes\n\n[bronze_sword]\nname=Bronze sword\nwearpos=3\n\n"
                      "[bronze_med_helm]\nname=Bronze med helm\nwearpos=0\n\n[br_bronze_sword]\nname=Bronze sword\nwearpos=3\n\n"
                      "[cert_bronze_sword]\nname=Bronze sword\ncertlink=bronze_sword\n");
-    snprintf(path, sizeof(path), "%s/configs/osrs243/all.obj.compack", content);
+    snprintf(path, sizeof(path), "%s/pack/osrs243/obj.pack", content);
     write_text(path, "995=coins\n1277=bronze_sword\n1139=bronze_med_helm\n20407=br_bronze_sword\n1278=cert_bronze_sword\n");
     snprintf(path, sizeof(path), "%s/configs/osrs243/all.dbrow", content);
     write_text(path, "[quest_cooksassistant]\ntable=quest\ndata=id,1\ndata=displayname,Cook's Assistant\n\n"
@@ -1007,7 +1007,7 @@ write_content(const char* content)
     write_text(path, "^bys_complete = 3\n^quest_cog_complete = 8\n");
     snprintf(path, sizeof(path), "%s/configs/osrs243/all.inv", content);
     write_text(path, "// invs\n\n[inv]\nsize=28\nscope=default\n\n[worn]\nsize=14\n\n[bank]\nsize=1410\n\n[tob_chests]\nsize=12\n");
-    snprintf(path, sizeof(path), "%s/configs/osrs243/all.inv.compack", content);
+    snprintf(path, sizeof(path), "%s/pack/osrs243/inv.pack", content);
     write_text(path, "93=inv\n94=worn\n95=bank\n612=tob_chests\n");
     /* Its record lists (editor/editor_records.h). */
     editor_test_lists_write(content, "osrs243");

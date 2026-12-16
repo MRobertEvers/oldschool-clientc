@@ -518,11 +518,8 @@ minimap_names_on_their_way(
 
     assert(ui);
     assert(type);
-    snprintf(key, sizeof(key), "pack:%s.names", type);
-    if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, key) && edp_doc_on_its_way(ui, key) )
-        waiting = 1;
-    snprintf(key, sizeof(key), "compack:%s", type);
-    if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, key) && edp_doc_on_its_way(ui, key) )
+    if( Editor_AllocDocKey(type, "names", key, sizeof(key)) && !edp_ensure_doc(ui, EDITOR_DOC_TEXT, key)
+        && edp_doc_on_its_way(ui, key) )
         waiting = 1;
     return waiting;
 }

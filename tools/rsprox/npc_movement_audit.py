@@ -95,7 +95,7 @@ def cmd_defaults(content):
 
 def load_names():
     names = {}
-    p = os.path.join(CONFIGS, "osrs243", "all.npc.compack")
+    p = os.path.join(os.path.dirname(CONFIGS), "pack", "osrs243", "npc.pack")
     for m in re.finditer(r"^(\d+)=(\S+)", open(p, errors="replace").read(), re.M):
         names[int(m.group(1))] = m.group(2)
     return names

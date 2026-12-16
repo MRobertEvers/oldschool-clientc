@@ -15,7 +15,7 @@ branches key on state (quests, items, diaries) the draft cannot resolve.
 ## id -> page
 
 `Special:Lookup?type=npc&id=<id>` answers with a redirect to the page whose
-infobox states that id. The id comes from `configs/osrs243/all.npc.compack`, so the
+infobox states that id. The id comes from `pack/osrs243/npc.pack`, so the
 join is by cache id, never by display name ("Guard" names dozens of records).
 One request per lookup; cached in `wiki/npc_pages.tsv` and never repeated.
 
@@ -50,7 +50,7 @@ WIKI = os.path.join(CONTENT, "wiki")
 PAGES_TSV = os.path.join(WIKI, "npc_pages.tsv")
 OUT_DIR = os.path.join(WIKI, "transcripts")
 MANIFEST = os.path.join(WIKI, "transcripts_manifest.tsv")
-COMPACK = os.path.join(CONTENT, "configs", "osrs243", "all.npc.compack")
+COMPACK = os.path.join(CONTENT, "pack", "osrs243", "npc.pack")
 
 SITE = "https://oldschool.runescape.wiki"
 API = SITE + "/api.php"

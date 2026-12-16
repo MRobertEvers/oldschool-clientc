@@ -76,4 +76,46 @@ cp_unpack_dump_block(
     const char* name,
     struct CP_Lines* lines);
 
+/*
+ * The content layout's paths for a revision's records, from the content root:
+ * the one place cachepack composes them (tools/organize_layout.py is the
+ * Python twin). A home is `<rev root><area or feature folder>/configs/<stem>.
+ * <type>` (its path comes from the resolved table, which the twin writes); a
+ * record no home states is in the dump, `<rev root>_unpack/all.<type>`. A
+ * layout move changes these and the twin, nothing else. Each asserts that
+ * `out` holds the path.
+ */
+
+/** `server/scripts/<rev>/`: the folder a revision's homes and dump are under. */
+void
+cp_layout_rev_root(
+    char* out,
+    size_t size,
+    const char* rev);
+
+/** `server/scripts/<rev>/_unpack/`: the dump's folder. */
+void
+cp_layout_dump_dir(
+    char* out,
+    size_t size,
+    const char* rev);
+
+/** `server/scripts/<rev>/_unpack/all.<type>`: the dump of one type. */
+void
+cp_layout_dump_file(
+    char* out,
+    size_t size,
+    const char* rev,
+    const char* type);
+
+/** The area or feature folder of a home path (`areas/area_town` of
+ *  `server/scripts/<rev>/areas/area_town/configs/town.inv`): its start, in
+ *  `home`, and its length into `*length` (to the end when there is no
+ *  `/configs/`). `home` starts with the revision's root (cp_layout_rev_root). */
+const char*
+cp_layout_home_folder(
+    const char* home,
+    const char* rev,
+    int* length);
+
 #endif

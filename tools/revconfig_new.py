@@ -21,7 +21,8 @@ Two helpers the makefile's world targets read (src/makefile, "Any world"):
         the worlds under pack/, labelled revisions (osrs<n>) left out
     python3 tools/revconfig_new.py make-args <world> pack|scripts --content <tree>
         the generator's or sscompile's arguments derived from the world's own
-        files: its pack revconfig's `[sources] configs` and `rev`
+        files: its pack revconfig's `[world] assets`, `[sources] rev` and
+        `[ids] wide`
 
 `check_name(name, content, repo)` is the name rule, importable: it returns
 None or the reason the name is refused (the editor's live validation).
@@ -33,6 +34,9 @@ import os
 import re
 import shutil
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import name_ids  # noqa: E402
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(TOOLS)
@@ -49,12 +53,6 @@ DEVICES = {"con", "prn", "aux", "nul"} | {"com%d" % i for i in range(1, 10)} \
 # Folder names the tree already gives a meaning below a world's folders.
 RESERVED = {"build", "tables", "edited"}
 
-# The name tables a world starts with: the namespaces the torirs world names
-# today, which are the ones the editor writes (a new record's loc, npc, obj or
-# enum; a new quest's varp). Empty: a world on a revision restates none of the
-# revision's names (they are the revision's tables, which the generated pack
-# lines name), and the generator refuses a pin with no record behind it.
-NEW_TABLES = ("enum", "loc", "npc", "obj", "varp")
 # The record types the client holds in 16 bits on osrs243, with the wide set's
 # spelling (RSCACHE_WIDE_* order, 3rd/rscache/src/rscache_profile.h).
 NARROW = ("loc", "npc", "obj", "seq")
@@ -149,6 +147,9 @@ RECORD_TYPES = ("underlay", "overlay", "idk", "inv", "loc", "enum", "npc", "obj"
                 "seq", "spotanim", "varbit", "varp", "varc", "hitsplat", "healthbar",
                 "struct", "mapelement", "dbrow", "dbtable")
 LISTS = ("script.packsources", "spawn.packsources") + tuple("%s.packsources" % t for t in RECORD_TYPES)
+# Every id table a world can hold, pack/<world>/<type>.pack: one per record
+# type, the stats and categories, and the script var namespaces.
+TABLE_TYPES = RECORD_TYPES + ("stat", "category", "varn", "vars")
 
 
 def list_paths(content, world, name):
@@ -178,10 +179,11 @@ def list_text(header, paths, ordered=False):
 
 
 def world_layout(content, world):
-    """(revision, [world config roots], wide) of a world, from its own files.
+    """(revision, [worlds], wide) of a world, from its own files.
 
-    The generated pack revconfig says it: `[sources] rev`, the `configs/<x>`
-    roots after the revision's own, and `[ids] wide`. Nothing else is
+    The generated pack revconfig says it: `[sources] rev`, `[world] assets`
+    (the worlds whose own asset files its pack files name, in order) and
+    `[ids] wide`. Nothing else is
     consulted, so there is no second place to keep in step; a world is made
     with its pack revconfig (this tool runs the generator)."""
     pack_dir = os.path.join(content, "pack", world)
@@ -195,38 +197,61 @@ def world_layout(content, world):
     if os.path.isfile(ini_path):
         ini = _ini(ini_path)
         rev = ini.get("sources", "rev", fallback=None) or tree_rev(content)
-        tokens = ini.get("sources", "configs", fallback="").split()
-        roots = [t for t in tokens if t.startswith("configs/") and t != "configs/%s" % rev]
+        names = ini.get("world", "assets", fallback="").split()
         wide = ini.get("ids", "wide", fallback="none").strip() or "none"
-        return rev, roots, wide
+        return rev, names, wide
     raise Refused("pack/%s/pack_revconfig_%s.ini: missing (a world is made by tools/revconfig_new.py "
                   "new or new-from, which writes it)" % (world, world))
 
 
 def worlds(content):
-    """Every folder under pack/, sorted."""
-    return sorted(_children(os.path.join(content, "pack")))
+    """Every world of the tree (name_ids.listed_worlds)."""
+    return name_ids.listed_worlds(content)
+
+
+def add_world(content, name):
+    """meta.ini's `[worlds] list` with `name` added (sorted), the rest of the
+    file as it is. A tree with no list gets one naming the world."""
+    path = os.path.join(content, "meta.ini")
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    listed = worlds(content)
+    if name in listed:
+        return
+    line = "list = %s" % " ".join(sorted(listed + [name]))
+    m = re.search(r"(?m)^\[worlds\][^\[]*?^list\s*=.*$", text)
+    if m:
+        head = text[:m.start()]
+        block = re.sub(r"(?m)^list\s*=.*$", line, text[m.start():m.end()])
+        text = head + block + text[m.end():]
+    else:
+        text = text.rstrip("\n") + "\n\n[worlds]\n" + line + "\n"
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
+def table_files(content, world):
+    """The id tables pack/<world>/<type>.pack the world has, of TABLE_TYPES:
+    hand-kept, never generated."""
+    return sorted("%s.pack" % t for t in TABLE_TYPES
+                  if os.path.isfile(os.path.join(content, "pack", world, "%s.pack" % t)))
 
 
 def make_args(content, world, what):
     """The derived half of a world target's command (src/makefile)."""
-    rev, roots, wide = world_layout(content, world)
+    rev, names, wide = world_layout(content, world)
     if what == "pack":
         out = ["--wire", rev]
-        for r in roots:
-            out += ["--world-client", r]
+        for w in names:
+            out += ["--world", w]
         if wide != "none":
             out += ["--wide", wide]
         return out
     if what == "scripts":
-        # The revision's names, then every world root's: a world copied from
-        # another compiles against the folders it was copied from (their
-        # stat.pack and index packs) as well as its own restated tables.
-        dirs = ["pack/%s" % rev, "configs/%s" % rev] + roots
-        out = []
-        for d in dirs:
-            out += ["--pack", content.replace(os.sep, "/").rstrip("/") + "/" + d]
-        return out
+        # The world's own folder: its index packs and its id tables, which
+        # restate every name it packs (docs/PACK_REVCONFIG.md, "One id table
+        # per world and type"); nothing of another world's is read.
+        return ["--pack", content.replace(os.sep, "/").rstrip("/") + "/pack/" + world]
     raise Refused("make-args: pack or scripts, not %r" % what)
 
 
@@ -292,20 +317,20 @@ class Plan:
                 os.path.join(c, "server", "scripts", n), os.path.join(self.repo, "revconfig", n)]
 
 
-def _generate_kwargs(content, repo, name, rev, roots, wide, base):
+def _generate_kwargs(content, repo, name, rev, names, wide, base):
     return dict(content=content, out_name=name, base=base, force=True,
                 scripts=os.path.join(content, "server", "scripts", "build_%s" % name),
                 wire=rev, pure=True,
                 client_revconfig=os.path.join(repo, "revconfig", name,
                                               "client_revconfig_%s.ini" % name),
-                world_roots=roots, wide=wide)
+                worlds=names, wide=wide)
 
 
 def _command(kw):
     cmd = ["python3", "tools/pack_revconfig_init.py", "--content", kw["content"],
            "--name", kw["out_name"], "--pure", "--base", str(kw["base"]), "--wire", kw["wire"]]
-    for r in kw["world_roots"]:
-        cmd += ["--world-client", r]
+    for w in kw["worlds"]:
+        cmd += ["--world", w]
     if kw["wide"] != "none":
         cmd += ["--wide", kw["wide"]]
     cmd += ["--client-revconfig", kw["client_revconfig"], "--scripts", kw["scripts"], "--force"]
@@ -327,14 +352,6 @@ def _estimate(content, world):
 
 def _marker(name):
     return ("%s\n" % name).encode()
-
-
-def _empty_table(name, ns):
-    return ("// The %s world's own %s names (docs/PACK_REVCONFIG.md, \"Name tables: one\n"
-            "// format, one id rule\"). `id=name` is pinned; `name` alone is unpinned and\n"
-            "// the build gives it its id. Made empty by tools/revconfig_new.py: the\n"
-            "// revision's names are its own tables, which the pack lines name.\n"
-            % (name, ns)).encode()
 
 
 def plan_new(content, repo, name, revision, wide="none", base=None):
@@ -365,9 +382,15 @@ def plan_new(content, repo, name, revision, wide="none", base=None):
             "// a list names it; the editor adds the line when it makes the file.\n"
             % (name, lst, rev), list_paths(content, rev, lst), ordered=lst == "spawn.packsources"),
                  "new: %s's list" % rev)
+    # The .revision markers: only the editor reads them (src/editor/editor_alloc.c,
+    # "is this world made"); no packer and no generator does.
     plan.add(content, "configs/%s/.revision" % name, _marker(name), "new")
-    for ns in NEW_TABLES:
-        plan.add(content, "configs/%s/%s.names" % (name, ns), _empty_table(name, ns), "new")
+    # The id tables: the revision's, every line (a world's table restates
+    # every name it packs; docs/PACK_REVCONFIG.md, "One id table per world
+    # and type"). A record of the world's own enters with its line.
+    for f in table_files(content, rev):
+        plan.add(content, "pack/%s/%s" % (name, f), _read_bytes(os.path.join(content, "pack", rev, f)),
+                 "copy of pack/%s/%s" % (rev, f))
     plan.add(content, "server/scripts/%s/.revision" % name, _marker(name), "new")
     header = ("Client revconfig of the %s world: %s's cache with the world's own records\n"
               "and files over it (pack/%s; made by tools/revconfig_new.py new).\n\n"
@@ -381,39 +404,34 @@ def plan_new(content, repo, name, revision, wide="none", base=None):
     plan.add(repo, "revconfig/%s/client_revconfig_%s_ui.ini" % (name, name), _read_bytes(src_ui),
              "copy of revconfig/%s/client_revconfig_%s_ui.ini" % (rev, rev))
     base = base or os.path.join(repo, "cache.%s" % rev)
-    plan.generate = _generate_kwargs(content, repo, name, rev, ["configs/%s" % name], wide, base)
+    plan.generate = _generate_kwargs(content, repo, name, rev, [name], wide, base)
     plan.command = _command(plan.generate)
     models = [w for w in worlds(content) if not is_labelled(w)
               and os.path.isfile(pack_ini_path(content, w))
-              and world_layout(content, w)[1] == ["configs/%s" % w]]
+              and world_layout(content, w)[1] == [w]]
     if models:
         plan.estimate = _estimate(content, models[0]) + (models[0],)
     return plan
 
 
-# A world's files the generator does not write (hand-written or notes).
+# A world's files the generator does not write (hand-written or notes): its
+# lists, and its id tables (table_files).
 HAND_FILES = LISTS
 
 
-def _renamer(src, name, src_tables):
+def _renamer(src, name):
     """bytes -> bytes: a generated file of pack/<src>/ as the same file of
     pack/<name>/ says it. What changes is the world's own name where it names
-    the world (its revconfig files, its scripts build folder, its tables/ tag)
-    and the world's own name tables, which the new world restates; every
-    content file keeps its path."""
+    the world (its revconfig files, its scripts build folder); every content
+    file keeps its path."""
     pairs = [(b"pack_revconfig_%s.ini" % src.encode(), b"pack_revconfig_%s.ini" % name.encode()),
              (b"server_revconfig_%s.ini" % src.encode(), b"server_revconfig_%s.ini" % name.encode()),
              (b"build_%s/" % src.encode(), b"build_%s/" % name.encode()),
              (b"build_%s\n" % src.encode(), b"build_%s\n" % name.encode()),
-             (b"tables/%s." % src.encode(), b"tables/%s." % name.encode()),
              (b"; The %s pack revconfig" % src.encode(), b"; The %s pack revconfig" % name.encode()),
              (b"; The %s server revconfig" % src.encode(), b"; The %s server revconfig" % name.encode()),
              (b"revconfig/%s/client_revconfig_%s.ini" % (src.encode(), src.encode()),
               b"revconfig/%s/client_revconfig_%s.ini" % (name.encode(), name.encode()))]
-    for root, ns in src_tables:
-        pairs.append((b"%s/%s.names" % (root.encode(), ns.encode()),
-                      b"configs/%s/%s.names" % (name.encode(), ns.encode())))
-
     def rename(data):
         for a, b in pairs:
             data = data.replace(a, b)
@@ -421,19 +439,13 @@ def _renamer(src, name, src_tables):
     return rename
 
 
-def _with_roots(data, name):
-    """The renamed source revconfig with the new world's roots after the
-    source's: `configs/<name>` after the last `configs/` root and
-    `server/scripts/<name>` at the end of `configs =` (its spawn files are
-    named by the spawn.packsources copied beside it)."""
+def _with_world(data, name):
+    """The renamed source revconfig with the new world after the source's
+    worlds on `[world] assets`."""
     out = []
     for line in data.split(b"\n"):
-        if line.startswith(b"configs = "):
-            toks = line[len(b"configs = "):].split()
-            last = max(i for i, t in enumerate(toks) if t.startswith(b"configs/"))
-            toks.insert(last + 1, b"configs/%s" % name.encode())
-            toks.append(b"server/scripts/%s" % name.encode())
-            line = b"configs = " + b" ".join(toks)
+        if line.startswith(b"assets = "):
+            line = line.rstrip(b"\r") + b" " + name.encode() + (b"\r" if line.endswith(b"\r") else b"")
         out.append(line)
     return b"\n".join(out)
 
@@ -448,9 +460,9 @@ def plan_new_from(content, repo, name, src, base=None):
     src_pack = os.path.join(content, "pack", src)
     if not os.path.isfile(pack_ini_path(content, src)):
         raise Refused("--from %s: no pack/%s/pack_revconfig_%s.ini" % (src, src, src))
-    rev, roots, wide = world_layout(content, src)
-    if not roots:
-        raise Refused("--from %s: its [sources] configs names no world root" % src)
+    rev, names, wide = world_layout(content, src)
+    if not names:
+        raise Refused("--from %s: its [world] assets names no world" % src)
     for p in ("client_revconfig_%s.ini", "client_revconfig_%s_ui.ini"):
         if not os.path.isfile(os.path.join(repo, "revconfig", src, p % src)):
             raise Refused("--from %s: no revconfig/%s/%s" % (src, src, p % src))
@@ -469,18 +481,15 @@ def plan_new_from(content, repo, name, src, base=None):
         if f.endswith(".md"):
             plan.add(content, "pack/%s/%s" % (name, f), _read_bytes(os.path.join(src_pack, f)),
                      "copy of pack/%s/%s" % (src, f))
+    # The .revision markers: only the editor reads them (src/editor/editor_alloc.c,
+    # "is this world made"); no packer and no generator does.
     plan.add(content, "configs/%s/.revision" % name, _marker(name), "new")
     plan.add(content, "server/scripts/%s/.revision" % name, _marker(name), "new")
-    # The name tables: the world's own table per namespace restates every
-    # name of the roots before it (pack_revconfig_init: the last root's tables
-    # are the world's), so the source's own tables are copied whole.
-    last = roots[-1]
-    src_tables = []
-    for f in sorted(os.listdir(os.path.join(content, last))):
-        if f.endswith(".names"):
-            src_tables.append((last, f[:-len(".names")]))
-            plan.add(content, "configs/%s/%s" % (name, f), _read_bytes(os.path.join(content, last, f)),
-                     "copy of %s/%s" % (last, f))
+    # The id tables: the source's, whole (each restates every name the
+    # source packs, its own records' included: the copy packs them too).
+    for f in table_files(content, src):
+        plan.add(content, "pack/%s/%s" % (name, f), _read_bytes(os.path.join(src_pack, f)),
+                 "copy of pack/%s/%s" % (src, f))
     header = ("Client revconfig of the %s world: a copy of the %s world's (made by\n"
               "tools/revconfig_new.py new-from %s), naming pack_revconfig_%s.ini.\n\n"
               "Every section below is client_revconfig_%s.ini's, byte for byte, except\n"
@@ -495,18 +504,17 @@ def plan_new_from(content, repo, name, src, base=None):
              _read_bytes(os.path.join(repo, "revconfig", src, "client_revconfig_%s_ui.ini" % src)),
              "copy of revconfig/%s/client_revconfig_%s_ui.ini" % (src, src))
     base = base or os.path.join(repo, "cache.%s" % rev)
-    plan.generate = _generate_kwargs(content, repo, name, rev, roots + ["configs/%s" % name],
-                                     wide, base)
+    plan.generate = _generate_kwargs(content, repo, name, rev, names + [name], wide, base)
     plan.command = _command(plan.generate)
     plan.estimate = _estimate(content, src) + (src,)
-    plan.renamer = _renamer(src, name, src_tables)
+    plan.renamer = _renamer(src, name)
     return plan
 
 
 def verify_copy(content, name, src, rename):
     """[problem] of pack/<name>/ against pack/<src>/: every generated file of
     the source, renamed, must be the new world's file, the revconfig with the
-    new world's roots added, and the new world has no other file. So the new
+    new world added to `[world] assets`, and the new world has no other file. So the new
     pack names exactly the source's content files."""
     problems = []
     a_top = os.path.join(content, "pack", src)
@@ -517,7 +525,7 @@ def verify_copy(content, name, src, rename):
         for dirpath, _, names in os.walk(top):
             for f in names:
                 rel = os.path.relpath(os.path.join(dirpath, f), top).replace(os.sep, "/")
-                if rel in HAND_FILES or rel.endswith(".md"):
+                if rel in HAND_FILES or rel.endswith(".md") or rel in table_files(content, os.path.basename(top)):
                     continue
                 out[rel] = os.path.join(dirpath, f)
         return out
@@ -530,7 +538,7 @@ def verify_copy(content, name, src, rename):
     for rel in sorted(set(want) & set(b)):
         expect = rename(_read_bytes(want[rel]))
         if rel == "pack_revconfig_%s.ini" % name:
-            expect = _with_roots(expect, name)
+            expect = _with_world(expect, name)
         if _read_bytes(b[rel]) != expect:
             problems.append("pack/%s/%s differs from pack/%s/'s copy" % (name, rel, src))
     return problems
@@ -573,7 +581,7 @@ def carry_out(plan, inventory=None, out=sys.stdout):
                 raise Refused("pack/%s/ is not a copy of pack/%s/: %s"
                               % (plan.name, plan.copy_of, "; ".join(problems[:6])))
             out.write("pack/%s/ names exactly the files pack/%s/ names (its own name tables "
-                      "and roots added)\n" % (plan.name, plan.copy_of))
+                      "and its [world] assets entry added)\n" % (plan.name, plan.copy_of))
         # The check `make check-pack-revconfigs` makes: what is there is what
         # the generator writes.
         kw = dict(plan.generate)
@@ -582,6 +590,8 @@ def carry_out(plan, inventory=None, out=sys.stdout):
                                  inventory=inventory, **kw)
         if stats["differ"]:
             raise Refused("pack/%s/ fails its own check: %s" % (plan.name, " ".join(stats["differ"])))
+        # The tree's list of worlds names it (meta.ini [worlds] list).
+        add_world(plan.content, plan.name)
     except BaseException:
         for d in reversed(made):
             _remove(d)
@@ -639,8 +649,6 @@ def headroom(content, world):
                 continue
             high, loose = -1, 0
             for tok in m.group(2).split():
-                if tok.startswith("except("):
-                    continue
                 p = os.path.normpath(os.path.join(content, "pack", world, tok))
                 if os.path.isfile(p):
                     h, l_ = _table_ids(p)

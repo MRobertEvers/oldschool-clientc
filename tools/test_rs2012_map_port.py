@@ -47,7 +47,7 @@ SQUARES = (
     "40_90",
 )
 BASE_EXTRA_SQUARES = {"39_90", "39_91", "40_90"}
-# The world's floor pins (configs/torirs_extras/{underlay,overlay}.names); a
+# The world's floor pins (pack/torirs_extras/{underlay,overlay}.pack); a
 # .jm2 writes a floor as its id + 1.
 UNDERLAY_BASE = 1100
 OVERLAY_BASE = 1000
@@ -214,7 +214,7 @@ def loc_token(token: str, pins: dict[str, int], by_id: dict[int, str]) -> str:
     if token.isdigit():
         assert int(token) in by_id, f"loc {token} is no pinned loc of the world"
         return by_id[int(token)]
-    assert token in pins, f"loc {token} is not pinned in the world's loc.names"
+    assert token in pins, f"loc {token} is not pinned in the world's loc.pack"
     return token
 
 
