@@ -296,6 +296,20 @@ def main():
               "stock=empty\n" in town, "  standard: the missed record states the table's values")
         check("inv\tfx_absent\t" in read(os.path.join(dry, "organize.missed.tsv")), "  ... and is listed")
         check(snapshot(root) == snap, "  ... and the dry run touched nothing in the tree")
+        # 6c'. a home file the tree does not have yet: written with a one-line
+        # header naming its folder (cp_layout_home_folder)
+        market = "server/scripts/%s/areas/area_market/configs/market.inv" % REV
+        moved_table = os.path.join(work, "market.tsv")
+        write(moved_table, "".join(
+            "\t".join(l.split("\t")[:3] + [market] + l.split("\t")[4:]) if "\tfx_absent\t" in l else l
+            for l in read(resolved).splitlines(True)))
+        dry = os.path.join(work, "dry_market")
+        run([cp, "organize", os.path.join(root, "pack", REV, "pack_revconfig_%s.ini" % REV).replace(os.sep, "/"),
+             "--resolved", moved_table, "--missed=standard", "--dry-run", dry, "--allow-unpack"],
+            "a dry run with a new home file")
+        new = read(os.path.join(dry, "tree", market))
+        check(new.startswith("// The inv records of areas/area_market (%s).\n\n[fx_absent]\n" % REV),
+              "  a new home file: its header names its folder, then the record")
         # 6d. --missed=effective: the values tools/organize_apply.py effective
         # gives (here by hand, other than the table's), never the table's; a
         # missed field it gives no value is an error; the switch needs the file.
