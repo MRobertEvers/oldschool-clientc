@@ -49,10 +49,17 @@
  *
  * READ-ONLY: a file that is not the open world's (an official script of a
  * revision, scripts/<feature>/osrs<N>/, every world on the revision compiles,
- * or another world's) opens read-only, with Make this world's copy for an
- * official .rs2: the same feature's file of the world,
- * scripts/<feature>/<world>/<name>.rs2, unsaved until Save; the save names it
- * in pack/<world>/script.packsources in place of the official file.
+ * or another world's) opens read-only, with Make <world>'s own file for an .rs2,
+ * as the Triggers panel's Make world's own file: the panel asks the editor
+ * server, REQ_LINKS op MAKE_COPY with `file` the script's content path, and
+ * the server answers (FACT_LINKS) where the world's own file goes, with the
+ * script's bytes. The panel never works that path out. OK: the server has
+ * noted that its `copy` is the world's own file made from `official`, so the save
+ * that makes it names it in pack/<world>/script.packsources in place of
+ * `official`, with the version note (`// version of <official> hash <h>`)
+ * above its line; the panel puts the bytes in the document of `copy` (keyFor),
+ * unsaved until Save, and opens it. ALREADY: the world's own file exists; it is
+ * opened. REFUSED: the server's reason is said.
  */
 
 import {
@@ -64,7 +71,7 @@ import {
 import {
   MapedLink, REQ, FACT, DOC, STATUS, Writer, encodeSplice, decodeFactCmd, decodeDocText, decodeSaved,
   decodeStatus, splicesFor, charIndexOfByte, bytesEqual, utf8, encodeSubmit, decodeFactSubmit,
-  SUBMIT_SCOPE, SUBMIT_STATE, SUBMIT_OUTCOME
+  SUBMIT_SCOPE, SUBMIT_STATE, SUBMIT_OUTCOME, CAP, LINKS_OP, COPY, encodeLinks, decodeFactLinks, decodeFactHello
 } from './maped_wire.mjs';
 import { treeSitterHighlight, highlightTheme, grammarFor } from './script_highlight.mjs';
 import {
@@ -152,6 +159,8 @@ let active = null;
 let link = null;
 let world = '';
 let connected = false;
+/** FACT_HELLO's TORIRSMAPED_CAP_* bits. */
+let capabilities = 0;
 const pendingOpens = [];
 /** Our CMD requests in flight, in order: { tab, splice, echoed }. */
 const cmdQueue = [];
@@ -280,7 +289,10 @@ function renderTabs() {
   $('empty').hidden = !!t;
   $('banner').className = t && t.readOnly ? 'shown' : '';
   $('banner-text').textContent = t && t.readOnly ? `${t.path}: read-only, ${t.why}.` : '';
-  $('btn-copy').hidden = !(t && t.readOnly && t.official && t.path.endsWith('.rs2'));
+  /* Any read-only script: the editor server says whether the world may have
+   * its version of it (Make copy's plan refuses what it may not). */
+  $('btn-copy').hidden = !(t && t.readOnly && t.key.startsWith('rs2:') && t.path.endsWith('.rs2'));
+  $('btn-copy').textContent = `Make ${world || 'this world'}'s own file`;
   $('btn-save').disabled = !t || t.readOnly;
   tellState();
 }
@@ -786,42 +798,59 @@ function undoRedo(type) {
   });
 }
 
+/** REQ_LINKS questions in flight, in order: FACT_LINKS answers them in the
+ *  order they were asked (only the asker hears its answer). */
+const linksWaiters = [];
+function askLinks(query) {
+  return new Promise((resolve) => {
+    linksWaiters.push({ op: query.op, resolve });
+    link.send(REQ.LINKS, encodeLinks(query));
+  });
+}
+
 /**
- * Make this world's copy of the official script in `tab`: the bytes the
- * server has for it go to the same feature's file of the world,
- * scripts/<feature>/<world>/<name> (home(), as content_layout.py places it).
- * One undo step; Save writes it, and that save names the copy in
- * pack/<world>/script.packsources in place of the official file, with the
- * official file's hash on a note above it (editor_host_local.c).
+ * Make this world's own file of the read-only script in `tab` (the file
+ * comment, READ-ONLY): the editor server's plan (REQ_LINKS MAKE_COPY) names
+ * the world's file and carries the script's bytes; on OK they go into that
+ * file's document (keyFor) as one undo step, and Save writes it with its list
+ * line and version note. The world's path is only ever the server's answer.
  */
 async function makeCopy(tab) {
-  if (!world) { say('no world: the page did not say which world it edits', true); return; }
-  const official = tab.path;
-  const parts = split(official, (f) => f === tab.rev);
-  if (!parts) { say(`${official}: not a feature's file of ${tab.rev} (${home('<feature>', '<world>', '<name>')})`, true); return; }
-  const copyPath = home(parts[0], world, parts[2]);
-  const where = keyFor(copyPath);
-  if (where.error) { say(where.error, true); return; }
-  const copyKey = where.key;
-  if (compiled(copyPath)) {
-    say(`${world} already compiles its copy of ${official}; opened it`);
-    open(copyKey, view.state.doc.lineAt(view.state.selection.main.head).number);
+  if (!connected) { say('not connected to the editor server', true); return; }
+  if (!(capabilities & CAP.LINKS)) {
+    say(`Make ${world}'s own file: this editor server answers no link questions (no CAP_LINKS)`, true);
     return;
   }
-  const officialText = tab.confirmed;
-  const existing = await fetchDoc(copyKey);
-  if (existing) { say(`${copyPath} already exists; not overwritten`, true); open(copyKey); return; }
+  const line = tab === active ? view.state.doc.lineAt(view.state.selection.main.head).number : 0;
+  const answer = await askLinks({ op: LINKS_OP.MAKE_COPY, file: tab.path });
+  if (!answer || answer.bad) { say(`Make ${world}'s own file of ${tab.path}: no readable answer from the editor server`, true); return; }
+  if (answer.status !== 0) {
+    say(`Make ${world}'s own file of ${tab.path}: ${answer.why || STATUS[answer.status] || answer.status}`, true);
+    return;
+  }
+  const plan = answer.copy;
+  const who = answer.world || world;
+  if (plan.status === COPY.REFUSED) { say(`Make ${who}'s own file refused: ${plan.why}`, true); return; }
+  const where = keyFor(plan.copy);
+  if (where.error) { say(`Make ${who}'s own file: ${where.error}`, true); return; }
+  const key = where.key;
+  const at = line || plan.line || 1;
+  if (plan.status === COPY.ALREADY) { say(`${plan.why || `${plan.copy} is ${who}'s own file of ${plan.official}`}; opened it`); open(key, at); return; }
+  if (!plan.officialText) { say(`Make ${who}'s own file: the editor server could not read ${plan.official}`, true); return; }
+  const existing = await fetchDoc(key);
+  if (existing) { say(`${plan.copy} already has text on the editor server; opened it, not overwritten`, true); open(key, at); return; }
   request(REQ.STROKE, new Writer().u32(1).done());
-  for (const s of splicesFor('', 0, 0, officialText)) {
-    request(REQ.CMD, encodeSplice(DOC.TEXT, copyKey, s.offset, s.before, s.after), (st) => onForeignCmdStatus(st, copyPath));
+  for (const s of splicesFor('', 0, 0, utf8.decode(plan.officialText))) {
+    request(REQ.CMD, encodeSplice(DOC.TEXT, key, s.offset, s.before, s.after), (st) => onForeignCmdStatus(st, plan.copy));
   }
   request(REQ.STROKE, new Writer().u32(0).done());
-  say(`made ${copyPath} (unsaved: Save all writes it, and names it in pack/${world}/script.packsources in place of ${official})`);
-  open(copyKey, view.state.doc.lineAt(view.state.selection.main.head).number);
+  say(`made ${plan.copy}, ${who}'s own file made from ${plan.official} (unsaved: Save writes it, and its line in `
+    + `pack/${who}/script.packsources in place of ${plan.official}'s, under a note naming it)`);
+  open(key, at);
 }
 
 function onForeignCmdStatus(st, what) {
-  if (st.status !== 0) { say(`${what}: the editor server ${STATUS[st.status] || st.status} the copy`, true); }
+  if (st.status !== 0) { say(`${what}: the editor server ${STATUS[st.status] || st.status} the edit`, true); }
 }
 
 /** One document's current text, without a tab: null when refused, '' when absent. */
@@ -838,6 +867,7 @@ function fetchDoc(key) {
 function onFrame(type, payload) {
   if (type === FACT.HELLO) {
     connected = true;
+    capabilities = decodeFactHello(payload).capabilities;
     say(`connected to the editor server${world ? ` (world ${world})` : ''}`);
     for (const o of pendingOpens.splice(0)) { open(o.path, o.line, o.col); }
     $('side-world').textContent = world;
@@ -864,6 +894,11 @@ function onFrame(type, payload) {
     return;
   }
   if (type === FACT.CMD) { onFactCmd(payload); return; }
+  if (type === FACT.LINKS) {
+    const w = linksWaiters.shift();
+    if (w) { w.resolve(decodeFactLinks(w.op, payload)); }
+    return;
+  }
   if (type === FACT.SUBMIT) { onFactSubmit(payload); return; }
   if (type === FACT.SAVED) {
     const saved = decodeSaved(payload);
@@ -889,7 +924,11 @@ function connect(daemon) {
     base: new URL(daemon.base, host ? host.location.href : window.location.href).href,
     port: daemon.port,
     onFrame,
-    onClose: (why) => { connected = false; say(`editor server: ${why}`, true); }
+    onClose: (why) => {
+      connected = false;
+      for (const w of linksWaiters.splice(0)) { w.resolve(null); }
+      say(`editor server: ${why}`, true);
+    }
   });
   link.open().catch((err) => say(`editor server: ${err.message}`, true));
 }

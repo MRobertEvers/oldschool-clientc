@@ -6,13 +6,18 @@
    tools/unchanged_stamp.py agree on a stamp: held when nothing moved, not
    held when a file's bytes, size or mtime moved, a folder's names moved, a
    path asked about appeared, the arguments differ, or an input is racy.
-2. `torirspack world-args <tree> <world> pack|scripts` prints what
-   `tools/revconfig_new.py make-args` prints, for every world of the tree.
+2. `torirspack world-args <tree> <world> scripts` prints what
+   `tools/revconfig_new.py make-args <world> scripts` prints, for every world
+   of the tree (nothing regenerates a world's pack folder, so there is no
+   `pack` half).
 3. `torirspack reads-unchanged` (a Submit's "no change" over a pair build's
    `<state>.reads`): the same when nothing moved; moved when a read file's
    size or mtime moved, a file it found absent appears, or a racy read's
    bytes moved under the same size and mtime. Units files of version 3 and 2
    are both read, and `torirspack dump-reads` prints them.
+4. `torirspack compiler-reads <path>`: a world's id table
+   (pack/<world>/<type>.pack) and the script inputs are read by sscompile, so
+   a trusted Submit listing one compiles again; an index layout is not.
 """
 import struct
 import os
@@ -145,6 +150,20 @@ def reads_unchanged(exe, scratch):
     check(not ok and "racy.txt" in said, "reads: a racy read's bytes moved under its size and mtime (%s)" % said)
 
 
+def compiler_reads(exe):
+    """4. `torirspack compiler-reads`: what a trusted Submit compiles the
+    scripts again for. A world's id table numbers every symbol (deleting a
+    name moves each server-only id after it); its index layouts do not."""
+    def reads(path):
+        return subprocess.run([exe, "compiler-reads", path], capture_output=True).returncode == 0
+    for path in ("osrs-content/pack/torirs/varp.pack", "osrs-content/pack/osrs243/dbrow.pack",
+                 "pack/torirs_extras/enum.pack", "scripts/x/torirs/y.rs2", "pack/torirs/varp.packsources"):
+        check(reads(path), "compiler-reads: %s" % path)
+    for path in ("osrs-content/pack/torirs/2_configs.server.pack", "pack/torirs/5_maps.pack",
+                 "gamevals/osrs243/gamevals.filepack", "models/osrs243/x.ob2", "pack/torirs/obj.packsources"):
+        check(not reads(path), "compiler-reads: not %s" % path)
+
+
 def main(argv):
     exe, content = os.path.abspath(argv[0]), argv[1]
     scratch = tempfile.mkdtemp(prefix="unchanged_stamp_")
@@ -220,11 +239,12 @@ def main(argv):
               "rerun with the input settled: both hold")
 
         reads_unchanged(exe, scratch)
+        compiler_reads(exe)
 
         for world in revconfig_new.worlds(content):
             if revconfig_new.is_labelled(world):
                 continue
-            for what in ("pack", "scripts"):
+            for what in ("scripts",):
                 want = " ".join(revconfig_new.make_args(os.path.abspath(content), world, what))
                 got = subprocess.run([exe, "world-args", os.path.abspath(content), world, what],
                                      capture_output=True, text=True)
@@ -232,6 +252,9 @@ def main(argv):
                 check(same, "world-args %s %s is make-args'" % (world, what))
                 if not same:
                     print("  python: %s\n  C:      %s %s" % (want, got.stdout.strip(), got.stderr.strip()))
+            got = subprocess.run([exe, "world-args", os.path.abspath(content), world, "pack"],
+                                 capture_output=True, text=True)
+            check(got.returncode != 0, "world-args %s pack is refused (no generator's arguments)" % world)
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
     print("%d check(s) failed" % len(FAILED) if FAILED else "every check passed")

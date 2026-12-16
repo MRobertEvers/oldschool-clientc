@@ -2,6 +2,7 @@
  * pack(unpack(cache)) == cache. See cp_exact.h.
  */
 #include "cp_exact.h"
+#include "cp_revconfig.h"
 #include "cp_organize.h"
 
 #include "cp_assets.h"
@@ -1569,6 +1570,12 @@ static struct
     int files;
     int have;
     struct exact_memo memo;
+    /* The memo held before this build's finish replaced it: restored when the
+     * build fails after its finish (cp_exact_memo_settle), so a refused
+     * build's groups are never the next build's previous ones. */
+    int stashed;
+    int before_have;
+    struct exact_memo before;
 } g_held;
 
 static void exact_memo_index(struct exact_memo* m);
@@ -1589,6 +1596,28 @@ cp_exact_memo_write_held(
     ok = exact_memo_write(&g_held.memo, path, EXACT_MEMO_GENERATION | generation);
     g_held.on = on;
     return ok;
+}
+
+void
+cp_exact_memo_settle(int ok)
+{
+    if( !g_held.stashed )
+        return;
+    if( ok )
+    {
+        free(g_held.before.entries);
+        free(g_held.before.slots);
+    }
+    else
+    {
+        free(g_held.memo.entries);
+        free(g_held.memo.slots);
+        g_held.memo = g_held.before;
+        g_held.have = g_held.before_have;
+    }
+    memset(&g_held.before, 0, sizeof(g_held.before));
+    g_held.before_have = 0;
+    g_held.stashed = 0;
 }
 
 void
@@ -1622,8 +1651,17 @@ exact_memo_write(
 
     if( g_held.on )
     {
-        free(g_held.memo.entries);
-        free(g_held.memo.slots);
+        if( !g_held.stashed )
+        {
+            g_held.before = g_held.memo;
+            g_held.before_have = g_held.have;
+            g_held.stashed = 1;
+        }
+        else
+        {
+            free(g_held.memo.entries);
+            free(g_held.memo.slots);
+        }
         memset(&g_held.memo, 0, sizeof(g_held.memo));
         g_held.memo.count = m->count;
         g_held.memo.capacity = m->count;
@@ -2228,7 +2266,10 @@ cp_exact_finish(
     {
         char where[1100];
         cp_state_path(ctx, "*.groups", where, sizeof(where));
-        printf("Re-stating the cache from %s\n", where);
+        if( ctx->statements_stated )
+            printf("Re-stating the cache from the revconfig's [statements]\n");
+        else
+            printf("Re-stating the cache from %s\n", where);
     }
 
     for( int t = 0; ok && t < CP_EXACT_TABLES; t++ )
@@ -2764,7 +2805,7 @@ cp_exact_compare(
 }
 
 /* ------------------------------------------------------------------------ */
-/* cachepack exact --cache DIR --rev NAME --src TREE [--tmp DIR]             */
+/* cachepack exact --cache DIR --revconfig FILE [--output NAME] [--tmp DIR]  */
 /* ------------------------------------------------------------------------ */
 
 static int
@@ -2797,9 +2838,8 @@ cp_exact_command(
 {
     const char* cache = NULL;
     const char* rev = NULL;
-    const char* src = NULL;
     const char* revconfig = NULL;
-    const char* output = "client";
+    const char* output = NULL;
     const char* tmp = "build/cachepack_exact";
     int examples = 5;
 
@@ -2815,7 +2855,12 @@ cp_exact_command(
         else if( strcmp(argv[i], "--rev") == 0 )
             rev = argv[++i];
         else if( strcmp(argv[i], "--src") == 0 )
-            src = argv[++i];
+        {
+            fprintf(stderr, "cachepack exact: --src is gone: name the world, --revconfig "
+                            "<content>/pack/<world>/pack_revconfig_<world>.ini (no --output: "
+                            "its tree packed with no base)\n");
+            return 2;
+        }
         else if( strcmp(argv[i], "--revconfig") == 0 )
             revconfig = argv[++i];
         else if( strcmp(argv[i], "--output") == 0 )
@@ -2830,12 +2875,14 @@ cp_exact_command(
             return 2;
         }
     }
-    if( !cache || (!src && !revconfig) || (src && revconfig) || (src && !rev) )
+    if( !cache || !revconfig )
     {
-        fprintf(stderr, "usage: cachepack exact --cache DIR --rev NAME --src TREE [--tmp DIR] "
-                        "[--examples N]\n"
-                        "       cachepack exact --cache DIR --revconfig FILE [--output NAME] "
-                        "[--rev NAME] [--tmp DIR] [--examples N]\n");
+        fprintf(stderr, "usage: cachepack exact --cache DIR --revconfig FILE [--rev NAME] "
+                        "[--tmp DIR] [--examples N]\n"
+                        "         (the world's tree packed with no base)\n"
+                        "       cachepack exact --cache DIR --revconfig FILE --output NAME "
+                        "[--rev NAME] [--tmp DIR] [--examples N]\n"
+                        "         (one output of the world's layout, packed with --exact)\n");
         return 2;
     }
 
@@ -2852,17 +2899,26 @@ cp_exact_command(
     snprintf(out, sizeof(out), "%s/packed", tmp);
     mkdir_one(out);
     remove_cache_files(out);
-    if( src )
+    if( !output )
     {
         /* The tree's raw gameval groups are its revision's, gamevals/<rev>/
-         * (cp_tree_dir; main's rule: meta.ini's rev_name, else --rev). */
-        char tree_rev[64];
+         * (cp_tree_dir), the revision the world's revconfig states. */
+        struct CP_Ctx tree;
+        char err[1600];
 
-        cp_tree_rev(src, RSCache_TreeRev(src, tree_rev, sizeof(tree_rev)) ? tree_rev : rev);
-        cp_tree_dir(gamevals, sizeof(gamevals), src, "gamevals");
+        memset(&tree, 0, sizeof(tree));
+        if( !cp_tree_open(&tree, revconfig, rev, err, sizeof(err)) )
+        {
+            fprintf(stderr, "cachepack exact: %s\n", err);
+            return 2;
+        }
+        cp_tree_dir(gamevals, sizeof(gamevals), tree.srcdir, "gamevals");
+        free(tree.statement_names);
+        free(tree.statement_paths);
         snprintf(command, sizeof(command),
-                 "\"%s\" pack --src \"%s\" --out \"%s\" --rev \"%s\" --assets%s", argv[0], src,
-                 out, rev, dir_exists(gamevals) ? " --gamevals" : "");
+                 "\"%s\" pack --revconfig \"%s\" --out \"%s\" --assets%s%s%s%s", argv[0],
+                 revconfig, out, dir_exists(gamevals) ? " --gamevals" : "", rev ? " --rev \"" : "",
+                 rev ? rev : "", rev ? "\"" : "");
     }
     else
         snprintf(command, sizeof(command),
@@ -2883,7 +2939,7 @@ cp_exact_command(
                WEXITSTATUS(rc));
 
     printf("\ncachepack exact: %s (expected) against %s (packed %s)\n", cache, out,
-           src ? "with no base" : "from the pack revconfig, re-stated");
+           !output ? "the tree with no base" : "from the pack revconfig, re-stated");
     long differences = cp_exact_compare(cache, out, examples);
     if( differences < 0 )
         return 2;

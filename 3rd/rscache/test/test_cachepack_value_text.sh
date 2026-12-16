@@ -43,31 +43,36 @@ fi
 HOME_T=scripts/t/osrs239
 DUMP=scripts/_unpack/osrs239
 
-# Every config type's list and script.packsources (cp_walk_content opens each):
-# `lists DIR FILE...` names each FILE (from DIR) in the list of its extension
-# (a .constant in script.packsources); every other list names nothing.
-lists() {
-    dir=$1
-    shift
-    mkdir -p "$dir/pack/osrs239"
-    for t in underlay overlay idk inv loc enum npc obj param seq spotanim varbit varp varc \
-        hitsplat healthbar struct mapelement dbrow dbtable script; do
-        echo "// the fixture's $t files" >"$dir/pack/osrs239/$t.packsources"
-    done
-    for f in "$@"; do
-        ext=${f##*.}
-        [ "$ext" = constant ] && ext=script
-        echo "$f" >>"$dir/pack/osrs239/$ext.packsources"
-    done
-}
-
 rm -rf "$TMP"
 mkdir -p "$TMP/tree/$HOME_T" "$TMP/tree/pack/osrs239" "$TMP/tree/interfaces" \
     "$TMP/un/pack/osrs239" "$TMP/re/$HOME_T"
 
+# A tree is packed as a world: pack/<rev>/pack_revconfig_<rev>.ini names its
+# content root and profile (kept when an unpack wrote it), and the lists beside
+# it (every config type's and script.packsources: cp_walk_content opens each)
+# name every file it builds from. `world TREE REV FILE...` names each FILE (from
+# TREE) in the list of its extension (a .constant in script.packsources); every
+# other list names nothing.
+world() {
+    w_tree=$1
+    w_rev=$2
+    shift 2
+    w_dir="$w_tree/pack/$w_rev"
+    mkdir -p "$w_dir"
+    [ -f "$w_dir/pack_revconfig_$w_rev.ini" ] ||
+        printf '[sources]\ncontent = ../..\nrev = %s\n\n[statements]\n' "$w_rev" >"$w_dir/pack_revconfig_$w_rev.ini"
+    { "$CP" --list | awk 'NR > 1 { print $1 }'; echo script; } | while read -r w_type; do
+        echo "// the fixture's $w_type files" >"$w_dir/$w_type.packsources"
+    done
+    for w_file in "$@"; do
+        w_ext=${w_file##*.}
+        [ "$w_ext" = constant ] && w_ext=script
+        echo "$w_file" >>"$w_dir/$w_ext.packsources"
+    done
+}
+
 # ---- synthetic -------------------------------------------------------------
 T="$TMP/tree"
-lists "$T" "$HOME_T/t.constant" "$HOME_T/t.enum" "$HOME_T/t.param" "$HOME_T/t.struct"
 printf '0=e_coord\n1=e_obj\n2=e_str\n3=e_bool\n4=e_comp\n5=e_empty\n6=e_varbit\n7=e_synth\n' \
     >"$T/pack/osrs239/enum.pack"
 printf '0=p_coord\n1=p_bool\n2=p_obj\n3=p_synth\n4=p_str\n5=p_dbrow\n' >"$T/pack/osrs239/param.pack"
@@ -196,7 +201,8 @@ EOF
 printf 'val=4,ends in a blank\\ \n' >>"$T/$HOME_T/t.enum"
 
 TYPES=enum,param,struct
-if ! "$CP" pack --src "$T" --out "$TMP/c1" --rev osrs239 --types "$TYPES" \
+world "$T" osrs239 "$HOME_T/t.constant" "$HOME_T/t.enum" "$HOME_T/t.param" "$HOME_T/t.struct"
+if ! "$CP" pack --revconfig "$T/pack/osrs239/pack_revconfig_osrs239.ini" --out "$TMP/c1" --rev osrs239 --types "$TYPES" \
         >"$TMP/pack1.log" 2>&1; then
     echo "cachepack-value-text: FAILED — the synthetic tree did not pack"
     cat "$TMP/pack1.log"
@@ -279,10 +285,10 @@ for t in enum param struct; do
 done
 mkdir -p "$TMP/re/pack/osrs239"
 cp "$TMP/un/pack/osrs239/"*.pack "$TMP/re/pack/osrs239/"
-lists "$TMP/re" "$HOME_T/t.enum" "$HOME_T/t.param" "$HOME_T/t.struct"
 mkdir -p "$TMP/re/interfaces"
 cp "$T/interfaces/"* "$TMP/re/interfaces/"
-if ! "$CP" pack --src "$TMP/re" --out "$TMP/c2" --rev osrs239 --types "$TYPES" \
+world "$TMP/re" osrs239 "$HOME_T/t.enum" "$HOME_T/t.param" "$HOME_T/t.struct"
+if ! "$CP" pack --revconfig "$TMP/re/pack/osrs239/pack_revconfig_osrs239.ini" --out "$TMP/c2" --rev osrs239 --types "$TYPES" \
         >"$TMP/pack2.log" 2>&1; then
     echo "cachepack-value-text: FAILED — the unpacked text did not pack"
     cat "$TMP/pack2.log"
@@ -305,7 +311,6 @@ fi
 # The retired spellings are refused, not read: one spelling per field.
 mkdir -p "$TMP/old/$HOME_T" "$TMP/old/pack/osrs239"
 cp "$T"/pack/osrs239/*.pack "$TMP/old/pack/osrs239/"
-lists "$TMP/old" "$HOME_T/t.enum"
 cat >"$TMP/old/$HOME_T/t.enum" <<'EOF'
 [e_str]
 inputtype=int
@@ -315,7 +320,8 @@ default=default
 valstr=1,hello
 defaultstr=none
 EOF
-"$CP" pack --src "$TMP/old" --out "$TMP/c3" --rev osrs239 --types enum >"$TMP/old.log" 2>&1
+world "$TMP/old" osrs239 "$HOME_T/t.enum"
+"$CP" pack --revconfig "$TMP/old/pack/osrs239/pack_revconfig_osrs239.ini" --out "$TMP/c3" --rev osrs239 --types enum >"$TMP/old.log" 2>&1
 if ! grep -q "unknown key valstr" "$TMP/old.log"; then
     echo "cachepack-value-text: FAILED — a retired \`valstr=\` was not reported"
     cat "$TMP/old.log"
@@ -326,10 +332,10 @@ fi
 # ---- a real cache ------------------------------------------------------------
 CACHE="$ROOT/cache.osrs239"
 SRC="$ROOT/OSRS-Content/osrs-content"
-if [ ! -f "$CACHE/main_file_cache.dat2" ] || [ ! -f "$SRC/meta.ini" ]; then
+if [ ! -f "$CACHE/main_file_cache.dat2" ] || [ ! -f "$SRC/pack/osrs239/pack_revconfig_osrs239.ini" ]; then
     echo "cachepack-value-text: cache.osrs239 SKIPPED — no cache/content at $ROOT"
 else
-    "$CP" verify --cache "$CACHE" --rev osrs239 --src "$SRC" --types enum,param,struct \
+    "$CP" verify --cache "$CACHE" --rev osrs239 --revconfig "$SRC/pack/osrs239/pack_revconfig_osrs239.ini" --types enum,param,struct \
         --tmp "$TMP/v" >"$TMP/v.log" 2>&1
     rows=$(grep -E '^(enum|param|struct) +[0-9]' "$TMP/v.log")
     echo "$rows" | sed "s/^/   cache.osrs239 /"

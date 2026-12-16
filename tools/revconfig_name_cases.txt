@@ -35,7 +35,7 @@ lpt9	Windows device
 com10	-
 build	already means
 tables	already means
-replaces	already means
+replaces	-
 edited	already means
 thistle	-
 torirs	configs/torirs/	configs/torirs

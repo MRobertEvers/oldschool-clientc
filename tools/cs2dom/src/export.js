@@ -29,11 +29,11 @@
  */
 
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, basename } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 import { parseIf, parseCompack, emitCompack, nextFileId } from './if_record.js';
-import { interfacePath } from './pack.js';
+import { interfacePath, treePackDir } from './pack.js';
 
 export class ExportError extends Error {
     constructor(message) {
@@ -200,7 +200,7 @@ export function addComponent({ contentDir, name, blockName, fields = {}, dryRun 
  * wants to insist can check.
  */
 export function packCache({
-    cachepack, contentDir, out, revision, assets = 'interfaces,scripts', types = null,
+    cachepack, contentDir, out, revision, assets = 'interfaces,scripts', types = null, revconfig = null,
 }) {
     if( !cachepack || !existsSync(cachepack) )
         throw new ExportError('cachepack is not built; make -C 3rd/rscache/tools cachepack');
@@ -215,7 +215,14 @@ export function packCache({
      * into it rather than creating one, so everything this save does not state
      * keeps the bytes it had.
      */
-    const args = ['pack', '--src', contentDir, '--out', out];
+    /* The packer reads a world, named by its pack revconfig (no command reads
+     * pack/<rev>/ by a revision's name): the caller's, else the tree's own
+     * world's, pack/<world>/pack_revconfig_<world>.ini. */
+    if( !revconfig ) {
+        const world = treePackDir(contentDir);
+        revconfig = join(world, `pack_revconfig_${basename(world)}.ini`);
+    }
+    const args = ['pack', '--revconfig', revconfig, '--out', out];
     if( revision ) args.push('--rev', revision);
     if( types ) args.push('--types', types);
     else args.push('--asset-only', `--assets=${assets}`);

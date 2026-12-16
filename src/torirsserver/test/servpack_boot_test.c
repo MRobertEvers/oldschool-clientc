@@ -81,8 +81,8 @@ main(
     if( !getenv("TORIRSSERVER_PACK_DIR") && stat(path, &info) != 0 )
     {
         printf("servpack-boot: SKIPPED — no server pack at %s/%s (build it with "
-               "`cachepack pack --src %s --server-only`)\n",
-               content, RSCache_TreeServerPack(), content);
+               "`make -C src torirsserver-servpack`)\n",
+               content, RSCache_TreeServerPack());
         return 0;
     }
 

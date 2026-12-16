@@ -11,6 +11,7 @@
  */
 #include "torirspack_submit.h"
 #include "torirspack_gen.h"
+#include "torirspack_seed.h"
 
 #include "../devstore/devstore.h"
 
@@ -46,7 +47,6 @@
 
 #define SUBMIT_PATH 2048
 #define SUBMIT_ARGS 64
-#define SUBMIT_WORLDS 16
 /* tools/unchanged_stamp.py */
 #define SUBMIT_STAMP_HEADER "pack-revconfig-stamp 1"
 #define SUBMIT_RACY_NS 2000000000LL
@@ -674,10 +674,6 @@ struct submit_world
     /** The world's own name: its folder pack/<world>/ holds its id tables. */
     char world[128];
     char rev[64];
-    /** `[world] assets`: the worlds whose own asset files its pack files
-     *  name, in order (the generator's `--world` arguments). */
-    char worlds[SUBMIT_WORLDS][128];
-    int world_count;
     char wide[256];
 };
 
@@ -806,7 +802,6 @@ submit_world_layout(
     size_t why_size)
 {
     char path[SUBMIT_PATH];
-    char value[4096];
 
     memset(out, 0, sizeof(*out));
     snprintf(out->world, sizeof(out->world), "%s", world);
@@ -820,34 +815,11 @@ submit_world_layout(
     if( submit_kind(path) == 1 )
     {
         char meta[SUBMIT_PATH];
-        char* at = value;
 
         if( !submit_ini_get(path, "sources", "rev", out->rev, sizeof(out->rev)) || !out->rev[0] )
         {
             snprintf(meta, sizeof(meta), "%s/meta.ini", content);
             submit_ini_get(meta, "cache", "rev_name", out->rev, sizeof(out->rev));
-        }
-        if( !submit_ini_get(path, "world", "assets", value, sizeof(value)) )
-            value[0] = '\0';
-        while( *at )
-        {
-            char* token;
-            while( *at == ' ' || *at == '\t' )
-                at++;
-            if( !*at )
-                break;
-            token = at;
-            while( *at && *at != ' ' && *at != '\t' )
-                at++;
-            if( *at )
-                *at++ = '\0';
-            if( out->world_count == SUBMIT_WORLDS )
-            {
-                snprintf(why, why_size, "pack/%s/pack_revconfig_%s.ini [world] assets names more than %d worlds",
-                    world, world, SUBMIT_WORLDS);
-                return 0;
-            }
-            snprintf(out->worlds[out->world_count++], sizeof(out->worlds[0]), "%s", token);
         }
         if( !submit_ini_get(path, "ids", "wide", out->wide, sizeof(out->wide)) || !out->wide[0] )
             snprintf(out->wide, sizeof(out->wide), "none");
@@ -1080,12 +1052,40 @@ submit_now(void)
 #endif
 }
 
+int
+TorirsPack_SubmitCompilerReads(const char* path)
+{
+    size_t n;
+    const char* base;
+
+    assert(path);
+    n = strlen(path);
+    base = strrchr(path, '/');
+    base = base ? base + 1 : path;
+    /* What sscompile reads: scripts, constants, the column and varp
+     * declarations, the varbits whose bases its carrier rule reads, the lists
+     * that name them, and the world's id tables it numbers every symbol from
+     * (pack/<world>/<type>.pack: a deleted name moves every server-only id
+     * after it; an index layout <n>_<name>.pack is not one). */
+    return (n >= 4 && strcmp(path + n - 4, ".rs2") == 0) ||
+           (n >= 9 && strcmp(path + n - 9, ".constant") == 0) ||
+           (n >= 8 && strcmp(path + n - 8, ".dbtable") == 0) ||
+           (n >= 5 && strcmp(path + n - 5, ".varp") == 0) ||
+           (n >= 7 && strcmp(path + n - 7, ".varbit") == 0) ||
+           (n >= 18 && strcmp(path + n - 18, "varbit.packsources") == 0) ||
+           (n >= 18 && strcmp(path + n - 18, "script.packsources") == 0) ||
+           (n >= 19 && strcmp(path + n - 19, "dbtable.packsources") == 0) ||
+           (n >= 16 && strcmp(path + n - 16, "varp.packsources") == 0) ||
+           (n >= 5 && strcmp(path + n - 5, ".pack") == 0 && strstr(path, "pack/") &&
+            !(base[0] >= '0' && base[0] <= '9'));
+}
+
 static void
 submit_usage(void)
 {
     fprintf(stderr, "usage: torirspack submit --content DIR --world NAME --pair-out DIR [--pair-previous DIR]\n"
                     "                         --repo DIR --cache-base DIR [--session DIR] [--scripts DIR]\n"
-                    "                         [--sscompile EXE] [--python EXE]\n");
+                    "                         [--sscompile EXE] [--python EXE] [--seed DIR]\n");
 }
 
 int
@@ -1100,6 +1100,21 @@ TorirsPack_SubmitTool(
      * holds this check to python's). */
     if( strcmp(argv[1], "stamp-unchanged") == 0 && argc >= 3 )
         return TorirsPack_StampUnchanged(argv[2], argc - 3, (const char* const*)(argv + 3)) ? 0 : 1;
+    /* torirspack compiler-reads <path>...: exit 0 when sscompile reads every
+     * path (a trusted Submit listing one compiles the scripts again), 1 and
+     * the first it does not (tools/test_unchanged_stamp.py). */
+    if( strcmp(argv[1], "compiler-reads") == 0 && argc >= 3 )
+    {
+        for( int i = 2; i < argc; i++ )
+        {
+            if( !TorirsPack_SubmitCompilerReads(argv[i]) )
+            {
+                printf("not read: %s\n", argv[i]);
+                return 1;
+            }
+        }
+        return 0;
+    }
     /* torirspack reads-unchanged <state>.reads: the "no change" check of a
      * pair build's reads, alone (the same test holds it to the racy rule):
      * exit 0 when every file read is the same, 1 and the first that moved. */
@@ -1114,10 +1129,10 @@ TorirsPack_SubmitTool(
         printf("moved: %s\n", why);
         return 1;
     }
-    /* torirspack world-args <content> <world> pack|scripts: what
-     * `tools/revconfig_new.py make-args` prints (the same test holds them
-     * equal for every world of a tree). */
-    if( strcmp(argv[1], "world-args") == 0 && argc == 5 )
+    /* torirspack world-args <content> <world> scripts: what
+     * `tools/revconfig_new.py make-args <world> scripts` prints (the same
+     * test holds them equal for every world of a tree). */
+    if( strcmp(argv[1], "world-args") == 0 && argc == 5 && strcmp(argv[4], "scripts") == 0 )
     {
         struct submit_world layout;
         char content[SUBMIT_PATH];
@@ -1129,16 +1144,6 @@ TorirsPack_SubmitTool(
             fprintf(stderr, "torirspack: %s\n", why);
             return 1;
         }
-        if( strcmp(argv[4], "pack") == 0 )
-        {
-            printf("--wire %s", layout.rev);
-            for( int w = 0; w < layout.world_count; w++ )
-                printf(" --world %s", layout.worlds[w]);
-            if( strcmp(layout.wide, "none") != 0 )
-                printf(" --wide %s", layout.wide);
-            printf("\n");
-            return 0;
-        }
         /* The world's own folder: its index packs and its id tables, which
          * restate every name it packs (nothing of another world's is read). */
         printf("--pack %s/pack/%s\n", content, layout.world);
@@ -1146,253 +1151,12 @@ TorirsPack_SubmitTool(
     }
     fprintf(stderr, "usage: torirspack stamp-unchanged <stamp> [args...]\n"
                     "       torirspack reads-unchanged <state>.reads\n"
-                    "       torirspack world-args <content> <world> pack|scripts\n");
+                    "       torirspack world-args <content> <world> scripts\n");
     return 2;
 }
 
 /* A python generator under its --unchanged-stamp: skipped without starting
  * python when the stamp holds. Returns its status (0 when skipped). */
-/* ---- the record blocks a changed file names ----------------------------------
- *
- * pack_revconfig_init.py writes the pack folder from the names of the
- * records (and the files) the tree holds: an edit inside a record block
- * names nothing new, and the folder it would write is the one there. Under a
- * trusted list (the development store's build) the generator is started only
- * when a listed file is new, gone, or names a different set of `[blocks]` than
- * when the generator last ran: `<session>/blocks.tsv` keeps, per file, the
- * hash of the block names it had then (order-free: the names are a set).
- */
-
-static uint64_t
-submit_block_names_hash(
-    const char* path,
-    int* out_found)
-{
-    FILE* f = fopen(path, "rb");
-    char line[4096];
-    uint64_t sum = 0;
-    uint64_t count = 0;
-
-    *out_found = f != NULL;
-    if( !f )
-        return 0;
-    while( fgets(line, sizeof(line), f) )
-    {
-        char* end;
-        uint64_t h = 1469598103934665603ull;
-
-        if( line[0] != '[' || !(end = strchr(line, ']')) )
-            continue;
-        for( char* p = line + 1; p < end; p++ )
-            h = (h ^ (uint8_t)*p) * 1099511628211ull;
-        sum += h * 0x9E3779B97F4A7C15ull;
-        count++;
-    }
-    fclose(f);
-    return sum ^ (count * 0xC2B2AE3D27D4EB4Full);
-}
-
-/* A file whose blocks do not feed the pack folder: a script, a spawn list, a
- * square. */
-static int
-submit_blockless(const char* path)
-{
-    static const char* const tails[] = { ".rs2", ".spawn", ".jm2", ".jl2", NULL };
-    size_t n = strlen(path);
-
-    for( int i = 0; tails[i]; i++ )
-    {
-        size_t m = strlen(tails[i]);
-
-        if( n >= m && strcmp(path + n - m, tails[i]) == 0 )
-            return 1;
-    }
-    return 0;
-}
-
-/* blocks.tsv: `<hex hash> <path>` a line. */
-static int
-submit_blocks_recorded(
-    const char* index,
-    const char* path,
-    uint64_t* out_hash)
-{
-    FILE* f = fopen(index, "rb");
-    char line[4200];
-    int found = 0;
-
-    if( !f )
-        return 0;
-    while( !found && fgets(line, sizeof(line), f) )
-    {
-        unsigned long long h;
-        int consumed = 0;
-
-        line[strcspn(line, "\r\n")] = '\0';
-        if( sscanf(line, "%llx %n", &h, &consumed) == 1 && consumed > 0 && strcmp(line + consumed, path) == 0 )
-        {
-            *out_hash = (uint64_t)h;
-            found = 1;
-        }
-    }
-    fclose(f);
-    return found;
-}
-
-/* A world's map square file (maps/<world>/<sq>.jm2|.jl2|.filepack, or a file
- * of its folder maps/<world>/<sq>/): 1 with the square's name. */
-static int
-submit_square_of(
-    const char* path,
-    const char* world,
-    char* out,
-    size_t out_size)
-{
-    char head[256];
-    const char* at;
-    size_t n;
-
-    snprintf(head, sizeof(head), "/maps/%s/", world);
-    at = strstr(path, head);
-    if( !at )
-        return 0;
-    at += strlen(head);
-    n = strcspn(at, "./");
-    if( n == 0 || n >= out_size || at[0] != 'm' )
-        return 0;
-    snprintf(out, out_size, "%.*s", (int)n, at);
-    return 1;
-}
-
-/* 1 when the world's maps pack list names square `square` in the world's
- * own folder (what pack_revconfig_init writes for a square the world copied;
- * the editor writes the line itself when it makes the copy). */
-static int
-submit_square_listed(
-    const char* content,
-    const char* world,
-    const char* square)
-{
-    char path[SUBMIT_PATH];
-    char want[300];
-    size_t length = 0;
-    char* text;
-    int listed;
-
-    snprintf(path, sizeof(path), "%s/pack/%s/5_maps.pack", content, world);
-    snprintf(want, sizeof(want), " %s file(\"%s/%s\")", square, world, square);
-    text = submit_read_whole(path, &length);
-    listed = text && strstr(text, want) != NULL;
-    free(text);
-    return listed;
-}
-
-/* 1 when no trusted-listed file can move what pack_revconfig_init writes. */
-static int
-submit_blocks_unchanged(
-    const char* session,
-    const char* content,
-    const char* world)
-{
-    int count = 0;
-    const char* const* paths = cp_prevbuild_trusted_paths(&count);
-    char index[SUBMIT_PATH];
-    char own_pack[SUBMIT_PATH];
-
-    if( !paths || count == 0 )
-        return 0;
-    snprintf(index, sizeof(index), "%s/blocks.tsv", session);
-    snprintf(own_pack, sizeof(own_pack), "/pack/%s/", world);
-    for( int i = 0; i < count; i++ )
-    {
-        uint64_t before = 0;
-        uint64_t now;
-        int found;
-        char square[128];
-
-        /* Its own output (the editor writes a square's line itself). */
-        if( strstr(paths[i], own_pack) )
-            continue;
-        /* A square of the world's: the folder writes its line when the
-         * world copies it (and drops it when the copy goes). */
-        if( submit_square_of(paths[i], world, square, sizeof(square)) )
-        {
-            int present = submit_kind(paths[i]) != 0;
-
-            if( present != submit_square_listed(content, world, square) )
-            {
-                printf("maped-world-pair: %s: the maps pack list does not say so yet\n", paths[i]);
-                return 0;
-            }
-            continue;
-        }
-        if( submit_blockless(paths[i]) )
-        {
-            if( submit_kind(paths[i]) != 1 )
-                return 0; /* made or removed */
-            continue;
-        }
-        now = submit_block_names_hash(paths[i], &found);
-        /* Not recorded since the generator last ran: the record index the
-         * service holds says what blocks the file had. */
-        if( found && !submit_blocks_recorded(index, paths[i], &before) &&
-            !cp_records_held_names_hash(paths[i], &before) )
-            return 0;
-        if( !found || before != now )
-            return 0;
-    }
-    return 1;
-}
-
-/* After the generator ran: the listed files' block names, as they are now. */
-static void
-submit_blocks_record(const char* session)
-{
-    int count = 0;
-    const char* const* paths = cp_prevbuild_trusted_paths(&count);
-    char index[SUBMIT_PATH];
-    char fresh[SUBMIT_PATH + 8];
-    FILE* in;
-    FILE* out;
-    char line[4200];
-
-    if( !paths || count == 0 )
-        return;
-    snprintf(index, sizeof(index), "%s/blocks.tsv", session);
-    snprintf(fresh, sizeof(fresh), "%s.new", index);
-    out = fopen(fresh, "wb");
-    if( !out )
-        return;
-    in = fopen(index, "rb");
-    while( in && fgets(line, sizeof(line), in) )
-    {
-        int listed = 0;
-        char* space = strchr(line, ' ');
-
-        line[strcspn(line, "\r\n")] = '\0';
-        for( int i = 0; space && i < count && !listed; i++ )
-            listed = strcmp(space + 1, paths[i]) == 0;
-        if( !listed )
-            fprintf(out, "%s\n", line);
-    }
-    if( in )
-        fclose(in);
-    for( int i = 0; i < count; i++ )
-    {
-        int found;
-        uint64_t h;
-
-        if( submit_blockless(paths[i]) )
-            continue;
-        h = submit_block_names_hash(paths[i], &found);
-        if( found )
-            fprintf(out, "%016llx %s\n", (unsigned long long)h, paths[i]);
-    }
-    fclose(out);
-    remove(index);
-    rename(fresh, index);
-}
-
 static int
 submit_generator(
     const char* python,
@@ -1544,8 +1308,8 @@ submit_inputs_one(
 /*
  * "No change": every step of a Submit would read what it read for the
  * previous good generation `previous`, under the racy rule: the driver's own
- * stamp (the tools, the scripts list), the scripts' compile's stamp, both
- * generators' stamps (each kept in `<previous>/submit/` by the build that
+ * stamp (the tools, the scripts list), the scripts' compile's stamp, the
+ * world map generator's stamp (kept in `<previous>/submit/` by the build that
  * made it, so they are that generation's, not a later failed Submit's), every
  * file and folder the pair build read (`pack.state.reads`) and every input
  * its server output's inputs.stat vouches for. 1 when all hold; else 0 and
@@ -1560,7 +1324,6 @@ submit_nothing_moved(
     const char* cache_base,
     const struct submit_argv* ssc,
     const struct submit_argv* wm,
-    const struct submit_argv* pk,
     const char* scripts,
     char* why,
     size_t why_size)
@@ -1586,16 +1349,11 @@ submit_nothing_moved(
         snprintf(why, why_size, "a script or a table the compile reads moved");
         return 0;
     }
+    /* No world map step (a labelled revision): no stamp of it to ask. */
     snprintf(path, sizeof(path), "%s/submit/worldmap_regen.stamp", previous);
-    if( !TorirsPack_StampUnchanged(path, wm->n, (const char* const*)wm->v) )
+    if( wm->n > 0 && !TorirsPack_StampUnchanged(path, wm->n, (const char* const*)wm->v) )
     {
         snprintf(why, why_size, "the world map's inputs moved");
-        return 0;
-    }
-    snprintf(path, sizeof(path), "%s/submit/pack-revconfig.stamp", previous);
-    if( !TorirsPack_StampUnchanged(path, pk->n, (const char* const*)pk->v) )
-    {
-        snprintf(why, why_size, "the pack folder's inputs moved");
         return 0;
     }
     if( times )
@@ -1678,7 +1436,7 @@ submit_keep_stamps(
     const char* sources,
     long long began)
 {
-    static const char* const names[] = { "sscompile.stamp", "worldmap_regen.stamp", "pack-revconfig.stamp" };
+    static const char* const names[] = { "sscompile.stamp", "worldmap_regen.stamp" };
     char dir[SUBMIT_PATH];
     char from[SUBMIT_PATH];
     char to[SUBMIT_PATH];
@@ -1988,12 +1746,12 @@ TorirsPack_SubmitCompilerSave(void)
 
 /* ---- what a generator wrote, for the trusted list ----------------------------
  *
- * The generators (pack_revconfig_init.py, worldmap_regen.py) write files of
- * the content tree that no request lists: the pack folder a world's first
- * copy of a square adds a line to, a square's world map geography. Under a
- * trusted list the build would take them as unchanged, so their folders are
- * listed before and after a generator runs, and every file that came, went or
- * moved joins the trusted list.
+ * The world map generator (worldmap_regen.py) writes files of the content
+ * tree that no request lists: a square's world map geography and the world's
+ * line for it in pack/<world>/18_worldmapgeography.pack. Under a trusted list
+ * the build would take them as unchanged, so their folders are listed before
+ * and after it runs, and every file that came, went or moved joins the
+ * trusted list.
  */
 struct submit_listing
 {
@@ -2494,8 +2252,8 @@ submit_compile_resident(
         TorirsPack_SubmitCompilerClose(1);
     if( !g_ssc.handle )
     {
-        char packs[2 + SUBMIT_WORLDS][SUBMIT_PATH];
-        const char* pack_list[2 + SUBMIT_WORLDS];
+        char packs[1][SUBMIT_PATH];
+        const char* pack_list[1];
         int pack_count = 0;
         struct SSC_ServiceConfig config;
 
@@ -2621,7 +2379,6 @@ TorirsPack_Submit(
     int trusted = 0;
     int resident = 0;
     int snapshot = 0;
-    int trusted_names_same = 0;
     int trusted_scripts_same = 0;
     /* --generation <session>: the development store's build (devstore.h):
      * --pair-previous holds only the previous build's state (pack.state and
@@ -2633,7 +2390,6 @@ TorirsPack_Submit(
     struct submit_world layout;
     struct submit_argv ssc_args;
     struct submit_argv wm_args;
-    struct submit_argv pk_args;
     char self[SUBMIT_PATH];
     char sources[SUBMIT_PATH];
     long long const began = submit_now_ns();
@@ -2641,6 +2397,13 @@ TorirsPack_Submit(
     double mark;
     int skipped;
     int rc;
+    int labelled;
+    /* --seed DIR: a session's FIRST generation (no generation before it)
+     * follows DIR when it is a whole seed of this pack revconfig
+     * (torirspack_seed.h, TorirsPack_SeedCheck); else it is built from
+     * nothing. `seeded`: it does. */
+    char seed_dir[SUBMIT_PATH] = "";
+    int seeded = 0;
 
     assert(argv);
     assert(command);
@@ -2663,6 +2426,7 @@ TorirsPack_Submit(
             { "--sscompile", sscompile, sizeof(sscompile) },
             { "--python", python, sizeof(python) },
             { "--generation", generation, sizeof(generation) },
+            { "--seed", seed_dir, sizeof(seed_dir) },
         };
         int known = 0;
         if( strcmp(argv[i], "--trusted") == 0 )
@@ -2705,11 +2469,20 @@ TorirsPack_Submit(
     submit_slashes(content);
     submit_slashes(repo);
     submit_slashes(cache_base);
-    /* The refusals `make maped-world-pair` made, in its words. */
-    if( submit_labelled(world) || !submit_world_listed(content, world) )
+    /* The refusals `make maped-world-pair` made, in its words. A labelled
+     * revision (osrs243, osrs1) builds its own pair as a world does: the
+     * pure client, its cache byte for byte (cp_client_crcs_check), and its
+     * server half. A world is one meta.ini's [worlds] list names (never a
+     * marker file in a folder). */
+    labelled = submit_labelled(world);
+    snprintf(path, sizeof(path), "%s/pack/%s/pack_revconfig_%s.ini", content, world, world);
+    if( labelled ? submit_kind(path) != 1 : !submit_world_listed(content, world) )
     {
-        printf("maped-world-pair: %s is not a world (meta.ini [worlds] list does not name it, "
-               "or it is a labelled revision)\n", world);
+        if( labelled )
+            printf("maped-world-pair: %s has no pack revconfig (no pack/%s/pack_revconfig_%s.ini)\n", world, world,
+                world);
+        else
+            printf("maped-world-pair: %s is not a world (meta.ini [worlds] list does not name it)\n", world);
         return 2;
     }
     if( !pair_out[0] )
@@ -2775,6 +2548,26 @@ TorirsPack_Submit(
         else if( submit_kind(a) != 1 || submit_kind(path) != 2 || submit_kind(b) != 1 )
             previous[0] = '\0';
     }
+    /* The session's first generation: the seed, when it is whole (it is
+     * then followed as any build follows the one before), else nothing. */
+    if( seed_dir[0] && !previous[0] && (!generation[0] || DevStore_Current(generation) == DEVSTORE_GEN_NONE) )
+    {
+        char ini[SUBMIT_PATH];
+
+        submit_slashes(seed_dir);
+        snprintf(ini, sizeof(ini), "%s/pack/%s/pack_revconfig_%s.ini", content, world, world);
+        if( TorirsPack_SeedCheck(seed_dir, ini, why, sizeof(why)) )
+        {
+            snprintf(previous, sizeof(previous), "%s", seed_dir);
+            seeded = 1;
+            printf("maped-world-pair: the first generation follows the seed %s (read only)\n", seed_dir);
+        }
+        else
+            printf("maped-world-pair: no seed followed (%s): the pair is built from nothing\n", why);
+    }
+    else if( !previous[0] && (!generation[0] || DevStore_Current(generation) == DEVSTORE_GEN_NONE) )
+        printf("maped-world-pair: no generation before this one and no seed asked: the pair is built from "
+               "nothing\n");
     {
         static const char* const ssc_dirs[] = { "src/serverscript", NULL };
         static const char* const pack_dirs[] = { "src/torirspack", "3rd/rscache/tools/cachepack", "3rd/rscache/src",
@@ -2817,52 +2610,29 @@ TorirsPack_Submit(
     snprintf(path, sizeof(path), "%s/sscompile.stamp", session);
     av_add(&ssc_args, path);
 
+    /* A labelled revision's world map is its cache's: no step regenerates
+     * it (wm_args stays empty and the step is skipped). */
     memset(&wm_args, 0, sizeof(wm_args));
-    av_add(&wm_args, "--content");
-    av_add(&wm_args, content);
-    av_add(&wm_args, "--world");
-    av_add(&wm_args, world);
-    av_add(&wm_args, "--state");
-    snprintf(path, sizeof(path), "%s/worldmap_regen.state", session);
-    av_add(&wm_args, path);
-    av_add(&wm_args, "--quiet");
-
-    memset(&pk_args, 0, sizeof(pk_args));
-    av_add(&pk_args, "--content");
-    av_add(&pk_args, content);
-    av_add(&pk_args, "--name");
-    av_add(&pk_args, world);
-    av_add(&pk_args, "--pure");
-    av_add(&pk_args, "--base");
-    av_add(&pk_args, cache_base);
-    av_add(&pk_args, "--client-revconfig");
-    snprintf(path, sizeof(path), "%s/revconfig/%s/client_revconfig_%s.ini", repo, world, world);
-    av_add(&pk_args, path);
-    av_add(&pk_args, "--scripts");
-    snprintf(path, sizeof(path), "%s/server/scripts/build_%s", content, world);
-    av_add(&pk_args, path);
-    av_add(&pk_args, "--wire");
-    av_add(&pk_args, layout.rev);
-    for( int w = 0; w < layout.world_count; w++ )
+    if( !labelled )
     {
-        av_add(&pk_args, "--world");
-        av_add(&pk_args, layout.worlds[w]);
+        av_add(&wm_args, "--content");
+        av_add(&wm_args, content);
+        av_add(&wm_args, "--world");
+        av_add(&wm_args, world);
+        av_add(&wm_args, "--state");
+        snprintf(path, sizeof(path), "%s/worldmap_regen.state", session);
+        av_add(&wm_args, path);
+        av_add(&wm_args, "--quiet");
     }
-    if( strcmp(layout.wide, "none") != 0 )
-    {
-        av_add(&pk_args, "--wide");
-        av_add(&pk_args, layout.wide);
-    }
-    av_add(&pk_args, "--force");
 
     /* Nothing any step reads moved since the previous good generation: no
      * generation is published, and the editor server reloads nothing (its
      * Submit says "no change"). A debugger launch with nothing edited is
      * this. */
-    if( previous[0] && !trusted )
+    if( previous[0] && !trusted && !seeded )
     {
         mark = submit_now();
-        if( submit_nothing_moved(previous, content, world, repo, cache_base, &ssc_args, &wm_args, &pk_args, scripts,
+        if( submit_nothing_moved(previous, content, world, repo, cache_base, &ssc_args, &wm_args, scripts,
                 why, sizeof(why)) )
         {
             if( submit_kind(pair_out) == 2 )
@@ -2872,37 +2642,22 @@ TorirsPack_Submit(
                 previous, submit_now() - mark);
             av_free(&ssc_args);
             av_free(&wm_args);
-            av_free(&pk_args);
             return 0;
         }
         printf("maped-world-pair: building: %s (checked in %.2f s)\n", why, submit_now() - mark);
     }
 
-    /* Under a trusted list: no listed file names other blocks than it did
-     * (pack_revconfig_init would write the folder there), and none is a
-     * script: sscompile reads nothing that moved either. */
+    /* Under a trusted list: no listed file is one sscompile reads (a
+     * script, a list of them, a world's id table), so it reads nothing that
+     * moved. */
     {
         int count = 0;
         const char* const* listed = trusted ? cp_prevbuild_trusted_paths(&count) : NULL;
 
-        trusted_names_same = trusted && submit_blocks_unchanged(session, content, world);
-        trusted_scripts_same = trusted_names_same;
+        trusted_scripts_same = trusted;
         for( int i = 0; listed && i < count; i++ )
         {
-            size_t n = strlen(listed[i]);
-
-            /* What sscompile reads: scripts, constants, the column and varp
-             * declarations, the varbits whose bases its carrier rule reads,
-             * and the lists that name them. */
-            if( (n >= 4 && strcmp(listed[i] + n - 4, ".rs2") == 0) ||
-                (n >= 9 && strcmp(listed[i] + n - 9, ".constant") == 0) ||
-                (n >= 8 && strcmp(listed[i] + n - 8, ".dbtable") == 0) ||
-                (n >= 5 && strcmp(listed[i] + n - 5, ".varp") == 0) ||
-                (n >= 7 && strcmp(listed[i] + n - 7, ".varbit") == 0) ||
-                (n >= 18 && strcmp(listed[i] + n - 18, "varbit.packsources") == 0) ||
-                (n >= 18 && strcmp(listed[i] + n - 18, "script.packsources") == 0) ||
-                (n >= 19 && strcmp(listed[i] + n - 19, "dbtable.packsources") == 0) ||
-                (n >= 16 && strcmp(listed[i] + n - 16, "varp.packsources") == 0) )
+            if( TorirsPack_SubmitCompilerReads(listed[i]) )
                 trusted_scripts_same = 0;
         }
     }
@@ -2945,7 +2700,9 @@ TorirsPack_Submit(
     }
     printf("maped-world-pair: scripts compiled in %.2f s\n", submit_now() - mark);
 
-    /* 2. The world map (tools/worldmap_regen.py). */
+    /* 2. The world map (tools/worldmap_regen.py): the world's geography
+     *    files and its lines in pack/<world>/18_worldmapgeography.pack; none
+     *    on a labelled revision, whose world map is its cache's. */
     mark = submit_now();
     if( !submit_mkdirs(session) )
     {
@@ -2953,19 +2710,31 @@ TorirsPack_Submit(
         return 1;
     }
     snprintf(path, sizeof(path), "%s/worldmap_regen.stamp", session);
+    if( labelled )
+    {
+        rc = 0;
+        skipped = 1;
+    }
+    else
     {
         struct submit_listing before;
         char dir[SUBMIT_PATH];
-        const char* dirs[1];
+        char pack_dir[SUBMIT_PATH];
+        const char* dirs[2];
 
         memset(&before, 0, sizeof(before));
         snprintf(dir, sizeof(dir), "%s/worldmap/geography/%s", content, world);
+        snprintf(pack_dir, sizeof(pack_dir), "%s/pack/%s", content, world);
         dirs[0] = dir;
+        dirs[1] = pack_dir;
         if( trusted )
+        {
             submit_listing_walk(dir, &before);
+            submit_listing_walk(pack_dir, &before);
+        }
         rc = submit_generator(python, repo, "worldmap_regen.py", &wm_args, path, NULL, "worldmap_regen", &skipped);
         if( trusted && rc == 0 && !skipped )
-            submit_listing_trust_moved(&before, dirs, 1, "worldmap_regen");
+            submit_listing_trust_moved(&before, dirs, 2, "worldmap_regen");
         else
             submit_listing_free(&before);
     }
@@ -2975,72 +2744,13 @@ TorirsPack_Submit(
         printf("maped-world-pair: the world map's regeneration failed (exit %d)\n", rc);
         return 1;
     }
-    printf("maped-world-pair: world map %s in %.2f s\n",
-        skipped ? "unchanged (nothing it reads moved; python not started)" : "regenerated", submit_now() - mark);
+    if( labelled )
+        printf("maped-world-pair: world map: %s's own (a labelled revision's is its cache's)\n", world);
+    else
+        printf("maped-world-pair: world map %s in %.2f s\n",
+            skipped ? "unchanged (nothing it reads moved; python not started)" : "regenerated", submit_now() - mark);
 
-    /* 3. The pack folder (src/makefile PACK_REVCONFIG_INIT,
-     *    PACK_REVCONFIG_WORLD_ARGS and `make-args <world> pack`). */
-    mark = submit_now();
-    {
-        char stamp[SUBMIT_PATH];
-        char log[SUBMIT_PATH];
-        snprintf(stamp, sizeof(stamp), "%s/pack-revconfig.stamp", session);
-        snprintf(log, sizeof(log), "%s/pack-revconfig.log", session);
-        if( trusted_names_same )
-        {
-            /* The listed files name the blocks they named: the folder is the
-             * one there (its stamp is asked again by a catch-up). */
-            FILE* file = fopen(log, "wb");
-
-            if( file )
-            {
-                fprintf(file, "pack_revconfig_init: the changed files name the records they named: left as it is\n");
-                fclose(file);
-            }
-            skipped = 1;
-            rc = 0;
-        }
-        else
-        {
-            struct submit_listing before;
-            char dir[SUBMIT_PATH];
-            const char* dirs[1];
-
-            memset(&before, 0, sizeof(before));
-            snprintf(dir, sizeof(dir), "%s/pack/%s", content, world);
-            dirs[0] = dir;
-            if( trusted )
-                submit_listing_walk(dir, &before);
-            rc = submit_generator(python, repo, "pack_revconfig_init.py", &pk_args, stamp, log,
-                "pack_revconfig_init", &skipped);
-            if( rc == 0 && trusted )
-                submit_blocks_record(session);
-            if( trusted && rc == 0 && !skipped )
-                submit_listing_trust_moved(&before, dirs, 1, "pack_revconfig_init");
-            else
-                submit_listing_free(&before);
-        }
-        av_free(&pk_args);
-        {
-            size_t length = 0;
-            char* text = submit_read_whole(log, &length);
-            if( rc != 0 )
-            {
-                if( text )
-                    fputs(text, stdout);
-                printf("maped-world-pair: pack/%s did not regenerate (exit %d)\n", world, rc);
-                free(text);
-                return 1;
-            }
-            if( text && strchr(text, '\n') )
-                *strchr(text, '\n') = '\0';
-            printf("maped-world-pair: pack/%s regenerated: %s (%.2f s%s)\n", world, text ? text : "",
-                submit_now() - mark, skipped ? ", python not started" : "");
-            free(text);
-        }
-    }
-
-    /* 4. The pair, in this process. */
+    /* 3. The pair, in this process. */
     mark = submit_now();
     if( !submit_mkdirs(pair_out) )
     {
@@ -3055,7 +2765,7 @@ TorirsPack_Submit(
         char prev_client[SUBMIT_PATH];
         char prev_server[SUBMIT_PATH];
         char prev_state[SUBMIT_PATH];
-        char* build[30];
+        char* build[34];
         int n = 0;
 
         snprintf(ini, sizeof(ini), "%s/pack/%s/pack_revconfig_%s.ini", content, world, world);
@@ -3072,7 +2782,15 @@ TorirsPack_Submit(
         build[n++] = server;
         build[n++] = "--state";
         build[n++] = state;
-        if( previous[0] && generation[0] )
+        /* A labelled revision's build refuses a client group that is not its
+         * cache's: read back from the cache, the refusal names the records
+         * and keys. */
+        if( labelled )
+        {
+            build[n++] = "--official";
+            build[n++] = cache_base;
+        }
+        if( previous[0] && generation[0] && !seeded )
         {
             uint32_t current = DevStore_Current(generation);
 

@@ -207,7 +207,7 @@ def main() -> int:
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
     args = parser.parse_args()
     tree = world.content(args.tree)
-    configs = world.configs(tree)
+    revconfig = world.pack_dir(tree) / f"pack_revconfig_{world.WORLD}.ini"
 
     errors: list[str] = []
     checked = 0
@@ -218,7 +218,7 @@ def main() -> int:
         if not condition:
             errors.append(message)
 
-    for path in (configs, args.boundary, args.manifest):
+    for path in (revconfig, args.boundary, args.manifest):
         expect(path.exists(), f"required input is missing: {path}")
     if errors:
         return finish(errors, checked)

@@ -51,8 +51,8 @@ load(
 {
     char why[256];
     int const ok = ToriRSMapEd_CompileSetLoad(g_content, world, set, why, sizeof(why));
-    CHECK(ok, "%s: the compile set loads (%d scripts, %d spawn files, %d arrows, %d record roots)%s%s", world,
-        set->file_count, set->spawn_count, set->arrow_count, set->config_root_count, ok ? "" : ": ", why);
+    CHECK(ok, "%s: the compile set loads (%d scripts, %d spawn files, %d arrows)%s%s", world, set->file_count,
+        set->spawn_count, set->arrow_count, ok ? "" : ": ", why);
     ToriRSMapEd_TriggerIndexBuild(g_content, set, index);
 }
 
@@ -80,8 +80,8 @@ test_tanner(void)
     } cases[] = {
         { "osrs243", "server/scripts/osrs243/areas/area_alkharid/scripts/tanner.rs2", TORIRSMAPED_LINK_OWN },
         { "torirs", "server/scripts/osrs243/areas/area_alkharid/scripts/tanner.rs2", TORIRSMAPED_LINK_OFFICIAL },
-        { "torirs_extras", "server/scripts/torirs_extras/replaces/areas/area_alkharid/scripts/tanner.rs2",
-            TORIRSMAPED_LINK_OWN_COPY },
+        { "torirs_extras", "server/scripts/torirs_extras/areas/area_alkharid/scripts/tanner.rs2",
+            TORIRSMAPED_LINK_OWN },
     };
     for( size_t c = 0; c < sizeof(cases) / sizeof(cases[0]); c++ )
     {
@@ -127,18 +127,37 @@ test_compile_sets(void)
     CHECK(a.labelled && !t.labelled && strcmp(t.rev, "osrs243") == 0, "osrs243 is labelled, torirs is on osrs243");
     CHECK(ToriRSMapEd_CompileSetHas(&a, "server/scripts/osrs243/skill_cooking/scripts/cooking.rs2")
               && !ToriRSMapEd_CompileSetHas(&t, "server/scripts/osrs243/skill_cooking/scripts/cooking.rs2")
-              && ToriRSMapEd_CompileSetHas(&t, "server/scripts/torirs/replaces/skill_cooking/scripts/cooking.rs2"),
-        "torirs compiles its copy of cooking.rs2 in place of the official file");
-    CHECK(!ToriRSMapEd_CompileSetHas(&a, "server/scripts/torirs/replaces/skill_cooking/scripts/cooking.rs2"),
-        "osrs243 compiles no world's copy");
-    CHECK(ToriRSMapEd_CompileSetHas(&x, "server/scripts/torirs/replaces/skill_cooking/scripts/cooking.rs2")
-              && !ToriRSMapEd_CompileSetHas(&t, "server/scripts/torirs_extras/replaces/areas/area_alkharid/scripts/tanner.rs2"),
-        "torirs_extras compiles torirs's copies; torirs none of torirs_extras's");
+              && ToriRSMapEd_CompileSetHas(&t, "server/scripts/torirs/skill_cooking/scripts/cooking.rs2"),
+        "torirs's list names its own cooking.rs2, not osrs243's");
+    CHECK(!ToriRSMapEd_CompileSetHas(&a, "server/scripts/torirs/skill_cooking/scripts/cooking.rs2"),
+        "osrs243 compiles no other world's file");
+    CHECK(ToriRSMapEd_CompileSetHas(&x, "server/scripts/torirs/skill_cooking/scripts/cooking.rs2")
+              && !ToriRSMapEd_CompileSetHas(&t, "server/scripts/torirs_extras/areas/area_alkharid/scripts/tanner.rs2"),
+        "torirs_extras's list names torirs's cooking.rs2; torirs's names none of torirs_extras's files");
+    {
+        /* The arrow comes from the list's version note, never from a folder. */
+        const struct ToriRSMapEdArrow* arrow
+            = ToriRSMapEd_CompileSetArrowFor(&t, "server/scripts/osrs243/skill_cooking/scripts/cooking.rs2");
+        CHECK(arrow && strcmp(arrow->copy, "server/scripts/torirs/skill_cooking/scripts/cooking.rs2") == 0
+                  && strlen(arrow->hash) == 16,
+            "torirs's cooking.rs2 is its own file made from osrs243's, from the note in its list");
+    }
+    /* Whose file it is is its path's (the save's one rule,
+     * editor_worldfile.h Editor_WorldFileInPlace), whoever else lists it:
+     * torirs's own cooking.rs2 is torirs's, and from torirs_extras, whose
+     * list names it too, another world's. */
+    CHECK(ToriRSMapEd_LinkOrigin(&t, "server/scripts/torirs/skill_cooking/scripts/cooking.rs2") == TORIRSMAPED_LINK_OWN
+              && ToriRSMapEd_LinkOrigin(&x, "server/scripts/torirs/skill_cooking/scripts/cooking.rs2")
+                     == TORIRSMAPED_LINK_INHERITED
+              && ToriRSMapEd_LinkOrigin(&t, "server/scripts/osrs243/areas/area_lumbridge/scripts/hans.rs2")
+                     == TORIRSMAPED_LINK_OFFICIAL
+              && ToriRSMapEd_LinkOrigin(&a, "server/scripts/osrs243/areas/area_lumbridge/scripts/hans.rs2")
+                     == TORIRSMAPED_LINK_OWN,
+        "origin by place: torirs's file is torirs's own and torirs_extras's inherited; osrs243's is official on "
+        "torirs and its own on osrs243");
     CHECK(t.file_count < a.file_count + 200 && t.file_count > a.file_count && x.file_count > t.file_count,
         "the sets grow by the worlds' own files (osrs243 %d, torirs %d, torirs_extras %d)", a.file_count,
         t.file_count, x.file_count);
-    CHECK(t.config_root_count == 4 && strcmp(t.config_roots[3], "server/scripts/torirs") == 0,
-        "torirs's record roots come from its pack revconfig (%d)", t.config_root_count);
     CHECK(ToriRSMapEd_CompileSetHas(&t, "server/scripts/torirs/thistle/thistle.spawn")
               && !ToriRSMapEd_CompileSetHas(&a, "server/scripts/torirs/thistle/thistle.spawn"),
         "torirs spawns from thistle.spawn, osrs243 does not");
@@ -175,11 +194,13 @@ test_torirs_lookups(void)
     n = ToriRSMapEd_LinksForEntity(&set, &index, "loc", "poordoor", NULL, rows, ROWS);
     CHECK(!effective(rows, n, "oploc1"), "without its category the door has no oploc1 handler (exact name finds nothing)");
 
+    /* torirs_extras's list names torirs's quest file too; it is in torirs's
+     * place, so torirs's own (edited in place: torirs_extras sees the edit). */
     n = ToriRSMapEd_LinksForEntity(&set, &index, "npc", "thistle_elder", NULL, rows, ROWS);
     hit = effective(rows, n, "opnpc1");
     CHECK(hit && strcmp(hit->rel, "server/scripts/torirs/thistle/quest_thistlewick/scripts/quest_thistlewick.rs2") == 0
               && hit->origin == TORIRSMAPED_LINK_OWN,
-        "thistle_elder's [opnpc1] is in %s:%d (%s)", hit ? hit->rel : "(none)", hit ? hit->line : 0,
+        "thistle_elder's [opnpc1] is in %s:%d, torirs's own (%s)", hit ? hit->rel : "(none)", hit ? hit->line : 0,
         hit ? hit->note : "");
 
     n = ToriRSMapEd_LinksForEntity(&set, &index, "npc", "hans", NULL, rows, ROWS);
@@ -190,9 +211,10 @@ test_torirs_lookups(void)
 
     /* Records outside a configs/ folder are record files too. */
     n = ToriRSMapEd_LinksConfig(g_content, &set, "npc", "thistle_elder", rows, ROWS);
-    CHECK(n >= 1 && rows[0].config_rank == 1 && strcmp(rows[0].rel, "configs/torirs/thistle.npc") == 0,
-        "Open config on thistle_elder: %s:%d first (%s)", n ? rows[0].rel : "(none)", n ? rows[0].line : 0,
-        n ? rows[0].note : "");
+    CHECK(n >= 1 && rows[0].config_rank == 1 && strcmp(rows[0].rel, "configs/torirs/thistle.npc") == 0
+              && rows[0].origin == TORIRSMAPED_LINK_OWN,
+        "Open config on thistle_elder: %s:%d first, torirs's own though torirs_extras's list names it (%s)",
+        n ? rows[0].rel : "(none)", n ? rows[0].line : 0, n ? rows[0].note : "");
     {
         /* A cast member's name from the world's record file: its block is
          * whole there (tools/organize_worlds.py), the world's own layer. */
@@ -281,6 +303,8 @@ test_add_rules(void)
     load("torirs", &t, &it);
     load("osrs243", &a, &ia);
 
+    /* torirs_extras's lists name torirs's thistle files too (scripts and
+     * records); they are in torirs's place, so torirs writes into them. */
     rule = ToriRSMapEd_LinksPlanAdd(g_content, &t, &it, "npc", "thistle_elder", NULL, "opnpc3", NULL, NULL, &plan);
     CHECK(rule == 1 && strcmp(plan.rel, "server/scripts/torirs/thistle/quest_thistlewick/scripts/quest_thistlewick.rs2") == 0,
         "rule 1: [opnpc3,thistle_elder] goes beside its triggers: %s (%s)", plan.rel, plan.note);
@@ -300,7 +324,7 @@ test_add_rules(void)
 
     rule = ToriRSMapEd_LinksPlanAdd(g_content, &t, &it, "npc", "tanner", NULL, "opnpc1", NULL, NULL, &plan);
     CHECK(rule == 4 && strcmp(plan.copy_of, "server/scripts/osrs243/areas/area_alkharid/scripts/tanner.rs2") == 0,
-        "rule 4: [opnpc1,tanner] is official: make torirs's copy of %s:%d", plan.copy_of, plan.copy_line);
+        "rule 4: [opnpc1,tanner] is official: make torirs's own file of %s:%d", plan.copy_of, plan.copy_line);
 
     rule = ToriRSMapEd_LinksPlanAdd(g_content, &t, &it, "npc", "", NULL, "opnpc1", NULL, "fishfolk", &plan);
     CHECK(rule == 5 && strcmp(plan.rel, "server/scripts/torirs/quests/quest_fishfolk/scripts/quest_fishfolk.rs2") == 0,
@@ -372,7 +396,6 @@ test_ranking(const char* scratch)
     write_file(root, "server/scripts/r/a.rs2",
         "[opnpc1,_]\n[opnpc1,_guard]\n[opnpc2,_guard]\n[opnpc1,bob]\n[opheldu,_]\n[opheldu,_tool]\n[ai_timer,_]\n");
     write_file(root, "server/scripts/r/b.rs2", "[opnpc1,bob]\n");
-    write_file(root, "server/scripts/r/other/.revision", "");
     write_file(root, "server/scripts/r/other/c.rs2", "[opnpc3,bob]\n");
     write_file(root, "server/scripts/w/d.rs2", "[opnpc4,bob]\n");
     CHECK(ToriRSMapEd_CompileSetLoad(root, "w", &set, why, sizeof(why)) && set.file_count == 3,
@@ -530,24 +553,25 @@ test_make_copy(const char* scratch)
 
     snprintf(root, sizeof(root), "%s/copy", scratch);
     mkdir(root, 0755);
-    CHECK(copy_tree_part(root, "pack/torirs") && copy_tree_part(root, "pack/torirs_extras")
+    CHECK(copy_tree_part(root, "pack/osrs243") && copy_tree_part(root, "pack/torirs")
+              && copy_tree_part(root, "pack/torirs_extras")
               && copy_tree_part(root, "server/scripts/torirs")
               && copy_tree_part(root, "server/scripts/osrs243/areas/area_alkharid")
               && copy_tree_part(root, "server/scripts/osrs243/skill_cooking"),
         "a scratch copy of part of the tree");
     CHECK(ToriRSMapEd_CompileSetLoad(root, "torirs", &set, why, sizeof(why)), "torirs's set over the copy");
     CHECK(ToriRSMapEd_LinksPlanCopy(root, &set, official, &plan) == TORIRSMAPED_COPY_OK
-              && strcmp(plan.copy, "server/scripts/torirs/replaces/areas/area_alkharid/scripts/tanner.rs2") == 0
+              && strcmp(plan.copy, "server/scripts/torirs/areas/area_alkharid/scripts/tanner.rs2") == 0
               && strlen(plan.hash) == 16,
-        "Make torirs's copy of tanner.rs2 -> %s (official hash %s)", plan.copy, plan.hash);
+        "Make torirs's own file of tanner.rs2 -> %s (official hash %s)", plan.copy, plan.hash);
     {
         /* Do what the editor does: the bytes, then the save's list edit
-         * (editor_host_local.c): the copy's line, under its hash note, in
-         * place of the official file's. */
+         * (editor_host_local.c): the new file's line, under the note naming
+         * the official file, in place of the official file's line. */
         char from[1400];
         char path[1400];
         FILE* f;
-        snprintf(path, sizeof(path), "%s/server/scripts/torirs/replaces/areas/area_alkharid/scripts", root);
+        snprintf(path, sizeof(path), "%s/server/scripts/torirs/areas/area_alkharid/scripts", root);
         snprintf(from, sizeof(from), "%s/%s", root, official);
         CHECK(make_dirs(path), "the copy's folder is made");
         snprintf(path, sizeof(path), "%s/%s", root, plan.copy);
@@ -574,8 +598,8 @@ test_make_copy(const char* scratch)
             if( at )
             {
                 memcpy(edited, sources_before, (size_t)(at - sources_before));
-                sprintf(edited + (at - sources_before), "// official-hash %s of %s when the copy was made\n%s\n%s",
-                    plan.hash, official, plan.copy, at + strlen(line));
+                sprintf(edited + (at - sources_before), "// version of %s hash %s\n%s\n%s", official, plan.hash,
+                    plan.copy, at + strlen(line));
             }
             f = fopen(path, "wb");
             assert(f);
@@ -586,16 +610,17 @@ test_make_copy(const char* scratch)
     }
     ToriRSMapEd_CompileSetFree(&set);
     {
-        /* Make copy, then Undo, not saved: the session's script.packsources is
-         * the one before the copy (the tree names the copy until a save),
-         * and a Make copy plans the copy again, not "already". */
+        /* Make this world's own file, then Undo, not saved: the session's
+         * script.packsources is the one from before (the tree names the new
+         * file until a save), and it is planned again, not "already". */
         struct ToriRSMapEdCompileSet undone;
         struct ToriRSMapEdCopyPlan again;
         CHECK(ToriRSMapEd_CompileSetLoadText(root, "torirs", sources_before, &undone, why, sizeof(why)),
             "torirs's set over the session's script.packsources");
         CHECK(ToriRSMapEd_LinksPlanCopy(root, &undone, official, &again) == TORIRSMAPED_COPY_OK
                   && strcmp(again.copy, plan.copy) == 0,
-            "after an unsaved Undo, Make copy plans %s again (status %d)", again.copy, (int)again.status);
+            "after an unsaved Undo, Make this world's own file plans %s again (status %d)", again.copy,
+            (int)again.status);
         ToriRSMapEd_CompileSetFree(&undone);
         free(sources_before);
     }
@@ -603,8 +628,8 @@ test_make_copy(const char* scratch)
     ToriRSMapEd_TriggerIndexBuild(root, &set, &index);
     n = ToriRSMapEd_LinksForEntity(&set, &index, "npc", "tanner", NULL, rows, ROWS);
     hit = effective(rows, n, "opnpc1");
-    CHECK(hit && strcmp(hit->rel, plan.copy) == 0 && hit->origin == TORIRSMAPED_LINK_OWN_COPY,
-        "[opnpc1,tanner] now runs torirs's copy (%s)", hit ? hit->rel : "(none)");
+    CHECK(hit && strcmp(hit->rel, plan.copy) == 0 && hit->origin == TORIRSMAPED_LINK_OWN,
+        "[opnpc1,tanner] now runs torirs's own file (%s)", hit ? hit->rel : "(none)");
     {
         const struct ToriRSMapEdArrow* arrow = ToriRSMapEd_CompileSetArrowFor(&set, official);
         CHECK(arrow && strlen(arrow->hash) == 16 && !ToriRSMapEd_LinksOfficialChanged(root, arrow),
@@ -613,7 +638,33 @@ test_make_copy(const char* scratch)
         CHECK(arrow && ToriRSMapEd_LinksOfficialChanged(root, arrow), "an upstream change to the official file is flagged");
     }
     CHECK(ToriRSMapEd_LinksPlanCopy(root, &set, official, &plan) == TORIRSMAPED_COPY_ALREADY,
-        "a second Make copy opens the copy: %s", plan.why);
+        "a second Make this world's own file opens it: %s", plan.why);
+    write_file(root, "server/scripts/torirs/areas/area_alkharid/scripts/silk_trader.rs2", "// not in any list\n");
+    CHECK(ToriRSMapEd_LinksPlanCopy(root, &set, "server/scripts/osrs243/areas/area_alkharid/scripts/silk_trader.rs2",
+              &plan)
+                  == TORIRSMAPED_COPY_OK
+              && strcmp(plan.copy, "server/scripts/torirs/areas/area_alkharid/scripts/silk_trader_torirs.rs2") == 0,
+        "a file already at the new file's first path that the list does not name is passed over: %s", plan.copy);
+    {
+        /* A file in the world's place is the world's own: edited, never
+         * made again -- whoever else's lists name it. */
+        CHECK(ToriRSMapEd_LinksPlanCopy(root, &set, "server/scripts/torirs/areas/area_alkharid/scripts/tanner.rs2", &plan)
+                  == TORIRSMAPED_COPY_REFUSED,
+            "torirs's own tanner.rs2 is edited, not made again: %s", plan.why);
+        {
+            struct ToriRSMapEdAddPlan add;
+            int const rule = ToriRSMapEd_LinksPlanAdd(root, &set, &index, "npc", "tanner", NULL, "opnpc5", NULL, NULL,
+                &add);
+            CHECK(rule == 1 && strcmp(add.rel, "server/scripts/torirs/areas/area_alkharid/scripts/tanner.rs2") == 0,
+                "Add trigger on tanner goes beside its triggers in torirs's own file (rule %d): %s (%s)", rule, add.rel,
+                add.note);
+        }
+        CHECK(ToriRSMapEd_LinksPlanCopy(root, &set,
+                  "server/scripts/torirs/thistle/quest_thistlewick/scripts/quest_thistlewick.rs2", &plan)
+                      == TORIRSMAPED_COPY_REFUSED
+                  && strstr(plan.why, "in torirs's place") != NULL,
+            "torirs's quest file that torirs_extras's list names too is edited in place: %s", plan.why);
+    }
     CHECK(ToriRSMapEd_LinksPlanCopy(root, &set, "server/scripts/torirs/thistle/thistle.spawn", &plan)
               == TORIRSMAPED_COPY_REFUSED,
         "a .spawn is refused: %s", plan.why);
@@ -625,6 +676,50 @@ test_make_copy(const char* scratch)
         "a file the world does not compile is refused: %s", plan.why);
     ToriRSMapEd_TriggerIndexFree(&index);
     ToriRSMapEd_CompileSetFree(&set);
+    {
+        /* Add trigger's target named by both worlds' lists: in torirs's place,
+         * so torirs writes into it; torirs_extras gets a file of its own in
+         * its place (the path decides, never who else lists it). */
+        static const char* const lists[2] = { "pack/torirs/script.packsources", "pack/torirs_extras/script.packsources" };
+        struct ToriRSMapEdAddPlan add;
+        int rule;
+
+        for( int l = 0; l < 2; l++ )
+        {
+            char path[1400];
+            FILE* f;
+
+            snprintf(path, sizeof(path), "%s/%s", root, lists[l]);
+            f = fopen(path, "ab");
+            assert(f);
+            fputs("server/scripts/torirs/sharedfeat/scripts/sharedfeat.rs2\n", f);
+            fclose(f);
+        }
+        write_file(root, "server/scripts/torirs/sharedfeat/scripts/sharedfeat.rs2", "[opnpc1,nobody]\n");
+        CHECK(ToriRSMapEd_CompileSetLoad(root, "torirs", &set, why, sizeof(why)), "torirs's set with a shared feature");
+        ToriRSMapEd_TriggerIndexBuild(root, &set, &index);
+        CHECK(ToriRSMapEd_CompileSetShared(&set, "server/scripts/torirs/sharedfeat/scripts/sharedfeat.rs2") == 2
+                  && ToriRSMapEd_CompileSetShared(&set, "server/scripts/torirs/areas/area_alkharid/scripts/tanner.rs2") == 0
+                  && ToriRSMapEd_CompileSetShared(&set, official) == 1,
+            "shared: from the lists alone (another world's 2, the world's alone 0, the revision's 1)");
+        rule = ToriRSMapEd_LinksPlanAdd(root, &set, &index, "npc", "hans", NULL, "ai_queue21", "sharedfeat", NULL, &add);
+        CHECK(rule == 3 && strcmp(add.rel, "server/scripts/torirs/sharedfeat/scripts/sharedfeat.rs2") == 0,
+            "Add trigger into torirs's feature script that torirs_extras's list names too: in place: %s (%s)", add.rel,
+            add.note);
+        ToriRSMapEd_TriggerIndexFree(&index);
+        ToriRSMapEd_CompileSetFree(&set);
+        CHECK(ToriRSMapEd_CompileSetLoad(root, "torirs_extras", &set, why, sizeof(why)), "torirs_extras's set");
+        ToriRSMapEd_TriggerIndexBuild(root, &set, &index);
+        CHECK(ToriRSMapEd_LinkOrigin(&set, "server/scripts/torirs/sharedfeat/scripts/sharedfeat.rs2")
+                  == TORIRSMAPED_LINK_INHERITED,
+            "from torirs_extras the shared feature script is another world's");
+        CHECK(ToriRSMapEd_LinksPlanCopy(root, &set, "server/scripts/torirs/sharedfeat/scripts/sharedfeat.rs2", &plan)
+                      == TORIRSMAPED_COPY_OK
+                  && strcmp(plan.copy, "server/scripts/torirs_extras/sharedfeat/scripts/sharedfeat.rs2") == 0,
+            "torirs_extras's own file of it goes in its place, same name: %s (%s)", plan.copy, plan.why);
+        ToriRSMapEd_TriggerIndexFree(&index);
+        ToriRSMapEd_CompileSetFree(&set);
+    }
 }
 
 /* ---- the external editor's command line ---------------------------------------- */
@@ -692,6 +787,74 @@ test_open_command(void)
         "code (the WSL-aware launcher) and nvim take Linux paths");
 }
 
+/**
+ * The worlds spell out every file they need: no list names a file under a
+ * replaces/ folder and no world's tree has one. A world's own file made from
+ * another world's is a plain line under a note naming that file.
+ */
+static void
+test_no_replaces(void)
+{
+    static const char* const roots[] = { "server/scripts", "configs" };
+    char path[1200];
+    DIR* pack;
+    struct dirent* world;
+    int lists = 0;
+    int named = 0;
+    int folders = 0;
+
+    snprintf(path, sizeof(path), "%s/pack", g_content);
+    pack = opendir(path);
+    CHECK(pack != NULL, "the content tree has pack/");
+    while( pack && (world = readdir(pack)) != NULL )
+    {
+        DIR* sources;
+        struct dirent* list;
+        if( world->d_name[0] == '.' )
+            continue;
+        snprintf(path, sizeof(path), "%s/pack/%s", g_content, world->d_name);
+        sources = opendir(path);
+        while( sources && (list = readdir(sources)) != NULL )
+        {
+            char line[1200];
+            FILE* f;
+            size_t len = strlen(list->d_name);
+            if( len < 12 || strcmp(list->d_name + len - 12, ".packsources") != 0 )
+                continue;
+            snprintf(path, sizeof(path), "%s/pack/%s/%s", g_content, world->d_name, list->d_name);
+            f = fopen(path, "rb");
+            assert(f);
+            lists++;
+            while( fgets(line, sizeof(line), f) )
+            {
+                /* Comments too: a version note must name the file's path. */
+                if( strstr(line, "/replaces/") != NULL || strncmp(line, "replaces/", 9) == 0 )
+                {
+                    named++;
+                    printf("     pack/%s/%s names %s", world->d_name, list->d_name, line);
+                }
+            }
+            fclose(f);
+        }
+        if( sources )
+            closedir(sources);
+        for( size_t r = 0; r < sizeof(roots) / sizeof(roots[0]); r++ )
+        {
+            struct stat st;
+            snprintf(path, sizeof(path), "%s/%s/%s/replaces", g_content, roots[r], world->d_name);
+            if( stat(path, &st) == 0 )
+            {
+                folders++;
+                printf("     %s/%s/replaces exists\n", roots[r], world->d_name);
+            }
+        }
+    }
+    if( pack )
+        closedir(pack);
+    CHECK(lists > 0 && named == 0, "no list names a replaces/ path (%d lists, %d lines)", lists, named);
+    CHECK(folders == 0, "no world has a replaces/ folder (%d)", folders);
+}
+
 int
 main(
     int argc,
@@ -705,6 +868,7 @@ main(
     g_content = argv[1];
     test_open_command();
     test_ranking(argv[2]);
+    test_no_replaces();
     test_compile_sets();
     test_tanner();
     test_torirs_lookups();

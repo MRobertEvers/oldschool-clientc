@@ -84,7 +84,8 @@ ToriRSMapEd_LinksAnswerDecode(
         out->plan.copy_line = (int)ToriRSMapEd_GetU32(&reader);
         out->plan.rule = out->rule;
     }
-    else if( out->status == EDITOR_HOST_OK && op == TORIRSMAPED_LINKS_OP_PLAN_COPY )
+    else if( out->status == EDITOR_HOST_OK
+             && (op == TORIRSMAPED_LINKS_OP_PLAN_COPY || op == TORIRSMAPED_LINKS_OP_MAKE_COPY) )
     {
         uint32_t size_plus;
         out->copy.status = (enum ToriRSMapEdCopyStatus)ToriRSMapEd_GetU32(&reader);

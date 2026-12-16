@@ -56,6 +56,7 @@
 #include "editor/editor_hotkeys.h"
 #include "editor/editor_npcstats.h"
 #include "editor/editor_stamps.h"
+#include "editor/editor_worldfile.h"
 #include "editor/live/live_panel.h"
 #include "editor/map_editor_ghost.h"
 #include "mem/torirs_mem.h"
@@ -577,15 +578,16 @@ enc_record(
             /* In the folder of the world being edited, the one it compiles
              * (Editor_HostServerRoot). */
             char root[EDITOR_HOST_SERVER_ROOT_MAX];
+            char file[512];
             int n = -1;
-            if( Editor_HostServerRoot(NULL, root, sizeof(root)) )
-                n = snprintf(r->overlays[r->overlay_count], sizeof(r->overlays[0]), "%s/edited/%s/configs/%s.npc", root,
-                    name, name);
+            if( Editor_HostServerRoot(NULL, root, sizeof(root))
+                && Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, name, "npc", file, sizeof(file)) )
+                n = snprintf(r->overlays[r->overlay_count], sizeof(r->overlays[0]), "%s", Editor_WorldFileDocKey(file));
             if( n > 0 && (size_t)n < sizeof(r->overlays[0]) )
                 r->overlay_count++;
             else if( n >= 0 )
-                Editor_UiLog(ui, "editor: %s's own overlay %s/edited/%s/... is past the %d bytes a document key "
-                                 "holds: it has none to edit here", name, root, name, EDITOR_DOC_KEY_MAX - 1);
+                Editor_UiLog(ui, "editor: %s's own overlay %s is past the %d bytes a document key holds: it has none "
+                                 "to edit here", name, file, EDITOR_DOC_KEY_MAX - 1);
         }
     }
     for( int i = -1; i < r->overlay_count; i++ )
@@ -1737,7 +1739,8 @@ enc_combat_scripted(
         return -1;
     if( !key[0] )
         return 0;
-    snprintf(own, sizeof(own), "edited/%s/scripts/%s.rs2", npc, npc);
+    if( !Editor_WorldFileInTree(EDITOR_WORLDFILE_EDITED, npc, "rs2", own, sizeof(own)) )
+        own[0] = '\0';
     {
         /* "rs2:<root>/edited/..." in any server root, or "rs2:edited/...". */
         const char* const rel = key + 4;
@@ -1766,8 +1769,10 @@ enc_combat_row(
     {
         char root[EDITOR_HOST_SERVER_ROOT_MAX];
         snprintf(line, sizeof(line), "a template writes its [ai_opplayer2] trigger into:");
-        if( Editor_HostServerRoot(NULL, root, sizeof(root)) )
-            snprintf(file, sizeof(file), "%s/edited/%s/scripts/%s.rs2", root, self->npc, self->npc);
+        char path[512];
+        if( Editor_HostServerRoot(NULL, root, sizeof(root))
+            && Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, self->npc, "rs2", path, sizeof(path)) )
+            snprintf(file, sizeof(file), "%s", Editor_WorldFileDocKey(path));
         else
             snprintf(file, sizeof(file), "%s", "(no world folder is known)");
     }

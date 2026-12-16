@@ -3455,7 +3455,9 @@ catalog_record_decode(
     for( uint32_t i = 0; i < count && !reader.bad; i++ )
     {
         out_record->sources[i].path = arena_string(&reader, &arena);
-        out_record->sources[i].provenance = ToriRSMapEd_GetU32(&reader);
+        uint32_t const provenance = ToriRSMapEd_GetU32(&reader);
+        out_record->sources[i].provenance = provenance & ~TORIRSMAPED_CATALOG_SOURCE_SHARED;
+        out_record->sources[i].shared = (provenance & TORIRSMAPED_CATALOG_SOURCE_SHARED) != 0;
         out_record->sources[i].line = ToriRSMapEd_GetU32(&reader);
     }
     out_record->source_count = reader.bad ? 0 : (int)count;

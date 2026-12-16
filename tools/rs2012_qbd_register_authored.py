@@ -11,7 +11,7 @@ Run the solve first; this only copies what it produced:
 
     tools/rs2012_qbd_prio.sh
     python3 tools/rs2012_qbd_register_authored.py
-    make -C src pack-revconfig-torirs_extras torirsserver-servcache-torirs_extras
+    make -C src torirsserver-servcache-torirs_extras
 
 Idempotent: re-running replaces the block and the lines rather than doubling
 them, so re-solving the models is a two-command refresh.
@@ -19,7 +19,7 @@ them, so re-solving the models is a two-command refresh.
 Five files have to agree or the npc is half-present in a way nothing reports:
 
     models/torirs_extras/*.ob3               the geometry
-    configs/torirs_extras/7_models.pack      `id = name file("torirs_extras/name")`,
+    pack/torirs_extras/7_models.pack         `id = name file("torirs_extras/name")`,
                                              how the packer finds it
     rs2012.npc (found by the world's list)  the record itself
     pack/torirs_extras/npc.pack              `id=symbol`: pinned, the client sees it
@@ -35,9 +35,9 @@ import world_lists
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 TREE = REPO / "OSRS-Content" / "osrs-content"
-# The torirs_extras world's tables (docs/PACK_REVCONFIG.md, "The extras world:
-# torirs_extras"); its records are found by its lists.
-TABLES = TREE / "configs" / "torirs_extras"
+# The torirs_extras world (docs/PACK_REVCONFIG.md, "The extras world:
+# torirs_extras"): its pack files are pack/torirs_extras/; its records are
+# found by its lists.
 MODELS = TREE / "models" / "torirs_extras"
 SOLVED = REPO / "docs" / "rs2012_qbd_priorities" / "run"
 
@@ -58,7 +58,7 @@ def main() -> int:
             return 1
         shutil.copyfile(src, MODELS / f"rs2012_model_{src_id}_authored.ob3")
 
-    pack = TABLES / "7_models.pack"
+    pack = TREE / "pack" / "torirs_extras" / "7_models.pack"
     dests = {str(dest) for _, dest in PAIRS}
     lines = [l for l in pack.read_text().splitlines()
              if l.partition("=")[0].strip() not in dests]
@@ -115,8 +115,7 @@ def main() -> int:
     ledger.write_text("\n".join(rows) + "\n")
 
     print(f"registered {NPC_SYMBOL} as npc {NPC_ID}, models {[d for _, d in PAIRS]}")
-    print("re-pack with: make -C src pack-revconfig-torirs_extras "
-          "torirsserver-servcache-torirs_extras")
+    print("re-pack with: make -C src torirsserver-servcache-torirs_extras")
     return 0
 
 

@@ -1362,6 +1362,11 @@ cp_track_note(
 
     if( g_busy || !path )
         return;
+    /* An empty path names no file: cp_state_path's answer for a statement the
+     * revconfig's [statements] does not name. Nothing can make it appear, so
+     * there is nothing to be fresh against (and a units file cannot spell it). */
+    if( !path[0] )
+        return;
     if( g_probe )
         g_probe_noted = 1;
     if( g_stand_in && under_prefix(path, g_stand_in) )
@@ -2106,6 +2111,8 @@ cp_units_write(
             size_t shared = 0;
             uint8_t small[8];
 
+            /* cp_units_read refuses an empty path: cp_track_note never records one. */
+            assert(length > 0);
             assert(length < 0xffff);
             while( shared < length && shared < last_length && read->path[shared] == last[shared] &&
                    shared < 0xffff )

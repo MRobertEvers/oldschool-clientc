@@ -1112,6 +1112,10 @@ Editor_CfgRegisterParse(
                 else if( (size_t)(ke - kb) == 5 && memcmp(kb, "param", 5) == 0
                          && (size_t)(ve - vb) < sizeof(out[0].param) )
                     snprintf(out[current].param, sizeof(out[current].param), "%.*s", (int)(ve - vb), vb);
+                else if( (size_t)(ke - kb) == 14 && memcmp(kb, "server_section", 14) == 0
+                         && (size_t)(ve - vb) < sizeof(out[0].server_section) )
+                    snprintf(out[current].server_section, sizeof(out[current].server_section), "%.*s",
+                        (int)(ve - vb), vb);
             }
         }
         p = nl ? nl + 1 : end;
@@ -1271,6 +1275,8 @@ int
 Editor_CfgRegisterClientSide(const struct Editor_CfgRegisterField* field)
 {
     assert(field);
+    if( strcmp(field->server_section, "own") == 0 )
+        return 0;
     return strcmp(field->scope, "client") == 0 || strcmp(field->client, "native") == 0
            || strncmp(field->client, "param:", 6) == 0;
 }

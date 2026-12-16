@@ -82,7 +82,7 @@ trap cleanup EXIT
 
 t0=$(date +%s)
 compile(){ COMPILED=1; "$SSC" --sources "$RCDIR/script.packsources" --out "$SCRIPTS" --content-root "$TREE" > "$SCR/ssc.log" 2>&1; }
-oldpack(){ "$CP" pack --src "$TREE" --server-only --server-out "$OLDPACK" --defaults=warn > "$SCR/cachepack.log" 2>&1; }
+oldpack(){ "$CP" pack --revconfig "$RC" --server-only --server-out "$OLDPACK" --defaults=warn > "$SCR/cachepack.log" 2>&1; }
 # A whole build: on the base cache when there is one. `--exact` re-states the
 # revision's own cache, and a labelled revision's exact build refuses a client
 # record that is not the cache's (client.crcs), which every client step makes.

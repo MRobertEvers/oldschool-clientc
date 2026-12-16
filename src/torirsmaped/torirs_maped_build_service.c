@@ -336,7 +336,7 @@ build_service_ensure(
     argv[argc++] = "--content";
     argv[argc++] = (char*)setup->content_dir;
     argv[argc++] = "--world";
-    argv[argc++] = (char*)Editor_AllocPackRevconfigLabel();
+    argv[argc++] = (char*)ToriRSMapEd_PairName(setup);
     argv[argc++] = "--session";
     argv[argc++] = (char*)setup->live_dir;
     argv[argc++] = "--cache-base";

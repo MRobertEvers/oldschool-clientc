@@ -776,9 +776,14 @@ Editor_Shop_Open(
         Editor_ShopDocKeys(NULL, key, self->rs2_key, sizeof(self->rs2_key), self->inv_key, sizeof(self->inv_key));
         read = shop_read_pair(ui, self, why, sizeof(why));
         if( read > 0 )
+        {
+            char world_rs2[sizeof(self->rs2_key)];
+            char world_inv[sizeof(self->inv_key)];
+            Editor_ShopDocKeys(root, key, world_rs2, sizeof(world_rs2), world_inv, sizeof(world_inv));
             Editor_UiLog(ui, "editor: shop %s is from before worlds (server/scripts/%s), which no world compiles: Save "
-                             "writes it to server/scripts/%s/" EDITOR_SHOP_DIR "/%s/",
-                key, self->rs2_key + 4, root, key);
+                             "writes it to server/scripts/%s",
+                key, self->rs2_key + 4, world_rs2 + 4);
+        }
     }
     if( read == -1 )
     {
@@ -1811,7 +1816,7 @@ Editor_Shop_Register(struct EditorUi* ui)
     self->button_open = ToriRSChrome_Button(chrome, self->panel, "Open");
     ToriRSChrome_SetTooltip(chrome, self->button_open, "read the shop's .rs2 and .inv");
     self->button_new = ToriRSChrome_Button(chrome, self->panel, "New");
-    ToriRSChrome_SetTooltip(chrome, self->button_new, "begin a shop under <world>/shop/edited/<key>/");
+    ToriRSChrome_SetTooltip(chrome, self->button_new, "begin a shop in the world's own tree");
     self->label_title = ToriRSChrome_Label(chrome, self->panel, "No shop: type a key, then Open");
     ToriRSChrome_Separator(chrome, self->panel);
     self->input_owner = ToriRSChrome_TextInput(chrome, self->panel, "Owner npc", "");

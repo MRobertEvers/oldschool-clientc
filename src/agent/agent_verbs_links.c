@@ -658,7 +658,7 @@ const struct AgentVerb g_agent_verbs_links[] = {
         "A tile's zone and mapzone triggers, coordinate literals and spawn rows (the Triggers panel's Links list)." },
     { "open_quest", "dry_run", AGENT_VERB_EDITOR, verb_open_quest, "Open the active quest's script." },
     { "make_copy", "entity tile category file dry_run", AGENT_VERB_EDITOR, verb_make_copy,
-        "Make this world's copy of an official .rs2 it compiles (under replaces/, with its arrow line)." },
+        "Make this world's own file of an .rs2 it compiles that is in another world's place (its list line takes the other's, under a note naming it)." },
     { "external_editor", "preset command test dry_run", AGENT_VERB_EDITOR, verb_external_editor,
         "The external editor's template and where it comes from; set a preset or command; test opens the README." },
     { NULL, NULL, 0, NULL, NULL },

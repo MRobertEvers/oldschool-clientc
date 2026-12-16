@@ -31,6 +31,17 @@
 #            builds the next generation; after a reload that applied, the
 #            one before is deleted and the game server holds no file of it
 #            (/proc/<pid>/fd)
+#   client   a world's own file that states a revision's record, named by the
+#            world's list: blueflower's name edited through the editor (it
+#            writes the world's file), RUN's client differs from the first in
+#            exactly the loc group (2/6) and the config reference table
+#            (255/2), decoded exactly that record's name, every file-mate
+#            present and as it was; set back, the client is the first's in
+#            every group. Then the world's file moved to another path in the
+#            world's tree (the list line follows): the same client; a hand
+#            edit there, the same exact checks; set back, the first's again.
+#            (Fails until the packer takes a world's listed file's records
+#            for its client wherever the file lives: PK10.)
 #   fail     a script with a compile error, then a broken config record: each
 #            RUN fails with the tool's own message, removes its generation and
 #            leaves the session running the one before; Restart world relaunches
@@ -40,7 +51,9 @@
 #   script   a body edit of the world's own [debugproc] through the authority;
 #            RUN hot-swaps it and the cheat answers with the new line
 #   loc      a loc placed in m50_50 (the bot's square), a map icon beside it and
-#            the grass floor recoloured, in one RUN: it reloads the square and
+#            the grass floor recoloured (decoded: the world's client holds all
+#            the revision's underlays, underlay_63 recoloured; fails until
+#            PK10), in one RUN: it reloads the square and
 #            the floor live and the bot gets one REBUILD; maps/<world>/m50_50
 #            and the world's 5_maps.pack line point at the world's copy
 #   spawn    a spawn added to the world's edited spawns appears beside the bot;
@@ -88,7 +101,7 @@ obj=${LIVE_E2E_OBJ:-build_opt}
 # base, not the default one another session may be using.
 objbase=${LIVE_E2E_OBJ_BASE:-${obj%_opt}}
 world=${LIVE_E2E_WORLD:-torirs}
-parts=${LIVE_E2E_PARTS:-run check script queue scripts fail loc spawn copy lists restart again}
+parts=${LIVE_E2E_PARTS:-run client check script queue scripts fail loc spawn copy lists restart again}
 dir="$repo/src/$obj/tmp/live_$world"
 content_src="$repo/OSRS-Content/osrs-content"
 # Ports below every ephemeral range, checked free by binding
@@ -239,7 +252,9 @@ for bin in torirsmaped torirsmapedctl torirsserver js5_server sscompile; do
 done
 # What a world needs before an editor can RUN on it at all: said as the
 # blocker, not run into.
-for need in "configs/$world/.revision" "pack/$world/pack_revconfig_$world.ini" \
+grep -Eq "^list *=.*( |=)$world( |\$)" "$content_src/meta.ini" \
+    || { say "BLOCKED: world $world is not on meta.ini's [worlds] list"; exit 2; }
+for need in "pack/$world/pack_revconfig_$world.ini" \
     "pack/$world/server_revconfig_$world.ini" "pack/$world/script.packsources"; do
     [ -e "$content_src/$need" ] || { say "BLOCKED: world $world has no $need"; exit 2; }
 done
@@ -293,7 +308,7 @@ stop_early() {
 }
 wait_for "$dir/maped.log" "serving $dir/content" 60 || { say "torirsmaped did not come up"; cat "$dir/maped.log"; exit 1; }
 check "the editor serves world $world, own and writable" \
-    $(ok $(grep -q "serving world $world (OWN, writable): saves go to configs/$world/, maps/$world/ and server/scripts/$world/" "$dir/maped.log"; echo $?)) \
+    $(ok $(grep -q "serving world $world (OWN, writable): saves go to its own files" "$dir/maped.log"; echo $?)) \
     "$(grep 'serving world' "$dir/maped.log")"
 
 # ---- run: the session down; RUN builds the world's pair and launches it ----
@@ -324,6 +339,82 @@ until $ctl live-status 2>/dev/null | grep -q "^live: state 2 (launched)"; do
 done
 check "the editor is attached to the launched session" $(ok $([ $n -le 60 ]; echo $?)) \
     "$($ctl live-status 2>/dev/null | grep '^live: state' | tail -1)"
+
+# ---- client: a client-visible edit reaches exactly its record's group ----
+if part client; then
+    cachepack="$repo/3rd/rscache/tools/cachepack/cachepack"
+    [ -x "$cachepack" ] || make -C "$repo/3rd/rscache/tools" cachepack > /dev/null 2>&1
+    g0=$(built)
+    rm -rf "$dir/client_first"
+    cp -a "$dir/live/pair/$g0/client" "$dir/client_first"
+    # client_edit <label> <name>: the newest generation's client against the
+    # first: exactly the loc group and the config reference table, decoded
+    # exactly blueflower's name -> <name> (every file-mate present, as it was).
+    client_edit() {
+        g=$(built)
+        python3 "$here/cache_groups.py" diff "$dir/client_first" "$dir/live/pair/$g/client" > "$dir/client_diff_$1.txt"
+        check "$1: generation $g's client differs from the first in exactly 2/6 (loc) and 255/2" \
+            $(ok $([ "$(tr '\n' ' ' < "$dir/client_diff_$1.txt")" = "2 6 255 2 " ]; echo $?)) \
+            "$(tr '\n' ' ' < "$dir/client_diff_$1.txt" | cut -c1-120)"
+        rm -rf "$dir/dec_first" "$dir/dec_now"
+        "$cachepack" unpack --cache "$dir/client_first" --rev osrs243 --src "$dir/dec_first" --types loc > /dev/null 2>&1
+        "$cachepack" unpack --cache "$dir/live/pair/$g/client" --rev osrs243 --src "$dir/dec_now" --types loc \
+            > /dev/null 2>&1
+        python3 "$here/cache_groups.py" blocks "$dir/dec_first/configs/osrs243/all.loc" \
+            "$dir/dec_now/configs/osrs243/all.loc" > "$dir/client_blocks_$1.txt"
+        check "$1: decoded, exactly blueflower's name is the edit; every file-mate present and as it was" \
+            $(ok $([ "$(wc -l < "$dir/client_blocks_$1.txt")" = 1 ] && grep -q "^\[blueflower\] name: .* -> $2\$" "$dir/client_blocks_$1.txt"; echo $?)) \
+            "$(head -3 "$dir/client_blocks_$1.txt" | tr '\n' ' ' | cut -c1-200)"
+        rm -rf "$dir/dec_first" "$dir/dec_now"
+    }
+    # client_first_again <label>: the newest generation's client is the first's in every group.
+    client_first_again() {
+        g=$(built)
+        python3 "$here/cache_groups.py" diff "$dir/client_first" "$dir/live/pair/$g/client" > "$dir/client_diff_$1.txt"
+        check "$1: generation $g's client is the first's in every group of every index" \
+            $(ok $([ $run_rc = 0 ] && [ ! -s "$dir/client_diff_$1.txt" ]; echo $?)) \
+            "$(tr '\n' ' ' < "$dir/client_diff_$1.txt" | cut -c1-120)"
+    }
+    # blueflower's name as the revision states it, and the world's file that
+    # states the record once the editor saved it (wherever the editor puts it).
+    flower=$(cd "$dir/content" && grep -v '^//' pack/osrs243/loc.packsources | while read -r f; do
+        [ -n "$f" ] && awk '/^\[blueflower\]$/{p=1;next} /^\[/{p=0} p&&/^name=/{sub(/^name=/,"");print;exit}' "$f" 2>/dev/null; done | head -1)
+    world_file() {
+        (cd "$dir/content" && grep -v '^//' "pack/$world/loc.packsources" | grep -v "^server/scripts/osrs243/\|^configs/osrs243/" \
+            | while read -r f; do [ -n "$f" ] && grep -q '^\[blueflower\]$' "$f" 2>/dev/null && { echo "$f"; break; }; done)
+    }
+    # A: through the editor.
+    $ctl cfg-set loc:blueflower name "E2e flower" > "$dir/edit_client.log" 2>&1 && $ctl save > "$dir/save_client.log" 2>&1
+    check "a revision-owned loc's name (blueflower) is edited and saved in the world" $(ok $?) \
+        "$(tail -1 "$dir/save_client.log"); the world's file: $(world_file)"
+    run client
+    check "RUN (client) builds a new generation" $(ok $([ $run_rc = 0 ] && [ "$(built)" != "$g0" ]; echo $?)) "$run_done"
+    client_edit "the editor's file" "E2e flower"
+    $ctl cfg-set loc:blueflower name "$flower" > "$dir/edit_client_back.log" 2>&1 && $ctl save > "$dir/save_client_back.log" 2>&1
+    run client_back
+    client_first_again "the name set back"
+    # B: the world's file moved to another path in the world's tree (its list
+    # line follows): the path means nothing to the build.
+    wf=$(world_file)
+    moved="server/scripts/$world/e2e_moved/flower.loc"
+    if [ -n "$wf" ]; then
+        mkdir -p "$dir/content/$(dirname "$moved")"
+        cp "$dir/content/$wf" "$dir/content/$moved" && rm "$dir/content/$wf"
+        sed "s#^$wf\$#$moved#" "$dir/content/pack/$world/loc.packsources" > "$dir/list.tmp" \
+            && rm "$dir/content/pack/$world/loc.packsources" && mv "$dir/list.tmp" "$dir/content/pack/$world/loc.packsources"
+    fi
+    run client_moved
+    client_first_again "the world's file at another path"
+    awk 'BEGIN{p=0} /^\[blueflower\]$/{p=1} /^\[/{if($0!="[blueflower]")p=0} p&&/^name=/{print "name=E2e moved";p=0;next} {print}' \
+        "$dir/content/$moved" > "$dir/moved.tmp" && cat "$dir/moved.tmp" > "$dir/content/$moved"
+    run client_moved_edit
+    client_edit "a hand edit at another path" "E2e moved"
+    awk 'BEGIN{p=0} /^\[blueflower\]$/{p=1} /^\[/{if($0!="[blueflower]")p=0} p&&/^name=/{print "name='"$flower"'";p=0;next} {print}' \
+        "$dir/content/$moved" > "$dir/moved.tmp" && cat "$dir/moved.tmp" > "$dir/content/$moved"
+    run client_moved_back
+    client_first_again "the hand edit set back"
+    rm -rf "$dir/client_first" "$dir/moved.tmp" "$dir/list.tmp"
+fi
 
 # ---- check: Check compiles the world's own scripts ----
 if part check; then
@@ -431,7 +522,7 @@ if part fail; then
     g1=$(next_gen)
     run fail_script
     check "RUN (fail_script) stops at the build" \
-        $(ok $([ $run_rc != 0 ] && echo "$run_done" | grep -q "step 7, 'the world's pair build (generation $g1) failed"; echo $?)) "$run_done"
+        $(ok $([ $run_rc != 0 ] && echo "$run_done" | grep -q "step 7, 'the pair build (generation $g1) failed"; echo $?)) "$run_done"
     check "its message is the compiler's own line, not make's Error tail" \
         $(ok $(echo "$run_done" | grep -q "$script_rel:[0-9]*:" && ! echo "$run_done" | grep -q "Error [0-9]"; echo $?)) ""
     check "and says the session keeps generation $gen_good" $(ok $(echo "$run_done" | grep -q "the session keeps generation $gen_good"; echo $?)) ""
@@ -443,15 +534,18 @@ if part fail; then
     $ctl undo > /dev/null 2>&1
     # 2. A world record broken in the file itself (the mirror's link replaced
     #    by a copy first: the checkout is only read): the pack build fails.
-    #    The world's enum_3504 is in its whole copy of the revision's file.
-    enum_file="$dir/content/server/scripts/$world/replaces/minigames/minigame_colosseum/configs/colosseum.enum"
-    if [ "$world" = torirs ]; then
+    #    The world's enum_3504 is in a file its enum list names.
+    enum_file=""
+    for f in $(grep -v '^//' "$dir/content/pack/$world/enum.packsources"); do
+        grep -q '^\[enum_3504\]' "$dir/content/$f" 2>/dev/null && enum_file="$dir/content/$f" && break
+    done
+    if [ "$world" = torirs ] && [ -n "$enum_file" ]; then
         cp "$enum_file" "$dir/enum.orig" && rm "$enum_file" && cp "$dir/enum.orig" "$enum_file"
         printf '\n[enum_3504]\ninputtype=int\noutputtype=string\nval=0,stated twice\n' >> "$enum_file"
         g2=$(next_gen)
         run fail_pack
         check "RUN (fail_pack): a broken world record stops the pair build" \
-            $(ok $([ $run_rc != 0 ] && echo "$run_done" | grep -q "the world's pair build (generation $g2) failed"; echo $?)) "$run_done"
+            $(ok $([ $run_rc != 0 ] && echo "$run_done" | grep -q "the pair build (generation $g2) failed"; echo $?)) "$run_done"
         check "its message is the packer's own line" \
             $(ok $(echo "$run_done" | grep -q "failed: \(torirspack\|cachepack\|sscompile\|maped-world-pair\)\|failed: .*enum" && ! echo "$run_done" | grep -q "Error [0-9]"; echo $?)) ""
         check "the failed generation's folder is gone, generation $gen_good kept" \
@@ -500,29 +594,49 @@ if part loc; then
     check "the recoloured floor was taken live: no restart, the players owed a REBUILD" \
         $(ok $(grep -q "reload: config: kind 1 (underlay) replaced: the server keeps no floor table; 1 player(s) owed a REBUILD" "$dir/live/scriptrun.log"; echo $?)) \
         "$(grep 'kind 1 (underlay)' "$dir/live/scriptrun.log" | tail -1)"
-    # A world's change to a revision record is its whole copy of the
-    # revision file that holds it (editor_host_local.c cfg_base_files:
-    # floors/configs/underlay.underlay), under server/scripts/<world>/
-    # replaces/, named in place of it; a record is stated once.
+    # A world's change to a revision record is its version of the revision
+    # file that holds it (editor_host_local.c cfg_base_files, the path from
+    # editor_worldfile.h), named in the world's list under a version note
+    # (`// version of <revision file> hash <h>`) in place of the revision
+    # file's line; a record is stated once. Only the list says which file is
+    # whose: the note, never a folder.
     floor_copy=""
-    for f in $(grep -x "server/scripts/$world/replaces/.*\.underlay" \
-                   "$dir/content/pack/$world/underlay.packsources"); do
-        grep -q '^\[underlay_63\]' "$dir/content/$f" && floor_copy=$f && break
-    done
+    floor_of=""
+    awk '/^\/\/ version of / { of = $4; next } of != "" && !/^\/\// { print of, $0 } { of = "" }' \
+        "$dir/content/pack/$world/underlay.packsources" > "$dir/floor_versions.txt"
+    while read -r of f; do
+        grep -q '^\[underlay_63\]' "$dir/content/$f" 2>/dev/null && floor_copy=$f && floor_of=$of && break
+    done < "$dir/floor_versions.txt"
     floor_colour=""
     [ -n "$floor_copy" ] && floor_colour=$(awk '/^\[underlay_63\]/ { p = 1; next } /^\[/ { p = 0 } p && /^colour=/' \
         "$dir/content/$floor_copy")
     floor_rc=1
-    case $floor_copy in
-        server/*)
-            # the copy takes the revision file's line
-            grep -qx "server/scripts/[a-z0-9]*/${floor_copy#server/scripts/$world/replaces/}" \
-                "$dir/content/pack/$world/underlay.packsources" || floor_rc=0;;
-    esac
-    check "the world's copy of the floor is in its folders and its pack" \
-        $(ok $([ "$floor_colour" = "colour=0x4060E0" ] && [ $floor_rc = 0 ]; echo $?)) "$floor_copy: $floor_colour"
+    # the version takes the revision file's line: the list no longer names it
+    [ -n "$floor_of" ] && ! grep -qx "$floor_of" "$dir/content/pack/$world/underlay.packsources" && floor_rc=0
+    check "the world's version of the floor file is in its pack, under a version note" \
+        $(ok $([ "$floor_colour" = "colour=0x4060E0" ] && [ $floor_rc = 0 ]; echo $?)) "$floor_copy (version of $floor_of): $floor_colour"
     check "and the world's underlay.packsources names it (its save added the line)" \
         $(ok $([ -n "$floor_copy" ]; echo $?)) "$(grep -v '^//' "$dir/content/pack/$world/underlay.packsources" | tr '\n' ' ')"
+    # Decoded, the world's client holds every underlay the revision's cache
+    # does (the file-mates of the world's file are its records, not dropped)
+    # and underlay_63 at its new colour.
+    cachepack="$repo/3rd/rscache/tools/cachepack/cachepack"
+    [ -x "$cachepack" ] || make -C "$repo/3rd/rscache/tools" cachepack > /dev/null 2>&1
+    rm -rf "$dir/dec_floor" "$dir/dec_floor_rev"
+    "$cachepack" unpack --cache "$dir/live/pair/$(built)/client" --rev osrs243 --src "$dir/dec_floor" --types underlay \
+        > /dev/null 2>&1
+    "$cachepack" unpack --cache "$repo/cache.osrs243" --rev osrs243 --src "$dir/dec_floor_rev" --types underlay \
+        > /dev/null 2>&1
+    floors_world=$(grep -c '^\[' "$dir/dec_floor/configs/osrs243/all.underlay" 2>/dev/null)
+    floors_rev=$(grep -c '^\[' "$dir/dec_floor_rev/configs/osrs243/all.underlay" 2>/dev/null)
+    floor_world_colour=$(awk '/^\[underlay_63\]/ { p = 1; next } /^\[/ { p = 0 } p && /^colour=/' \
+        "$dir/dec_floor/configs/osrs243/all.underlay" 2>/dev/null)
+    check "decoded, the world's client holds all $floors_rev underlays, underlay_63 at its new colour" \
+        $(ok $([ -n "$floors_rev" ] && [ "$floors_world" = "$floors_rev" ] && [ -n "$floor_world_colour" ] \
+            && [ "$floor_world_colour" != "$(awk '/^\[underlay_63\]/ { p = 1; next } /^\[/ { p = 0 } p && /^colour=/' \
+                "$dir/dec_floor_rev/configs/osrs243/all.underlay")" ]; echo $?)) \
+        "${floors_world:-none} of ${floors_rev:-none}; $floor_world_colour"
+    rm -rf "$dir/dec_floor" "$dir/dec_floor_rev"
     check "the server re-read the square and owed its covering player a REBUILD" \
         $(ok $(grep -q "reload: 1 square(s) current .* 1 player(s) owed a REBUILD" "$dir/live/scriptrun.log"; echo $?)) \
         "$(grep 'owed a REBUILD' "$dir/live/scriptrun.log" | tail -1)"

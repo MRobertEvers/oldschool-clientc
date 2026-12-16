@@ -39,25 +39,28 @@ fi
 HOME_T=scripts/t/$REV
 DUMP=scripts/_unpack/$REV
 
-# Every config type's list and script.packsources (cp_walk_content opens each):
-# `lists DIR FILE...` names each FILE (from DIR) in the list of its extension;
-# every other list names nothing.
-lists() {
-    dir=$1
-    shift
-    mkdir -p "$dir/pack/$REV"
-    for t in underlay overlay idk inv loc enum npc obj param seq spotanim varbit varp varc \
-        hitsplat healthbar struct mapelement dbrow dbtable script; do
-        echo "// the fixture's $t files" >"$dir/pack/$REV/$t.packsources"
-    done
-    for f in "$@"; do
-        echo "$f" >>"$dir/pack/$REV/${f##*.}.packsources"
-    done
-}
-
 rm -rf "$TMP"
 mkdir -p "$TMP/tree/$HOME_T" "$TMP/tree/pack/$REV" "$TMP/un"
-lists "$TMP/tree" "$HOME_T/t.npc"
+
+# A tree is packed as a world: pack/<rev>/pack_revconfig_<rev>.ini names its
+# content root and profile (kept when an unpack wrote it), and the lists beside
+# it (every config type's and script.packsources: cp_walk_content opens each)
+# name every file it builds from. `world TREE FILE...` names each FILE (from
+# TREE) in the list of its extension; every other list names nothing.
+world() {
+    w_tree=$1
+    shift
+    w_dir="$w_tree/pack/$REV"
+    mkdir -p "$w_dir"
+    [ -f "$w_dir/pack_revconfig_$REV.ini" ] ||
+        printf '[sources]\ncontent = ../..\nrev = %s\n\n[statements]\n' "$REV" >"$w_dir/pack_revconfig_$REV.ini"
+    { "$CP" --list | awk 'NR > 1 { print $1 }'; echo script; } | while read -r w_type; do
+        echo "// the fixture's $w_type files" >"$w_dir/$w_type.packsources"
+    done
+    for w_file in "$@"; do
+        echo "$w_file" >>"$w_dir/${w_file##*.}.packsources"
+    done
+}
 
 # Every key of the type, `default` unless the block states it (the packer
 # refuses a record missing one).
@@ -87,8 +90,9 @@ printf '0=fairy_recolall\n1=fairy_plain\n' >"$TMP/tree/pack/$REV/npc.pack"
     block fairy_plain "name=Treasure fairy" "model1=2857" "size=1" "vislevel=0" \
         "recol1s=22753" "recol1d=43239" "recol2s=9447" "recol2d=8"
 } >"$TMP/tree/$HOME_T/t.npc"
+world "$TMP/tree" "$HOME_T/t.npc"
 
-if ! "$CP" pack --src "$TMP/tree" --out "$TMP/cache" --rev "$REV" --types npc \
+if ! "$CP" pack --revconfig "$TMP/tree/pack/$REV/pack_revconfig_$REV.ini" --out "$TMP/cache" --rev "$REV" --types npc \
     >"$TMP/pack.log" 2>&1; then
     echo "FAIL: the tree did not pack"
     sed 's/^/    /' "$TMP/pack.log"
@@ -96,7 +100,7 @@ if ! "$CP" pack --src "$TMP/tree" --out "$TMP/cache" --rev "$REV" --types npc \
 fi
 
 if [ "$fail" = 0 ]; then
-    "$CP" verify --cache "$TMP/cache" --rev "$REV" --src "$TMP/tree" --types npc \
+    "$CP" verify --cache "$TMP/cache" --rev "$REV" --revconfig "$TMP/tree/pack/$REV/pack_revconfig_$REV.ini" --types npc \
         >"$TMP/verify.log" 2>&1
     status=$?
     # The table row: type, records, exact, same-len, differ, codec-ex, lost-here.
@@ -134,10 +138,10 @@ if [ "$fail" = 0 ]; then
 
     # A block that leaves the key out is refused, and the refusal names it.
     mkdir -p "$TMP/short/$HOME_T" "$TMP/short/pack/$REV"
-    lists "$TMP/short" "$HOME_T/t.npc"
     cp "$TMP/tree/pack/$REV/npc.pack" "$TMP/short/pack/$REV/"
     grep -v '^recolall=default$' "$TMP/tree/$HOME_T/t.npc" >"$TMP/short/$HOME_T/t.npc"
-    if "$CP" pack --src "$TMP/short" --out "$TMP/short_cache" --rev "$REV" --types npc \
+    world "$TMP/short" "$HOME_T/t.npc"
+    if "$CP" pack --revconfig "$TMP/short/pack/$REV/pack_revconfig_$REV.ini" --out "$TMP/short_cache" --rev "$REV" --types npc \
         >"$TMP/short.log" 2>&1; then
         echo "FAIL: a block with no recolall line packed"
         fail=1

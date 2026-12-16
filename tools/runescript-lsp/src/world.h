@@ -5,20 +5,19 @@
  * A world (the owner also says "revconfig"): what one game server builds from
  * the content tree, and so what the index should know about.
  *
- * Indexing the whole tree puts every world's copy of a script in one index:
- * go-to-definition on `[opnpc1,tanner]` then offers the official file and the
- * copy torirs_extras compiles instead, and a diagnostic can resolve a name
+ * Indexing the whole tree puts every world's version of a script in one
+ * index: go-to-definition on `[opnpc1,tanner]` then offers the official file
+ * and torirs_extras's version of it, and a diagnostic can resolve a name
  * against a world the file is never compiled with. A world fixes that by
  * naming its files, and this module reads those names the way the build does:
  *
- *   pack/<w>/script.packsources        the scripts and constants sscompile
- *                                   compiles (ssc_main.c's `--sources`): a
- *                                   folder line ending `/` is walked without
- *                                   entering a `.revision` folder below it, a
- *                                   file line names one file, and
- *                                   `<official> -> <copy>` leaves the official
- *                                   file out because the copy is compiled
- *                                   instead;
+ *   pack/<w>/script.packsources     the scripts and constants sscompile
+ *                                   compiles (ssc_main.c's `--sources`): one
+ *                                   file per line; a version note directly
+ *                                   above a line (`// version of <path>`,
+ *                                   src/editor/editor_worldfile.h) says the
+ *                                   line's file is the world's version of
+ *                                   <path>, which the list does not name;
  *   pack/<w>/pack_revconfig_<w>.ini `[sources] configs` and `spawns`: the
  *                                   folders the packer reads record blocks and
  *                                   spawn rows from;
@@ -58,10 +57,11 @@ struct RS_World
     int file_capacity;
     struct RS_PathSet members;
 
-    /** `<official> -> <copy>` lines, as absolute paths. */
-    char** arrow_official;
-    char** arrow_copy;
-    int arrow_count;
+    /** The version notes: `version_file[i]` (listed) is the world's version
+     *  of `version_of[i]` (not listed), both absolute paths. */
+    char** version_of;
+    char** version_file;
+    int version_count;
 
     /** The files whose change changes the set above, with their stamps. */
     char** control;
@@ -112,9 +112,10 @@ RS_WorldFree(struct RS_World* world);
 int
 RS_WorldContains(const struct RS_World* world, const char* path);
 
-/** The copy the world compiles instead of `path`, or NULL. */
+/** The file the world compiles as its version of `path` (a version note
+ *  says so), or NULL. */
 const char*
-RS_WorldReplacementFor(const struct RS_World* world, const char* path);
+RS_WorldVersionOf(const struct RS_World* world, const char* path);
 
 /** True when `path` is one of the files the compile set is resolved from. */
 int

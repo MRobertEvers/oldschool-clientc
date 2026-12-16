@@ -89,6 +89,8 @@
 #include "torirspack_mapspawns.h"
 #include "rscache_packsources.h"
 #include "torirspack_policy.h"
+#include "cp_organize.h"
+#include "torirspack_seed.h"
 #include "torirspack_server.h"
 #include "torirspack_submit.h"
 
@@ -194,13 +196,15 @@ usage(void)
             "                         [--base DIR | --exact] [--rev NAME] [--state FILE]\n"
             "                         [--previous-client DIR --previous-state FILE]\n"
             "                         [--previous-server DIR] [--verify-content]\n"
+            "                         [--seed] [--official DIR]\n"
             "       (check, client, server, build: [--scripts-dir DIR] reads the compiled scripts\n"
             "        from DIR instead of the layout's [sources] scripts)\n"
             "       torirspack stamp-check <client cache dir> <server cache dir>\n"
+            "       torirspack seed-check <dir> <pack_revconfig>\n"
             "       torirspack dump-reads <state>.reads\n"
             "       torirspack submit --content DIR --world NAME --pair-out DIR [--pair-previous DIR]\n"
             "                         --repo DIR --cache-base DIR [--session DIR] [--scripts DIR]\n"
-            "                         [--sscompile EXE] [--python EXE]   (torirspack_submit.h)\n"
+            "                         [--sscompile EXE] [--python EXE] [--seed DIR]   (torirspack_submit.h)\n"
             "       torirspack compare-server <server pack dir> <server cache dir> --content DIR\n"
             "       torirspack compare-scripts <sscompile output dir> <server cache dir>\n"
             "       torirspack compare-spawns <pack_revconfig> <server cache dir>\n"
@@ -703,48 +707,36 @@ build_inputs_listed(
         }
     }
     /* What the build reads by name beside the lists: the revision's
-     * statements of each index it restates (`<statements>/<n>_<kind>.groups`,
-     * the sprite encodings, the long script vars), and the undecoded config
-     * groups (`configs/<rev>/config_<g>.bin`, `.memberpack`). */
+     * statements (the revconfig's `[statements]` lines, each a file: every
+     * `<n>_<kind>.groups`, the sprite encodings, the long script vars, the
+     * raw groups' `.memberpack`), each interface's component names (the
+     * `.compack` beside the file its line names) and the undecoded config
+     * groups' bytes (the `file("...")` of each `config_<g>` line under
+     * configs/). cp_rev_open refuses a revconfig with no `[statements]`. */
     {
-        int at = RSCache_PackRevValueNext(&s->config, "sources", "statements", -1);
-        char statedir[1100];
-        static const char* const extras[] = { "8_sprites.encoding", "12_clientscripts.long.vars" };
-
-        if( at >= 0 && s->config.values[at].value[0] )
+        for( int v = 0; v < s->config.value_count; v++ )
         {
-            const struct RSCache_PackRevValue* value = &s->config.values[at];
+            const struct RSCache_PackRevValue* value = &s->config.values[v];
 
+            if( strcmp(value->section, "statements") != 0 )
+                continue;
             if( value->value[0] == '/' || (value->value[0] && value->value[1] == ':') )
-                snprintf(statedir, sizeof(statedir), "%s", value->value);
+                snprintf(path, sizeof(path), "%s", value->value);
             else
-                snprintf(statedir, sizeof(statedir), "%s/%s", value->dir, value->value);
+                snprintf(path, sizeof(path), "%s/%s", value->dir, value->value);
+            TorirsPackInputs_AddFile(inputs, path);
         }
-        else
-            snprintf(statedir, sizeof(statedir), "%s", dir);
         for( int i = 0; i < s->config.index_count; i++ )
         {
             const struct RSCache_PackRevIndex* index = &s->config.indexes[i];
 
-            for( int p = 0; p < index->pack_count; p++ )
-            {
-                const char* base = strrchr(index->packs[p].path, '/');
-                const char* dot;
-
-                base = base ? base + 1 : index->packs[p].path;
-                dot = strchr(base, '.');
-                if( !dot )
-                    continue;
-                snprintf(path, sizeof(path), "%s/%.*s.groups", statedir, (int)(dot - base), base);
-                TorirsPackInputs_AddFile(inputs, path); /* only the indexes it states */
-            }
-            /* An interface's component names (interfaces/<rev>/<name>.compack). */
+            /* An interface's component names (interfaces/<file>.compack). */
             for( int g = 0; index->id == 3 && g < index->group_count; g++ )
             {
-                if( !index->groups[g].name )
+                if( !index->groups[g].file )
                     continue;
-                snprintf(path, sizeof(path), "%s/interfaces/%s/%s.compack", sources->content, sources->rev,
-                         index->groups[g].name);
+                snprintf(path, sizeof(path), "%s/interfaces/%s.compack", sources->content,
+                         index->groups[g].file);
                 TorirsPackInputs_AddFile(inputs, path);
             }
             if( index->id != 2 )
@@ -753,19 +745,11 @@ build_inputs_listed(
             {
                 const char* name = index->groups[g].name;
 
-                if( !name || strncmp(name, "config_", 7) != 0 )
-                    continue;
-                snprintf(path, sizeof(path), "%s/configs/%s/%s.bin", sources->content, sources->rev, name);
-                TorirsPackInputs_AddFile(inputs, path);
-                snprintf(path, sizeof(path), "%s/configs/%s/%s.memberpack", sources->content, sources->rev,
-                         name);
+                if( !name || strncmp(name, "config_", 7) != 0 || !index->groups[g].file )
+                    continue; /* a config_ line with no file() is refused by the build */
+                snprintf(path, sizeof(path), "%s/configs/%s.bin", sources->content, index->groups[g].file);
                 TorirsPackInputs_AddFile(inputs, path);
             }
-        }
-        for( size_t e = 0; e < sizeof(extras) / sizeof(extras[0]); e++ )
-        {
-            snprintf(path, sizeof(path), "%s/%s", statedir, extras[e]);
-            TorirsPackInputs_AddFile(inputs, path);
         }
     }
     return ok;
@@ -1596,17 +1580,24 @@ layout_moved(
     return moved;
 }
 
+/* The server's types point into the session's layout: its lists are held
+ * apart before any session_free of the resident session. */
+static void
+resident_server_hold(void)
+{
+    if( !g_res.server )
+        return;
+    TorirsPack_HeldFree(g_res.held);
+    g_res.held = TorirsPack_ServerRelease(g_res.server);
+    g_res.server = NULL;
+}
+
 static void
 resident_close(void)
 {
     if( !g_res.open )
         return;
-    if( g_res.server )
-    {
-        TorirsPack_HeldFree(g_res.held);
-        g_res.held = TorirsPack_ServerRelease(g_res.server);
-        g_res.server = NULL;
-    }
+    resident_server_hold();
     cp_rev_close(&g_res.ctx);
     exact_empty_remove(g_res.ctx.rev_empty_base);
     session_free(&g_res.session);
@@ -2051,11 +2042,18 @@ torirspack_command(
     const char* base = NULL;
     int exact = 0;
     int verify_content = 0;
+    /* `--seed`: the pair is one a session may start from (torirspack_seed.h):
+     * `<state>.seed` is written last. */
+    int seed = 0;
     const char* rev = NULL;
     const char* state_path = NULL;
     const char* previous_client = NULL;
     const char* previous_state = NULL;
     const char* previous_server = NULL;
+    /* The previous state the ids are carried over from: --previous-state,
+     * also when nothing else of a previous pair is followed (another
+     * torirspack built it). */
+    const char* ids_state = NULL;
     /* `--generation <session>`: the development store's build (devstore.h):
      * the outputs are scratch, and what moved becomes the session's next
      * generation, over `--client-base` (the revision's cache). With
@@ -2092,6 +2090,25 @@ torirspack_command(
             return 2;
         }
         return stamp_check(argv[2], argv[3]) ? 0 : 1;
+    }
+    /* `seed-check <dir> <pack_revconfig>`: would a session's first
+     * generation follow <dir> (torirspack_seed.h)? 0 yes; 1, and why. */
+    if( strcmp(command, "seed-check") == 0 )
+    {
+        char why[1200];
+
+        if( argc != 4 )
+        {
+            usage();
+            return 2;
+        }
+        if( TorirsPack_SeedCheck(argv[2], argv[3], why, sizeof(why)) )
+        {
+            printf("torirspack: seed %s: whole, a build of %s may follow it\n", argv[2], argv[3]);
+            return 0;
+        }
+        printf("torirspack: seed %s: not followed: %s\n", argv[2], why);
+        return 1;
     }
     if( strcmp(command, "dump-reads") == 0 )
     {
@@ -2170,6 +2187,13 @@ torirspack_command(
             exact = 1;
         else if( strcmp(argv[i], "--verify-content") == 0 )
             verify_content = 1;
+        else if( strcmp(argv[i], "--seed") == 0 )
+            seed = 1;
+        /* The labelled revision's own cache: a group its build refuses
+         * (client.crcs) is read back from it to name the records and keys
+         * that differ (cp_client_crcs_official). */
+        else if( strcmp(argv[i], "--official") == 0 && i + 1 < argc )
+            cp_client_crcs_official(argv[++i]);
         else if( strcmp(argv[i], "--scripts-dir") == 0 && i + 1 < argc )
             g_scripts_dir = argv[++i];
         else if( strcmp(argv[i], "--generation") == 0 && i + 1 < argc )
@@ -2221,6 +2245,33 @@ torirspack_command(
     {
         usage();
         return 2;
+    }
+    if( seed && !(exact && is_build && state_path && !gen_session) )
+    {
+        fprintf(stderr, "torirspack: --seed is for `build --exact --state FILE` into folders of its own "
+                        "(not a generation)\n");
+        return 2;
+    }
+
+    /* Who builds (torirspack_seed.h): named before any read is noted. A
+     * state this build writes loses its builder and seed files now, so a
+     * build that dies leaves neither. A previous pair another torirspack
+     * built is not followed: only its ids are carried over. */
+    (void)TorirsPack_BuilderId();
+    if( state_path && is_build )
+        TorirsPack_BuilderForget(state_path);
+    ids_state = previous_state;
+    if( previous_state )
+    {
+        char why[600];
+
+        if( !TorirsPack_BuilderSame(previous_state, why, sizeof(why)) )
+        {
+            printf("torirspack: the previous build is not followed: %s; only its ids are carried over\n", why);
+            previous_client = NULL;
+            previous_server = NULL;
+            previous_state = NULL;
+        }
     }
 
     /* What the build reads, kept beside its state (`<state>.reads`) for the
@@ -2335,8 +2386,8 @@ torirspack_command(
         const char* state_in = state_path;
         struct stat info;
 
-        if( state_path && previous_state && stat(state_path, &info) != 0 )
-            state_in = previous_state;
+        if( state_path && ids_state && stat(state_path, &info) != 0 )
+            state_in = ids_state;
         ok = session_load(S, path, state_in);
         if( resident && ok )
             layout_remember(S);
@@ -2772,6 +2823,7 @@ torirspack_command(
                 exact_empty_remove(C->rev_empty_base);
             if( resident )
             {
+                resident_server_hold();
                 session_free(S);
                 memset(S, 0, sizeof(*S));
                 memset(C, 0, sizeof(*C));
@@ -2923,6 +2975,7 @@ torirspack_command(
             }
             if( resident )
                 resident_settle(ok);
+            cp_exact_memo_settle(ok);
             S->prevbuild = NULL;
             tracking = 0;
             build_phase("state, records and reads written");
@@ -2935,6 +2988,15 @@ torirspack_command(
     }
     else
         printf("torirspack: %s checks\n", path);
+    /* Who built it, and (--seed) the seed file: last, after the pair and
+     * every file of its state are in place. */
+    if( ok && is_build && state_path )
+    {
+        if( !TorirsPack_BuilderWrite(state_path) )
+            printf("torirspack: %s.builder not written: no later build follows this one\n", state_path);
+        if( seed && !TorirsPack_SeedWrite(state_path, path, client_out, server_out) )
+            ok = 0;
+    }
     if( !resident || !g_res.open )
         session_free(S);
     if( resident && !g_res.open )
@@ -2956,7 +3018,7 @@ main(
     if( argc >= 2 && strcmp(argv[1], "submit") == 0 )
         return TorirsPack_Submit(argc, argv, torirspack_command);
     if( argc >= 2 && (strcmp(argv[1], "stamp-unchanged") == 0 || strcmp(argv[1], "reads-unchanged") == 0 ||
-                      strcmp(argv[1], "world-args") == 0) )
+                      strcmp(argv[1], "world-args") == 0 || strcmp(argv[1], "compiler-reads") == 0) )
         return TorirsPack_SubmitTool(argc, argv);
     /* The development store's build and its service (torirspack_gen.h). */
     if( argc >= 2 && strcmp(argv[1], "gen") == 0 )

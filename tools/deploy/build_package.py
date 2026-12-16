@@ -374,17 +374,16 @@ def layout_script_pack() -> Path:
 
 
 def generate_revconfig() -> Path:
-    """The committed pack revconfig the package builds (a build never writes
-    one: `make -C src pack-revconfig-<name>` does, and check-pack-revconfigs
-    says when the committed files are stale)."""
+    """The committed pack revconfig the package builds (hand-kept: a build
+    never writes one; `make -C src check-pack-revconfigs` checks it)."""
     scripts_pack = layout_script_pack() / "scripts.pack"
     if not scripts_pack.is_file():
         die(f"--server-cache: {scripts_pack} missing -- the scripts are not compiled "
             "(run without --skip-scripts)")
     path = revconfig_path()
     if not path.is_file():
-        die(f"--server-cache: {path} is not in the content tree (make -C src "
-            f"pack-revconfig-{layout_name()}, then commit it)")
+        die(f"--server-cache: {path} is not in the content tree (make the world "
+            f"with tools/revconfig_new.py new {layout_name()}, then commit it)")
     return path
 
 

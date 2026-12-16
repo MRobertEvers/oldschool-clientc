@@ -13,7 +13,6 @@ never by a folder:
     own(root, kind)                   its <kind> list's files torirs' does not name
     records(root, kind)               the `[name]` blocks of own(root, kind)
     own_records_and_tables(root)      its own record files and its index packs
-    configs/torirs_extras/            its index packs (<n>_<kind>.pack)
     <kind>/torirs_extras/<name>       its assets (models, sprites, interfaces, ...)
     pack/torirs_extras/               its pack revconfig, id tables and lists
 
@@ -48,11 +47,6 @@ def content(path: Path | str | None = None) -> Path:
     return Path(chosen).resolve()
 
 
-def configs(root: Path = DEFAULT_CONTENT) -> Path:
-    """configs/torirs_extras/: the world's index packs (<n>_<kind>.pack)."""
-    return root / "configs" / WORLD
-
-
 def file(root: Path, spec: str) -> Path:
     """The one file of the world's lists `spec` names: its file name after any
     of its folders ("player/logout.rs2", "summoning.constant"); the world's own
@@ -77,9 +71,10 @@ def own(root: Path, kind: str) -> list[Path]:
 
 def own_records_and_tables(root: Path) -> list[Path]:
     """Every file the world states its own records and index packs in: its
-    tables (configs(root)/*) and own() of every record list (not the scripts'
-    or spawns' lists)."""
-    out = sorted(path for path in configs(root).iterdir() if path.is_file())
+    index packs (pack_dir(root)/<n>_<kind>.pack) and own() of every record
+    list (not the scripts' or spawns' lists)."""
+    out = sorted(path for path in pack_dir(root).iterdir()
+                 if path.is_file() and _INDEX_PACK.match(path.name))
     for kind in world_lists.kinds(str(root), WORLD):
         if kind not in ("script", "spawn"):
             out += own(root, kind)
@@ -118,33 +113,34 @@ def ids(root: Path, ns: str) -> dict[str, int]:
             if which == name_ids.WORLD}
 
 
+_INDEX_PACK = re.compile(r"^\d+_[A-Za-z0-9_]+\.pack$")
 _PACK_LINE = re.compile(r'^(\d+)\s*=\s*(\S+)(?:\s+file\("([^"]+)"\))?')
 
 
-def pack_rows(root: Path, pack: str) -> dict[int, str]:
-    """{archive id: name} of the world's own index pack
-    (configs(root)/<pack>: `id = name file("torirs_extras/<name>")`)."""
-    rows: dict[int, str] = {}
-    path = configs(root) / pack
+def _own_lines(root: Path, pack: str):
+    """(id, name, file) of each line of the world's pack file
+    (pack/torirs_extras/<pack>) that names one of the world's own asset files
+    (`file("torirs_extras/...")`). The world's pack file names every group it
+    packs; the other lines name other worlds' files."""
+    path = pack_dir(root) / pack
     for raw in path.read_text(encoding="utf-8").splitlines():
         line = raw.split("//", 1)[0].split(";", 1)[0].strip()
         match = _PACK_LINE.match(line)
-        if match:
-            rows[int(match.group(1))] = match.group(2)
-    return rows
+        if match and match.group(3) and match.group(3).startswith(WORLD + "/"):
+            yield int(match.group(1)), match.group(2), match.group(3)
+
+
+def pack_rows(root: Path, pack: str) -> dict[int, str]:
+    """{archive id: name} of the lines of the world's pack file
+    (pack/torirs_extras/<pack>) that name its own files
+    (`id = name file("torirs_extras/<name>")`)."""
+    return {ident: name for ident, name, _file in _own_lines(root, pack)}
 
 
 def pack_files(root: Path, pack: str) -> dict[int, str]:
-    """{archive id: file stem} of the world's index pack: the `file("...")`
-    path (relative to the kind's folder), or the name where it states none."""
-    rows: dict[int, str] = {}
-    path = configs(root) / pack
-    for raw in path.read_text(encoding="utf-8").splitlines():
-        line = raw.split("//", 1)[0].split(";", 1)[0].strip()
-        match = _PACK_LINE.match(line)
-        if match:
-            rows[int(match.group(1))] = match.group(3) or match.group(2)
-    return rows
+    """{archive id: file stem} of the same lines: the `file("...")` path
+    (relative to the kind's folder)."""
+    return {ident: file for ident, _name, file in _own_lines(root, pack)}
 
 
 def records(root: Path, kind: str) -> dict[str, str]:

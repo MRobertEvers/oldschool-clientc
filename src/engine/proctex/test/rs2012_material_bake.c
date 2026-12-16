@@ -21,8 +21,9 @@
  *   (pack/torirs_extras/<type>.packsources) that state its rs2012_* records:
  *   retex rows, rewritten (the Queen Black Dragon's rs2012.* and the Tormented
  *   Demons' rs2012_tormented_demons.*, wherever they live)
- *   configs/torirs_extras/7_models.pack    the model closure (read only)
- *   configs/torirs_extras/8_sprites.pack   its rs2012_material_<n> rows, rewritten
+ *   pack/torirs_extras/7_models.pack       the model closure (read only): its
+ *                                          lines naming file("torirs_extras/...")
+ *   pack/torirs_extras/8_sprites.pack      its rs2012_material_<n> rows, rewritten
  *                                          in place; every other line kept as is
  *   sprites/torirs_extras/rs2012_material_<n>/   the baked frames
  *   textures/torirs_extras/texture_0.{texture,compack}  the world's whole texture
@@ -31,10 +32,12 @@
  *   models/torirs_extras/rs2012_model_<n>.ob3    the remapped models
  *   port/rs2012_qbd_td.materials.tsv       the ledger
  *
- * A world pack line is `<id> = <name> file("torirs_extras/<name>")`. The world
- * states no 9_textures.pack: pack_revconfig_init.py names the world's file for
- * the cache's group 0 (texture_0) because textures/torirs_extras/texture_0.* is
- * there.
+ * The world's pack files are hand-kept source (nothing regenerates them): each
+ * names every group of the world's index, a line of any world's file. A line
+ * of this world's own is `<id> = <name> file("torirs_extras/<name>")`; the
+ * others (`file("osrs243/...")`, with or without a name hash) are read only
+ * for their ids and kept byte for byte. The world's 9_textures.pack line for
+ * the cache's group 0 names torirs_extras/texture_0, the file this rewrites.
  *
  * It refuses unsupported graphs, absent dependencies, unsafe id collisions,
  * unknown model formats, and unmapped textured faces. Runtime features the
@@ -729,8 +732,8 @@ collect_config_retextures(const struct world_record_files* files)
 }
 
 /*
- * A world pack line, `<id> = <name> file("torirs_extras/<file>")`
- * (tools/pack_revconfig_init.py world_pack_lines). Splits `text` in place:
+ * A line of this world's own, `<id> = <name> file("torirs_extras/<file>")`
+ * (a line naming another world's file is not one). Splits `text` in place:
  * the name and the file are NUL-terminated inside it. Returns 0 on any other
  * shape; a comment or a blank line is the caller's to skip first.
  */
@@ -772,9 +775,31 @@ world_pack_comment(const char* text)
     return !*text || *text == '#' || *text == ';' || (text[0] == '/' && text[1] == '/');
 }
 
+/* Whether a pack line names a file of this world's (`file("torirs_extras/`). */
+static bool
+world_pack_own(const char* text)
+{
+    return strstr(text, "file(\"" WORLD "/") != NULL;
+}
+
+/* The id of any pack line, `<id> = ...`: 0 when the line has none. */
+static int
+pack_line_id(const char* text, long* out_id)
+{
+    char* end = NULL;
+    errno = 0;
+    long id = strtol(text, &end, 10);
+    if( errno || !end || end == text || id < 0 || id > INT_MAX ) return 0;
+    while( *end == ' ' || *end == '\t' ) end++;
+    if( *end != '=' ) return 0;
+    *out_id = id;
+    return 1;
+}
+
 /*
  * The model closure: every `rs2012_model_<source>` row of the world's
- * 7_models.pack. The world's other groups (summoning, the curses) share the
+ * 7_models.pack that names a file of the world's own. The world's other
+ * groups (summoning, the curses, every revision model it packs) share the
  * file and are not this bake's.
  */
 static int
@@ -799,11 +824,20 @@ parse_model_pack(const char* path, struct int_list* models)
         long id = 0;
         char* name = NULL;
         char* asset = NULL;
+        /* Another world's file (the revision's models): not this bake's. */
+        if( !world_pack_own(text) )
+            continue;
         if( !parse_world_pack_line(text, &id, &name, &asset) )
         {
-            fprintf(stderr, "rs2012_material_bake: malformed world pack row %s\n", row);
-            ok = 0;
-            break;
+            /* A world line of another shape (a name hash, a subfolder) is
+             * not one of the bake's rows unless it names one. */
+            if( strstr(row, "= rs2012_model_") || strstr(row, "=rs2012_model_") )
+            {
+                fprintf(stderr, "rs2012_material_bake: malformed world pack row %s\n", row);
+                ok = 0;
+                break;
+            }
+            continue;
         }
         if( strncmp(name, "rs2012_model_", strlen("rs2012_model_")) != 0 )
             continue;
@@ -3140,12 +3174,15 @@ next_line(const char** cursor, const char* end, const char** line,
     return true;
 }
 
-/* configs/<world>/8_sprites.pack with the bake's sprite rows. */
+/* pack/<world>/8_sprites.pack with the bake's sprite rows: the world's lines
+ * naming its own rs2012_material_<n> files are rewritten; every other line
+ * (another world's file, the world's summoning and curses sprites) is kept
+ * byte for byte, its id held against the bake's destinations. */
 static int
 prepare_sprite_pack(const char* to_tree, struct text_output* output)
 {
     snprintf(output->path, sizeof(output->path),
-             "%s/configs/" WORLD "/8_sprites.pack", to_tree);
+             "%s/pack/" WORLD "/8_sprites.pack", to_tree);
     size_t size = 0;
     char* bytes = read_text(output->path, &size);
     if( !bytes )
@@ -3173,17 +3210,20 @@ prepare_sprite_pack(const char* to_tree, struct text_output* output)
             long id = 0;
             char* name = NULL;
             char* asset = NULL;
-            if( !parse_world_pack_line(text, &id, &name, &asset) || id > 65535 )
+            char own[4096];
+            snprintf(own, sizeof(own), "%s", text);
+            if( world_pack_own(own) && parse_world_pack_line(own, &id, &name, &asset) && id <= 65535 &&
+                strncmp(name, MATERIAL_PREFIX, strlen(MATERIAL_PREFIX)) == 0 )
+            {
+                rewrite.found = true;
+                continue;
+            }
+            if( !pack_line_id(text, &id) || id > 65535 )
             {
                 fprintf(stderr, "rs2012_material_bake: malformed world sprite pack row %.*s\n",
                         (int)length, line);
                 ok = 0;
                 break;
-            }
-            if( strncmp(name, MATERIAL_PREFIX, strlen(MATERIAL_PREFIX)) == 0 )
-            {
-                rewrite.found = true;
-                continue;
             }
             if( kept[id] )
             {
@@ -3667,7 +3707,7 @@ main(int argc, char** argv)
 
     char model_pack_path[2048], ledger_path[2048];
     snprintf(model_pack_path, sizeof(model_pack_path),
-             "%s/configs/" WORLD "/7_models.pack", to_tree);
+             "%s/pack/" WORLD "/7_models.pack", to_tree);
     snprintf(ledger_path, sizeof(ledger_path),
              "%s/port/rs2012_qbd_td.materials.tsv", to_tree);
     struct int_list models = {0};

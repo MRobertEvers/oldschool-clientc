@@ -274,6 +274,11 @@ Editor_DocTreeAssetDir(
     const char* content_dir,
     const char* kind);
 
+/** The pack file stem of an asset folder (`interfaces` -> `3_interfaces`,
+ *  `scripts` -> `12_clientscripts`, `maps` -> `5_maps`), or NULL. */
+const char*
+Editor_DocTreeAssetPack(const char* kind);
+
 /**
  * `<kind>/<file>.<ext>` of the group `name` into `out`, relative to the
  * content root: where the pack file line says its bytes are, its

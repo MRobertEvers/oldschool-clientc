@@ -744,6 +744,115 @@ RSCache_WorldRev(
     return 1;
 }
 
+int
+RSCache_WorldStatement(
+    const char* content_root,
+    const char* world,
+    const char* name,
+    char* out,
+    size_t out_size)
+{
+    char path[2048];
+    char line[4096];
+    FILE* ini;
+    int in_statements = 0;
+    int found = 0;
+
+    assert(content_root);
+    assert(world);
+    assert(name);
+    assert(out);
+    assert(out_size > 0);
+    snprintf(path, sizeof(path), "%s/pack/%s/pack_revconfig_%s.ini", content_root, world, world);
+    ini = fopen(path, "rb");
+    if( !ini )
+        return 0;
+    while( !found && fgets(line, sizeof(line), ini) )
+    {
+        char* s = line;
+        char* end;
+        char* eq;
+        char* value;
+
+        while( *s == ' ' || *s == '\t' )
+            s++;
+        end = s + strcspn(s, ";#\r\n");
+        while( end > s && (end[-1] == ' ' || end[-1] == '\t') )
+            end--;
+        *end = '\0';
+        if( s[0] == '[' )
+        {
+            in_statements = strcmp(s, "[statements]") == 0;
+            continue;
+        }
+        eq = strchr(s, '=');
+        if( !in_statements || !eq )
+            continue;
+        value = eq + 1;
+        *eq = '\0';
+        while( eq > s && (eq[-1] == ' ' || eq[-1] == '\t') )
+            *--eq = '\0';
+        while( *value == ' ' || *value == '\t' )
+            value++;
+        if( strcmp(s, name) != 0 || !value[0] )
+            continue;
+        snprintf(out, out_size, "%s/pack/%s/%s", content_root, world, value);
+        found = 1;
+    }
+    fclose(ini);
+    return found;
+}
+
+int
+RSCache_MemberIdsLoad(
+    const char* path,
+    uint8_t** out_bits,
+    uint32_t* out_count)
+{
+    char line[1024];
+    FILE* file;
+    uint8_t* bits = NULL;
+    uint32_t count = 0;
+
+    assert(path);
+    assert(out_bits);
+    assert(out_count);
+    *out_bits = NULL;
+    *out_count = 0;
+    file = fopen(path, "rb");
+    if( !file )
+        return 0;
+    while( fgets(line, sizeof(line), file) )
+    {
+        char* end;
+        unsigned long id;
+
+        if( line[0] < '0' || line[0] > '9' )
+            continue; /* a comment or a blank line */
+        id = strtoul(line, &end, 10);
+        if( *end != '=' || id >= RSCACHE_SERVER_ONLY_BAND )
+            continue;
+        if( id >= count )
+        {
+            uint32_t grown_count = count ? count : 1024;
+            uint8_t* grown;
+
+            while( grown_count <= id )
+                grown_count *= 2;
+            grown = realloc(bits, grown_count / 8);
+            assert(grown);
+            memset(grown + count / 8, 0, (grown_count - count) / 8);
+            bits = grown;
+            count = grown_count;
+        }
+        bits[id / 8] |= (uint8_t)(1u << (id % 8));
+    }
+    fclose(file);
+    *out_bits = bits;
+    *out_count = count;
+    return 1;
+}
+
 static const struct RSCache_NameIds* g_restated_sort;
 
 static int

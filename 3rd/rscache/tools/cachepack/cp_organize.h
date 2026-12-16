@@ -125,6 +125,22 @@ cp_client_crcs_check(
     struct CP_Ctx* ctx,
     const char* out_dir);
 
+/** The labelled revision's own cache, where cp_client_crcs_check reads a
+ *  refused group back to name the records and keys that differ (torirspack
+ *  build --official DIR). NULL or "": it names the group alone. */
+void
+cp_client_crcs_official(const char* cache_dir);
+
+/** The last refusal cp_client_crcs_check printed, as one sentence ("refused:
+ *  osrs243 is a labelled revision ... make this change in a world"), or "":
+ *  what a caller that cannot show the build's lines says instead (the build
+ *  service's answer). Cleared by cp_client_crcs_refusal_clear. */
+const char*
+cp_client_crcs_refusal(void);
+
+void
+cp_client_crcs_refusal_clear(void);
+
 /** Forget what cp_client_crcs_has loaded (cp_rev_close). */
 void
 cp_client_crcs_drop(void);

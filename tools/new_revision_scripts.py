@@ -25,9 +25,10 @@ its file name after any of its folders (tools/world_lists.py find: e.g.
     world's when the new world has none) names the copy on the original's
     line. The list stays sorted; spawn.packsources keeps its load order.
 
-Then make the change in the copies, and regenerate the new world's layout
-(tools/pack_revconfig_init.py). Exit 0 when every SPEC was copied (or already
-was), 2 on a refusal; nothing is written unless every SPEC is accepted.
+Then make the change in the copies. The new world's pack files
+(pack/<new>/) are hand-kept: nothing regenerates them, and a file is named by
+its list alone. Exit 0 when every SPEC was copied (or already was), 2 on a
+refusal; nothing is written unless every SPEC is accepted.
 """
 import argparse
 import os
@@ -163,7 +164,7 @@ def main(argv=None):
         with open(os.path.join(d, name), "w", encoding="utf-8", newline="\n") as f:
             f.write(new_w.text(name))
     print("new_revision_scripts: %d file(s) the %s world's own, named by pack/%s/; make the change "
-          "there, then regenerate pack/%s (tools/pack_revconfig_init.py)"
+          "there (pack/%s/'s pack files are hand-kept; the lists name the copies)"
           % (len(copies), args.new, args.new, args.new))
     return 0
 

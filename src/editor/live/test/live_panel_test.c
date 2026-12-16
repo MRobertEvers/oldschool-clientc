@@ -668,9 +668,11 @@ main(
         test_mkdir(path);
         snprintf(path, sizeof(path), "%s/configs/tw", content);
         test_mkdir(path);
-        snprintf(path, sizeof(path), "%s/configs/tw/.revision", content);
+        /* tw is a world: meta.ini's [worlds] list names it. */
+        snprintf(path, sizeof(path), "%s/meta.ini", content);
         f = fopen(path, "wb");
         assert(f);
+        fputs("[cache]\nrev_name = osrs243\n\n[worlds]\nlist = osrs243 tw\n", f);
         fclose(f);
         snprintf(path, sizeof(path), "%s/pack", content);
         test_mkdir(path);
@@ -679,7 +681,7 @@ main(
         snprintf(path, sizeof(path), "%s/pack/tw/pack_revconfig_tw.ini", content);
         f = fopen(path, "wb");
         assert(f);
-        fputs("[pack]\nrevision = 243\n\n[sources]\nrev = osrs243\nconfigs = configs/tw\n", f);
+        fputs("[pack]\nrevision = 243\n\n[sources]\nrev = osrs243\n", f);
         fclose(f);
         Editor_AllocSetPackRevconfig("pack_revconfig_tw.ini");
         Editor_AllocSetActiveWorld(content);

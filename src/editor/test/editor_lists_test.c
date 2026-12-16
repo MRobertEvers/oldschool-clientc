@@ -6,13 +6,16 @@
  *   editor_lists_test <scratch-dir>
  *
  * First the list edit on its own (sorted place, a header kept on top, no
- * second line for a listed file, a removed copy's note going with it), then
- * through the real local host on a small tree written under <scratch-dir>:
- * a new script and a new spawn file are named by the world's lists, a save of
- * a file that exists changes no list, a removal takes the line out, a world's
- * copy of an official script takes the official file's line (with the
- * official file's hash on a note) and gives it back when it goes, and the
- * revision's list and another world's are never written.
+ * second line for a listed file, a removed version's note going with it),
+ * then through the real local host on a small tree written under
+ * <scratch-dir>: a new script and a new spawn file are named by the world's
+ * lists, a save of a file that exists changes no list, a removal takes the
+ * line out, a file the host was told is the world's version of another
+ * (Editor_HostLocalVersionOf) takes that file's line under the version note
+ * and gives it back when it goes, a new file at another's relative path that
+ * nobody said is a version is only a new file, and the revision's list and
+ * another world's are never written; last the lists check, which also
+ * refuses a list line or a folder under the old replaces/.
  */
 
 #include "editor/editor_alloc.h"
@@ -200,10 +203,10 @@ test_text_edit(void)
     /* spawn.packsources: its order is the load order, never re-sorted */
     check(edit_in(1, "// h\nz.spawn\nb.spawn\n", "a.spawn", NULL, NULL, "// h\nz.spawn\nb.spawn\na.spawn\n"),
           "ordered: a new line goes after the last, the list is not sorted");
-    check(edit_in(1, "// h\nz.spawn\nb.spawn\ny.spawn\n", "c.spawn", "// official-hash 1 of b.spawn", "b.spawn",
-                  "// h\nz.spawn\n// official-hash 1 of b.spawn\nc.spawn\ny.spawn\n"),
-          "ordered: a copy takes its original's place, its note above it");
-    check(edit_in(1, "// h\nz.spawn\n// official-hash 1 of b.spawn\nc.spawn\ny.spawn\n", "b.spawn", NULL, "c.spawn",
+    check(edit_in(1, "// h\nz.spawn\nb.spawn\ny.spawn\n", "c.spawn", "// version of b.spawn hash 1", "b.spawn",
+                  "// h\nz.spawn\n// version of b.spawn hash 1\nc.spawn\ny.spawn\n"),
+          "ordered: a version takes its original's place, its note above it");
+    check(edit_in(1, "// h\nz.spawn\n// version of b.spawn hash 1\nc.spawn\ny.spawn\n", "b.spawn", NULL, "c.spawn",
                   "// h\nz.spawn\nb.spawn\ny.spawn\n"),
           "ordered: the original comes back in the removed copy's place");
     check(edit_in(1, "// h\nz.spawn\nb.spawn\n", NULL, NULL, "z.spawn", "// h\nb.spawn\n"),
@@ -215,13 +218,13 @@ test_text_edit(void)
     check(edit_is(list, "b/b.rs2", NULL, NULL, NULL), "a listed file is not listed twice");
     check(edit_is(list, NULL, NULL, "b/b.rs2", "// header\n// two\na/a.rs2\nd/d.rs2\n"), "a line comes out");
     check(edit_is(list, NULL, NULL, "x/x.rs2", NULL), "removing a line the list has not changes nothing");
-    check(edit_is(list, "c/c.rs2", "// official-hash 0123 of b/b.rs2", "b/b.rs2",
-                  "// header\n// two\na/a.rs2\n// official-hash 0123 of b/b.rs2\nc/c.rs2\nd/d.rs2\n"),
-          "a copy takes the official line's place, its note above it");
-    check(edit_is("// h\na.rs2\n// official-hash 1 of o.rs2\nc.rs2\nd.rs2\n", NULL, NULL, "c.rs2", "// h\na.rs2\nd.rs2\n"),
-          "a removed copy's note goes with it");
-    check(edit_is("// h\na.rs2\n// official-hash 1 of o.rs2\nc.rs2\n", "b.rs2", NULL, NULL,
-                  "// h\na.rs2\nb.rs2\n// official-hash 1 of o.rs2\nc.rs2\n"),
+    check(edit_is(list, "c/c.rs2", "// version of b/b.rs2 hash 0123", "b/b.rs2",
+                  "// header\n// two\na/a.rs2\n// version of b/b.rs2 hash 0123\nc/c.rs2\nd/d.rs2\n"),
+          "a version takes the other file's line's place, its note above it");
+    check(edit_is("// h\na.rs2\n// version of o.rs2 hash 1\nc.rs2\nd.rs2\n", NULL, NULL, "c.rs2", "// h\na.rs2\nd.rs2\n"),
+          "a removed version's note goes with it");
+    check(edit_is("// h\na.rs2\n// version of o.rs2 hash 1\nc.rs2\n", "b.rs2", NULL, NULL,
+                  "// h\na.rs2\nb.rs2\n// version of o.rs2 hash 1\nc.rs2\n"),
           "a line put before a noted line goes above its note");
 }
 
@@ -232,6 +235,7 @@ test_host(const char* scratch)
     struct EditorHost host;
     char rev[64];
     const char* text;
+    char kept[4096];
 
     snprintf(root, sizeof(root), "%s/tree", scratch);
     put(root, "meta.ini", "[cache]\nrev_name = rev\n");
@@ -271,27 +275,54 @@ test_host(const char* scratch)
     check(strstr(slurp(root, "pack/wld/script.packsources"), "wld/f/f.rs2\nserver/scripts/wld/g/g.rs2\n") != NULL,
           "a save of a listed file leaves the list as it was");
 
-    /* The world's copy of an official script takes its line. */
-    check(host.vtable->doc_save(host.user_data, EDITOR_DOC_TEXT, "rs2:wld/replaces/b/b.rs2", 0, "[proc,b]\n", 9)
+    /* A new file at the revision file's relative path that nobody said is a
+     * version of it is a new file: both lines. */
+    check(host.vtable->doc_save(host.user_data, EDITOR_DOC_TEXT, "rs2:wld/a/a.rs2", 0, "[proc,a2]\n", 10)
               == EDITOR_HOST_OK,
-          "a world's copy of an official script saves");
+          "a new script at the revision file's relative path saves");
     text = slurp(root, "pack/wld/script.packsources");
-    check(strstr(text, "server/scripts/rev/b/b.rs2\n") == NULL, "the copy's list no longer names the official file");
-    check(strstr(text, "// official-hash ") != NULL
-              && strstr(text, " of server/scripts/rev/b/b.rs2 when the copy was made\n"
-                              "server/scripts/wld/replaces/b/b.rs2\n") != NULL,
-          "the copy is named under a note holding the official file's hash");
+    check(strstr(text, "server/scripts/rev/a/a.rs2\n") != NULL && strstr(text, "server/scripts/wld/a/a.rs2\n") != NULL
+              && strstr(text, "// version of") == NULL,
+          "no path makes it a version: the list names it beside the revision's file, with no note");
+    check(host.vtable->doc_save(host.user_data, EDITOR_DOC_TEXT, "rs2:wld/a/a.rs2", 0, NULL, 0) == EDITOR_HOST_OK
+              && strstr(slurp(root, "pack/wld/script.packsources"), "wld/a/a.rs2") == NULL
+              && strstr(slurp(root, "pack/wld/script.packsources"), "server/scripts/rev/a/a.rs2\n") != NULL,
+          "its removal takes only its own line out");
+
+    /* The world's version of a revision script (Make copy's plan told the
+     * host) takes the revision file's line, under the version note. */
+    Editor_HostLocalVersionOf(&host, "server/scripts/wld/b/b.rs2", "server/scripts/rev/b/b.rs2");
+    check(host.vtable->doc_save(host.user_data, EDITOR_DOC_TEXT, "rs2:wld/b/b.rs2", 0, "[proc,b]\n", 9)
+              == EDITOR_HOST_OK,
+          "a world's version of a revision script saves");
+    text = slurp(root, "pack/wld/script.packsources");
+    check(strstr(text, "server/scripts/rev/b/b.rs2\n") == NULL, "the world's list no longer names the revision's file");
+    {
+        const char* note = strstr(text, "// version of server/scripts/rev/b/b.rs2 hash ");
+        const char* end = note ? strchr(note, '\n') : NULL;
+
+        check(note && end && end - note == (long)strlen("// version of server/scripts/rev/b/b.rs2 hash 0123456789abcdef")
+                  && strncmp(end + 1, "server/scripts/wld/b/b.rs2\n", 27) == 0,
+              "the version is named under a note holding the revision file's hash");
+    }
+    check(strstr(text, "replaces") == NULL, "no replaces/ anywhere");
+    snprintf(kept, sizeof(kept), "%s", text);
     check(strstr(slurp(root, "pack/rev/script.packsources"), "server/scripts/rev/b/b.rs2\n") != NULL,
           "the revision still builds its own file");
+    check(host.vtable->doc_save(host.user_data, EDITOR_DOC_TEXT, "rs2:wld/b/b.rs2", 0, "[proc,b2]\n", 10)
+              == EDITOR_HOST_OK
+              && strcmp(slurp(root, "pack/wld/script.packsources"), kept) == 0,
+          "what the host was told is used once: a second save changes no list");
 
-    /* Removing the copy gives the official line back, note and all gone. */
-    check(host.vtable->doc_save(host.user_data, EDITOR_DOC_TEXT, "rs2:wld/replaces/b/b.rs2", 0, NULL, 0)
+    /* Removing the version gives the revision file's line back, note and
+     * all gone: the note says which file. */
+    check(host.vtable->doc_save(host.user_data, EDITOR_DOC_TEXT, "rs2:wld/b/b.rs2", 0, NULL, 0)
               == EDITOR_HOST_OK,
-          "the copy is removed");
+          "the version is removed");
     check(strcmp(slurp(root, "pack/wld/script.packsources"),
                  "// wld\nserver/scripts/rev/a/a.rs2\nserver/scripts/rev/b/b.rs2\nserver/scripts/wld/f/f.rs2\n"
                  "server/scripts/wld/g/g.rs2\n") == 0,
-          "the official file is named again and the copy's line and note are gone");
+          "the revision's file is named again and the version's line and note are gone");
 
     /* A removed script leaves the list. */
     check(host.vtable->doc_save(host.user_data, EDITOR_DOC_TEXT, "rs2:wld/g/g.rs2", 0, NULL, 0) == EDITOR_HOST_OK,
@@ -401,7 +432,6 @@ test_check(const char* scratch)
     put(root, "pack/w/script.packsources", "// w\nserver/scripts/w/a.rs2\n");
     put(root, "pack/w/npc.packsources", "// w\nconfigs/w/w.npc\n// unlisted: configs/w/later.npc a later quest\n");
     put(root, "server/scripts/w/a.rs2", "[proc,a]\n");
-    put(root, "server/scripts/w/.revision", "w\n");
     put(root, "configs/w/w.npc", "[w]\n");
     put(root, "configs/w/later.npc", "[later]\n");
     put(root, "pack/w/npc.pack", "1=w\n");
@@ -426,6 +456,19 @@ test_check(const char* scratch)
     memset(&p, 0, sizeof(p));
     check(Editor_HostListsCheck(root, "w", problem_note, &p) == 2 && strstr(p.said, "E pack/w/varc.packsources:0") != NULL,
           "a world list missing is an error");
+
+    /* There is no replaces/ folder: a list line under one, or the folder
+     * itself, is an error even when the file is there. */
+    put(root, "pack/w/varc.packsources", "// w\n");
+    put(root, "server/scripts/w/replaces/x/x.rs2", "[proc,x]\n");
+    put(root, "pack/w/script.packsources", "// w\nserver/scripts/w/a.rs2\nserver/scripts/w/replaces/x/x.rs2\n");
+    memset(&p, 0, sizeof(p));
+    check(Editor_HostListsCheck(root, "w", problem_note, &p) == 3
+              && strstr(p.said, "E pack/w/script.packsources:3 server/scripts/w/replaces/x/x.rs2\n") != NULL
+              && strstr(p.said, "E server/scripts/w/replaces:0 server/scripts/w/replaces\n") != NULL,
+          "a list line under replaces/ and the replaces/ folder are each an error");
+    if( g_failures )
+        fprintf(stderr, "%s", p.said);
 }
 
 int

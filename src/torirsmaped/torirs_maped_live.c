@@ -121,13 +121,13 @@ ToriRSMapEd_PlayAgentPort(void)
     return port;
 }
 
-/** The port a play client fetches the client cache from: a world's session
- *  starts no js5_server, the game server's own JS5 store (on the game port)
- *  serves its generation (live_native_open). */
+/** The port a play client fetches the client cache from: a session starts
+ *  no js5_server, the game server's own JS5 store (on the game port) serves
+ *  its generation (live_native_open). */
 static int
 live_setup_js5_port(const struct ToriRSMapEdSessionSetup* setup)
 {
-    return jobs_pair_world() ? setup->game_port : setup->js5_port;
+    return setup->game_port;
 }
 
 int
@@ -420,7 +420,7 @@ jobs_verify_service(struct ToriRSMapEd* maped)
     struct jobs_process process;
     char row[64];
 
-    if( !jobs->store || !jobs->have_setup || !jobs_pair_world() )
+    if( !jobs->store || !jobs->have_setup )
         return;
     if( jobs->verify_pid > 0 )
     {
@@ -474,7 +474,7 @@ jobs_verify_service(struct ToriRSMapEd* maped)
     argv[argc++] = "--content";
     argv[argc++] = jobs->setup.content_dir;
     argv[argc++] = "--world";
-    argv[argc++] = (char*)Editor_AllocPackRevconfigLabel();
+    argv[argc++] = (char*)ToriRSMapEd_PairName(&jobs->setup);
     argv[argc++] = "--session";
     argv[argc++] = jobs->setup.live_dir;
     argv[argc++] = "--cache-base";
@@ -969,17 +969,6 @@ live_send_players_request(struct ToriRSMapEd* maped)
     live_send(maped, TORIRSMAPED_CTL_PLAYERS, NULL);
 }
 
-/** 1 when RUN builds the session's world PAIR (maped-world-pair) and a launch
- *  boots the game server on it (TORIRSSERVER_SERVER_CACHE). Such a server
- *  reloads the pair whole or not at all (ToriRSServer_ServCacheReload), so
- *  its RESTART_NEEDED applied nothing; a script-pack server's applied what it
- *  could. */
-static int
-jobs_setup_pair(void)
-{
-    return Editor_AllocActiveWorld() != NULL;
-}
-
 /** The running Submit's snapshot runs now (its reload applied, or the session
  *  booted on its build): what it held leaves the pending lists -- the first
  *  mark_* entries of each. What was saved while it ran stays owed to the next
@@ -1057,11 +1046,9 @@ jobs_restart_owed_booted(struct ToriRSMapEd* maped)
 }
 
 /**
- * 1 when the session has something to launch on: a server pack, a script pack
- * and a client cache under the live dir, and no packs or client-cache build
- * whose last run failed. Else 0 and `why` says what to do. A server started
- * on a session RUN never built dies at once ("no server pack at <live>/servpack")
- * and the panel used to show only its exit status (owner, 2026-11-02).
+ * 1 when the session has a pair to launch on. Else 0 and `why` says what to
+ * do. A server started on a session RUN never built dies at once, and the
+ * panel used to show only its exit status (owner, 2026-11-02).
  */
 static int
 jobs_setup_built(
@@ -1070,43 +1057,19 @@ jobs_setup_built(
     size_t why_size)
 {
 #if TORIRSMAPED_JOBS_NATIVE
-    static const char* const needed_tree[] = { "servpack/pack.manifest", "scripts/pack.manifest", "cache" };
-    char path[TORIRSMAPED_SETUP_PATH_MAX + 64];
-
-    /* A world's session launches on the newest generation that built
+    /* A session launches on the newest generation that built
      * (maped-world-pair): a failed build since left it as it was, so the
      * session still has a pair to run (Restart world after a failed RUN). */
-    if( jobs_pair_world() )
-    {
-        if( jobs->pair_built > 0 )
-            return 1;
-        if( jobs->build_failed_what )
-            snprintf(why, why_size, "the world's pair has never built on this session (the last build failed: its "
-                                    "lines are in the log): fix it and RUN");
-        else
-            snprintf(why, why_size, "the world's pair has not been built on this session (no %s/pair/<generation>): "
-                                    "press RUN -- it builds the pair, then launches the session and the play client",
-                jobs->setup.live_dir);
-        return 0;
-    }
+    if( jobs->pair_built > 0 )
+        return 1;
     if( jobs->build_failed_what )
-    {
-        snprintf(why, why_size, "the last %s build failed (its lines are in the log): fix it and RUN; the "
-                                "session is not launched on a failed build",
-            ToriRSMapEd_BuildWhatName(jobs->build_failed_what));
-        return 0;
-    }
-    for( size_t i = 0; i < sizeof(needed_tree) / sizeof(needed_tree[0]); i++ )
-    {
-        snprintf(path, sizeof(path), "%s/%s", jobs->setup.live_dir, needed_tree[i]);
-        if( access(path, F_OK) != 0 )
-        {
-            snprintf(why, why_size, "the session has not been built (no %s): press RUN -- it builds the packs "
-                                    "and the client cache, then launches the session and the play client",
-                path);
-            return 0;
-        }
-    }
+        snprintf(why, why_size, "the session's pair has never built (the last build failed: its lines are in "
+                                "the log): fix it and RUN");
+    else
+        snprintf(why, why_size, "the session's pair has not been built (no %s/pair/<generation>): press RUN -- "
+                                "it builds the pair, then launches the session and the play client",
+            jobs->setup.live_dir);
+    return 0;
 #else
     (void)jobs;
     (void)why;
@@ -1151,12 +1114,9 @@ jobs_live_launch(
     target.launch = 1;
     snprintf(target.host, sizeof(target.host), "127.0.0.1");
     target.port = jobs->setup.game_port;
-    /* A world boots the newest generation that built. */
-    if( jobs_pair_world() )
-    {
-        jobs_pair_path(jobs, jobs->pair_built, "server", target.server_cache, sizeof(target.server_cache));
-        jobs_pair_path(jobs, jobs->pair_built, "client", target.client_cache, sizeof(target.client_cache));
-    }
+    /* It boots the newest generation that built. */
+    jobs_pair_path(jobs, jobs->pair_built, "server", target.server_cache, sizeof(target.server_cache));
+    jobs_pair_path(jobs, jobs->pair_built, "client", target.client_cache, sizeof(target.client_cache));
     snprintf(jobs->address, sizeof(jobs->address), "%s:%d", target.host, target.port);
     status = jobs->link.open(jobs->link.ctx, &target, why, why_size);
     if( status != EDITOR_HOST_OK )
@@ -1172,21 +1132,15 @@ jobs_live_launch(
     /* It boots on the session's last build: a world's RUN that could not reload
      * that build is applied when this server answers (its HELLO). */
     jobs->restart_launch = jobs->restart_owed;
-    if( jobs_pair_world() )
-    {
-        jobs->pair_launching = jobs->pair_built;
-        /* A failed build since: said, so "Restart world" after it does not
-         * read as a launch of what failed. */
-        snprintf(jobs->message, sizeof(jobs->message), "launched on generation %u%s; connecting to %s",
-            (unsigned)jobs->pair_built,
-            jobs->build_failed_what ? ", the last good build (the last build failed; its changes are not in it)"
-                                    : "",
-            jobs->address);
-        TORIRS_LOG("torirsmaped: launching the session on generation %u (%s)\n", (unsigned)jobs->pair_built,
-            target.server_cache);
-    }
-    else
-        snprintf(jobs->message, sizeof(jobs->message), "launched; connecting to %s", jobs->address);
+    jobs->pair_launching = jobs->pair_built;
+    /* A failed build since: said, so "Restart world" after it does not read
+     * as a launch of what failed. */
+    snprintf(jobs->message, sizeof(jobs->message), "launched on generation %u%s; connecting to %s",
+        (unsigned)jobs->pair_built,
+        jobs->build_failed_what ? ", the last good build (the last build failed; its changes are not in it)" : "",
+        jobs->address);
+    TORIRS_LOG("torirsmaped: launching the session on generation %u (%s)\n", (unsigned)jobs->pair_built,
+        target.server_cache);
     jobs_live_broadcast_status(maped);
     live_service(maped);
     return EDITOR_HOST_OK;
@@ -1369,16 +1323,12 @@ jobs_run_reload(struct ToriRSMapEd* maped)
             return;
         }
         jobs_pending_take(jobs);
-        if( jobs_pair_world() )
         {
             char message[128];
             snprintf(message, sizeof(message), "the session was not up: launched it on the new pair, generation %u",
                 (unsigned)jobs->pair_built);
             jobs_run_play_step(maped, message, NULL, NULL, 0, 1);
         }
-        else
-            jobs_run_play_step(maped, "the session was not up: launched it on the new packs and cache", NULL, NULL, 0,
-                1);
         return;
     }
     if( jobs->have_setup )
@@ -1403,10 +1353,9 @@ jobs_run_reload(struct ToriRSMapEd* maped)
     ToriRSMapEd_PutU32(&payload, (uint32_t)jobs->pending_spawn_count);
     for( int i = 0; i < jobs->pending_spawn_count; i++ )
         ToriRSMapEd_PutString(&payload, jobs->pending_spawns[i]);
-    /* Control version 2: the pair to switch to. A world's RUN names the
-     * generation it just built; a tree session names none (its server re-reads
-     * the folders it runs). */
-    if( jobs_pair_world() && jobs->pair_built > 0 )
+    /* Control version 2: the pair to switch to: the generation the RUN just
+     * built (none before the session's first build). */
+    if( jobs->pair_built > 0 )
     {
         char dir[TORIRSMAPED_SETUP_PATH_MAX + 64];
         jobs->pair_reloading = jobs->pair_built;
@@ -1719,7 +1668,7 @@ live_fact(
          * change, and the boot on the new build (Restart world) applies them.
          * Reported as done, the RUN said success for a server that ran none
          * of it, and the next RUN no longer named what it had built. */
-        if( status == 1 && restart_count > 0 && jobs_setup_pair() )
+        if( status == 1 && restart_count > 0 )
         {
             char message[256];
             jobs->restart_owed = 1;
@@ -1743,7 +1692,7 @@ live_fact(
         {
             char message[256];
             char generation[64] = "";
-            if( jobs_pair_world() && jobs->pair_running > 0 )
+            if( jobs->pair_running > 0 )
                 snprintf(generation, sizeof(generation), "; the game server runs generation %u",
                     (unsigned)jobs->pair_running);
             snprintf(message, sizeof(message),
@@ -2462,15 +2411,14 @@ play_manifest_write(
     FILE* out;
     int failed = 0;
 
-    /* A world's RUN builds its pair from pack_revconfig_<world>.ini, and the
+    /* RUN builds the session's pair from pack_revconfig_<name>.ini, and the
      * server refuses a client whose revconfig is not the stamp's (login
-     * answered "game updated"): the play client boots the world's own
-     * revconfig/<world>/client_revconfig_<world>[_ui].ini, not the
-     * revision's the play manifest names. */
-    if( Editor_AllocActiveWorld() )
+     * answered "game updated"): the play client boots the pair's own
+     * revconfig/<name>/client_revconfig_<name>[_ui].ini, not whatever the
+     * play manifest names. */
     {
         struct stat st;
-        const char* world = Editor_AllocActiveWorld();
+        const char* world = ToriRSMapEd_PairName(setup);
 
         snprintf(world_revconfig, sizeof(world_revconfig), "%s/revconfig/%s/client_revconfig_%s.ini",
             setup->repo_root, world, world);
@@ -2478,7 +2426,7 @@ play_manifest_write(
             setup->repo_root, world, world);
         if( stat(world_revconfig, &st) != 0 || stat(world_revconfig_ui, &st) != 0 )
         {
-            snprintf(why, why_size, "world %s has no client revconfig for its play client (%s and its _ui)", world,
+            snprintf(why, why_size, "%s has no client revconfig for its play client (%s and its _ui)", world,
                 world_revconfig);
             return 0;
         }
@@ -2653,57 +2601,39 @@ ToriRSMapEd_SetupLaunchRev(
     assert(why);
     memset(out, 0, sizeof(*out));
     why[0] = '\0';
-    if( jobs_setup_pair() )
     {
-        /* The world's own files, pack/<name>/ of the pack revconfig the
-         * editor was started on (Editor_AllocWorld reads the same one). */
-        const char* name = Editor_AllocPackRevconfigLabel();
+        /* The pair's own files, pack/<name>/ of the session's pair
+         * (ToriRSMapEd_PairName; Editor_AllocWorld reads the same one). */
+        const char* name = ToriRSMapEd_PairName(setup);
         char pack[sizeof(out->server_revconfig)];
         struct stat st;
 
         snprintf(pack, sizeof(pack), "%s/pack/%s/pack_revconfig_%s.ini", setup->content_dir, name, name);
         if( !live_ini_value(pack, "[pack]", "revision", out->revision, sizeof(out->revision)) )
         {
-            snprintf(why, why_size, "cannot read world %s's pack revconfig %s: %s", name, pack, strerror(errno));
+            snprintf(why, why_size, "cannot read %s's pack revconfig %s: %s", name, pack, strerror(errno));
             return 0;
         }
         (void)live_ini_value(pack, "[sources]", "rev", out->rev, sizeof(out->rev));
         if( !live_all_digits(out->revision) || !out->rev[0] )
         {
             snprintf(why, why_size,
-                "world %s's pack revconfig %s states no [pack] revision or [sources] rev: the session is not "
+                "%s's pack revconfig %s states no [pack] revision or [sources] rev: the session is not "
                 "launched on a guessed revision",
                 name, pack);
             return 0;
         }
         /* Without it the server boots on its default wire (osrs239 on the
-         * torirs pair, 2026-12-12) and refuses every client of the world. */
+         * torirs pair, 2026-12-12) and refuses every client of the pair. */
         snprintf(out->server_revconfig, sizeof(out->server_revconfig), "%s/pack/%s/server_revconfig_%s.ini",
             setup->content_dir, name, name);
         if( stat(out->server_revconfig, &st) != 0 )
         {
             snprintf(why, why_size,
-                "world %s has no server revconfig (%s): its game server would boot on the wrong wire, so the "
+                "%s has no server revconfig (%s): its game server would boot on the wrong wire, so the "
                 "session is not launched",
                 name, out->server_revconfig);
             out->server_revconfig[0] = '\0';
-            return 0;
-        }
-        return 1;
-    }
-    {
-        const char* digits = setup->rev;
-        while( *digits && (*digits < '0' || *digits > '9') )
-            digits++;
-        snprintf(out->rev, sizeof(out->rev), "%s", setup->rev);
-        snprintf(out->revision, sizeof(out->revision), "%s", digits);
-        if( !live_all_digits(out->revision) )
-        {
-            snprintf(why, why_size,
-                "the session's revision \"%s\" carries no number for js5_server's --revision: the session is not "
-                "launched on a guessed revision",
-                setup->rev);
-            out->revision[0] = '\0';
             return 0;
         }
     }
@@ -2824,9 +2754,9 @@ live_web_play_prepare(
         TORIRS_LOG("torirsmaped: cannot link %s -> %s: %s\n", path, target, strerror(errno));
     snprintf(path, sizeof(path), "%s/play/web/cache", live);
     snprintf(target, sizeof(target), "%s", cache_dir);
-    /* A world's launch boots a generation of its own: the link follows it
-     * (removed as a link, never followed). */
-    if( jobs_pair_world() && access(path, F_OK) == 0 && !jobs_is_real_dir(path) && unlink(path) != 0 )
+    /* A launch boots a generation of its own: the link follows it (removed
+     * as a link, never followed). */
+    if( access(path, F_OK) == 0 && !jobs_is_real_dir(path) && unlink(path) != 0 )
         (void)rmdir(path);
     if( access(path, F_OK) != 0 && !ToriRSMapEdSession_LinkDirectory(target, path) )
         TORIRS_LOG("torirsmaped: cannot link %s -> %s: %s\n", path, target, strerror(errno));
@@ -2942,42 +2872,28 @@ live_native_open(
             return EDITOR_HOST_REFUSED;
         }
         snprintf(port[0], sizeof(port[0]), "%d", setup->game_port);
-        snprintf(port[1], sizeof(port[1]), "%d", setup->js5_port);
         snprintf(port[2], sizeof(port[2]), "%d", setup->io_port);
-        if( target->client_cache[0] )
-            snprintf(cache, sizeof(cache), "%s", target->client_cache);
-        else
-            snprintf(cache, sizeof(cache), "%s/cache", setup->live_dir);
+        /* The session's RUN built its pair (maped-world-pair) into a
+         * generation's folders: the server boots its server cache, with the
+         * stamp check against the client cache beside it; scripts and
+         * records are the pair's. The pair's server revconfig states its
+         * wire and the pack revconfig the pair's stamp must match. */
+        if( !target->server_cache[0] || !target->client_cache[0] )
+        {
+            free(path_env);
+            snprintf(why, why_size, "a launch names the generation it boots (none was given)");
+            return EDITOR_HOST_REFUSED;
+        }
+        snprintf(cache, sizeof(cache), "%s", target->client_cache);
         snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_CONTENT=%s", setup->content_dir);
         snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_CACHE=%s", cache);
-        if( rev.server_revconfig[0] )
-        {
-            /* A world's RUN built its pair (maped-world-pair) into a
-             * generation's folders: the server boots its server cache, with
-             * the stamp check against the client cache beside it; scripts
-             * and records are the pair's. The world's server revconfig
-             * states its wire and the pack revconfig the pair's stamp must
-             * match. */
-            if( !target->server_cache[0] )
-            {
-                free(path_env);
-                snprintf(why, why_size, "a world's launch names the generation it boots (none was given)");
-                return EDITOR_HOST_REFUSED;
-            }
-            snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SERVER_CACHE=%s", target->server_cache);
-            snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SERVER_REVCONFIG=%s", rev.server_revconfig);
-            /* The pair's compiled scripts are in the live dir's scripts/
-             * (maped-world-pair), never in the content tree: the pack
-             * revconfig's scripts line is read from there (a store's
-             * generation names none: the server reads all of it from the
-             * generation itself). */
-            snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SCRIPTS_DIR=%s/scripts", setup->live_dir);
-        }
-        else
-        {
-            snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SCRIPTS=%s/scripts", setup->live_dir);
-            snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_PACK_DIR=%s/servpack", setup->live_dir);
-        }
+        snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SERVER_CACHE=%s", target->server_cache);
+        snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SERVER_REVCONFIG=%s", rev.server_revconfig);
+        /* The pair's compiled scripts are in the live dir's scripts/
+         * (maped-world-pair), never in the content tree: the pack revconfig's
+         * scripts line is read from there (a store's generation names none:
+         * the server reads all of it from the generation itself). */
+        snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SCRIPTS_DIR=%s/scripts", setup->live_dir);
         /* The session's accounts and saves (the play account's among them) stay
          * in the session, never in whatever directory the editor runs from. */
         snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SAVES=%s/saves", setup->live_dir);
@@ -3007,7 +2923,6 @@ live_native_open(
         snprintf(logs[0], sizeof(logs[0]), "%s/saves", setup->live_dir);
         live_mkdirs(logs[0]);
         snprintf(logs[0], sizeof(logs[0]), "%s/logs/server.log", setup->live_dir);
-        snprintf(logs[1], sizeof(logs[1]), "%s/logs/js5.log", setup->live_dir);
         snprintf(logs[2], sizeof(logs[2]), "%s/logs/io.log", setup->live_dir);
         {
             /* An editor session's server (torirs_maped_session.h): the script
@@ -3030,24 +2945,12 @@ live_native_open(
                 return EDITOR_HOST_IO_ERROR;
             }
         }
-        /* Not in a world's session: there the game server's own JS5 store (on
-         * the game port) serves the play client, and it switches to a new
-         * generation's client cache at the tick the world does, before the
+        /* No js5_server: the game server's own JS5 store (on the game port)
+         * serves the play client, and it switches to a new generation's
+         * client cache at the tick the world does, before the
          * CACHE_INVALIDATE that sends clients to ask for it. A js5_server
          * beside it would serve the folder it was started on -- a cache the
          * world no longer runs, held open so it could not be deleted. */
-        if( setup->js5_bin[0] && !rev.server_revconfig[0] )
-        {
-            char* argv[] = { (char*)setup->js5_bin, (char*)"--cache", cache, (char*)"--revision",
-                rev.revision, (char*)"--port", port[1], (char*)"--max-pending", (char*)"65535", NULL };
-            if( !jobs_process_start(argv, path_only_env, logs[1], &native->launched[1]) )
-            {
-                snprintf(why, why_size, "cannot start %s: %s", setup->js5_bin, strerror(errno));
-                live_native_stop_launched(native);
-                free(path_env);
-                return EDITOR_HOST_IO_ERROR;
-            }
-        }
         if( setup->io_bin[0] && setup->io_manifest[0] )
         {
             /* --boot-root is the web play tree (live_web_play_prepare): the
@@ -3285,9 +3188,7 @@ play_native_ready(void* ctx)
     assert(play);
     if( !play_port_open(play->setup.game_port) )
         return 0;
-    if( jobs_pair_world() )
-        return 1; /* its JS5 is the game port's (live_setup_js5_port) */
-    return !play->setup.js5_bin[0] || play_port_open(play->setup.js5_port);
+    return 1; /* its JS5 is the game port's (live_setup_js5_port) */
 }
 
 /** The fixture as the account's first save: copied once (a save the server

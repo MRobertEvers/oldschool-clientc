@@ -43,17 +43,28 @@ static char g_tables_dir[1100];
 void
 cp_tables_dir(const char* dir)
 {
-    /* null-sentinel: the tree revision's pack folder */
-    snprintf(g_tables_dir, sizeof(g_tables_dir), "%s", dir ? dir : "");
+    assert(dir);
+    assert(dir[0]);
+    snprintf(g_tables_dir, sizeof(g_tables_dir), "%s", dir);
 }
 
 /**
  * Where a config type's ids are: the world's id table, `<tables>/<type>.pack`
  * (docs/PACK_REVCONFIG.md, "One id table per world and type"), one file per
  * world and type restating every name the world packs, as LostCity keeps
- * `pack/<type>.pack`. `<tables>` is the layout's own folder (cp_tables_dir),
- * else the tree revision's pack folder.
+ * `pack/<type>.pack`. `<tables>` is the world's folder (cp_tables_dir).
  */
+void
+cp_world_names_dir(
+    char* out,
+    size_t out_size,
+    const char* srcdir)
+{
+    assert(out);
+    assert(srcdir);
+    cp_tree_dir(out, out_size, srcdir, "pack");
+}
+
 void
 cp_config_member_index(
     char* out,
@@ -63,10 +74,7 @@ cp_config_member_index(
 {
     char dir[1100];
 
-    if( g_tables_dir[0] )
-        snprintf(dir, sizeof(dir), "%s", g_tables_dir);
-    else
-        cp_tree_dir(dir, sizeof(dir), srcdir, "pack");
+    cp_world_names_dir(dir, sizeof(dir), srcdir);
     snprintf(out, out_size, "%s/%s.pack", dir, type);
 }
 
@@ -117,19 +125,34 @@ cp_tree_dir(
     assert(out);
     assert(srcdir);
     assert(sub);
+    /* A world's folder is the folder of its pack revconfig, the one the
+     * command was given (--revconfig), or the folder an unpack was told to
+     * write: it is never found by a revision's name. No command reads
+     * pack/<rev>/ as a folder (docs/PACK_REVCONFIG.md, "No folder is read"). */
+    if( strcmp(sub, "pack") == 0 )
+    {
+        if( !g_tables_dir[0] )
+        {
+            fprintf(stderr,
+                    "cachepack: no world folder: a command reads a world's pack files through "
+                    "its pack revconfig (--revconfig pack/<world>/pack_revconfig_<world>.ini), "
+                    "never pack/<rev>/ by a revision's name\n");
+            exit(1);
+        }
+        snprintf(out, out_size, "%s", g_tables_dir);
+        return;
+    }
     if( g_names_rev[0] )
     {
         snprintf(out, out_size, "%s/%s/%s", srcdir, sub, g_names_rev);
         return;
     }
-    /* A tree's names folder is its revision's, pack/<rev>/, and its records
-     * and raw gameval groups are its revision's too, configs/<rev>/ and
-     * gamevals/<rev>/; there is no pack/, configs/ or gamevals/ root
-     * (docs/PACK_REVCONFIG.md, "First seen"). Every command knows its
-     * revision before it reads a tree (main: meta.ini's rev_name, else
-     * --rev), so a tree that names none is a caller's bug. */
-    if( strcmp(sub, "pack") == 0 || strcmp(sub, "configs") == 0 ||
-        strcmp(sub, "gamevals") == 0 )
+    /* A tree's records and raw gameval groups are its revision's,
+     * configs/<rev>/ and gamevals/<rev>/; there is no configs/ or gamevals/
+     * root (docs/PACK_REVCONFIG.md, "First seen"). Every command knows its
+     * revision before it reads a tree (the revconfig's [sources] rev, or an
+     * unpack's), so a tree that names none is a caller's bug. */
+    if( strcmp(sub, "configs") == 0 || strcmp(sub, "gamevals") == 0 )
     {
         if( strcmp(g_tree_rev_srcdir, srcdir) != 0 )
             cp_tree_rev(srcdir, NULL);
@@ -244,7 +267,7 @@ cp_names_load(
         const struct CP_Asset* asset = cp_asset(i);
         char path[1200];
         char dir[1100];
-        cp_tree_dir(dir, sizeof(dir), srcdir, "pack");
+        cp_world_names_dir(dir, sizeof(dir), srcdir);
         snprintf(path, sizeof(path), "%s/%s.pack", dir, asset->pack);
         if( !lc_pack_load(&names->asset_packs[i], path, asset->filler, 1) )
         {
@@ -260,7 +283,7 @@ cp_names_load(
     {
         char path[1200];
         char dir[1100];
-        cp_tree_dir(dir, sizeof(dir), srcdir, "pack");
+        cp_world_names_dir(dir, sizeof(dir), srcdir);
         snprintf(path, sizeof(path), "%s/category.pack", dir);
         lc_pack_load(&names->category, path, "category", 1);
     }

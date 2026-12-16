@@ -349,8 +349,9 @@ Editor_DocKeyValid(
             snprintf(world, sizeof(world), "%.*s", (int)(slash - (key + 6)), key + 6);
             return name_valid(world) && config_type_valid(slash + 1, strlen(slash + 1));
         }
-        /* A world's script list, pack/<world>/script.packsources: Make this
-         * world's copy appends its arrow line there (torirs_maped_links.h). */
+        /* A world's script list, pack/<world>/script.packsources: a save of
+         * a world's version of a file puts its line and version note there
+         * (editor_host_local.c, editor_worldfile.h). */
         if( strncmp(key, "sources:", 8) == 0 )
             return name_valid(key + 8);
         /* A type's field register, fields/<type>.ini (what the record
@@ -595,9 +596,8 @@ Editor_DocTreeAssetDir(
     return cache[slot].dir;
 }
 
-/** The pack file stem (`3_interfaces`) of an asset folder, or NULL. */
-static const char*
-tree_asset_pack(const char* kind)
+const char*
+Editor_DocTreeAssetPack(const char* kind) /* editor_doc.h */
 {
     static const char* const k_packs[][2] = {
         { "interfaces", "3_interfaces" },     { "scripts", "12_clientscripts" },
@@ -623,7 +623,7 @@ Editor_DocTreeAssetPath(
     char* out,
     size_t out_size)
 {
-    const char* stem = tree_asset_pack(kind);
+    const char* stem = Editor_DocTreeAssetPack(kind);
     char pack_dir[1200];
     char path[1400];
     char line[1024];

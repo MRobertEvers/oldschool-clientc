@@ -454,6 +454,9 @@ rm -rf "$ACCT_LIVE"
 mkdir -p "$ACCT_LIVE"
 printf '; a fixture\n[player]\nversion = 1\nname = fixture\nx = 3206\nz = 3233\nlevel = 0\n\n[varps]\n281 = 1000\n\n[inv]\n0 = 1277 1\n' \
     > "$SB/fixture.ini"
+# A save names what it writes (never the number): the obj the test gives
+# has a name in the revision's table.
+printf '// Our obj ids.\n995=coins\n' > "$SB/pack/t/obj.pack"
 DAEMON_ENV="TORIRSMAPED_LIVE_SERVER_BIN=/nonexistent/torirsserver TORIRSMAPED_LIVE_PLAY_BIN=/nonexistent/torirs"
 start_daemon "$SB/daemon_acct.log" "$SCRATCH.b.port" --content-dir "$SB" --repo-root "$REPO_ROOT" \
     --live-dir "$ACCT_LIVE"
@@ -485,7 +488,10 @@ contains "$ACCT_LIVE/saves/tester.ini" "7 = 50 1013330" "stats.cooking 50 is boo
 ACTL account-set tester varps.281 0 > "$SB/acct_varp.log" 2>&1 || true
 lacks "$ACCT_LIVE/saves/tester.ini" "281 = 1000" "varps.281 0 removes the line"
 ACTL account-set tester inv.3 995 100 > "$SB/acct_inv.log" 2>&1 || true
-contains "$ACCT_LIVE/saves/tester.ini" "3 = 995 100" "inv.3 995 100 lands in [inv]"
+contains "$ACCT_LIVE/saves/tester.ini" "3 = coins 100" "inv.3 995 100 lands in [inv], the obj by name"
+ACTL account-set tester inv.4 59999 1 > "$SB/acct_unnamed.log" 2>&1 || true
+contains "$SB/acct_unnamed.log" "obj 59999 has no name" "an obj with no name is refused, never written as its number"
+lacks "$ACCT_LIVE/saves/tester.ini" "59999" "and the save holds no number for it"
 if ACTL account-set tester stats.cooking 100 > "$SB/acct_refuse.log" 2>&1; then
     check 0 "a level of 100 is refused (exit 1)"
 else
@@ -533,9 +539,10 @@ SESS_REPO="$SCRATCH.repo"
 SESS_LOGS="$SCRATCH.sesslogs"
 rm -rf "$SESS_REPO" "$SESS_LOGS"
 mkdir -p "$SESS_REPO" "$SESS_LOGS"
+mkdir -p "$SC"
+printf '[cache]\nrev_name = osrs243\n\n[worlds]\nlist = osrs243 sess other\n' > "$SC/meta.ini"
 for world in sess other; do
     mkdir -p "$SC/configs/$world" "$SC/pack/$world"
-    echo "osrs243" > "$SC/configs/$world/.revision"
     printf '[pack]\n[sources]\nrev = osrs243\n' > "$SC/pack/$world/pack_revconfig_$world.ini"
 done
 DAEMON_ENV="TORIRSMAPED_LIVE_SERVER_BIN="

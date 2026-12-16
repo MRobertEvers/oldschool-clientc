@@ -36,6 +36,9 @@ struct CP_UnpackDumpOptions
     /** The previous revision's name (its profile, its id table), when
      *  ctx->compare is open; NULL for a full dump. */
     const char* previous_rev;
+    /** The previous world's folder (its pack revconfig's, given as
+     *  --previous-revconfig): its id tables. With previous_rev. */
+    const char* previous_world;
     /** The previous cache's folder (ctx->compare's), with previous_rev. */
     const char* previous_dir;
     /** Replace a dump made from something else (refused otherwise). */

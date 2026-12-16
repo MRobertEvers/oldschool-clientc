@@ -5,14 +5,18 @@
     python3 tools/runescript-lsp/test/world_test.py [content-root [binary]]
 
 A world (pack/<w>/script.packsources and its pack revconfig) names the files it
-compiles, and a world's own copy of an official script is compiled instead of
-the official file. Indexed whole, the tree answered `[opnpc1,tanner]` with both
-the official file and torirs_extras's copy. These checks pin the per-world
-answers on content nobody wrote for the test:
+compiles. A world's version of another file is a file of its own that its list
+names, with a version note directly above the line (`// version of <path>`);
+the list does not name <path>. Indexed whole, the tree answered
+`[opnpc1,tanner]` with both the official file and torirs_extras's version of
+it. These checks pin the per-world answers on content nobody wrote for the
+test:
 
   - which file a trigger resolves to, per world;
   - that a world's own content resolves in it and is "not compiled" in another;
-  - that an official file a world replaces names the copy it compiles;
+  - that a file a version note names says which file is the world's version
+    of it, and that only the note says so (a listed file with no note above
+    it is no file's version);
   - that editing script.packsources changes the answers without a restart
     (on a scratch tree whose `pack/` and `server/scripts/torirs/` are copies
     and everything else links to the real tree: POSIX only);
@@ -36,10 +40,10 @@ REPO_ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 DEFAULT_CONTENT = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content")
 
 TANNER = "server/scripts/osrs243/areas/area_alkharid/scripts/tanner.rs2"
-TANNER_EXTRAS = "server/scripts/torirs_extras/replaces/areas/area_alkharid/scripts/tanner.rs2"
-TANNER_TORIRS = "server/scripts/torirs/replaces/areas/area_alkharid/scripts/tanner.rs2"
+TANNER_EXTRAS = "server/scripts/torirs_extras/areas/area_alkharid/scripts/tanner.rs2"
+TANNER_TORIRS = "server/scripts/torirs/areas/area_alkharid/scripts/tanner.rs2"
 COOKING = "server/scripts/osrs243/skill_cooking/scripts/cooking.rs2"
-COOKING_TORIRS = "server/scripts/torirs/replaces/skill_cooking/scripts/cooking.rs2"
+COOKING_TORIRS = "server/scripts/torirs/skill_cooking/scripts/cooking.rs2"
 THISTLE = "server/scripts/torirs/thistle/quest_thistlewick/scripts/quest_thistlewick.rs2"
 
 
@@ -191,26 +195,27 @@ def main():
     session = Session(binary, content_root, "torirs")
     uri = session.open(THISTLE)
     locations = session.definition(uri, "[opnpc1,thistle_elder]", offset=9)
-    check(any(entry["uri"].endswith("thistle_elder.npc") for entry in locations),
+    check(any(entry["uri"].endswith(".npc") for entry in locations),
           "torirs: thistle_elder resolves to its npc record", json.dumps(locations)[:300])
     diagnostics = session.diagnostics(uri)
     check(diagnostics == [], "torirs: the Thistlewick quest script has no diagnostics",
           str(diagnostics)[:400])
 
-    print("\nan official file a world replaces")
+    print("\na file the world has its version of (the note above its list line)")
     cooking = session.open(COOKING)
     diagnostics = session.diagnostics(cooking) or []
-    copy = session.path(COOKING_TORIRS)
+    version = session.path(COOKING_TORIRS)
     check(len(diagnostics) == 1 and diagnostics[0]["severity"] == 3
           and diagnostics[0]["range"]["start"]["line"] == 0,
           "torirs: the official cooking.rs2 gets one information diagnostic at line 1",
           json.dumps(diagnostics)[:400])
     message = diagnostics[0]["message"] if diagnostics else ""
-    check("not compiled by world torirs" in message and COOKING_TORIRS in message,
-          "torirs: it says the world compiles its copy instead", message)
+    check(message == f"not compiled by world torirs; world torirs compiles {COOKING_TORIRS}, "
+          "its version of this file",
+          "torirs: it names the world's version of it", message)
     related = (diagnostics[0].get("relatedInformation") or [{}])[0] if diagnostics else {}
-    check(same_file(related.get("location", {}).get("uri", "file:///none"), copy),
-          "torirs: and links the copy", json.dumps(related))
+    check(same_file(related.get("location", {}).get("uri", "file:///none"), version),
+          "torirs: and links the world's file", json.dumps(related))
     session.close()
 
     session = Session(binary, content_root, "osrs243")
@@ -220,7 +225,7 @@ def main():
           "osrs243: the Thistlewick script is 'not compiled by world osrs243', and nothing else",
           json.dumps(diagnostics)[:400])
     locations = session.definition(uri, "[opnpc1,thistle_elder]", offset=9)
-    check(not any(entry["uri"].endswith("thistle_elder.npc") for entry in locations),
+    check(not any(entry["uri"].endswith(".npc") for entry in locations),
           "osrs243: thistle_elder does not resolve there", json.dumps(locations)[:300])
     session.close()
 
@@ -275,8 +280,9 @@ def main():
 
 
 def edit_case(binary, content_root):
-    """The copy named in script.packsources in place of the official file moves
-    the answer, with no restart."""
+    """The world's version of the official file, named in script.packsources in
+    the official file's place, moves the answer with no restart; the version
+    note above its line, and nothing else, says whose version it is."""
     print("\nediting script.packsources (scratch tree)")
     scratch = tempfile.mkdtemp(prefix="rslsp_world_")
     try:
@@ -304,17 +310,21 @@ def edit_case(binary, content_root):
 
         session = Session(binary, scratch, "torirs")
         official = session.path(TANNER)
-        copy = session.path(TANNER_TORIRS)
+        version = session.path(TANNER_TORIRS)
         uri = session.open(TANNER)
         files = rs2_files(session.definition(uri, "[opnpc1,tanner]", offset=9))
         check(files == [os.path.normcase(os.path.normpath(official))],
               "before: torirs compiles the official tanner.rs2", str(files))
 
-        os.makedirs(os.path.dirname(copy), exist_ok=True)
-        shutil.copyfile(official, copy)
+        os.makedirs(os.path.dirname(version), exist_ok=True)
+        shutil.copyfile(official, version)
         sources = session.path("pack/torirs/script.packsources")
         with open(sources, encoding="utf-8") as handle:
             original = handle.read()
+        check(f"{TANNER}\n" in original, "torirs's list names the official tanner.rs2", "")
+
+        # The world's file in the official file's place, with no note: the
+        # world compiles it, and nothing says whose version it is.
         with open(sources, "w", encoding="utf-8") as handle:
             handle.write(original.replace(f"{TANNER}\n", f"{TANNER_TORIRS}\n"))
         started = time.time()
@@ -323,18 +333,45 @@ def edit_case(binary, content_root):
         })
         files = rs2_files(session.definition(uri, "[opnpc1,tanner]", offset=9))
         seconds = time.time() - started
-        check(files == [os.path.normcase(os.path.normpath(copy))],
-              f"after the copy's line and didChangeWatchedFiles: the copy (re-index {seconds:.2f} s)",
+        check(files == [os.path.normcase(os.path.normpath(version))],
+              f"after the world's line and didChangeWatchedFiles: the world's file (re-index {seconds:.2f} s)",
               str(files))
         diagnostics = session.diagnostics(uri) or []
-        check(len(diagnostics) == 1 and TANNER_TORIRS in diagnostics[0]["message"],
-              "the open official file now names the copy", json.dumps(diagnostics)[:300])
+        check(len(diagnostics) == 1 and diagnostics[0]["message"] == "not compiled by world torirs"
+              and not diagnostics[0].get("relatedInformation"),
+              "no note: the official file is only 'not compiled', whatever the world's path is",
+              json.dumps(diagnostics)[:300])
+
+        # The note above the line: now the official file names it.
+        with open(sources, "w", encoding="utf-8") as handle:
+            handle.write(original.replace(
+                f"{TANNER}\n", f"// version of {TANNER} hash 0123456789abcdef\n{TANNER_TORIRS}\n"))
+        session.server.notify("workspace/didChangeWatchedFiles", {
+            "changes": [{"uri": file_uri(sources), "type": 2}],
+        })
+        diagnostics = session.diagnostics(uri) or []
+        check(len(diagnostics) == 1 and diagnostics[0]["message"] ==
+              f"not compiled by world torirs; world torirs compiles {TANNER_TORIRS}, its version of this file",
+              "with the note: the open official file names the world's version of it",
+              json.dumps(diagnostics)[:300])
+
+        # A note that is not directly above the line says nothing.
+        with open(sources, "w", encoding="utf-8") as handle:
+            handle.write(original.replace(
+                f"{TANNER}\n", f"// version of {TANNER}\n\n{TANNER_TORIRS}\n"))
+        session.server.notify("workspace/didChangeWatchedFiles", {
+            "changes": [{"uri": file_uri(sources), "type": 2}],
+        })
+        diagnostics = session.diagnostics(uri) or []
+        check(len(diagnostics) == 1 and diagnostics[0]["message"] == "not compiled by world torirs",
+              "a blank line between the note and the line: the note says nothing",
+              json.dumps(diagnostics)[:300])
 
         # A client that watches nothing: the stamp check notices on its own.
-        # The official file's line back, the copy gone.
+        # The official file's line back, the world's file gone.
         with open(sources, "w", encoding="utf-8") as handle:
             handle.write(original)
-        os.remove(copy)
+        os.remove(version)
         time.sleep(2.2)
         files = rs2_files(session.definition(uri, "[opnpc1,tanner]", offset=9))
         check(files == [os.path.normcase(os.path.normpath(official))],

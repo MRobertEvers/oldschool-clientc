@@ -154,7 +154,8 @@ selftest_evidence_field(FILE* out, const char* text)
  * The Thistlewick Howl's thistle_den_ladder, thistle_cellar_door) is a copy
  * that joins a category without being a cache member, so publishing a world's
  * quest must not move these numbers; that world's own tests pin its records.
- * Minted records live only in the overlay, so only that half is walked.
+ * Minted is the cache's gameval table not naming the id
+ * (ToriRSServer_ContentSymbolIsMinted).
  */
 static int
 selftest_cache_loc_category_members(int category)

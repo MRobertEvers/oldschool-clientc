@@ -3231,7 +3231,7 @@ Editor_Palette_Register(struct EditorUi* ui)
     self->input_minimap = ToriRSChrome_TextInput(chrome, self->panel, "minimap colour", "");
     ToriRSChrome_SetTooltip(chrome, self->input_minimap, "#rrggbb: overlay blendcolour=, underlay colour=");
     self->button_minimap = ToriRSChrome_Button(chrome, self->panel, "Set minimap colour of the picked floor");
-    ToriRSChrome_SetTooltip(chrome, self->button_minimap, "The world's copy of the record; every tile using it");
+    ToriRSChrome_SetTooltip(chrome, self->button_minimap, "The world's file for the record; every tile using it");
     ToriRSChrome_ButtonSetFill(chrome, self->button_minimap, 1);
     palette_pick_set_hsl(ui, self, 64, 96, 96);
 

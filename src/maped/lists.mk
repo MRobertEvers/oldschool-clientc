@@ -44,3 +44,13 @@ test-editor-records-lookup:
 	./$(OBJ_DIR)/editor_records_lookup_test $(OBJ_DIR)/editor_records_lookup_scratch
 
 test-editor: test-editor-records-lookup
+
+# Where a world's new file goes (editor/editor_worldfile.h): the one place that
+# knows the tree's layout, and the version note above a list line.
+.PHONY: test-editor-worldfile
+test-editor-worldfile:
+	mkdir -p $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/editor_worldfile_test editor/test/editor_worldfile_test.c
+	./$(OBJ_DIR)/editor_worldfile_test
+
+test-editor: test-editor-worldfile

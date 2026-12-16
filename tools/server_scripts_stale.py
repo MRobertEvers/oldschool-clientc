@@ -50,12 +50,12 @@ LISTS = ("script.packsources", "dbtable.packsources", "varp.packsources", "varbi
 # sscompile reads only the world folder's own tables, by name (`<type>.pack`,
 # the id tables, and the index packs; SSC_SymbolsLoadPackDir in
 # src/serverscript/ssc_symbols.c): not its subfolders, not the pack
-# revconfig and server revconfig inis tools/pack_revconfig_init.py writes
-# beside them, nor the layout's own packs it writes there
-# (`2_configs.client.pack`, `*.server.pack`: two dots; `24_gamevals`,
-# `32_server`, `34_mapspawns`: an index past the cache's content indexes,
-# 0..22), and not another world's folder. So a revconfig generated after a
-# compile leaves the pack current.
+# revconfig and server revconfig inis beside them (hand-kept; written once by
+# tools/pack_revconfig_init.py when the world was made), nor the layout's own
+# packs there (`2_configs.client.pack`,
+# `*.server.pack`: two dots; `24_gamevals`, `32_server`, `34_mapspawns`: an
+# index past the cache's content indexes, 0..22), and not another world's
+# folder. So a revconfig edited after a compile leaves the pack current.
 LAST_CONTENT_INDEX = 22
 
 STALE, FRESH, ERROR = 0, 1, 2

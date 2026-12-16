@@ -962,15 +962,20 @@ written, with the command line, and starts and writes nothing.
 A row is `{header, path, line, tier, origin, effective, note}`: `tier` is
 `specific` (`[t,name]`), `category` (`[t,_category]`), `global` (`[t,_]`)
 or `mention` (a config block, a spawn row, a coordinate literal); `origin` is
-`own`, `own copy` (the world's copy under replaces/), `official` (the
-revision's, compiled by every world on it that does not replace it) or
-`inherited` (another world's folder this world's list names); `effective` is
+whose the row's file is, by the save's one path rule (src/editor/
+editor_worldfile.h Editor_WorldFileInPlace): `own` (in the world's place:
+written in place, even when other worlds' lists name it, and they get the
+change; on a labelled revision every file it lists), `official` (the
+revision's file) or `inherited` (in another world's place, as torirs's files
+are seen from torirs_extras: a save or Make this world's own file gives the
+world a file of its own); `effective` is
 the handler the engine runs for that trigger (SSVM_ProviderGetByTrigger's
 order; `opheldu` never asks `[opheldu,_]`), the rest are shadowed. Config
-rows carry `config_rank`: 1 the world's own record, 2 its own server
-section, 3 another authored section it builds, 4 the revision's record (its
-home, shared by every world on the revision), 5 generated (no record is any
-more: the layers are folded into the homes, docs/ORGANIZE.md).
+rows carry `config_rank`, by the same rule: 1 the world's own record (a file
+in its place), 2 its own server section, 3 another world's file (a save gives
+the world a file of its own), 4 the revision's record (its home, shared by
+every world on the revision), 5 generated (no record is any more: the layers
+are folded into the homes, docs/ORGANIZE.md).
 
 ### links
 `links entity=npc:hans` -> `{world, entity, category, triggers: [rows],
@@ -995,13 +1000,13 @@ Triggers panel's Links list shows them. Coordinates computed at run time
 ### add_trigger
 `add_trigger entity=npc:tanner trigger=opnpc3 dry_run=true` ->
 `{rule, target, header, note, copy_of}`: where the header would go, by the
-first rule that matches: 1 the entity's triggers already in a file the world
-owns; 2 the world's own record -> its feature's scripts/ (the feature from
+first rule that matches: 1 the entity's triggers already in a file of the
+world's own (one in its place); 2 the world's own record -> its feature's scripts/ (the feature from
 the record's file: configs/torirs/thistle.npc -> server/scripts/torirs/thistle/);
 3 an official entity with no `[trigger,name]` -> server/scripts/<world>/<feature>/scripts/<feature>.rs2
 (`feature=` picks it; the note says when it overrides a category); 4 an
 official entity that has one -> refused, `copy_of` names the file to Make
-this world's copy of; 5 `quest=<q>` with no entity ->
+this world's own file of; 5 `quest=<q>` with no entity ->
 server/scripts/<world>/quests/quest_<q>/. On a labelled revision the note
 says every world on it compiles the file. Without `dry_run` the header and
 its starter body are appended through the document (one undo step) and
@@ -1009,19 +1014,34 @@ saved, then opened at the header line (Open in editor saves first). `trigger` de
 the type's first op.
 
 ### make_copy
-`make_copy entity=npc:tanner dry_run=true` (or `file=<official .rs2>`) ->
-`{official, copy, arrow, restate_in}`. Copies an official `.rs2` the world
-compiles to server/scripts/<world>/replaces/<path below the revision folder>
-and appends `// official-hash <fnv1a64> ...` and `<official> -> <copy>` to
-pack/<world>/script.packsources, through the documents (one undo step), then
-saves both and opens the copy at the same line: the user's editor reads the
-disk, and a copy saved without its arrow would be compiled beside the
-official file by the world's folder line. (On the web both stay unsaved: the
-Script panel opens the server's document.) Already copied: the
-copy opens. A `.spawn` is refused (the packer reads spawn roots by folder
-and no arrow lines), as is a file the world does not compile. `restate_in`
-names a world whose list names this world's folder (`torirs_extras` for
-`torirs`): `restate=true` appends the arrow there too.
+`make_copy entity=npc:tanner dry_run=true` (or `file=<.rs2>`) ->
+`{official, copy, rows}`. The button is Make this world's own file: it makes
+the world a file of its own from an `.rs2` it compiles that is in another
+world's place (the revision's, or another world's: Editor_WorldFileInPlace;
+one in the world's place is its own and is edited, whoever else's lists
+name it). The path comes from src/editor/editor_worldfile.h
+(Editor_WorldFileNew, the one place that knows the layout): the file's place
+in the world's tree (server/scripts/osrs243/areas/area_alkharid/scripts/
+tanner.rs2 -> server/scripts/torirs/areas/area_alkharid/scripts/tanner.rs2);
+when that is the file itself or is taken by a file no list names,
+`<stem>_<world>.<ext>` beside it. The server is told "this new file is made
+from that one" (links op MAKE_COPY, never worked out from a folder); the
+save that creates the file puts its line in pack/<world>/script.packsources
+in place of the other file's, under a provenance note (read only to draw the
+arrow and say "changed upstream"):
+
+    // version of server/scripts/osrs243/areas/area_alkharid/scripts/tanner.rs2 hash da5eff15e53177f9
+    server/scripts/torirs/areas/area_alkharid/scripts/tanner.rs2
+
+`hash` is the other file's FNV-1a 64 when the world's file was made: the
+Triggers panel says when that file has changed since. The bytes go in
+through the document (one undo step), then the world's file is saved and
+opened at the same line (the user's editor reads the disk). On the web it
+stays unsaved: the Script panel opens the server's document. When the list
+already names the world's own file, it opens. Refused: a labelled revision
+(its scripts are its own), a `.spawn`, a file that is not `.rs2`, a file in
+the world's place, and a file the world does not compile. A path taken by a
+file the saved list does not name is passed over for the next.
 
 ### open_quest
 `open_quest dry_run=true`: the active quest's script (New quest, or Show:
@@ -1114,21 +1134,26 @@ live on RUN. A loc without `mapfunction=` is refused with the reason.
 ### minimap_recolour
 
 The floor at `x`, `z` on the active level and what recolouring it reaches:
-an underlay's `colour=` or an overlay's `blendcolour=` in the world's copy of
-the record, the count of tiles in the loaded window that use it, "and every
+an underlay's `colour=` or an overlay's `blendcolour=` in the record's file
+(or the world's own file made from it), the count of tiles in the loaded window that use it, "and every
 other tile of this world that uses it", and that floor records need a server
 restart. `dry_run` defaults to true. `dry_run=false` WRITES it: `colour`
 (`#rrggbb`; default the panel's "minimap colour" field) as one CFG_FIELD on
 `underlay:<name>` / `overlay:<name>` (the name from pack/<world>/<type>.pack, else
 the revision's index, else `<type>_<id>`), the Palette's record-edit path:
-the world's copy, configs/<world>/<name>.<type> on Save, one undo step.
+on Save, the record's file in place when it is in the world's place (other
+worlds whose lists name it get the change), else a new file of the world's
+own in its place with that file's blocks (editor_worldfile.h
+Editor_WorldFileNew), named in its list under a `// version of` note in
+place of that file (the other world's file and lists never change), one
+undo step.
 #000000 is refused for an underlay (the client reads it as none).
 
 ### minimap_mapscene
 
 Scenery symbol: `mapscene=` of loc type `loc` (default: the selected loc's
-type) to `mapscene` (-1: `default`, none), in the world's copy of the loc
-record; the reply's message states the reach (the placements of that type in
+type) to `mapscene` (-1: `default`, none), in the loc record's file or the
+world's own file made from it (as minimap_recolour); the reply's message states the reach (the placements of that type in
 the loaded window and every other one in the world; loc records reload live
 on RUN). `dry_run` defaults to true.
 
@@ -1439,8 +1464,8 @@ lane (`action file.restart_lane`) starts one too when the last play client
 crashed: the login the stopped server still held for it goes with that
 server.
 
-On a WORLD (the editor's pack revconfig names a `configs/<world>` folder a
-`.revision` marks: `manifests/manifest_torirs_mapeditor.ini`) RUN builds the
+On a WORLD (the editor's pack revconfig is a world's that meta.ini's
+`[worlds] list` names: `manifests/manifest_torirs_mapeditor.ini`) RUN builds the
 world's pair the way the packaged server is built -- `torirspack build
 pack/<world>/pack_revconfig_<world>.ini --exact`, client cache into
 the session folder's `pair/<n>/` (client and server caches), then

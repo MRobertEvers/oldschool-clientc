@@ -1877,9 +1877,8 @@ cp_unpack_dump_run(
         struct CP_Group group;
         char path[1200];
 
-        cp_tree_rev(ctx->srcdir, opts->previous_rev);
-        cp_config_member_index(path, sizeof(path), ctx->srcdir, cp_type(t)->name);
-        cp_tree_rev(ctx->srcdir, ctx->rev_name);
+        assert(opts->previous_world);
+        snprintf(path, sizeof(path), "%s/%s.pack", opts->previous_world, cp_type(t)->name);
         /* The previous revision's table, its pins (a bare line is a server-only
          * name of that revision's, no record of any cache). */
         memset(prev, 0, sizeof(*prev));

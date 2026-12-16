@@ -199,6 +199,13 @@ def main() -> int:
             encoding="utf-8")
         (content / "pack/testworld/pack_revconfig_testworld.ini").write_text(
             "[sources]\ncontent = ../..\nrev = %s\n" % rev, encoding="utf-8")
+        # The world's index-21 lines: hand-kept, each naming the revision's
+        # file until --write names the world's own.
+        geo_lines = (f"; The testworld world's own pack file.\n\n"
+                     f'211 = dbindex_211 file("{rev}/dbindex_211")\n'
+                     f'212 = dbindex_212 hashcode(5) file("{rev}/dbindex_212")  // kept\n')
+        index_pack = content / "pack/testworld/21_dbtableindex.pack"
+        index_pack.write_text(geo_lines, encoding="utf-8")
         world_stale = run(content, "--check")
         checks += 1
         if world_stale.returncode == 0 or "testworld/dbindex_212.dbi" not in world_stale.stdout:
@@ -226,6 +233,31 @@ def main() -> int:
             print("test_gen_dbindex: the world wrote an index for a table it adds nothing to",
                   file=sys.stderr)
             return 1
+        checks += 1
+        if index_pack.read_text(encoding="utf-8") != geo_lines.replace(
+                f'file("{rev}/dbindex_212")', 'file("testworld/dbindex_212")'):
+            print(index_pack.read_text(encoding="utf-8"), end="")
+            print("test_gen_dbindex: the world's line does not name its own index (or other bytes moved)",
+                  file=sys.stderr)
+            return 1
+        # A line naming the revision's file while the world has its own is stale.
+        index_pack.write_text(geo_lines, encoding="utf-8")
+        checks += 1
+        if run(content, "--check").returncode == 0:
+            print("test_gen_dbindex: a line naming the revision's file passed --check", file=sys.stderr)
+            return 1
+        run(content, "--write")
+        # A group with no line fails: the line is the world's to write.
+        index_pack.write_text(geo_lines.replace(f'212 = dbindex_212 hashcode(5) file("{rev}/dbindex_212")  // kept\n',
+                                                ""), encoding="utf-8")
+        no_line = run(content, "--write")
+        checks += 1
+        if no_line.returncode == 0 or "no line for dbindex_212" not in no_line.stdout:
+            print(no_line.stdout, end="")
+            print("test_gen_dbindex: a group with no line did not fail", file=sys.stderr)
+            return 1
+        index_pack.write_text(geo_lines.replace(f'file("{rev}/dbindex_212")', 'file("testworld/dbindex_212")'),
+                              encoding="utf-8")
         # A world that adds nothing any more has no index of its own.
         (content / world_rel).unlink()
         (content / "pack/testworld/dbrow.packsources").write_text(
@@ -234,6 +266,12 @@ def main() -> int:
         checks += 1
         if (content / "dbindex/testworld/dbindex_212.dbi").exists():
             print("test_gen_dbindex: a world's stale index was kept", file=sys.stderr)
+            return 1
+        checks += 1
+        if index_pack.read_text(encoding="utf-8") != geo_lines:
+            print(index_pack.read_text(encoding="utf-8"), end="")
+            print("test_gen_dbindex: the world's line does not name the revision's index again",
+                  file=sys.stderr)
             return 1
 
     if checks == 0:

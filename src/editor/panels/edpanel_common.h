@@ -88,17 +88,6 @@ edp_apply(
     int count,
     const char* what);
 
-/** 1 when a dirty document feeds the pack revconfig's generated tables (a
- *  name table, or on a world a record): asked before a Save all, so
- *  edp_note_tables_stale can say what the save left stale. */
-int
-edp_tables_dirty(struct EditorUi* ui);
-
-/** The status sentence for a Save that left pack/<name>'s generated tables
- *  stale until RUN or Publish regenerates them (maped-pack-revconfig). */
-void
-edp_note_tables_stale(struct EditorUi* ui);
-
 /** After a Save all: on a labelled revision (Editor_AllocWorld FROZEN), say
  *  in the Console how many client documents (squares, interfaces, records'
  *  client sections) the server refused, and where such content is made. */
@@ -223,8 +212,12 @@ edp_ensure_record(
 struct EdpRecordLayers
 {
     char base[EDITOR_DOC_KEY_MAX];
-    /** On a world, its own file in configs/<world>/ that states it. */
-    char world_file[64];
+    /** On a world, its own record file (outside the script tree) that states
+     *  it: the base, when it is in the world's place. */
+    char world_file[EDITOR_DOC_KEY_MAX];
+    /** On a world, the base's file is in another world's place: a save
+     *  writes the world a file of its own (Editor_WorldFileInPlace). */
+    int base_elsewhere;
     char overlays[EDITOR_CFG_RECORD_LAYERS_MAX][EDITOR_DOC_KEY_MAX];
     int overlay_lines[EDITOR_CFG_RECORD_LAYERS_MAX];
     int overlay_count;

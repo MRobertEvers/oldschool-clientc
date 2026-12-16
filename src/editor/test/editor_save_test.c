@@ -126,7 +126,7 @@ write_text_file(
  * the folder the world being edited compiles, never the bare server/scripts
  * no world compiles; and the scripted spawns a world previews are only the
  * folders its [sources] spawns lists. The fixture names its revision t
- * (meta.ini) and has the world w1 (configs/w1/.revision).
+ * (meta.ini) and has the world w1 (meta.ini's [worlds] list).
  */
 static void
 test_server_root(const char* content)
@@ -149,7 +149,7 @@ test_server_root(const char* content)
 
     /* The world w1: its own folder. */
     snprintf(path, sizeof(path), "%s/pack/w1/pack_revconfig_w1.ini", content);
-    write_text_file(path, "[sources]\nconfigs = configs configs/w1\n");
+    write_text_file(path, "[sources]\n");
     Editor_AllocSetPackRevconfig("pack_revconfig_w1.ini");
     Editor_AllocSetActiveWorld(content);
     check(Editor_HostServerRoot(content, root, sizeof(root)) && strcmp(root, "w1") == 0,
@@ -176,10 +176,6 @@ test_server_root(const char* content)
             snprintf(path, sizeof(path), "%s/%s", content, k_dirs[i]);
             mkdir_p(path);
         }
-        snprintf(path, sizeof(path), "%s/server/scripts/w1/.revision", content);
-        write_text_file(path, "w1\n");
-        snprintf(path, sizeof(path), "%s/server/scripts/w2/.revision", content);
-        write_text_file(path, "w2\n");
         snprintf(path, sizeof(path), "%s/server/scripts/t/quest/base.spawn", content);
         write_text_file(path, "==== NPC ====\nsheep_base 3201 3201 0\n");
         snprintf(path, sizeof(path), "%s/server/scripts/w1/quest/w1.spawn", content);
@@ -196,14 +192,16 @@ test_server_root(const char* content)
         Editor_HostBlobFree(&blob);
         Editor_HostClose(&second);
 
-        /* The tree itself walks every folder but a world's own. */
+        /* The tree itself reads its revision's list: no folder is walked. */
+        snprintf(path, sizeof(path), "%s/pack/t/spawn.packsources", content);
+        write_text_file(path, "// t\nserver/scripts/t/quest/base.spawn\n");
         Editor_AllocSetPackRevconfig(NULL);
         Editor_AllocSetActiveWorld(NULL);
         Editor_HostOpenLocal(&second, content, NULL);
         check(second.vtable->doc_load(second.user_data, EDITOR_DOC_TEXT, "spawns:m50_50", 0, &blob) == EDITOR_HOST_OK
                   && blob.data && strstr(blob.data, "sheep_base") && !strstr(blob.data, "sheep_w1")
                   && !strstr(blob.data, "sheep_w2"),
-            "scripted spawns: the tree previews no world's own folder");
+            "scripted spawns: the tree previews the files its revision's list names, no world's");
         Editor_HostBlobFree(&blob);
         Editor_HostClose(&second);
     }
@@ -275,11 +273,13 @@ test_long_world(
     snprintf(path, sizeof(path), "%s/pack/%s", content, world);
     mkdir_p(path);
     snprintf(path, sizeof(path), "%s/pack/%s/pack_revconfig_%s.ini", content, world, world);
-    write_text_file(path, "[sources]\nconfigs = configs configs/w\n");
-    snprintf(path, sizeof(path), "%s/configs/%s", content, world);
-    mkdir_p(path);
-    snprintf(path, sizeof(path), "%s/configs/%s/.revision", content, world);
-    write_text_file(path, "x\n");
+    write_text_file(path, "[sources]\n");
+    {
+        char meta[200];
+        snprintf(path, sizeof(path), "%s/meta.ini", content);
+        snprintf(meta, sizeof(meta), "[cache]\nrev_name = t\n[worlds]\nlist = w1 %s\n", world);
+        write_text_file(path, meta);
+    }
     snprintf(path, sizeof(path), "pack_revconfig_%s.ini", world);
     Editor_AllocSetPackRevconfig(path);
     check(Editor_AllocSetActiveWorld(content) == EDITOR_ALLOC_WORLD_OWN, "long world: a 40-character world is OWN");
@@ -344,6 +344,93 @@ test_long_world(
         check(disk && strcmp(disk, "spawn\n") == 0, "long world: ...in the world's folder");
         free(disk);
     }
+
+    Editor_AllocSetPackRevconfig(NULL);
+    Editor_AllocSetActiveWorld(NULL);
+}
+
+/* An asset on a world (an interface, a clientscript): the save writes the
+ * world's own file in its own place, made from the file its pack line named,
+ * and the line names it, the old file() kept in the note above; removing the
+ * world's file gives the line its old file() back. A group the world's pack
+ * has no line for gets one; removing its file removes it. */
+static void
+test_asset_world(
+    const char* content,
+    struct EditorHost* host)
+{
+    char path[1400];
+    char* disk;
+    size_t size;
+
+    snprintf(path, sizeof(path), "%s/pack/aw", content);
+    mkdir_p(path);
+    snprintf(path, sizeof(path), "%s/pack/aw/pack_revconfig_aw.ini", content);
+    write_text_file(path, "[sources]\n");
+    snprintf(path, sizeof(path), "%s/meta.ini", content);
+    write_text_file(path, "[cache]\nrev_name = t\n[worlds]\nlist = w1 aw\n");
+    snprintf(path, sizeof(path), "%s/pack/aw/12_clientscripts.pack", content);
+    write_text_file(path, "// aw's clientscripts\n5 = scr file(\"t/scr\")\n");
+    snprintf(path, sizeof(path), "%s/scripts/t", content);
+    mkdir_p(path);
+    snprintf(path, sizeof(path), "%s/scripts/t/scr.cs2", content);
+    write_text_file(path, "old\n");
+    Editor_AllocSetPackRevconfig("pack_revconfig_aw.ini");
+    check(Editor_AllocSetActiveWorld(content) == EDITOR_ALLOC_WORLD_OWN, "asset world: aw is OWN");
+
+    check(host->vtable->doc_save(host->user_data, EDITOR_DOC_TEXT, "cs2:scr", 0, "new\n", 4) == EDITOR_HOST_OK,
+        "asset world: a clientscript in another world's place saves");
+    snprintf(path, sizeof(path), "%s/scripts/t/aw/scr.cs2", content);
+    disk = slurp(path, &size);
+    check(disk && strcmp(disk, "new\n") == 0, "asset world: ...into the world's own file, scripts/t/aw/scr.cs2");
+    free(disk);
+    snprintf(path, sizeof(path), "%s/scripts/t/scr.cs2", content);
+    disk = slurp(path, &size);
+    check(disk && strcmp(disk, "old\n") == 0, "asset world: ...and the file the line named is unchanged");
+    free(disk);
+    snprintf(path, sizeof(path), "%s/pack/aw/12_clientscripts.pack", content);
+    disk = slurp(path, &size);
+    check(disk && strcmp(disk, "// aw's clientscripts\n// version of t/scr\n5 = scr file(\"t/aw/scr\")\n") == 0,
+        "asset world: the world's line names its file, the old file() in the note above");
+    free(disk);
+
+    check(host->vtable->doc_save(host->user_data, EDITOR_DOC_TEXT, "cs2:scr", 0, "newer\n", 6) == EDITOR_HOST_OK,
+        "asset world: a second save...");
+    snprintf(path, sizeof(path), "%s/scripts/t/aw/scr.cs2", content);
+    disk = slurp(path, &size);
+    check(disk && strcmp(disk, "newer\n") == 0, "asset world: ...edits the world's file in place");
+    free(disk);
+    snprintf(path, sizeof(path), "%s/pack/aw/12_clientscripts.pack", content);
+    disk = slurp(path, &size);
+    check(disk && strcmp(disk, "// aw's clientscripts\n// version of t/scr\n5 = scr file(\"t/aw/scr\")\n") == 0,
+        "asset world: ...and leaves the line as it was");
+    free(disk);
+
+    check(host->vtable->doc_save(host->user_data, EDITOR_DOC_TEXT, "cs2:scr", 0, NULL, 0) == EDITOR_HOST_OK,
+        "asset world: removing the world's file");
+    snprintf(path, sizeof(path), "%s/scripts/t/aw/scr.cs2", content);
+    { struct stat gone; check(stat(path, &gone) != 0, "asset world: ...removes it"); }
+    snprintf(path, sizeof(path), "%s/pack/aw/12_clientscripts.pack", content);
+    disk = slurp(path, &size);
+    check(disk && strcmp(disk, "// aw's clientscripts\n5 = scr file(\"t/scr\")\n") == 0,
+        "asset world: ...and the line names the old file again, its note gone");
+    free(disk);
+
+    check(host->vtable->doc_save(host->user_data, EDITOR_DOC_TEXT, "cs2:fresh", 0, "x\n", 2) == EDITOR_HOST_OK,
+        "asset world: a clientscript no line names saves");
+    snprintf(path, sizeof(path), "%s/scripts/aw/fresh.cs2", content);
+    { struct stat made; check(stat(path, &made) == 0, "asset world: ...in the world's place, scripts/aw/fresh.cs2"); }
+    snprintf(path, sizeof(path), "%s/pack/aw/12_clientscripts.pack", content);
+    disk = slurp(path, &size);
+    check(disk && strcmp(disk, "// aw's clientscripts\n5 = scr file(\"t/scr\")\n6 = fresh file(\"aw/fresh\")\n") == 0,
+        "asset world: ...with a line after the highest id");
+    free(disk);
+    check(host->vtable->doc_save(host->user_data, EDITOR_DOC_TEXT, "cs2:fresh", 0, NULL, 0) == EDITOR_HOST_OK,
+        "asset world: removing the group's file");
+    disk = slurp(path, &size);
+    check(disk && strcmp(disk, "// aw's clientscripts\n5 = scr file(\"t/scr\")\n") == 0,
+        "asset world: ...removes its line");
+    free(disk);
 
     Editor_AllocSetPackRevconfig(NULL);
     Editor_AllocSetActiveWorld(NULL);
@@ -575,15 +662,9 @@ main(
         f = fopen(path, "wb");
         fputs("// the revision's: the cache's locs\n1234=jagex_crate\n", f);
         fclose(f);
-        /* The world w1: its folder (a `.revision` marks it), its table (which
+        /* The world w1 (meta.ini's [worlds] list names it): its table (which
          * restates every name it packs, t's included), and the pack
          * revconfig that names it the active world. */
-        snprintf(path, sizeof(path), "%s/configs/w1", argv[1]);
-        mkdir_p(path);
-        snprintf(path, sizeof(path), "%s/configs/w1/.revision", argv[1]);
-        f = fopen(path, "wb");
-        fputs("w1\n", f);
-        fclose(f);
         snprintf(path, sizeof(path), "%s/pack/w1", argv[1]);
         mkdir_p(path);
         snprintf(path, sizeof(path), "%s/pack/w1/loc.pack", argv[1]);
@@ -592,7 +673,7 @@ main(
         fclose(f);
         snprintf(path, sizeof(path), "%s/pack/w1/pack_revconfig_w1.ini", argv[1]);
         f = fopen(path, "wb");
-        fputs("[sources]\nconfigs = configs configs/w1\n", f);
+        fputs("[sources]\n", f);
         fclose(f);
         Editor_AllocSetPackRevconfig("pack_revconfig_w1.ini");
         snprintf(path, sizeof(path), "%s/maps/w1", argv[1]);
@@ -641,6 +722,7 @@ main(
 
     test_server_root(argv[1]);
     test_long_world(argv[1], &host);
+    test_asset_world(argv[1], &host);
 
     host.vtable->session(host.user_data, 0);
     Editor_HostClose(&host);

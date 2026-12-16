@@ -417,6 +417,19 @@ read_sources(
     for( int v = 0; v < config->value_count; v++ )
     {
         const struct RSCache_PackRevValue* value = &config->values[v];
+        if( strcmp(value->section, "statements") == 0 )
+        {
+            /* cachepack's (cp_rev_open): one statement file per line, each a
+             * file the world names; a line naming none is refused here. */
+            char path[1100];
+            struct stat info;
+
+            resolve(value, value->value, path, sizeof(path));
+            if( stat(path, &info) != 0 || !S_ISREG(info.st_mode) )
+                ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
+                                         "[statements] %s: %s is not a file", value->key, path);
+            continue;
+        }
         if( strcmp(value->section, "sources") != 0 )
             continue;
         if( strcmp(value->key, "content") == 0 )
@@ -433,15 +446,14 @@ read_sources(
              * lists name, wherever they are; no folder is read whole. */
             ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
                                      "[sources] configs is gone: a world's <type>.packsources "
-                                     "name the files it reads (regenerate the layout: make "
-                                     "pack-revconfig-<world>)");
+                                     "name the files it reads; delete the line");
         else if( strcmp(value->key, "scripts") == 0 )
         {
             resolve(value, value->value, out->scripts, sizeof(out->scripts));
             if( !is_dir(out->scripts) )
                 ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
                                          "[sources] scripts: %s is not a directory (compile "
-                                         "the scripts into it, or regenerate the layout)",
+                                         "the scripts into it)",
                                          out->scripts);
         }
         else if( strcmp(value->key, "spawns") == 0 )
@@ -449,18 +461,12 @@ read_sources(
             ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
                                      "[sources] spawns names folders; the spawn files are the lines "
                                      "of spawn.packsources beside the layout (name each spawn file "
-                                     "there, then make pack-revconfig-<world>)");
+                                     "there, then delete the line)");
         else if( strcmp(value->key, "statements") == 0 )
-        {
-            /* cachepack's (cp_rev_open): the revision folder whose statements
-             * a world over that revision's cache reads. */
-            char dir[1100];
-
-            resolve(value, value->value, dir, sizeof(dir));
-            if( !is_dir(dir) )
-                ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
-                                         "[sources] statements: %s is not a directory", dir);
-        }
+            /* The retired form: a folder whose statement files were read. */
+            ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
+                                     "[sources] statements is gone: name each statement file in "
+                                     "[statements], `<name> = <path>`");
         else if( strcmp(value->key, "registers") == 0 )
         {
             char path[1100];
@@ -481,17 +487,10 @@ read_sources(
                 snprintf(out->server_keys, sizeof(out->server_keys), "%s", value->value);
         }
         else if( strcmp(value->key, "keys") == 0 )
-        {
-            FILE* probe;
-
-            resolve(value, value->value, out->keys, sizeof(out->keys));
-            probe = fopen(out->keys, "rb");
-            if( !probe )
-                ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
-                                         "[sources] keys: %s does not read", out->keys);
-            else
-                fclose(probe);
-        }
+            /* The map keys are a statement like the others (cp_rev_open). */
+            ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
+                                     "[sources] keys is gone: state the map keys in [statements], "
+                                     "`5_maps.xteas.json = <path>`; delete the line");
         else if( strcmp(value->key, "names") == 0 )
         {
             if( strcmp(value->value, "revision") == 0 )

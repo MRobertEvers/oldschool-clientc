@@ -231,8 +231,13 @@ make_tree(const char* root)
     put(root, "pack/osrs243/underlay.pack", "2=grass\n");
     put(root, "configs/osrs243/all.overlay", "[water]\ncolour=0x0000FF\n");
     put(root, "pack/osrs243/overlay.pack", "0=water\n");
-    put(root, "pack/osrs243/pack_revconfig_osrs243.ini",
-        "[sources]\nconfigs = configs/osrs243 server/scripts/osrs243\n");
+    put(root, "pack/osrs243/pack_revconfig_osrs243.ini", "[sources]\nrev = osrs243\n\n[statements]\n");
+    /* Each world's record lists name every record file it builds. */
+    put(root, "pack/osrs243/loc.packsources", "// osrs243\nconfigs/osrs243/all.loc\n");
+    put(root, "pack/osrs243/npc.packsources", "// osrs243\nconfigs/osrs243/all.npc\n");
+    put(root, "pack/osrs243/obj.packsources", "// osrs243\nconfigs/osrs243/all.obj\n");
+    put(root, "pack/osrs243/underlay.packsources", "// osrs243\nconfigs/osrs243/all.underlay\n");
+    put(root, "pack/osrs243/overlay.packsources", "// osrs243\nconfigs/osrs243/all.overlay\n");
     put(root, "pack/osrs243/spawn.packsources", "server/scripts/osrs243/areas/a/configs/a.spawn\n");
     put(root, "pack/osrs243/5_maps.pack", "12850 = m50_50 file(\"osrs243/m50_50\")\n12851 = m50_51 file(\"osrs243/m50_51\")\n");
     put(root, "pack/osrs243/2_configs.client.pack", k_client_pack);
@@ -256,16 +261,18 @@ make_tree(const char* root)
     put(root, "server/scripts/osrs243/areas/a/configs/a.spawn", "==== NPC ====\ncow 3204 3204 0\n");
 
     /* The target world wa. */
-    put(root, "configs/wa/.revision", "w\n");
-    put(root, "server/scripts/wa/.revision", "w\n");
     /* Its id tables restate every name it packs (pack/<world>/<type>.pack). */
     put(root, "pack/wa/loc.pack", "// wa's loc ids\n1=door\n2=table\n3=statue\n");
     put(root, "pack/wa/npc.pack", "// wa's npc ids\n1=goblin\n2=cow\n3=imp\n");
     put(root, "pack/wa/obj.pack", "1=coins\n");
     put(root, "pack/wa/underlay.pack", "// wa's underlay ids\n2=grass\n");
     put(root, "pack/wa/overlay.pack", "0=water\n");
-    put(root, "pack/wa/pack_revconfig_wa.ini",
-        "[sources]\nconfigs = configs/osrs243 configs/wa server/scripts/osrs243 server/scripts/wa\n");
+    put(root, "pack/wa/pack_revconfig_wa.ini", "[sources]\nrev = osrs243\n\n[statements]\n");
+    put(root, "pack/wa/loc.packsources", "// wa\nconfigs/osrs243/all.loc\n");
+    put(root, "pack/wa/npc.packsources", "// wa\nconfigs/osrs243/all.npc\n");
+    put(root, "pack/wa/obj.packsources", "// wa\nconfigs/osrs243/all.obj\n");
+    put(root, "pack/wa/underlay.packsources", "// wa\nconfigs/osrs243/all.underlay\n");
+    put(root, "pack/wa/overlay.packsources", "// wa\nconfigs/osrs243/all.overlay\n");
     put(root, "pack/wa/spawn.packsources",
         "server/scripts/osrs243/areas/a/configs/a.spawn\nserver/scripts/wa/areas/edited/configs/m50_50.spawn\n");
     put(root, "pack/wa/5_maps.pack", "12850 = m50_50 file(\"osrs243/m50_50\")\n12851 = m50_51 file(\"osrs243/m50_51\")\n");
@@ -296,8 +303,6 @@ make_tree(const char* root)
     }
 
     /* The source world wb. */
-    put(root, "configs/wb/.revision", "w\n");
-    put(root, "server/scripts/wb/.revision", "w\n");
     put(root, "configs/wb/wb.loc", "// wb's own locs\n[wb_fountain]\nname=Fountain\nwidth=2\nlength=2\n");
     put(root, "configs/wb/table.loc", "[table]\nname=Old table\n");
     put(root, "pack/wb/loc.pack", "1=door\n2=table\n3=statue\n100=wb_fountain\n");
@@ -309,8 +314,12 @@ make_tree(const char* root)
     put(root, "server/scripts/wb/guards/configs/guards.npc", "[wb_guard]\nhitpoints=42\nattack=7\n");
     put(root, "configs/wb/wb.underlay", "[wb_sand]\ncolour=0xC2B280\n");
     put(root, "pack/wb/underlay.pack", "2=grass\n50=wb_sand\n");
-    put(root, "pack/wb/pack_revconfig_wb.ini",
-        "[sources]\nconfigs = configs/osrs243 configs/wb server/scripts/osrs243 server/scripts/wb\n");
+    put(root, "pack/wb/pack_revconfig_wb.ini", "[sources]\nrev = osrs243\n\n[statements]\n");
+    put(root, "pack/wb/loc.packsources", "// wb\nconfigs/osrs243/all.loc\nconfigs/wb/table.loc\nconfigs/wb/wb.loc\n");
+    put(root, "pack/wb/npc.packsources", "// wb\nconfigs/osrs243/all.npc\nconfigs/wb/wb.npc\nserver/scripts/wb/guards/configs/guards.npc\n");
+    put(root, "pack/wb/obj.packsources", "// wb\nconfigs/osrs243/all.obj\n");
+    put(root, "pack/wb/underlay.packsources", "// wb\nconfigs/osrs243/all.underlay\nconfigs/wb/wb.underlay\n");
+    put(root, "pack/wb/overlay.packsources", "// wb\nconfigs/osrs243/all.overlay\n");
     put(root, "pack/wb/spawn.packsources", "server/scripts/wb/areas/edited/configs/m50_50.spawn\n");
     put(root, "pack/wb/5_maps.pack", "12850 = m50_50 file(\"wb/m50_50\")\n12851 = m50_51 file(\"osrs243/m50_51\")\n");
     put(root, "pack/wb/2_configs.client.pack", k_client_pack);

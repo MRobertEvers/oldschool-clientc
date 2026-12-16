@@ -352,11 +352,10 @@ jobs_submit_scripts_may_run(
 
     *out_outcome = ask ? TORIRSMAPED_SUBMIT_HANDED_BACK : TORIRSMAPED_SUBMIT_FAILED;
     jobs_pair_load(jobs);
-    if( !jobs->have_setup || !jobs_pair_world() )
+    if( !jobs->have_setup )
     {
         snprintf(job->message, sizeof(job->message),
-            "Submit #%u (scripts only) did not run: a scripts-only Submit builds on a world's running pair, and "
-            "this session is not a world; Submit everything",
+            "Submit #%u (scripts only) did not run: the session has no setup; Submit everything",
             (unsigned)job->id);
         return 0;
     }
@@ -610,8 +609,9 @@ jobs_submit_run_ended(
     if( jobs->submit_cancelling )
     {
         snprintf(job->message, sizeof(job->message),
-            "Submit #%u was cancelled during its build%s; the world runs what it ran", (unsigned)job->id,
-            jobs_pair_world() ? " (its generation folder is removed)" : "");
+            "Submit #%u was cancelled during its build (its generation folder is removed); the world runs what "
+            "it ran",
+            (unsigned)job->id);
         jobs_submit_finish(maped, TORIRSMAPED_SUBMIT_CANCELLED, TORIRSMAPED_SUBMIT_OUTCOME_NONE);
         return;
     }
@@ -639,15 +639,10 @@ jobs_submit_run_ended(
         }
         /* A session the job launched answers its HELLO later: it boots the
          * newest built generation, which is this job's. */
-        if( jobs_pair_world() )
-            snprintf(job->message, sizeof(job->message), "Submit #%u (%s) applied live in %s: %s; the server runs "
-                                                         "generation %u",
-                (unsigned)job->id, ToriRSMapEd_SubmitScopeName(job->scope), took, what,
-                (unsigned)(jobs->pair_running ? jobs->pair_running : jobs->pair_built));
-        else
-            snprintf(job->message, sizeof(job->message), "Submit #%u (%s) applied live in %s: %s%s",
-                (unsigned)job->id, ToriRSMapEd_SubmitScopeName(job->scope), took, what,
-                restart_count ? "; the rest runs once the server restarts" : "");
+        snprintf(job->message, sizeof(job->message), "Submit #%u (%s) applied live in %s: %s; the server runs "
+                                                     "generation %u",
+            (unsigned)job->id, ToriRSMapEd_SubmitScopeName(job->scope), took, what,
+            (unsigned)(jobs->pair_running ? jobs->pair_running : jobs->pair_built));
         jobs_submit_finish(maped, TORIRSMAPED_SUBMIT_DONE, TORIRSMAPED_SUBMIT_LIVE);
         return;
     }

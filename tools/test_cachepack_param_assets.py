@@ -63,9 +63,13 @@ LIST_TYPES = ("underlay", "overlay", "idk", "inv", "loc", "enum", "npc", "obj", 
 
 def lists(rev, named):
     """pack/<rev>/<type>.packsources for every type: `named` maps a type to
-    the files its list names; the others name nothing."""
-    return {"pack/%s/%s.packsources" % (rev, t): "".join(f + "\n" for f in named.get(t, ())) or "// nothing\n"
-            for t in LIST_TYPES}
+    the files its list names; the others name nothing. And the world's pack
+    revconfig, which the pack is given: it reads no statement."""
+    out = {"pack/%s/%s.packsources" % (rev, t): "".join(f + "\n" for f in named.get(t, ())) or "// nothing\n"
+           for t in LIST_TYPES}
+    out["pack/%s/pack_revconfig_%s.ini" % (rev, rev)] = \
+        "[sources]\ncontent = ../..\nrev = %s\n\n[statements]\n" % rev
+    return out
 
 
 class ParamAssetTest(unittest.TestCase):
@@ -85,7 +89,7 @@ class ParamAssetTest(unittest.TestCase):
                 destination = source / path
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 destination.write_text(text)
-            packed = subprocess.run([str(PACKER), "pack", "--src", str(source), "--out", str(base / "cache"),
+            packed = subprocess.run([str(PACKER), "pack", "--revconfig", str(source / "pack/osrs239/pack_revconfig_osrs239.ini"), "--out", str(base / "cache"),
                 "--rev", "osrs239", "--types", "obj,npc"], text=True, capture_output=True)
             self.assertEqual(packed.returncode, 0, packed.stdout + packed.stderr)
             unpacked = unpack(base, "obj,npc")
@@ -101,8 +105,6 @@ class ParamAssetTest(unittest.TestCase):
             source = base / "source"
             for path, text in {
                 "pack/osrs239/obj.pack": "0=instrument\n1=tone\n",
-                "pack/osrs239/obj.pack": "0=instrument\n1=tone\n",
-                "pack/osrs239/param.pack": "0=sound\n1=number\n2=silent\n3=literal\n",
                 "pack/osrs239/param.pack": "0=sound\n1=number\n2=silent\n3=literal\n",
                 "pack/osrs239/4_soundeffects.pack": "7=tone\n",
                 OBJ: full_key("obj", "[instrument]\nname=Instrument\nparam=sound,tone\nparam=number,42\nparam=silent,null\nparam=literal,19\n[tone]\nname=Item also named tone\n"),
@@ -112,7 +114,7 @@ class ParamAssetTest(unittest.TestCase):
                 destination = source / path
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 destination.write_text(text)
-            packed = subprocess.run([str(PACKER), "pack", "--src", str(source), "--out", str(base / "cache"),
+            packed = subprocess.run([str(PACKER), "pack", "--revconfig", str(source / "pack/osrs239/pack_revconfig_osrs239.ini"), "--out", str(base / "cache"),
                 "--rev", "osrs239", "--types", "obj,param"], text=True, capture_output=True)
             self.assertEqual(packed.returncode, 0, packed.stdout + packed.stderr)
             unpacked = unpack(base, "obj,param")

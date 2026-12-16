@@ -932,11 +932,19 @@ ToriRSServer_ContentSymbolCount(enum ToriRSServerPackKind kind);
 /**
  * Whether this id was minted by content rather than named by the cache.
  *
- * True for anything read out of `pack/<rev>/<ns>.alloc` or a world's own pack. The
- * distinction is invisible after load -- both files are one namespace on
- * purpose -- and is needed where a config block for a MINTED record
- * legitimately states the cache-side fields a bake will write, while the same
- * fields on an overlay of a cache record are a mistake worth reporting.
+ * Set per row as the name tables load. A record or var namespace's rows come
+ * from the world's id table (pack/<world>/<ns>.pack): a bare (server-only)
+ * row is minted; a pinned row is minted when the world states the cache's
+ * gameval table of the namespace (`gameval_<ns>.memberpack` in its pack
+ * revconfig's [statements]) and that table names no record of the id. That
+ * is Jagex's own list of the records its cache holds: for loc, npc, obj, inv,
+ * seq and spotanim it names every one, while for varp, varbit and dbrow it
+ * names fewer than the cache holds, so those unnamed cache ids read minted
+ * too. A world that states no gameval table (osrs1) reads every pinned row
+ * as the cache's. An asset namespace's rows (interface, component, synth,
+ * ...) come from the world's own pack file, which states every group the
+ * world packs, cache or not: every row 0. Read by the world selftest's cache
+ * loc counts.
  */
 int
 ToriRSServer_ContentSymbolIsMinted(

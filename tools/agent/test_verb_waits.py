@@ -424,10 +424,11 @@ def file_bytes(path):
 
 
 def check_copy(run, reply, sources_before, label):
-    """make_copy's files after a Save: the copy is the official file byte for
-    byte, and in script.packsources the copy's line replaced the official
-    line after the save (a `// official-hash` note above it), every other
-    line as it was (the lists name every file; no arrow lines)."""
+    """make_copy's files after a Save: the world's version is the official
+    file byte for byte, and in script.packsources its line took the official
+    file's line (a `// version of <official> hash <h>` note directly above
+    it), every other line as it was (the lists name every file; no arrow
+    lines)."""
     official = os.path.join(run.tree, reply.get("official", ""))
     copy = os.path.join(run.tree, reply.get("copy", ""))
     sources = os.path.join(run.tree, "pack", "torirs", "script.packsources")
@@ -451,8 +452,10 @@ def check_copy(run, reply, sources_before, label):
               "official %s: %s -> %s; copy %s: %d line(s)" % (official_rel, official_rel in before_paths,
                                                             official_rel in after_paths, copy_rel,
                                                             after_paths.count(copy_rel)))
-    run.check(at > 0 and after[at - 1].startswith("// official-hash ") and official_rel in after[at - 1],
-              "%s: a note above the copy's line holds the official file's hash" % label,
+    note = after[at - 1].split() if at > 0 else []
+    run.check(len(note) == 6 and note[:3] == ["//", "version", "of"] and note[3] == official_rel
+              and note[4] == "hash" and len(note[5]) == 16,
+              "%s: a version note above the version's line names the official file and its hash" % label,
               after[at - 1] if at > 0 else "no copy line")
     run.check(sorted(set(before_paths) - {official_rel}) == sorted(set(after_paths) - {copy_rel})
               and not any("->" in line for line in after_paths),

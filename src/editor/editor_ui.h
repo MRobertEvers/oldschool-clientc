@@ -1016,12 +1016,11 @@ struct EditorUi
 
     /** The pending action the save guard is asking about. */
     struct EditorUiGuard guard;
-    /** A Save all in flight (edp_save_all): what the save found before it
-     *  was sent, and what runs when its answer lands (edp_save_all_tick). */
+    /** A Save all in flight (edp_save_all): what runs when its answer
+     *  lands (edp_save_all_tick). */
     struct
     {
         int running;
-        int tables_stale;
         void (*done)(struct EditorUi* ui, int saved);
     } save;
     /** Edits the editor server has not answered (edp_edits_tick): 1 once the

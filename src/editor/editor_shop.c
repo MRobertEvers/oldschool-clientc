@@ -6,6 +6,8 @@
  */
 #include "editor_shop.h"
 
+#include "editor_worldfile.h"
+
 #include <assert.h>
 #include <ctype.h>
 #include <stdarg.h>
@@ -50,6 +52,29 @@ Editor_ShopNameValid(const char* name)
     return 1;
 }
 
+/** "rs2:" and the shop's file `ext` below server/scripts: in `root`'s tree
+ *  (editor_worldfile.h), or, NULL root, the bare server/scripts. What
+ *  snprintf returns (-1 when it has no place). */
+static int
+shop_doc_key(
+    const char* root,
+    const char* key,
+    const char* ext,
+    char* out,
+    size_t out_size)
+{
+    char path[512];
+
+    if( !root )
+        return Editor_WorldFileInTree(EDITOR_WORLDFILE_SHOP, key, ext, path, sizeof(path))
+                   ? snprintf(out, out_size, "rs2:%s", path)
+                   : -1;
+    if( !Editor_WorldFile(root, EDITOR_WORLDFILE_SHOP, key, ext, path, sizeof(path)) )
+        return -1;
+    assert(Editor_WorldFileDocKey(path));
+    return snprintf(out, out_size, "rs2:%s", Editor_WorldFileDocKey(path));
+}
+
 void
 Editor_ShopDocKeys(
     const char* root,
@@ -68,12 +93,10 @@ Editor_ShopDocKeys(
     assert(out_inv);
     assert(Editor_ShopKeyValid(key));
 
-    written = snprintf(out_rs2, rs2_size, "rs2:%s%s" EDITOR_SHOP_DIR "/%s/scripts/%s.rs2", root ? root : "",
-        root ? "/" : "", key, key);
+    written = shop_doc_key(root, key, "rs2", out_rs2, rs2_size);
     assert(written > 0);
     assert((size_t)written < rs2_size);
-    written = snprintf(out_inv, inv_size, "rs2:%s%s" EDITOR_SHOP_DIR "/%s/configs/%s.inv", root ? root : "",
-        root ? "/" : "", key, key);
+    written = shop_doc_key(root, key, "inv", out_inv, inv_size);
     assert(written > 0);
     assert((size_t)written < inv_size);
     (void)written;

@@ -36,7 +36,7 @@ def parse_pack(root: Path, name: str) -> dict[int, str]:
     """The world's rs2012 rows of one index pack: {archive id: asset path
     relative to the kind's folder}. The world's packs carry the curses' and
     summoning's rows too; the bridge is the rs2012 ones."""
-    path = world.configs(root) / name
+    path = world.pack_dir(root) / name
     require(path.is_file(), f"missing {path}")
     rows = {ident: stem for ident, stem in world.pack_files(root, name).items()
             if stem.startswith(f"{world.WORLD}/rs2012_")}
@@ -223,7 +223,8 @@ def main() -> None:
 
     tree = world.content(args.content)
     require(tree.is_dir(), f"no content tree at {tree}")
-    require(world.configs(tree).is_dir(), f"{tree} has no {world.WORLD} world")
+    require((world.pack_dir(tree) / f"pack_revconfig_{world.WORLD}.ini").is_file(),
+            f"{tree} has no {world.WORLD} world")
 
     verify_tree(tree)
     verify_authority(tree)

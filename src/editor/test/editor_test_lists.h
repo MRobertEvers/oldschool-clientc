@@ -8,9 +8,8 @@
  * that writes record files into a fixture calls this once they are written:
  * it names every record file under configs/ and server/scripts/ in
  * pack/<label>/<type>.packsources, one path per line, sorted, as
- * tools/revconfig_lists.py writes them for a real tree; a folder of another
- * world (one holding a `.revision` marker not named `label`) is left out. A
- * list that exists is rewritten. Files a test makes later through the editor's saves join the
+ * tools/revconfig_lists.py writes them for a real tree. A list that exists
+ * is rewritten. Files a test makes later through the editor's saves join the
  * list there (editor_host_local.c list_note_file).
  */
 
@@ -78,13 +77,6 @@ editor_test_lists_walk(
             continue;
         if( S_ISDIR(st.st_mode) )
         {
-            /* Another world's folder (its .revision marker) is its lists'. */
-            char marker[4200];
-            struct stat ms;
-
-            snprintf(marker, sizeof(marker), "%s/.revision", path);
-            if( stat(marker, &ms) == 0 && strcmp(entry->d_name, out->label) != 0 )
-                continue;
             editor_test_lists_walk(root, child, out);
             continue;
         }
