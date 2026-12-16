@@ -38,14 +38,14 @@
  * Names are interned in the order their first header is read, across every
  * file the caller parses into the same table.
  *
- * ORDER. The server's roster is the merge of every file in walk order
- * (ToriRSSpawnText_Walk: sorted by name, directories recursed in place), each
- * file's rows in line order, less what the suppressions remove (compacted, so
- * the order of the rest is kept). A roster entry's index is what an npc
- * standing for it remembers (`ToriRSServerNpc.static_spawn`), the window sync
- * stands entries up in that order (so it decides npc slots), and ground objs
- * are added in obj order (so it decides ground slots and the order of a stack
- * on one tile). Anything that rebuilds these tables must keep that order.
+ * ORDER. The server's roster is the merge of every file in the order the
+ * world's spawn.packsources lists them (its load order; nothing walks a
+ * folder), each file's rows in line order, less what the suppressions remove
+ * (compacted, so the order of the rest is kept). A roster entry's index is
+ * what an npc standing for it remembers (`ToriRSServerNpc.static_spawn`), the
+ * window sync stands entries up in that order (so it decides npc slots), and
+ * ground objs are added in obj order (so it decides ground slots and the order
+ * of a stack on one tile). Anything that rebuilds these tables must keep that order.
  */
 
 #include <stdint.h>
@@ -155,26 +155,13 @@ struct ToriRSSpawnTextReader
  * Parse one `.spawn` file: each row through the reader's callbacks, in line
  * order. A malformed line is one `error` and is skipped; the rest of the file
  * still parses. Returns 1, or 0 when the file does not open (nothing is
- * reported: the server's walk only hands over files it found).
+ * reported here: the caller, which took the path from the world's list, says
+ * so).
  */
 int
 ToriRSSpawnText_ParseFile(
     const struct ToriRSSpawnTextReader* reader,
     const char* path);
-
-/**
- * Every `*.spawn` under `dir`, in the order the server merges them: each
- * directory's entries sorted by strcmp of the name, a subdirectory walked in
- * its place, names starting with `.` skipped. `file` gets `<dir>/<rel>`. A
- * directory that does not open contributes nothing.
- */
-void
-ToriRSSpawnText_Walk(
-    const char* dir,
-    void (*file)(
-        void* user,
-        const char* path),
-    void* user);
 
 /**
  * Apply `supps` to the merged tables in place, once: a spawn matching any

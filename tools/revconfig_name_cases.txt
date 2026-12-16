@@ -13,6 +13,9 @@
 #            then taken. A test that checks only the shape of a name (no tree)
 #            skips these rows' folders and reads the name as accepted.
 # A name made with a repeat: "a*40" is forty a's.
+# Every folder below scripts/, at any depth, is taken: a world's folder ends a
+# feature path (tools/content_layout.py split), so a world named like a folder
+# there would split an existing path wrongly (the zz row).
 scratch_a	-
 ab	-
 a*40	-
@@ -38,8 +41,9 @@ tables	already means
 replaces	-
 edited	already means
 thistle	-
-torirs	configs/torirs/	configs/torirs
+torirs	torirs/ exists	configs/torirs
 myart	sprites/MyArt/	sprites/MyArt
 elsewhere	revconfig/Elsewhere/	repo:revconfig/Elsewhere
 zone_x	worldmap/areas/zone_x/	worldmap/areas/zone_x
-qq	server/scripts/qq/	server/scripts/qq
+qq	scripts/qq/	scripts/qq
+zz	scripts/areas/zz/	scripts/areas/zz

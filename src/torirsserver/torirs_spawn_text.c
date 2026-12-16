@@ -3,15 +3,11 @@
  */
 #include "torirs_spawn_text.h"
 
-#include "rscache_dirkind.h"
-
 #include <assert.h>
-#include <dirent.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
 
 enum SpawnSection
 {
@@ -287,120 +283,6 @@ ToriRSSpawnText_ParseFile(
     }
     fclose(file);
     return 1;
-}
-
-/* ---- the walk ------------------------------------------------------------- */
-
-static int
-has_suffix(
-    const char* name,
-    const char* suffix)
-{
-    size_t name_length = strlen(name);
-    size_t suffix_length = strlen(suffix);
-
-    return name_length >= suffix_length &&
-           strcmp(name + name_length - suffix_length, suffix) == 0;
-}
-
-static int
-path_is_dir(const char* path)
-{
-    struct stat st;
-
-    return stat(path, &st) == 0 && (st.st_mode & S_IFDIR) != 0;
-}
-
-/* Each listed name is kept as one byte of kind (RSCache_DirEntryKind's, +1:
- * 0 unknown, 1 file, 2 directory) and the name after it: the listing's type
- * spares a stat() per entry (a world's spawn folders on Windows: ~20 us each). */
-static int
-name_order(
-    const void* a,
-    const void* b)
-{
-    return strcmp(*(const char* const*)a + 1, *(const char* const*)b + 1);
-}
-
-/* ToriRSSpawnText_Walk below `dir`; `root`: the folder the caller named. A
- * revision's own folder (one that holds `.revision`) holds that revision's
- * spawns, named by its pack: a walk of the tree does not enter it. The marker
- * is found in the folder's own listing, not by a stat of `<dir>/.revision`
- * per folder (~10,000 of them on Windows, 2026-12-14). */
-static void
-spawn_walk(
-    const char* dir,
-    int root,
-    void (*file)(
-        void* user,
-        const char* path),
-    void* user)
-{
-    DIR* handle;
-    struct dirent* entry;
-    char** names = NULL;
-    int count = 0;
-    int capacity = 0;
-    int revision = 0;
-    char path[1024];
-
-    handle = opendir(dir);
-    if( !handle )
-        return;
-    while( (entry = readdir(handle)) != NULL )
-    {
-        if( strcmp(entry->d_name, ".revision") == 0 )
-            revision = 1;
-        if( count == capacity )
-        {
-            capacity = capacity ? capacity * 2 : 16;
-            names = realloc(names, (size_t)capacity * sizeof(*names));
-            assert(names);
-        }
-        {
-            size_t length = strlen(entry->d_name);
-
-            names[count] = malloc(length + 2);
-            assert(names[count]);
-            names[count][0] = (char)(RSCache_DirEntryKind(handle, entry) + 1);
-            memcpy(names[count] + 1, entry->d_name, length + 1);
-        }
-        count++;
-    }
-    closedir(handle);
-    if( count > 1 )
-        qsort(names, (size_t)count, sizeof(*names), name_order);
-    for( int i = 0; i < count; i++ )
-    {
-        const char* name = names[i] + 1;
-        int kind = names[i][0] - 1;
-
-        if( name[0] != '.' && (root || !revision) )
-        {
-            snprintf(path, sizeof(path), "%s/%s", dir, name);
-            if( kind < 0 )
-                kind = path_is_dir(path) ? 1 : 0;
-            if( kind == 1 )
-                spawn_walk(path, 0, file, user);
-            else if( has_suffix(name, ".spawn") )
-                file(user, path);
-        }
-        free(names[i]);
-    }
-    free(names);
-}
-
-void
-ToriRSSpawnText_Walk(
-    const char* dir,
-    void (*file)(
-        void* user,
-        const char* path),
-    void* user)
-{
-    assert(dir);
-    assert(file);
-    spawn_walk(dir, 1, file, user);
 }
 
 /* ---- suppressions --------------------------------------------------------- */

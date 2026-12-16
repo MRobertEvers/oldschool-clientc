@@ -41,8 +41,10 @@ import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import content_layout  # noqa: E402  (a new world's scripts place)
 import name_ids  # noqa: E402
-import pack_revconfig_init as init  # noqa: E402  (scripts_place, the new-world generator)
+import pack_revconfig_init as init  # noqa: E402  (the new-world generator)
+import world_lists  # noqa: E402
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(TOOLS)
@@ -83,17 +85,35 @@ def _children(path):
         return []
 
 
+def _feature_folders(content, out):
+    """Every folder below scripts/ (its _unpack dump left out), at any depth,
+    into `out` as taken_names keeps them. A world's folder ends a feature path
+    (content_layout.split: the first folder named for a world), so a new world
+    named like any folder there would split an existing path wrongly."""
+    top = os.path.join(content, content_layout.SCRIPTS)
+    for dirpath, dirnames, _ in os.walk(top):
+        if dirpath == top:
+            dirnames[:] = [d for d in dirnames if d != content_layout.UNPACK]
+        dirnames.sort()
+        for d in dirnames:
+            where = os.path.relpath(os.path.join(dirpath, d), content).replace(os.sep, "/")
+            out.setdefault(d.lower(), where + "/")
+
+
 def taken_names(content, repo):
     """{lowercased folder name: where} of every world and asset subfolder a
-    new world's name must not repeat: pack/, configs/, server/scripts/, every
-    `<kind>/` folder (worldmap's three included) and revconfig/ in this repo."""
+    new world's name must not repeat: pack/, configs/, clientscripts/,
+    selftest/, every `<kind>/` folder (worldmap's three included), every
+    folder below scripts/ at any depth (_feature_folders) and revconfig/ in
+    this repo."""
     out = {}
     for top in sorted(_children(content)):
         if top.startswith("."):
             continue
+        if top == content_layout.SCRIPTS:
+            _feature_folders(content, out)
+            continue
         tops = [top]
-        if top == "server":
-            tops = ["server/" + s for s in _children(os.path.join(content, "server"))]
         if top == "worldmap":
             tops = ["worldmap/" + s for s in _children(os.path.join(content, "worldmap"))]
         for t in tops:
@@ -160,10 +180,10 @@ TABLE_TYPES = RECORD_TYPES + ("stat", "category", "varn", "vars")
 
 def list_paths(content, world, name):
     """The paths of pack/<world>/<name>, in order. A folder or arrow line is the
-    old form: Refused, naming the line and the converter."""
+    old form: Refused, naming the line."""
     path = os.path.join(content, "pack", world, name)
     if not os.path.isfile(path):
-        raise Refused("pack/%s/%s: missing (tools/revconfig_lists.py convert writes it)" % (world, name))
+        raise Refused("pack/%s/%s: missing (a world has every list, one line per file)" % (world, name))
     out = []
     with open(path, encoding="utf-8") as f:
         for n, raw in enumerate(f, 1):
@@ -172,7 +192,7 @@ def list_paths(content, world, name):
                 continue
             if " -> " in line or line.endswith("/"):
                 raise Refused("pack/%s/%s:%d: \"%s\" is the old form; a world's lists name every file "
-                              "(run tools/revconfig_lists.py convert)" % (world, name, n, line))
+                              "(write one list line per file)" % (world, name, n, line))
             out.append(line)
     return out
 
@@ -322,7 +342,7 @@ class Plan:
 
 def _generate_kwargs(content, repo, name, rev, wide, base):
     return dict(content=content, out_name=name, base=base,
-                scripts=os.path.join(content, *init.scripts_place(content, name).split("/")),
+                scripts=os.path.join(content, *content_layout.build_scripts(name).split("/")),
                 wire=rev, pure=True,
                 client_revconfig=os.path.join(repo, "revconfig", name,
                                               "client_revconfig_%s.ini" % name),
@@ -419,8 +439,8 @@ def _renamer(content, src, name):
     says it. What changes is the world's own name where the file names the
     world: its revconfig and server revconfig file names, the `; The <src> ...`
     header lines, its scripts place (the source's `[sources] scripts`, read,
-    becomes scripts_place(name)) and its client revconfig's path. Every
-    content file keeps its path."""
+    becomes content_layout.build_scripts(name)) and its client revconfig's
+    path. Every content file keeps its path."""
     s, n = src.encode(), name.encode()
     pairs = [(b"pack_revconfig_%s.ini" % s, b"pack_revconfig_%s.ini" % n),
              (b"server_revconfig_%s.ini" % s, b"server_revconfig_%s.ini" % n),
@@ -433,7 +453,7 @@ def _renamer(content, src, name):
     place = None
     if old_scripts:
         # Both revconfigs are in pack/<world>/: the new place, from there.
-        new_scripts = os.path.relpath(os.path.join(content, *init.scripts_place(content, name).split("/")),
+        new_scripts = os.path.relpath(os.path.join(content, *content_layout.build_scripts(name).split("/")),
                                       os.path.join(content, "pack", name)).replace(os.sep, "/")
         # The place where it is a whole path: at the end of a value or before a `/`.
         place = (re.compile(re.escape(old_scripts.encode()) + rb"(?=[/\r\n]|$)"), new_scripts.encode())
@@ -632,12 +652,25 @@ def describe(content, repo, world):
     wide = _ini(ini_path).get("ids", "wide", fallback="none") if os.path.isfile(ini_path) else "?"
     own = []
     for top in sorted(_children(content)):
-        tops = ["server/scripts"] if top == "server" else (
-            ["worldmap/" + s for s in _children(os.path.join(content, "worldmap"))]
-            if top == "worldmap" else [top])
+        if top == content_layout.SCRIPTS:
+            continue
+        tops = ["worldmap/" + s for s in _children(os.path.join(content, "worldmap"))] \
+            if top == "worldmap" else [top]
         for t in tops:
             if os.path.isdir(os.path.join(content, t, world)) and t != "pack":
-                own.append(t)
+                own.append("%s/%s/" % (t, world))
+    # Its feature folders, scripts/<feature>/<world>/: those its lists name a
+    # file in (world_lists; nothing walks scripts/).
+    features = set()
+    if os.path.isdir(os.path.join(content, "pack", world)):
+        names = content_layout.worlds(content)
+        for p in world_lists.files(content, world):
+            where = content_layout.split(p, names)
+            if where and where[1] == world:
+                features.add(where[0])
+    if features:
+        own.append("%s/<feature>/%s/ (%d feature%s)" % (content_layout.SCRIPTS, world, len(features),
+                                                         "" if len(features) == 1 else "s"))
     cr = os.path.join(repo, "revconfig", world, "client_revconfig_%s.ini" % world)
     names_pack = False
     if os.path.isfile(cr):
@@ -655,7 +688,7 @@ def print_list(content, repo, out=sys.stdout):
         d = describe(content, repo, w)
         out.write("%s  revision %s%s\n" % (d["name"], d["revision"],
                                             "  (labelled revision)" if d["labelled"] else ""))
-        out.write("  own folders: %s\n" % (" ".join("%s/%s/" % (t, w) for t in d["own"]) or "none"))
+        out.write("  own folders: %s\n" % (" ".join(d["own"]) or "none"))
         out.write("  client revconfig: %s; [ids] wide = %s\n" % (d["client_revconfig"], d["wide"]))
         wide = d["wide"].split()
         for ty in NARROW:

@@ -15,6 +15,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import content_layout  # noqa: E402
 import pack_revconfig_init as init  # noqa: E402
 import revconfig_new as rn  # noqa: E402
 
@@ -60,30 +61,33 @@ class Fixture(unittest.TestCase):
                            "[worlds]\nlist = osrs243 torirs\n")
         put(c, "pack/osrs243/2_configs.pack", "9=npc\n16=varp\n")
         put(c, "pack/osrs243/7_models.pack", "0=npc/goblin\n1=npc/hans\n")
-        put(c, "pack/osrs243/script.packsources", "// osrs243\nserver/scripts/osrs243/areas/a.rs2\n")
-        put(c, "pack/osrs243/spawn.packsources", "// osrs243\nserver/scripts/osrs243/areas/m50_50.spawn\n")
+        put(c, "pack/osrs243/script.packsources", "// osrs243\nscripts/areas/osrs243/a.rs2\n")
+        put(c, "pack/osrs243/spawn.packsources", "// osrs243\nscripts/areas/osrs243/m50_50.spawn\n")
         for t in rn.RECORD_TYPES:
             put(c, "pack/osrs243/%s.packsources" % t, "// osrs243\n")
         put(c, "pack/osrs243/npc.pack", "0=hans\n1=man\n")
         put(c, "pack/osrs243/varp.pack", "0=mcannon\n")
         put(c, "pack/osrs243/stat.pack", "0=attack\n")
         put(c, "pack/osrs243/7_models.groups", "x\n")
-        put(c, "server/scripts/osrs243/areas/a.rs2", "[proc,a]\n")
+        put(c, "scripts/areas/osrs243/a.rs2", "[proc,a]\n")
         put(c, "models/osrs243/npc/goblin.ob2", "x")
-        # The torirs world, made as the tree has it: its own records and
-        # tables, its server folder and its scripts list, then written once.
-        # Its tables restate every name it packs (pack/<world>/<type>.pack).
+        # The torirs world, made as the tree has it: its own records, scripts
+        # and client script in its feature folders, its tables and its lists,
+        # then written once. Its tables restate every name it packs
+        # (pack/<world>/<type>.pack).
         put(c, "pack/torirs/npc.pack", "0=hans\n1=man\n5=ours\n")
         put(c, "pack/torirs/varp.pack", "0=mcannon\nvarp_torirs_quest\n")
         put(c, "pack/torirs/stat.pack", "0=attack\n")
-        put(c, "configs/torirs/ours.npc", "[ours]\nname=O\n")
-        put(c, "server/scripts/torirs/thistle/scripts/t.rs2", "[proc,t]\n")
+        put(c, "scripts/quests/garden/torirs/ours.npc", "[ours]\nname=O\n")
+        put(c, "scripts/quests/garden/torirs/t.rs2", "[proc,t]\n")
+        put(c, "clientscripts/torirs/garden_hud.cs2", "[clientscript,garden_hud]\n")
         put(c, "pack/torirs/script.packsources",
-            "// torirs\n// version of server/scripts/osrs243/areas/a.rs2\nserver/scripts/torirs/areas/a.rs2\n"
-            "server/scripts/torirs/thistle/scripts/t.rs2\n")
-        put(c, "pack/torirs/spawn.packsources", "// torirs\nserver/scripts/osrs243/areas/m50_50.spawn\n")
+            "// torirs\n// version of scripts/areas/osrs243/a.rs2\nscripts/areas/torirs/a.rs2\n"
+            "scripts/quests/garden/torirs/t.rs2\n")
+        put(c, "pack/torirs/spawn.packsources", "// torirs\nscripts/areas/osrs243/m50_50.spawn\n")
         for t in rn.RECORD_TYPES:
             put(c, "pack/torirs/%s.packsources" % t, "// torirs\n")
+        put(c, "pack/torirs/npc.packsources", "// torirs\nscripts/quests/garden/torirs/ours.npc\n")
         put(c, "pack/torirs/PROVENANCE.md", "notes\n")
         put(self.repo, "revconfig/osrs243/client_revconfig_osrs243.ini", CLIENT)
         put(self.repo, "revconfig/osrs243/client_revconfig_osrs243_ui.ini", "[ui]\na = 1\n")
@@ -91,7 +95,7 @@ class Fixture(unittest.TestCase):
             "; torirs\n" + CLIENT.replace("pack_revconfig_osrs243", "pack_revconfig_torirs"))
         put(self.repo, "revconfig/torirs/client_revconfig_torirs_ui.ini", "[ui]\na = 1\n")
         init.generate(self.c, "torirs", None, pure=True, inventory=INVENTORY, wire="osrs243",
-                      scripts=os.path.join(self.c, "server/scripts/build_torirs"),
+                      scripts=os.path.join(self.c, *content_layout.build_scripts("torirs").split("/")),
                       client_revconfig=os.path.join(self.repo, "revconfig/torirs/client_revconfig_torirs.ini"))
         # A line of the world's own, by hand (its pack files are hand-kept).
         with open(os.path.join(self.c, "pack/torirs/7_models.pack"), "a") as f:
@@ -102,9 +106,6 @@ class Fixture(unittest.TestCase):
 
     def run_plan(self, plan):
         rn.carry_out(plan, inventory=INVENTORY, out=io.StringIO())
-
-    def markers(self):
-        return [p for p in tree_files(self.top) if p.endswith(".revision")]
 
 
 def name_cases():
@@ -153,13 +154,13 @@ class New(Fixture):
         made = sorted(set(tree_files(self.top)) - set(before))
         self.assertEqual(sorted(set(before) - set(tree_files(self.top))), [])
         own = [p for p in made if not p.startswith("repo/OSRS-Content/osrs-content/pack/")]
-        # No .revision marker, no empty record or scripts folder: the world's
-        # revision is its pack revconfig's [sources] rev.
+        # No empty record, scripts or build folder: the world's revision is
+        # its pack revconfig's [sources] rev, its files what its lists name.
         self.assertEqual(own, [
             "repo/revconfig/scratch_a/client_revconfig_scratch_a.ini",
             "repo/revconfig/scratch_a/client_revconfig_scratch_a_ui.ini"])
-        self.assertEqual(self.markers(), [])
-        for d in ("configs/scratch_a", "server/scripts/scratch_a"):
+        for d in ("configs/scratch_a", "clientscripts/scratch_a", "selftest/scratch_a",
+                  content_layout.build_scripts("scratch_a")):
             self.assertFalse(os.path.exists(os.path.join(self.c, d)), d)
         self.assertIn("repo/OSRS-Content/osrs-content/pack/scratch_a/script.packsources", made)
         # Its tables: the revision's, restated (each world states every name it packs).
@@ -173,15 +174,15 @@ class New(Fixture):
             self.assertNotIn(gone, rc)
         self.assertIn("\n[statements]\n", rc)
         self.assertIn("wide = none", rc)
-        self.assertIn("\nscripts = ../../server/scripts/build_scratch_a\n", rc)
+        self.assertIn("\nscripts = ../../build/scripts/scratch_a\n", rc)
         self.assertTrue(read(self.c, "pack/scratch_a/7_models.pack").startswith(
             init.pack_header("scratch_a")))
         # The lists: every file of the revision's, named.
         sources = read(self.c, "pack/scratch_a/script.packsources")
         self.assertTrue(sources.startswith("// "))
-        self.assertTrue(sources.endswith("\nserver/scripts/osrs243/areas/a.rs2\n"))
+        self.assertTrue(sources.endswith("\nscripts/areas/osrs243/a.rs2\n"))
         self.assertTrue(read(self.c, "pack/scratch_a/spawn.packsources")
-                        .endswith("\nserver/scripts/osrs243/areas/m50_50.spawn\n"))
+                        .endswith("\nscripts/areas/osrs243/m50_50.spawn\n"))
         cr = read(self.repo, "revconfig/scratch_a/client_revconfig_scratch_a.ini")
         self.assertIn("revconfig = pack_revconfig_scratch_a.ini", cr)
         self.assertTrue(cr.endswith(CLIENT[CLIENT.index("[client]"):]
@@ -201,7 +202,7 @@ class New(Fixture):
         self.assertNotIn("worlds", plan.generate)
         self.assertNotIn("force", plan.generate)
         self.assertEqual(plan.generate["scripts"],
-                         os.path.join(self.c, "server", "scripts", "build_scratch_z"))
+                         os.path.join(self.c, "build", "scripts", "scratch_z"))
 
     def test_make_args_cli(self):
         err = io.StringIO()
@@ -258,7 +259,6 @@ class NewFrom(Fixture):
         self.assertEqual(sorted(p for p in made if "/pack/" not in p), [
             "repo/revconfig/scratch_b/client_revconfig_scratch_b.ini",
             "repo/revconfig/scratch_b/client_revconfig_scratch_b_ui.ini"])
-        self.assertEqual(self.markers(), [])
         # Byte for byte where nothing names the world: tables, lists, notes,
         # and the content lines (the hand-kept line included: no generator ran).
         for f in ["npc.pack", "varp.pack", "stat.pack", "PROVENANCE.md"] + list(rn.LISTS):
@@ -270,8 +270,8 @@ class NewFrom(Fixture):
         # The world's own name where the files name it.
         rc = b["pack_revconfig_scratch_b.ini"].decode()
         self.assertTrue(rc.startswith("; The scratch_b pack revconfig"))
-        self.assertIn("\nscripts = ../../server/scripts/build_scratch_b\n", rc)
-        self.assertIn("33 = ../../server/scripts/build_scratch_b/scripts.pack\n", rc)
+        self.assertIn("\nscripts = ../../build/scripts/scratch_b\n", rc)
+        self.assertIn("33 = ../../build/scripts/scratch_b/scripts.pack\n", rc)
         self.assertNotIn("[world]", rc)
         self.assertIn("\n7_models.groups = ../osrs243/7_models.groups\n", rc)
         # The world's name, and nothing else, differs (torirspack is the packer).
@@ -283,7 +283,8 @@ class NewFrom(Fixture):
         self.assertIn("revconfig/scratch_b/client_revconfig_scratch_b.ini", srv)
         self.assertIn("scratch_b", rn.worlds(self.c))
         # No content file is made: the record stays torirs's, named by both.
-        self.assertFalse(os.path.exists(os.path.join(self.c, "configs/scratch_b")))
+        for d in ("configs/scratch_b", "clientscripts/scratch_b", "scripts/quests/garden/scratch_b"):
+            self.assertFalse(os.path.exists(os.path.join(self.c, d)), d)
         # The lists: torirs's, every line (its own a.rs2 included).
         for lst in rn.LISTS:
             self.assertEqual([l for l in read(self.c, "pack/scratch_b/" + lst).split("\n")
@@ -300,17 +301,17 @@ class NewFrom(Fixture):
     def test_no_pack_revconfig(self):
         """A world is made with its pack revconfig: a folder with only lists
         is refused, not guessed from its lines."""
-        put(self.c, "pack/later/script.packsources", "server/scripts/osrs243/areas/a.rs2\n")
+        put(self.c, "pack/later/script.packsources", "scripts/areas/osrs243/a.rs2\n")
         with self.assertRaises(rn.Refused) as e:
             rn.world_layout(self.c, "later")
         self.assertIn("pack/later/pack_revconfig_later.ini: missing", str(e.exception))
 
     def test_old_form_list_is_refused(self):
-        put(self.c, "pack/torirs/script.packsources", "// torirs\nserver/scripts/osrs243/\n")
+        put(self.c, "pack/torirs/script.packsources", "// torirs\nscripts/areas/osrs243/\n")
         with self.assertRaises(rn.Refused) as e:
             rn.plan_new_from(self.c, self.repo, "scratch_b", "torirs")
-        self.assertIn("pack/torirs/script.packsources:2: \"server/scripts/osrs243/\" is the old form", str(e.exception))
-        self.assertIn("tools/revconfig_lists.py convert", str(e.exception))
+        self.assertIn("pack/torirs/script.packsources:2: \"scripts/areas/osrs243/\" is the old form", str(e.exception))
+        self.assertIn("write one list line per file", str(e.exception))
 
     def test_rollback(self):
         """A world that cannot be made leaves nothing: a copy that is not the
@@ -343,7 +344,9 @@ class List(Fixture):
         text = out.getvalue()
         self.assertIn("torirs  revision osrs243\n", text)
         self.assertIn("osrs243  revision osrs243  (labelled revision)", text)
-        self.assertIn("own folders: configs/torirs/ server/scripts/torirs/", text)
+        # Its folders named for it, and the feature folders its lists name a
+        # file in (scripts/areas/torirs/ and scripts/quests/garden/torirs/).
+        self.assertIn("own folders: clientscripts/torirs/ scripts/<feature>/torirs/ (2 features)\n", text)
         self.assertIn("client revconfig: yes; [ids] wide = none", text)
         # npc: the cache's 0-1 and the world's pin 5.
         self.assertIn("npc  highest id      5 of 65536:  65530 free", text)

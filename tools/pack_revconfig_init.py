@@ -54,7 +54,8 @@ What it writes, and where each fact comes from:
                       for every `<ns>.pack` of the world's folder that is not
                       a config type's id table (stat, category).
                       The scripts: `[sources] scripts` is sscompile's output
-                      folder (`--scripts`; default scripts_place()), whose
+                      folder (`--scripts`; default build/scripts/<name>,
+                      content_layout.build_scripts()), whose
                       `scripts.pack` is index SCRIPTS_INDEX (33), with group
                       `scripts` in index 32. When the layout's folder holds a
                       spawn.packsources naming a `.spawn` file: index
@@ -94,6 +95,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import content_layout  # noqa: E402  (a new world's scripts place)
 
 # cachepack's CP_Type.gameval_archive and CP_Asset.gameval_archive for the
 # dat2 OldSchool revisions: which gameval group names which namespace.
@@ -161,21 +163,6 @@ def revconfig_header(world):
     return ("; The %s pack revconfig: what each cache this world builds contains,\n"
             "; index by index (docs/PACK_REVCONFIG.md). Hand-kept: written once by\n"
             "; tools/pack_revconfig_init.py when the world was made.\n" % world)
-
-
-def scripts_place(content, world):
-    """A NEW world's `[sources] scripts`, sscompile's output folder, from the
-    content root: server/scripts/build_<world>, or server/scripts/build for the
-    tree's own revision (meta.ini [cache] rev_name). The one spelling of it:
-    tools/revconfig_new.py and every other maker of a new world call this. An
-    existing world's place is its revconfig's `[sources] scripts` line (read
-    it; never spell it). PK12 replaces this body with
-    content_layout.build_scripts(world) when it moves the layout."""
-    ini = configparser.ConfigParser(inline_comment_prefixes=(";",), strict=False)
-    ini.read(os.path.join(content, "meta.ini"))
-    if world == ini.get("cache", "rev_name", fallback=None):
-        return "server/scripts/build"
-    return "server/scripts/build_%s" % world
 
 
 class Gap(Exception):
@@ -289,7 +276,7 @@ def listed_spawns(out_dir):
     if not os.path.isfile(path):
         return None
     import revconfig_lists  # noqa: E402  (the one reader of a pack's sources; here, so
-    # tools/revconfig_new.py's plans need only this file for scripts_place)
+    # tools/revconfig_new.py's plans need only this file and content_layout)
     try:
         return revconfig_lists.read_packsources(path, (".spawn",))
     except ValueError as e:
@@ -637,11 +624,13 @@ def generate(content, out_name, base, scripts=None, wire=None, client_revconfig=
                   % (src_rel, SERVER_INDEX))
     # A scripts directory named on the command line is the layout's whether or
     # not it is compiled yet: the revconfig must not depend on the state of a
-    # build directory. Unnamed, the new world's place (scripts_place) is used
-    # when it holds a compiled scripts.pack.
+    # build directory. Unnamed, the new world's place (build/scripts/<name>,
+    # content_layout.build_scripts: the one spelling of it; an existing world's
+    # is its revconfig's `[sources] scripts` line) is used when it holds a
+    # compiled scripts.pack.
     scripts_named = scripts is not None
     if scripts is None:
-        scripts = os.path.join(content, *scripts_place(content, out_name).split("/"))
+        scripts = os.path.join(content, *content_layout.build_scripts(out_name).split("/"))
     scripts = os.path.abspath(scripts)
     have_scripts = scripts_named or os.path.isfile(os.path.join(scripts, SCRIPTS_PACK))
     if have_scripts and SCRIPTS_INDEX in client_packs:
@@ -816,9 +805,10 @@ def dat2_name_hash(text):
 # A Jagex revision other than the tree's own (docs/PACK_REVCONFIG.md, "A second
 # revision: OS1"). `tools/content_assets.py` has filed its cache into the shared
 # asset folders and written, under pack/<rev>/, one pack file per asset index
-# (`id=name file("<path>")`), meta.ini and the map keys, and its config records
-# under configs/<rev>/ (with the group list, groups.pack). Nothing else is read
-# unless pack/<rev>/world.ini names it: nothing inherits.
+# (`id=name file("<path>")`), meta.ini and the map keys, and its config tables
+# under configs/<rev>/ (the group list groups.pack, each raw group's .bin and
+# .memberpack). Its records are the files its <type>.packsources name. Nothing
+# else is read unless pack/<rev>/world.ini names it: nothing inherits.
 #
 # world.ini (hand-written) names the server half:
 #   [sources] registers = <dir holding fields/>, relative to the content root
@@ -940,7 +930,7 @@ def generate_revision(tree, out_name, wire=None, client_revconfig=None):
         stats["scripts"] = scripts
     if world.has_section("spawns"):
         raise Gap("%s [spawns] names spawn folders; the spawn files are the lines of pack/%s/%s "
-                  "(run tools/revconfig_lists.py convert)" % (WORLD_INI, out_name, SPAWN_LIST))
+                  "(write one list line per file)" % (WORLD_INI, out_name, SPAWN_LIST))
     spawns = listed_spawns(out_dir) or []
     if spawns:
         files["%d_mapspawns.pack" % SPAWNS_INDEX] = (
@@ -962,8 +952,8 @@ def generate_revision(tree, out_name, wire=None, client_revconfig=None):
             "; --base` (the cache this unpacks).\n"
             "content = %s\n"
             "rev = %s\n"
-            "; The revision's names (pack files, member indexes, records, meta.ini) are\n"
-            "; in pack/%s/ and configs/%s/, not the tree's pack/ and configs/.\n"
+            "; The revision's names (pack files, member indexes, meta.ini) and tables are\n"
+            "; in pack/%s/ and configs/%s/, not the tree revision's.\n"
             "names = revision\n"
             % (rel(tree, out_dir), rev_name, rev_name, rev_name))
     if src.get("registers"):
@@ -974,7 +964,7 @@ def generate_revision(tree, out_name, wire=None, client_revconfig=None):
         text += "; What the engine's built-in names mean in this world.\nids = %s\n" % engine_ids
     if have_scripts:
         # The revision's scripts place is world.ini's (hand-written), not
-        # scripts_place(): it is a revision filed into the pool, not a world.
+        # content_layout.build_scripts(): it is a revision filed into the pool.
         text += ("; sscompile's output (every source pack/%s/%s lists).\n"
                  "scripts = %s\n" % (out_name, SCRIPT_SOURCES, rel(os.path.join(tree, scripts), out_dir)))
     out.append(text)
@@ -1011,10 +1001,9 @@ def main(argv):
                     help="hold the client half to the base cache (the default for a name "
                          "like osrs243; a new world is made with it)")
     ap.add_argument("--scripts", help="sscompile's output directory (default: the new "
-                                      "world's place, scripts_place(): server/scripts/"
-                                      "build_<name>, server/scripts/build for the tree's "
-                                      "revision); its scripts.pack is the server's "
-                                      "scripts index")
+                                      "world's place, build/scripts/<name> under the "
+                                      "content root, content_layout.build_scripts()); its "
+                                      "scripts.pack is the server's scripts index")
     ap.add_argument("--wire", help="the server revconfig's [server] wire (default: the "
                                    "name, as the package's --rev)")
     ap.add_argument("--client-revconfig", help="the client revconfig whose [logout] the "

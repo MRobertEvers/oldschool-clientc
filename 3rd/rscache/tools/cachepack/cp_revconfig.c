@@ -390,9 +390,10 @@ cp_rev_open(
                        "%s is not a cachepack profile", rev_name);
     snprintf(ctx->rev_name, sizeof(ctx->rev_name), "%s", rev_name);
     /* `names = revision`: the revision shares the tree's asset folders and
-     * keeps its own names (pack files, member indexes, records, meta.ini) in
-     * pack/<rev>/ and configs/<rev>/ (cp_tree_dir). `tree`, the default: the
-     * tree's pack/ and configs/ are this revision's. */
+     * keeps its own names (pack files, member indexes, meta.ini) and tables in
+     * pack/<rev>/ and configs/<rev>/ (cp_tree_dir); its records are what its
+     * lists name. `tree`, the default: the tree revision's folders are this
+     * revision's. */
     if( names_at && strcmp(names_at->value, "revision") != 0 &&
         strcmp(names_at->value, "tree") != 0 )
         return rv_fail(err, names_at->revconfig, names_at->line,

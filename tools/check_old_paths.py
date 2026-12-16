@@ -56,27 +56,6 @@ ALLOW = {
 # EMPTIED AT THE APPLY: once those packages are in and the move is applied, this
 # list is empty and every line it held is fixed or failed.
 PENDING = (
-    # PK8
-    "src/editor/**",
-    "src/torirsmaped/**",
-    "src/maped/test/**",
-    "src/agent*",
-    "src/agent*/**",
-    "tools/agent/*",
-    "tools/runescript-lsp/**",
-    # PK11 commit B
-    "3rd/rscache/tools/cachepack/cp_revconfig.c",
-    "src/torirspack/torirspack_server.c",
-    "src/torirspack/torirspack_submit.c",
-    "tools/pack_revconfig_init.py",
-    "tools/revconfig_new.py",
-    "tools/test_pack_revconfig_init.py",    # the tests of PK11's two tools
-    "tools/test_revconfig_new.py",
-    "tools/revconfig_name_cases.txt",       # data read by test_revconfig_new.py and PK8's revconfig_test.c
-    # Ours, but they spell what PK8's editor server spells: they change with it.
-    "src/web/script_panel.mjs",             # EDITOR_RS2_ROOT: the `rs2:` key root (editor_host_local.c)
-    "src/maped/tools-panels.mk",            # fixture folders = the editor's spawn paths
-    "src/maped/live-editor.mk",
 )
 
 
