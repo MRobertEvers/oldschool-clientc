@@ -108,22 +108,6 @@ cp_server_stamp_write(
 }
 
 /** Is the pack at `server_dir` already what this run would write? */
-/* cp_membership_path under the tree's names folder (cp_tree_dir): a revision
- * sharing a tree keeps its membership beside its own pack files. */
-static void
-tree_membership_path(
-    char* out,
-    size_t out_size,
-    const char* srcdir,
-    const char* ns,
-    enum CP_MembershipSide side)
-{
-    char dir[1100];
-
-    cp_tree_dir(dir, sizeof(dir), srcdir, "pack");
-    cp_membership_path(out, out_size, dir, ns, side);
-}
-
 static int
 server_pack_fresh(
     struct CP_Ctx* ctx,
@@ -185,8 +169,7 @@ struct CP_PackStats
     int server_fields;
     int server_bytes;
     /**
-     * §2's cells (a) and (c) — an entity carrying a field its side cannot
-     * receive, and an entity nothing claims.
+     * Records no line of the world's id table names (routing_client_member).
      *
      * Separate from `failed`, which counts records that could not be *written*.
      * These were written, or deliberately were not; what is wrong is the tree's
@@ -499,8 +482,8 @@ merged_records_check(
         view.debugname = rec->debugname;
         view.lines = lines;
         view.count = rec->count;
-        /* Every record states every key (rank 0 already did, so this is what
-         * catches a new record). `[default]` is not a record: it states what a
+        /* Every record states every key (an unpack's dump already does, so
+         * this is what catches a new record). `[default]` is not a record: it states what a
          * record is before any block describes it, so only the keys it sets
          * mean anything. */
         if( !record_is_defaults_block(rec) &&
@@ -586,9 +569,9 @@ resolve_field_value(
  * candidate at all. The spelling stays in one function so a second type's
  * defaults block cannot be handled by three of the four.
  *
- * The fourth caller is the routing gate itself. A block no membership file names
- * and no cache holds is §2's cell (c) and an error, which `[default]` would be
- * permanently — it is not an entity, so nothing can ever claim it.
+ * The fourth caller is the routing gate itself. A record no line of the world's
+ * id table names is an error, which `[default]` would be permanently — it is
+ * not an entity, so no table line can ever name it.
  */
 static int
 record_is_defaults_block(const struct CP_MergedRecord* rec)
@@ -987,234 +970,65 @@ server_band_build(
 /* ---- the entity gate ------------------------------------------------------ */
 
 /*
- * Which entities have a half on each side — docs/PACK_ENTITY_SPLIT_PLAN.md §4
- * step 3, *enforce*.
+ * Which entities have a half on each side (docs/PACK_REVCONFIG.md).
  *
  * The field register (`fields/<type>.ini`) says which **fields** reach which
- * side. `pack/<rev>/<ns>.client` and `pack/<rev>/<ns>.server` say which **entities** do, and
- * until this step nothing read them: the packer asked *where a `[name]` block was
- * authored* — provenance — and consulted one boolean per type. Provenance leaves
- * no artifact a second tool can disagree with, which is the defect the split
- * exists to remove.
+ * side. The world's id table, `pack/<world>/<type>.pack`, says which **records**
+ * do, and nothing else does: a pinned line (`id=name`) is a record the world's
+ * client cache holds, at that id; a bare line is a server-only record, numbered
+ * from the server's range. Which file a record was read from, which folder that
+ * file is in and what the base cache holds are never asked (the packsources say
+ * which files are read; the table says how they combine).
  *
- * ## The rule, per side
+ * A record no line of the table names is refused, at its file and line: the
+ * table restates every record the world packs, so a gap is the table's.
  *
- *   client   named in `pack/<rev>/<ns>.client`, **or** the base cache already holds
- *            (config kind, id).
- *   server   named in `pack/<rev>/<ns>.server`.
- *
- * The second client clause is CONTENT_PACK_PLAN §0's substrate rule stated as a
- * lookup, and it is what lets `<ns>.client` be a *subset* rather than a roster:
- * restating every cache record would be 143,435 lines that have to agree with
- * `pack/<rev>/<ns>.pack` by hand (§8.2). It is a genuine second source and
- * not provenance renamed — the answer comes from the cache this pack is building
- * on, which is open anyway, rather than from which directory a block was found
- * in. The two are held against each other here and the disagreements are counted:
- * a rank-0 record the cache does not hold, and a rank-1-only record it does, are
- * both reported per type.
- *
- * ## The two files overlap; they do not partition
- *
- * "In the server pack" means *has a server half*, not *is exclusively ours*. An
- * npc is a cache record on the client and twenty server fields in the band at the
- * same time, so `npc.server` naming 2,199 records takes none of them off the
- * client — the substrate clause answers that question independently.
- *
- * ## The three cells §2 refuses to leave as fallthrough
- *
- *   (a) a client-only entity carrying a server field   ERROR
- *   (b) a server-only entity carrying a client field   counted, never fatal
- *   (c) an entity in neither file                      ERROR, naming both files
- *
- * (b) is not (a) mirrored. The 32 authored enums are server tables wearing enum
- * grammar and every field they state is client-shaped; erroring would make the
- * gate permanently red and teach nobody anything. It is counted and named.
- *
- * (a) is asked as *states a band field, and `<ns>.server` does not name it*.
- * "Client-only" would need the substrate clause, and `pack --server-only` opens
- * no cache — a server gate that answered differently in the two modes would break
- * the one property that mode has, that its bands are the bands a full pack
- * writes. The shipped condition covers (a) exactly and additionally catches an
- * unclaimed record, which the client pass names as (c).
- *
- * (c) is scoped by the substrate clause — *in neither file **and** not in the
- * base cache* — because a cache record is claimed by the cache and the files
- * deliberately do not restate it. Without that scope the error would fire on
- * every record in every namespace that has no membership file, which §8.3 says
- * means the opposite: everything there is the cache's.
- *
- * ## What is left of `records = client|server`
- *
- * The **default**, and only that: it routes a record named in neither file, which
- * is what keeps the migration incremental. A namespace nobody has seeded still
- * packs exactly as it did, and the same is true per record inside a seeded
- * namespace. Where a record *is* named, the file is the whole answer.
- *
- * The server side's incremental switch is the file's *existence* rather than a
- * per-record default: there is no `records =` for the band — the old gate is
- * field presence — so "unnamed record, no `<ns>.server` on disk" keeps the band
- * gate, while "unnamed record, `<ns>.server` on disk" writes no band and errors
- * if the record states one. That is what makes deleting a line from the file
- * actually move the record, which is step 4's whole feature.
+ * The server half: a record that states a server-only field gets a band,
+ * pinned or bare. `pack --server-only` opens no cache and asks the same table,
+ * so its bands are the bands a full pack writes.
  */
 
-/**
- * One namespace's routing evidence: the two files, and the base cache's id set.
- *
- * Built once per type and handed to both halves of the pack, so the client loop
- * and the band writer answer the same question from the same bytes. `base` is
- * open only when a cache is (`pack --server-only` opens none), and `base_open`
- * says so rather than leaving "not in the cache" to stand in for "did not look".
- */
+/** One namespace's routing counts, reported per type. */
 struct CP_Routing
 {
-    struct CP_Membership client;
-    struct CP_Membership server;
-    struct CP_Group base;
-    int base_open;
-
-    /* client-side populations */
-    int client_by_name;
-    int client_by_substrate;
-    int client_by_default;
-    int cell_b;      /**< server-only entities that state a client field */
-    int server_only; /**< records the client side refused, cell (b) or not */
-    /* server-side populations */
-    int server_by_name;
-    int server_by_alloc; /**< claimed by pack/<rev>/<ns>.alloc — the allocation is the membership */
-    int band_by_alloc;   /**< the same clause, asked by the band gate */
-    int server_by_default;
-    /* errors */
-    int cell_a;
-    int cell_c;
+    int client_by_name; /**< pinned in the world's id table */
+    int server_only;    /**< bare lines: the world's server-only records */
+    int band_by_alloc;  /**< bands written for bare lines */
+    int band_by_pin;    /**< bands written for pinned lines */
 };
 
-static void
-routing_load(
-    struct CP_Ctx* ctx,
-    enum CP_TypeId type_id,
-    struct CP_Routing* routing)
-{
-    const struct CP_Type* type = cp_type(type_id);
-    char path[1200];
-
-    memset(routing, 0, sizeof(*routing));
-    /* No membership files (docs/PACK_REVCONFIG.md, phase 6): a record of ours
-     * a client cache holds is pinned in pack/<rev>/<ns>.pack (`client_ours`), and
-     * a band is written for a record that states a server field. The two
-     * sets stay empty, `present` 0. */
-    cp_membership_init(&routing->client, type->name, CP_MEMBERSHIP_CLIENT);
-    cp_membership_init(&routing->server, type->name, CP_MEMBERSHIP_SERVER);
-    (void)path;
-
-    /*
-     * The substrate clause needs the cache's own id set, so it is read from the
-     * cache and not from the tree. A group that will not open leaves the clause
-     * *unanswered* rather than answering "no": every cache record would otherwise
-     * look unclaimed at once, and the gate would drop the namespace.
-     */
-    if( ctx->cache_open && type->config_kind >= 0 )
-        routing->base_open = cp_group_open(ctx, type_id, &routing->base);
-}
-
-static void
-routing_free(struct CP_Routing* routing)
-{
-    if( routing->base_open )
-        cp_group_free(&routing->base);
-    cp_membership_free(&routing->client);
-    cp_membership_free(&routing->server);
-}
-
 /**
- * Does this record state a field declared for the client?
- *
- * §2's decision table asks it of cell (b), where the answer decides whether a
- * server-only entity is losing something. A key the register does not mention is
- * one the client encoder receives untouched, so it counts; `client = drop` and
- * `client = error` do not.
- *
- * Reads the `param=<name>,...` spelling as well as the bare key, the way
- * `merged_value` does — `obj` states a declared field inside a param row, and a
- * reader that knew only one spelling would answer no for a record full of them.
- */
-static int
-record_states_client_field(
-    const struct RSCache_Register* fields,
-    const struct CP_MergedRecord* rec)
-{
-    for( int i = 0; i < rec->count; i++ )
-    {
-        const struct RSCache_RegisterField* field = cp_register_find(fields, rec->lines[i].key);
-
-        if( !field && strcmp(rec->lines[i].key, "param") == 0 )
-        {
-            const char* value = rec->lines[i].value;
-            const char* comma = strchr(value, ',');
-            size_t n = comma ? (size_t)(comma - value) : strlen(value);
-            char name[48];
-
-            if( n < sizeof(name) )
-            {
-                memcpy(name, value, n);
-                name[n] = 0;
-                field = cp_register_find(fields, name);
-            }
-        }
-        if( !field )
-            return 1; /* unknown to the register, so the encoder sees it */
-        if( field->client == RSCACHE_REGISTER_CLIENT_NATIVE ||
-            field->client == RSCACHE_REGISTER_CLIENT_PARAM )
-            return 1;
-    }
-    return 0;
-}
-
-/**
- * Is `rec` a record of the client cache? The ONE answer, from id tables and
- * the cache, never from where the record's file lives:
- *   - the world's id table pins it (`names.client_ours`: our own client
- *     records);
- *   - the revision's cache holds its id: the base cache when one is open, else
- *     pack/<rev>/client.crcs, the ids `cachepack unpack` found in it.
- * A tree that says neither (no base cache, no client.crcs: a fixture packed
- * from text) packs every record it has an id for. The type's `[default]`
- * block is no record. `*out_id` is the record's id, -1 for a name the tables
- * do not have.
+ * Is `rec` a record of the client cache? The ONE answer, from the world's id
+ * table alone (pack/<world>/<type>.pack, docs/PACK_REVCONFIG.md): a pinned line
+ * (`id=name`, `names.packs`) is a record the world's client ships, at that id; a
+ * bare line is the world's server-only record. Never from where the record's
+ * file lives, nor from what a cache holds. The type is the client's when the
+ * world's client group list names its group (pack_type runs only for those).
+ * The type's `[default]` block is no record. `*out_id` is the record's id, -1
+ * for a name the table does not have.
  */
 static int
 client_member(
     struct CP_Ctx* ctx,
     enum CP_TypeId type_id,
-    const struct CP_Routing* routing,
     const struct CP_MergedRecord* rec,
     int* out_id)
 {
-    int held;
-
     *out_id = cp_name_find(ctx, type_id, rec->debugname);
     if( record_is_defaults_block(rec) )
         return 0;
-    if( lc_pack_find(&ctx->names.client_ours[type_id], rec->debugname) >= 0 )
-        return 1;
-    if( *out_id < 0 )
-        return 0;
-    if( routing->base_open )
-        return cp_group_find_id(&routing->base, *out_id) >= 0;
-    held = cp_client_crcs_has(ctx, type_id, *out_id);
-    return held != 0;
+    return lc_pack_find(&ctx->names.packs[type_id], rec->debugname) >= 0;
 }
 
 /**
  * Does this entity belong in the client cache (client_member), or is it a
- * server record of ours -- which the name ledger or the server's membership
- * must then claim?
+ * server-only record of the world (a bare line of its id table)? A record no
+ * line names is refused at its file and line, counted in `*errors`.
  */
 static int
 routing_client_member(
     struct CP_Ctx* ctx,
     enum CP_TypeId type_id,
-    const struct RSCache_Register* fields,
     struct CP_Routing* routing,
     const struct CP_MergedRecord* rec,
     int* errors)
@@ -1224,169 +1038,62 @@ routing_client_member(
 
     if( record_is_defaults_block(rec) )
         return 0;
-    if( client_member(ctx, type_id, routing, rec, &id) )
+    if( client_member(ctx, type_id, rec, &id) )
     {
-        if( lc_pack_find(&ctx->names.client_ours[type_id], rec->debugname) >= 0 )
-            routing->client_by_name++;
-        else
-            routing->client_by_substrate++;
+        routing->client_by_name++;
         return 1;
-    }
-    if( cp_membership_has(&routing->server, rec->debugname) )
-    {
-        /* §2 cell (b): a server-only entity carrying a client field. Counted and
-         * named, never fatal — this is what `records = server` has always done,
-         * one entity at a time instead of one type at a time. */
-        routing->server_only++;
-        if( record_states_client_field(fields, rec) )
-            routing->cell_b++;
-        return 0;
     }
     if( cp_name_find_alloc(ctx, type_id, rec->debugname) >= 0 )
     {
-        /* The allocation ledger claims it: an id past the cache's, the
-         * server's. The allocation is the membership. */
-        routing->server_by_alloc++;
         routing->server_only++;
         return 0;
     }
-    if( routing->base_open )
-    {
-        /* §2 cell (c): nothing claims it. The default still routes it, so the
-         * cache does not move while the tree is being corrected — but the tree is
-         * wrong until a file names it, and the exit status says so. */
-        if( id < 0 )
-            cp_warn(ctx, &routing->cell_c,
-                    "%s [%s] is named by neither %s.client nor %s.server and "
-                    "the world's id table (pack/<world>/%s.pack) gives it no id — nothing can claim it",
-                    type->name, rec->debugname, type->name, type->name, type->name);
-        else
-            cp_warn(ctx, &routing->cell_c,
-                    "%s [%s] is named by neither %s.client nor %s.server, and the "
-                    "base cache does not hold %s %d — nothing claims this record",
-                    type->name, rec->debugname, type->name, type->name, type->name, id);
-        (*errors)++;
-    }
-    if( fields->records_client )
-    {
-        routing->client_by_default++;
-        return 1;
-    }
-    routing->server_only++;
+    /* No line of the world's id table names it: the table restates every
+     * record the world packs, so this is the table's gap, never a default. */
+    fprintf(stderr, "cachepack: %s:%d: %s [%s]: no line of the world's id table "
+            "(pack/<world>/%s.pack) names it\n",
+            rec->origin, rec->line_no, type->name, rec->debugname, type->name);
+    (*errors)++;
     return 0;
 }
 
-/**
- * May this entity have a band written for it?
- *
- * Asked after the band is built, so "states a server field" is a fact rather than
- * a guess. Answering "no" for a record that states one is §2 cell (a) and an
- * error: the tree declared a field the entity's own side cannot receive, which is
- * `client = error`'s shape one layer down — a statement the tree makes about
- * itself.
- *
- * No cache is consulted. `pack --server-only` opens none, and a server gate that
- * answered differently in the two modes would break the one property that mode
- * has: the bands it writes are the bands a full pack writes.
- */
-static int
-routing_server_member(
+/** Count a band written for `rec`: a bare line's or a pinned line's. */
+static void
+routing_server_count(
     struct CP_Ctx* ctx,
     enum CP_TypeId type_id,
     struct CP_Routing* routing,
-    const struct CP_MergedRecord* rec,
-    int stated,
-    int* errors)
+    const struct CP_MergedRecord* rec)
 {
-    const struct CP_Type* type = cp_type(type_id);
-
-    if( cp_membership_has(&routing->server, rec->debugname) )
-    {
-        routing->server_by_name++;
-        return 1;
-    }
     if( cp_name_find_alloc(ctx, type_id, rec->debugname) >= 0 )
-    {
-        /* The allocation ledger claims it for the server side, so it may carry
-         * a band — the same clause the client gate applies, asked from the
-         * other direction. `pack --server-only` can answer it identically: the
-         * ledger is a tree file, no cache is consulted. */
         routing->band_by_alloc++;
-        return 1;
-    }
-    if( !routing->server.present )
-    {
-        /* Nobody has stated this namespace's membership, so the old gate — field
-         * presence — is still the answer. The count is the size of what is not
-         * yet governed by a file. */
-        routing->server_by_default++;
-        return 1;
-    }
-    if( stated )
-    {
-        cp_warn(ctx, &routing->cell_a,
-                "%s [%s] states %d field(s) fields/%s.ini routes to the server band, and "
-                "%s.server does not name it — an entity cannot carry a field its own "
-                "side does not receive",
-                type->name, rec->debugname, stated, type->name, type->name);
-        (*errors)++;
-    }
-    return 0;
+    else
+        routing->band_by_pin++;
 }
 
-/**
- * What the gate did, per namespace.
- *
- * Every line is a population and every population is named, because "the cache
- * did not move" is only evidence if the *reasons* it did not move are visible: a
- * record routed by its file and a record routed by the fallback produce the same
- * bytes and are not the same state of the tree.
- *
- * The two substrate lines are §8.2's demanded verification — every rank-0 record
- * present in the base cache, no rank-1-only record present — held here because
- * this is the pass with both the merge and the cache open.
- */
+/** What the gate did, per namespace. */
 static void
 routing_report_server(
     const struct CP_Type* type,
     const struct CP_Routing* routing)
 {
-    if( routing->server_by_name || routing->server_by_default )
-        printf("  %-11s   server: %d by %s.server, %d by the field gate (no file)\n",
-               type->name, routing->server_by_name, type->name, routing->server_by_default);
-    if( routing->band_by_alloc )
-        printf("  %-11s   server: %d band(s) of names in %s.names\n",
-               type->name, routing->band_by_alloc, type->name);
+    if( routing->band_by_alloc || routing->band_by_pin )
+        printf("  %-11s   server: %d band(s) for bare lines of %s.pack, %d for pinned lines\n",
+               type->name, routing->band_by_alloc, type->name, routing->band_by_pin);
 }
 
 static void
 routing_report(
     const struct CP_Type* type,
-    const struct RSCache_Register* fields,
     const struct CP_Routing* routing)
 {
-    if( routing->client_by_name || routing->client_by_substrate )
-        printf("  %-11s   client: %d pinned in %s.names, %d because the cache holds them\n",
-               type->name, routing->client_by_name, type->name, routing->client_by_substrate);
+    if( routing->client_by_name )
+        printf("  %-11s   client: %d pinned in %s.pack\n", type->name, routing->client_by_name,
+               type->name);
     routing_report_server(type, routing);
     if( routing->server_only )
-        printf("  %-11s   %d record(s) are not the client's: %d of them state a field "
-               "declared for the client (plan §2 cell (b), counted)\n",
-               type->name, routing->server_only, routing->cell_b);
-    if( routing->server_by_alloc )
-        printf("  %-11s   %d of those are named by %s.names — the name table is "
-               "the membership\n",
-               type->name, routing->server_by_alloc, type->name);
-    if( routing->client_by_default )
-        printf("  %-11s   %d record(s) no file names and the base cache does not hold "
-               "reached the client through the gate membership replaced (`records = %s`%s)\n",
-               type->name, routing->client_by_default,
-               fields->records_client ? "client" : "server",
-               fields->from_file ? "" : " — undeclared, so the default");
-    if( !routing->base_open )
-        printf("  %-11s   no base cache group: the substrate clause could not be asked, so "
-               "every record fell back to the gate membership replaced\n",
-               type->name);
+        printf("  %-11s   %d record(s) are bare lines of %s.pack: the server's only\n",
+               type->name, routing->server_only, type->name);
 }
 
 /* ---- defaults ------------------------------------------------------------ */
@@ -1417,7 +1124,7 @@ routing_report(
  * What is NOT a default here: a param whose `default=` is its type's own absence
  * (`null`, `-1`, `0`, `no`, empty). That is how a sparse param says "this record
  * has none" — `unbankable` on the thirty thousand objs that are bankable — and
- * the cache's own param table (`configs/<rev>/all.param`, rank 0) is the cache's data,
+ * the cache's own param records (the revision's unpacked params) are the cache's data,
  * which the client reads by the same rule.
  */
 struct CP_DefaultsTally
@@ -1463,7 +1170,7 @@ defaults_note(
     {
         /* A band field that mirrors the client record's own (a dbtable's
          * `column`) is the cache record's statement, `=default` included: the
-         * full-key check already makes rank 0 state it. */
+         * full-key check already makes every record state it. */
         if( RSCache_PresenceHas(&record->present, f) ||
             fields->entries[f].client == RSCACHE_REGISTER_CLIENT_NATIVE )
             continue;
@@ -1576,8 +1283,8 @@ param_default_names_value(const char* value)
 }
 
 /**
- * The third kind: a param the tree declares (not one the cache's own table
- * states — those are rank 0) whose `default=` names a value.
+ * The third kind: a param the tree declares (not one of the cache's own
+ * param records) whose `default=` names a value.
  */
 static void
 params_defaults_check(
@@ -1805,25 +1512,11 @@ pack_server_type(
             continue;
         }
 
-        /*
-         * The entity gate, after the band and before the id: whether the record
-         * *has* a server half is now a statement in `pack/<rev>/<type>.server`, and the
-         * band it built is the evidence for or against that statement. Asked here
-         * rather than at the top of the loop so the field tallies — and the
-         * unresolved-value diagnostics that reach the exit status — still see
-         * every record, exactly as they did when provenance decided this.
-         */
         /* A band field that mirrors a native client field (a dbtable's column
          * names) is the client side's own data; only the server-only fields
-         * make a record a server entity in membership's sense. */
-        {
-            int server_stated = band_server_only_fields(&fields, &record);
-
-            if( server_stated > 0 &&
-                !routing_server_member(ctx, type_id, routing, rec, server_stated,
-                                       &stats->membership_errors) )
-                continue;
-        }
+         * make a record a server entity. */
+        if( band_server_only_fields(&fields, &record) > 0 )
+            routing_server_count(ctx, type_id, routing, rec);
 
         id = cp_name_find(ctx, type_id, rec->debugname);
         if( id < 0 )
@@ -1944,8 +1637,8 @@ pack_server_type(
  *
  * A merged record holds both bands at once. Handing it straight to the client
  * encoder would offer it `hitpoints` and `huntmode`, which it would report as
- * unknown keys and drop; handing it only rank 0 would lose the authored records
- * entirely. The register is what separates them, per key:
+ * unknown keys and drop; handing it only the client keys would lose the server
+ * fields entirely. The register is what separates them, per key:
  *
  *   native   the encoder's own key — passed through untouched
  *   param:N  not a key at all to the encoder; folded into the record's param
@@ -2065,8 +1758,7 @@ param_is_server_only(
     const struct CP_Ctx* ctx,
     const char* name)
 {
-    return lc_pack_find(&ctx->names.alloc[CP_TYPE_PARAM], name) >= 0 &&
-           lc_pack_find(&ctx->names.client_ours[CP_TYPE_PARAM], name) < 0;
+    return lc_pack_find(&ctx->names.alloc[CP_TYPE_PARAM], name) >= 0;
 }
 
 /* Whether the type a register describes (its `type` is the config type's
@@ -2841,8 +2533,8 @@ server_client_ids_write(
 
 /*
  * `client_ids`: the ids the full pack just wrote into the client cache, or NULL in
- * `--server-only` mode, where the routing gate is asked here instead (on a copy
- * of `routing`, so its counters are not counted twice).
+ * `--server-only` mode, where the world's id table is asked here instead
+ * (client_member).
  */
 static int
 pack_server_records_in(
@@ -2981,10 +2673,6 @@ pack_server_records_in(
         }
         else
         {
-            const struct RSCache_Register* fields_view = cp_ctx_fields(ctx, type_id);
-            struct CP_Routing scratch = *routing;
-            int scratch_errors = 0;
-
             for( int r = 0; r < merged->count; r++ )
             {
                 const struct CP_MergedRecord* rec = &merged->records[r];
@@ -2992,8 +2680,7 @@ pack_server_records_in(
 
                 if( record_is_defaults_block(rec) || id < 0 )
                     continue;
-                if( routing_client_member(ctx, type_id, fields_view, &scratch, rec,
-                                          &scratch_errors) )
+                if( client_member(ctx, type_id, rec, &id) )
                     ids[count++] = id;
             }
         }
@@ -3171,13 +2858,10 @@ pack_type(
         return 0;
     }
 
-    /* Both halves route on the same two files and the same cache id set, so it is
-     * read once and handed to both. */
-    routing_load(ctx, type_id, &routing);
+    memset(&routing, 0, sizeof(routing));
 
     if( server_dir && !pack_server_type(ctx, type_id, &merged, &routing, server_dir, stats) )
     {
-        routing_free(&routing);
         cp_merge_free(&merged);
         return 0;
     }
@@ -3211,18 +2895,12 @@ pack_type(
 
         /* Its lookups of its own type's names are noted against it. */
         cp_records_current(type_id, rec->debugname);
-        if( ctx->client_pure )
+        if( ctx->client_pure && record_is_defaults_block(rec) )
         {
-            if( record_is_defaults_block(rec) )
-            {
-                pure_skipped++;
-                continue;
-            }
-            if( !client_member(ctx, type_id, &routing, rec, &id) )
-                continue;
+            pure_skipped++;
+            continue;
         }
-        else if( !routing_client_member(ctx, type_id, &fields, &routing, rec,
-                                        &stats->membership_errors) )
+        if( !routing_client_member(ctx, type_id, &routing, rec, &stats->membership_errors) )
             continue;
         if( !resolve_id(ctx, type_id, rec->debugname, &id) )
         {
@@ -3302,7 +2980,6 @@ pack_type(
                                            client_ids, client_id_count) )
     {
         free(client_ids);
-        routing_free(&routing);
         cp_merge_free(&merged);
         return 0;
     }
@@ -3324,8 +3001,7 @@ pack_type(
         printf("  %-11s   %d server-only param line(s) kept out of client bodies (the server "
                "pack has them)\n",
                type->name, withheld);
-    routing_report(type, &fields, &routing);
-    routing_free(&routing);
+    routing_report(type, &routing);
     if( view_errors )
     {
         /* `client = error` is the disposition whose whole purpose is to fail the
@@ -3343,7 +3019,7 @@ pack_type(
 
 /* A type's merged record set from its client half (pack_type), taken by its
  * server half (cp_server_pack_type) when the walk found the same files: the
- * same files merged at the same ranks in the same order are the same set,
+ * same files merged in the same order are the same set,
  * and merging all.loc again was a third of the loc type's time. */
 static struct
 {
@@ -3497,11 +3173,9 @@ cp_pack_run(
 
     /*
      * One list of files for the whole run: what the tree revision's lists name
-     * (cp_walk_content), ranked as its build ranks them. Before organize the
-     * export `configs/<rev>/all.<type>` is rank 0 and the server sections in
-     * feature files sit over it, in another grammar (`hitpoints=`,
-     * `respawnrate=`) that the field register routes to the server pack; once
-     * a type is organized every record is whole in its home and the dump.
+     * (cp_walk_content), in list order. Every record is stated once, whole, in
+     * the file a list names; the field register routes its server fields
+     * (`hitpoints=`, `respawnrate=`) to the server pack.
      */
     if( !cp_walk_content(ctx) )
         return 0;
@@ -3585,8 +3259,7 @@ cp_pack_run(
         printf("Server pack: nothing declared — no fields/<type>.ini states a "
                "`server = opcode:...` row for a record the tree carries\n");
     if( membership_errors )
-        printf("Membership: %d record(s) are routed by a statement the tree does not make "
-               "(docs/PACK_ENTITY_SPLIT_PLAN.md §2 cells (a) and (c))\n",
+        printf("Membership: %d record(s) no line of the world's id table names\n",
                membership_errors);
     /* A failure here is a record the target cache still holds in its old form, not
      * a corrupt one — but the caller should know the pack was partial. A membership
@@ -3778,33 +3451,26 @@ cp_server_pack_type(
     /* The records not gathered again that leave a field to a default. */
     if( ok && delta )
         cp_records_replay_defaults(ctx, i);
-    /*
-     * The same gate the full pack runs, from the same files. No cache is
-     * opened here, and the server side never asks for one: `<ns>.server` names
-     * the entities with a server half, and whether the client cache also holds
-     * them is the *client* question. That is what keeps the two modes writing
-     * the same bands.
-     */
+    /* The same gate the full pack runs, from the same id table; no cache is
+     * opened, which is what keeps the two modes writing the same bands. */
     /* The same record checks the full pack runs: a server band is written
      * from records that state every key, client and server, in one
      * spelling, or not at all. */
     ok = ok && merged_records_check(ctx, (enum CP_TypeId)i, &merged);
     if( ok && i == CP_TYPE_PARAM )
         params_defaults_check(ctx, &merged);
-    routing_load(ctx, i, &routing);
+    memset(&routing, 0, sizeof(routing));
     if( !ok ||
         (fields.band_count > 0 &&
          !pack_server_type(ctx, i, &merged, &routing, server_dir, &stats)) ||
         (type->pack &&
          !pack_server_records(ctx, i, &merged, server_dir, &stats, &routing, NULL, 0)) )
     {
-        routing_free(&routing);
         cp_merge_free(&merged);
         return -1;
     }
     routing_report_server(type, &routing);
     *membership_errors += stats.membership_errors;
-    routing_free(&routing);
     cp_merge_free(&merged);
     cp_records_type_end(ctx, i);
     *server_total += stats.server_records;
@@ -3886,8 +3552,7 @@ cp_pack_server_run(
      * until now.
      */
     if( membership_errors )
-        printf("Membership: %d record(s) state a server field pack/<rev>/<ns>.server does not "
-               "claim (docs/PACK_ENTITY_SPLIT_PLAN.md §2 cell (a))\n",
+        printf("Membership: %d record(s) no line of the world's id table names\n",
                membership_errors);
     /* Stamped only when the pack is whole and clean: a partial (--types) or
      * failed pack is never one the server may boot. */

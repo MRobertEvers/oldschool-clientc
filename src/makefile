@@ -11141,7 +11141,7 @@ torirsserver-servcache-%:
 PACK_REVCONFIG_OSRS243_ARGS = --name $(OSRS_REV) --pure \
 	--base $(TORIRSSERVER_CACHE_BASE) --scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build
 # A world's (any world; see "Any world" above): the fixed half here, the
-# derived half (--wire, each --world-client, --wide) from `make-args <world> pack`.
+# derived half (--wire, each --world, --wide) from `make-args <world> pack`.
 PACK_REVCONFIG_WORLD_ARGS = --name $(1) --pure --base $(TORIRSSERVER_CACHE_BASE) \
 	--client-revconfig $(REPO_ROOT)/revconfig/$(1)/client_revconfig_$(1).ini \
 	--scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$(1)

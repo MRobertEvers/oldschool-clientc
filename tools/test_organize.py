@@ -138,10 +138,12 @@ def tree(root):
     write(os.path.join(root, "configs", REV, "all.inv"), EXPORT_HEADER +
           "[fx_shop]\nsize=10\nparam=default\nscope=shared\nrestock=yes\nallstock=no\nstackall=no\n"
           "stock1=fx_bread,5,100\n\n" + inv_block("fx_bag", 28, table) + inv_block("fx_absent", 5))
-    # Each world's id table restates every name it packs.
-    for world in (REV, "fxw"):
+    # Each world's id table restates every name it packs: the cache's pinned,
+    # the server-only ones bare (a record no line names is refused).
+    for world, bare in ((REV, ["fx_server_only"]), ("fxw", ["fx_server_only", "fx_world_bag"])):
         write(os.path.join(root, "pack", world, "inv.pack"),
-              "".join("%d=%s\n" % (i, n) for i, n in enumerate(names)))
+              "".join("%d=%s\n" % (i, n) for i, n in enumerate(names)) +
+              "".join("%s\n" % n for n in bare))
     s = "server/scripts/%s/" % REV
     # a server-only record, whole, with comments
     write(os.path.join(root, s + "areas/area_town/configs/town.inv"),
@@ -171,13 +173,12 @@ def tree(root):
         for half in ("client", "server"):
             write(os.path.join(d, "2_configs.%s.pack" % half),
                   "5 = inv @ inv.pack\n")
-        roots = "configs/%s server/scripts/%s" % (REV, REV) + (" server/scripts/fxw" if world == "fxw" else "")
         write(os.path.join(d, "pack_revconfig_%s.ini" % world),
               "[pack]\nrevision = 243\nepoch = dat2\n\n[ids]\nwide = none\n\n"
-              "[sources]\ncontent = ../..\nrev = %s\nconfigs = %s\n%s\n"
+              "[sources]\ncontent = ../..\nrev = %s\n%s\n"
               "[dat2_pack:client]\nmaster_index = 255\n2 = 2_configs.client.pack\n\n"
               "[dat2_pack:server]\nmaster_index = 255\n2 = 2_configs.server.pack\n"
-              % (REV, roots, "statements = ../%s\n" % REV if world == "fxw" else ""))
+              % (REV, "statements = ../%s\n" % REV if world == "fxw" else ""))
     write(os.path.join(root, "server/scripts/fxw/fxw.inv"), "// The world's own bag.\n\n"
                                                          "[fx_world_bag]\nsize=4\nparam=default\n"
                                                          "scope=perm\nrestock=no\nallstock=no\n"
@@ -431,12 +432,16 @@ def main():
         out = pack(cp, root, REV, cache, os.path.join(work, "ckeys"), want_rc=1,
                    what="   a `[sources] client_keys` line fails the pack")
         check("[sources] client_keys is gone" in out, "   ... saying it is gone")
+        write(ini, ini_text.replace("[sources]\n", "[sources]\nconfigs = configs/%s server/scripts/%s\n" % (REV, REV)))
+        out = pack(cp, root, REV, cache, os.path.join(work, "croots"), want_rc=1,
+                   what="   a `[sources] configs` line fails the pack")
+        check("[sources] configs is gone" in out, "   ... saying it is gone")
         write(ini, ini_text)
         # and an except() on a pack line (it took a name out of a table so a
         # later table could state that record again)
         cfg = os.path.join(root, "pack", REV, "2_configs.client.pack")
         cfg_text = read(cfg)
-        write(cfg, cfg_text.replace("all.inv.compack", 'all.inv.compack except("fx_bag")'))
+        write(cfg, cfg_text.replace("inv @ inv.pack", 'inv @ inv.pack except("fx_bag")'))
         out = pack(cp, root, REV, cache, os.path.join(work, "except"), want_rc=1,
                    what="   an except() on a pack line fails the pack")
         check("except() is gone" in out and "2_configs.client.pack:1" in out, "   ... at its file:line")

@@ -2555,8 +2555,6 @@ named_pack_hash(struct CP_Ctx* ctx, const char* what, int* known)
         return pack_hash(&ctx->names.category);
     if( strcmp(what, "components") == 0 )
         return pack_hash(&ctx->names.components);
-    if( type >= 0 && type < CP_TYPE_COUNT && strncmp(what, "ours:", 5) == 0 )
-        return pack_hash(&ctx->names.client_ours[type]);
     if( type >= 0 && type < CP_TYPE_COUNT && strncmp(what, "alloc:", 6) == 0 )
         return pack_hash(&ctx->names.alloc[type]);
     if( type >= 0 && type < CP_TYPE_COUNT && strncmp(what, "names:", 6) == 0 )
@@ -2665,9 +2663,8 @@ cp_type_record_end(
             snprintf(path, sizeof(path), "@P%s", whole[w]);
             record_pseudo(own, path, 0, named_pack_hash(ctx, whole[w], &known), 0);
         }
-        snprintf(path, sizeof(path), "@Pours:%d", record->type);
-        record_pseudo(own, path, 0, named_pack_hash(ctx, path + 2, &known), 0);
-        snprintf(path, sizeof(path), "@Pours:%d", (int)CP_TYPE_PARAM);
+        /* Client membership: the pinned lines of the world's id table. */
+        snprintf(path, sizeof(path), "@Pnames:%d", record->type);
         record_pseudo(own, path, 0, named_pack_hash(ctx, path + 2, &known), 0);
         snprintf(path, sizeof(path), "@Palloc:%d", (int)CP_TYPE_PARAM);
         record_pseudo(own, path, 0, named_pack_hash(ctx, path + 2, &known), 0);

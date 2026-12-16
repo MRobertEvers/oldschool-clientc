@@ -33,13 +33,9 @@
 #include <sys/stat.h>
 #include <time.h>
 
-#define RV_MAX_ROOTS 16
-
 /* What cp_rev_open read from [sources]. */
 static struct
 {
-    char roots[RV_MAX_ROOTS][512];
-    int root_count;
     char base[1024];
     int open;
     /* `[ids] wide` (docs/PACK_REVCONFIG.md, "Wide ids on the client"): the
@@ -93,36 +89,6 @@ rv_path(
         snprintf(out, out_size, "%s", text);
     else
         snprintf(out, out_size, "%s/%s", value->dir, text);
-}
-
-/* Whitespace-separated words of `text` into `out`; returns the count or -1. */
-static int
-rv_words(
-    const char* text,
-    char* out,
-    size_t word_size,
-    int capacity)
-{
-    int count = 0;
-
-    while( *text )
-    {
-        size_t length = 0;
-
-        while( *text && isspace((unsigned char)*text) )
-            text++;
-        if( !*text )
-            break;
-        while( text[length] && !isspace((unsigned char)text[length]) )
-            length++;
-        if( count == capacity || length >= word_size )
-            return -1;
-        memcpy(out + (size_t)count * word_size, text, length);
-        out[(size_t)count * word_size + length] = '\0';
-        count++;
-        text += length;
-    }
-    return count;
 }
 
 /* `path` with its `.` and `dir/..` segments folded, lexically (no file
@@ -256,8 +222,13 @@ cp_rev_open(
 
     if( !content )
         return rv_fail(err, config->path, 0, "[sources] content is not stated");
-    if( !configs )
-        return rv_fail(err, config->path, 0, "[sources] configs is not stated");
+    /* `configs = <roots>` named the folders a build's records were looked up
+     * in. A world's <type>.packsources name every file it reads, wherever the
+     * file is; no folder means anything. */
+    if( configs )
+        return rv_fail(err, configs->revconfig, configs->line,
+                       "[sources] configs is gone: the world's <type>.packsources name the "
+                       "files it reads, wherever they are; delete the line");
     if( base )
         return rv_fail(err, base->revconfig, base->line,
                        "[sources] base: a revconfig names no base cache (pass --base to a "
@@ -327,12 +298,6 @@ cp_rev_open(
         snprintf(g_rv.base, sizeof(g_rv.base), "%s", ctx->rev_empty_base);
     else
         snprintf(g_rv.base, sizeof(g_rv.base), "%s", base_override);
-
-    g_rv.root_count = rv_words(configs->value, &g_rv.roots[0][0], sizeof(g_rv.roots[0]),
-                               RV_MAX_ROOTS);
-    if( g_rv.root_count < 1 )
-        return rv_fail(err, configs->revconfig, configs->line,
-                       "[sources] configs: 1..%d roots under the content tree", RV_MAX_ROOTS);
 
     if( !tool_resolve_profile(rev_name, NULL, NULL, NULL, NULL, &ctx->profile) )
         return rv_fail(err, rev ? rev->revconfig : config->path, rev ? rev->line : 0,
@@ -413,8 +378,7 @@ cp_rev_open(
 
     /* The record files: what the world's lists name (pack/<world>/
      * <type>.packsources beside the layout, and script.packsources'
-     * constants). Nothing is walked; the first `[sources] configs` root is
-     * only the export's folder (the revision's records, cp_walk.h). */
+     * constants). Nothing is walked. */
     {
         const char* slash = strrchr(config->path, '/');
         const char* back = strrchr(config->path, '\\');
@@ -1107,6 +1071,10 @@ rv_config_type(
             uint32_t id = record->id;
 
             if( !(record->outputs & b->bit) )
+                continue;
+            /* A bare line (server-only, numbered by the table) is the server
+             * pack's record (index 32), never a config group's. */
+            if( record->numbered )
                 continue;
             if( !bsearch(&id, g->file_ids, (size_t)g->file_count, sizeof(id), rv_id_cmp) )
             {

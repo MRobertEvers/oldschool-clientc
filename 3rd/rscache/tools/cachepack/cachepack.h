@@ -397,13 +397,6 @@ struct CP_Names
      * allocation is the membership.
      */
     struct LC_Pack alloc[CP_TYPE_COUNT];
-    /**
-     * Our names a client cache holds: the pinned lines (`id=name`) of the
-     * content root's `pack/<rev>/<ns>.pack` (rscache_nameids.h). Also in `alloc`.
-     * A routing statement, the client half `<ns>.client` used to make: the
-     * packer routes them to the client (`routing_client_member`).
-     */
-    struct LC_Pack client_ours[CP_TYPE_COUNT];
     /** Whether each pack was seeded from the cache's own gameval table. Recorded
      *  so the report can distinguish real content names from `<type>_<id>`. */
     bool from_gameval[CP_TYPE_COUNT];
@@ -695,14 +688,10 @@ struct CP_Ctx
     /** `--force`: write the server pack even when its stamp says it is fresh. */
     int force_server;
     /**
-     * `[sources] client = pure` (cp_rev_open): the client half of a pack
-     * revconfig named for a Jagex revision is that revision's cache and nothing
-     * else (docs/PACK_REVCONFIG.md, "A labelled revision matches its cache
-     * exactly"). The client record of a config type is then encoded from the
-     * rank-0 layer alone (`configs/osrs243/all.<type>`, the cache's unpack), only for
-     * an id the base cache holds, with no field-register projection: what the
-     * tree authors (overlays, records only it has, server params) reaches the
-     * server's half and never the client's. The server half is unchanged.
+     * Set by every pack revconfig (cp_rev_open): a client record is encoded
+     * as written, with no field-register projection, for each record the
+     * world's id table pins (client_member); a server field reaches the
+     * server's half only.
      */
     int client_pure;
     struct RSCache profile;
@@ -815,7 +804,7 @@ struct CP_Ctx
      *  only the types it packs again, and leaves the taken ones where they
      *  are (the configs table is not dropped). */
     int stand_in_configs;
-    /** The rank-0 export states no server key: it was unpacked with no
+    /** The revision's dump states no server key: it was unpacked with no
      *  register (a pack revconfig's `[sources] server_keys = optional`). A
      *  record's server fields are then what an overlay states, the register's
      *  default otherwise, and a missing server key is not an error. */
@@ -1221,9 +1210,8 @@ struct RSCache_EntryKinds*
 cp_entry_kinds(struct CP_Ctx* ctx);
 
 /** The files every command merges: what the tree revision's lists name
- *  (pack/<rev>/<type>.packsources, the constants of script.packsources),
- *  ranked as a build of the revision ranks them; 0 (said) when a list does
- *  not read. Nothing is walked. */
+ *  (pack/<rev>/<type>.packsources, the constants of script.packsources), in
+ *  list order; 0 (said) when a list does not read. Nothing is walked. */
 int
 cp_walk_content(struct CP_Ctx* ctx);
 

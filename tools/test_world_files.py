@@ -159,47 +159,72 @@ def set_key(text, name, key, value):
 
 
 def line_of(path, name, key):
-    """The 1-based line of record `name`'s `key=` line in `path`."""
+    """The 1-based line of record `name`'s `key=` line in `path` (its header
+    line for key None)."""
     on = False
     for n, line in enumerate(read(path).split("\n"), 1):
         if line.startswith("["):
             on = line == "[%s]" % name
-        elif on and line.startswith(key + "="):
+            if on and key is None:
+                return n
+        elif on and key is not None and line.startswith(key + "="):
             return n
     raise AssertionError("[%s] states no %s= in %s" % (name, key, path))
 
 
 # ---- the tree ----
 
+KEYS = {}   # type -> [(key, kind)], from `cachepack keys` (build_tree)
+
+
+def whole_block(t, name, stated=None):
+    """A record's block, every key of its type stated (`key=default` where
+    the record sets nothing)."""
+    stated = stated or {}
+    out = ["[%s]" % name]
+    for key, kind in KEYS[t]:
+        if key in stated:
+            out.append("%s=%s" % (key, stated[key]))
+        elif kind == "indexed" and key + "1" in stated:
+            out.append("%s1=%s" % (key, stated[key + "1"]))
+        else:
+            out.append(key + "=default")
+    return "\n".join(out) + "\n\n"
+
+
 def rev_home(t):
     """Where the revision keeps type t's records."""
     return "server/scripts/%s/areas/area_fx/configs/fx.%s" % (REV, t)
 
 
+def table_text(world, t, lines):
+    return ("// The %s world's %s ids: `id=name` pinned (its client holds it), "
+            "`name` alone server-only.\n" % (world, t) + "".join(l + "\n" for l in lines))
+
+
 def world_tables(root, world, own):
-    """The world's id tables: its own client records pinned (`id=name`).
-    Returns each type's extra table path for its 2_configs lines."""
-    write(os.path.join(root, "configs", world, ".revision"), world + "\n")
-    extra = {}
-    for t, (name, ident, _text) in own.items():
-        write(os.path.join(root, "configs", world, "%s.names" % t),
-              "// The %s world's own %s names: pinned, its client ships them.\n%d=%s\n" % (world, t, ident, name))
-        extra[t] = " ../../configs/%s/%s.names" % (world, t)
-    return extra
+    """The world's id tables, pack/<world>/<type>.pack: every name the
+    revision's table has, restated, and its own client records pinned."""
+    for t, _g, _r in TYPES:
+        lines = [l for l in read(os.path.join(root, "pack", REV, "%s.pack" % t)).splitlines()
+                 if l and not l.startswith("//")]
+        if t in own:
+            name, ident, _text = own[t]
+            lines.append("%d=%s" % (ident, name))
+        write(os.path.join(root, "pack", world, "%s.pack" % t), table_text(world, t, lines))
 
 
-def revconfig(root, world, roots, extra, statements):
+def revconfig(root, world, statements):
     d = os.path.join(root, "pack", world)
     for half in ("client", "server"):
         write(os.path.join(d, "2_configs.%s.pack" % half),
-              "".join("%d = %s @ ../../configs/%s/all.%s.compack%s\n" % (g, t, REV, t, extra.get(t, ""))
-                      for t, g, _ in TYPES))
+              "".join("%d = %s @ %s.pack\n" % (g, t, t) for t, g, _ in TYPES))
     write(os.path.join(d, "pack_revconfig_%s.ini" % world),
           "[pack]\nrevision = 243\nepoch = dat2\n\n[ids]\nwide = none\n\n"
-          "[sources]\ncontent = ../..\nrev = %s\nconfigs = %s\n%s\n"
+          "[sources]\ncontent = ../..\nrev = %s\n%s\n"
           "[dat2_pack:client]\nmaster_index = 255\n2 = 2_configs.client.pack\n\n"
           "[dat2_pack:server]\nmaster_index = 255\n2 = 2_configs.server.pack\n"
-          % (REV, roots, "statements = ../%s\n" % REV if statements else ""))
+          % (REV, "statements = ../%s\n" % REV if statements else ""))
     write(os.path.join(d, "script.packsources"), "// scripts\n")
     write(os.path.join(d, "spawn.packsources"), "// spawns\n")
 
@@ -216,7 +241,7 @@ def build_tree(cp, work):
     the revision's home files, the revision's lists, and a world over it whose
     lists name the same files and its own."""
     keys_out = subprocess.check_output([cp, "keys", "--rev", REV]).decode()
-    keys = {}
+    keys = KEYS
     for line in keys_out.splitlines():
         parts = line.split()
         if len(parts) >= 3:
@@ -225,27 +250,17 @@ def build_tree(cp, work):
     src = os.path.join(work, "src")
     root = os.path.join(work, "content")
 
-    def whole(t, name, stated):
-        """A record's block, every key of its type stated (`key=default`
-        where the record sets nothing)."""
-        out = ["[%s]" % name]
-        for key, kind in keys[t]:
-            if key in stated:
-                out.append("%s=%s" % (key, stated[key]))
-            elif kind == "indexed" and key + "1" in stated:
-                out.append("%s1=%s" % (key, stated[key + "1"]))
-            else:
-                out.append(key + "=default")
-        return "\n".join(out) + "\n\n"
+    whole = whole_block
     write(os.path.join(src, "meta.ini"), meta)
     for t, _g, records in TYPES:
         body = "".join(whole(t, name, stated) for name, stated in records)
         table = "".join("%d=%s\n" % (i, n) for i, (n, _s) in enumerate(records))
         write(os.path.join(src, "configs", REV, "all." + t), body)
-        write(os.path.join(src, "configs", REV, "all.%s.compack" % t), table)
+        write(os.path.join(src, "pack", REV, "%s.pack" % t), table)
         write(os.path.join(src, "pack", REV, "%s.packsources" % t), "configs/%s/all.%s\n" % (REV, t))
         # the revision's id tables: an unpack keeps the names it finds
-        write(os.path.join(root, "configs", REV, "all.%s.compack" % t), table)
+        write(os.path.join(root, "pack", REV, "%s.pack" % t),
+              table_text(REV, t, ["%d=%s" % (i, n) for i, (n, _s) in enumerate(records)]))
     write(os.path.join(src, "pack", REV, "script.packsources"), "// nothing\n")
     cache = os.path.join(work, "cache")
     types = ",".join(t for t, _g, _r in TYPES)
@@ -259,12 +274,12 @@ def build_tree(cp, work):
     write(os.path.join(root, "pack", REV, "2_configs.groups"), read(os.path.join(old, "pack", REV, "2_configs.groups")))
     write(os.path.join(root, "meta.ini"), meta)
     dump = "server/scripts/%s/_unpack" % REV
-    revconfig(root, REV, "configs/%s server/scripts/%s" % (REV, REV), {}, False)
+    revconfig(root, REV, False)
     # The cache as an exact build states it (the text-packed one stores its
     # containers otherwise; Jagex's cache is what an exact build reproduces,
     # and so is this), built from the dump: its client.crcs, which the
     # revision's own build checks and a world's membership reads.
-    boot = "configs/%s" % REV
+    boot = "boot/%s" % REV
     for t, _g, _r in TYPES:
         write(os.path.join(root, boot, "all." + t), read(os.path.join(root, dump, "all." + t)))
     lists(root, REV, {t: ["%s/all.%s" % (boot, t)] for t, _g, _r in TYPES})
@@ -283,11 +298,11 @@ def build_tree(cp, work):
         os.remove(os.path.join(root, boot, "all." + t))
     shutil.rmtree(os.path.join(root, dump), ignore_errors=True)
     lists(root, REV, {t: [rev_home(t)] for t, _g, _r in TYPES})
-    revconfig(root, WORLD, "configs/%s server/scripts/%s configs/%s" % (REV, REV, WORLD),
-              world_tables(root, WORLD, OWN), True)
+    world_tables(root, WORLD, OWN)
+    revconfig(root, WORLD, True)
     files = {t: [rev_home(t)] for t, _g, _r in TYPES}
     for t, (name, _ident, stated) in OWN.items():
-        own = "configs/%s/own.%s" % (WORLD, t)
+        own = "elsewhere/%s/own.%s" % (WORLD, t)
         write(os.path.join(root, own), "// The %s world's own %s records.\n\n" % (WORLD, t) + whole(t, name, stated))
         files[t] = sorted(files[t] + [own])
     lists(root, WORLD, files)
@@ -309,8 +324,11 @@ def decoded(cp, root, cache, work, label, types):
     shutil.rmtree(u, ignore_errors=True)
     for t in set(types) | {"param"}:
         own = OWN.get(t)
-        write(os.path.join(u, "configs", REV, "all.%s.compack" % t),
-              read(os.path.join(root, "configs", REV, "all.%s.compack" % t)) + ("%d=%s\n" % (own[1], own[0]) if own else ""))
+        names = "".join(l + "\n" for l in read(os.path.join(root, "pack", REV, "%s.pack" % t)).splitlines()
+                        if l and not l.startswith("//"))
+        names += "%d=%s\n" % (own[1], own[0]) if own else ""
+        write(os.path.join(u, "configs", REV, "all.%s.compack" % t), names)
+        write(os.path.join(u, "pack", REV, "%s.pack" % t), names)
     run([cp, "unpack", "--cache", cache, "--rev", REV, "--src", u, "--types", ",".join(types)],
         "  decode %s's client (%s)" % (label, ",".join(types)))
     return {t: read(os.path.join(u, "configs", REV, "all." + t)) if os.path.isfile(os.path.join(u, "configs", REV, "all." + t))
@@ -361,7 +379,7 @@ def main():
                 return "models/%s/items.obj" % world                      # an asset folder
             return "anywhere/%s/%s/x.%s" % (world, t, t)
         moves = {rev_home(t): where(t, WORLD) for t, _g, _r in TYPES}
-        moves["configs/%s/own.loc" % WORLD] = "scripts/area_fx/%s/well.loc" % WORLD
+        moves["elsewhere/%s/own.loc" % WORLD] = "scripts/area_fx/%s/well.loc" % WORLD
         move_lists(root, WORLD, moves)
         before = {p: read(os.path.join(pristine, p)) for p in moves}
         moved, _ = pack(cp, root, WORLD, os.path.join(work, "moved"),
@@ -416,11 +434,12 @@ def main():
                            % (key, value, t, name), 1)
             at = "%s:%d" % (rev_home(t), line_of(path, name, key))
             hit = [l for l in out.splitlines() if said in l and "[%s]" % name in l]
-            check(any(at in l for l in hit), "  ... named at %s" % at, hit[0] if hit else "no such line")
+            check(any(at in l for l in hit), "  ... named at %s" % at,
+              hit[0] if hit else "no such line: " + " | ".join(out.splitlines()[-4:]))
 
         # 4. a listed file taken out of the world's list: the backstop names
         #    every record the id tables give the world and no file states
-        for t, cut, names in (("loc", "configs/%s/own.loc" % WORLD, [own_name]),
+        for t, cut, names in (("loc", "elsewhere/%s/own.loc" % WORLD, [own_name]),
                               ("loc", rev_home("loc"), ["fx_loc_a", "fx_loc_b"])):
             fresh()
             path = os.path.join(root, "pack", WORLD, "%s.packsources" % t)
@@ -436,6 +455,29 @@ def main():
         write(os.path.join(root, "pack", WORLD, "npc.packsources"), "// nothing\n")
         _g, out = pack(cp, root, WORLD, os.path.join(work, "cut"), "4. the world's npc list naming no file: refused", 1)
         check("npc: nothing encodes it" in out, "  ... naming the type")
+
+        # 5. membership is the world's id table and nothing else: a record a
+        #    bare line names is the server's (its client unchanged); a record
+        #    no line names is refused at its file and line
+        fresh()
+        own_path = os.path.join(root, "elsewhere", WORLD, "own.loc")
+        enum_path = os.path.join(root, "elsewhere", WORLD, "server.enum")
+        table = os.path.join(root, "pack", WORLD, "enum.pack")
+        write(enum_path, whole_block("enum", "fx_server_enum"))
+        write(table, read(table) + "fx_server_enum\n")
+        lst = os.path.join(root, "pack", WORLD, "enum.packsources")
+        write(lst, read(lst) + "elsewhere/%s/server.enum\n" % WORLD)
+        bare, _ = pack(cp, root, WORLD, os.path.join(work, "bare"),
+                       "5. a world enum its table names bare (server-only): the client builds")
+        d = [k for k in differ(base or {}, bare or {}) if not k.startswith("255/")]
+        check(bare is not None and not d, "  ... and is the client it was", " ".join(d))
+        write(own_path, read(own_path) + whole_block("loc", "fx_stray_loc"))
+        _g, out = pack(cp, root, WORLD, os.path.join(work, "stray"),
+                       "5. a world loc no line of its table names: refused", 1)
+        at = "elsewhere/%s/own.loc:%d" % (WORLD, line_of(own_path, "fx_stray_loc", None))
+        hit = [l for l in out.splitlines() if "[fx_stray_loc]" in l and "no line of the world's id table" in l]
+        check(any(at in l for l in hit), "  ... named at %s" % at,
+              hit[0] if hit else "no such line: " + " | ".join(out.splitlines()[-4:]))
     finally:
         if args.keep:
             print("kept: " + work)

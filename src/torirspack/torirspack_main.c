@@ -346,8 +346,7 @@ print_counts(const struct Session* s)
     printf("  wide: %s", s->carried.wide.all ? "all" : (s->carried.wide.count ? "" : "none"));
     for( int w = 0; w < s->carried.wide.count; w++ )
         printf("%s%s", w ? " " : "", s->carried.wide.types[w]);
-    printf("\n  sources: content %s, %d root(s)%s%s\n", s->carried.sources.content,
-           s->carried.sources.root_count,
+    printf("\n  sources: content %s%s%s\n", s->carried.sources.content,
            s->carried.sources.base[0] ? ", base " : "", s->carried.sources.base);
     printf("  renames: %s (%d)\n",
            s->carried.renames.path[0] ? s->carried.renames.path : "none",
@@ -2410,21 +2409,8 @@ torirspack_command(
                 snprintf(list, sizeof(list), "%.*s/script.packsources", dir_length, S->config.path);
                 cp_prevbuild_layout_table(&prevbuild, list, (int32_t)S->config.types[0]->index);
             }
-            /* And every folder of the records: a record file made there (Copy
-             * to new), or a name table probed and then made (a world's first
-             * underlay), moves the configs index alone. */
-            if( S->config.type_count > 0 )
-            {
-                for( int r = 0; r < S->carried.sources.root_count; r++ )
-                {
-                    char root[1600];
-
-                    snprintf(root, sizeof(root), "%s/%s", S->carried.sources.content,
-                             S->carried.sources.roots[r]);
-                    cp_prevbuild_layout_root(&prevbuild, root,
-                                             (int32_t)S->config.types[0]->index);
-                }
-            }
+            /* No folder is watched: a record file no list names is read by
+             * no build, so making one moves nothing until a list names it. */
         }
         if( S->loaded )
         {

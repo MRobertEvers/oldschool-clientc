@@ -864,7 +864,7 @@ static int emit_config(struct CP_Ctx* ctx, enum CP_TypeId type, int id,
     struct CP_Lines lines; cp_lines_init(&lines);
     const struct CP_Type* t = cp_type(type);
     int ok = t->unpack(ctx, id, bytes, size, &lines);
-    /* A ported record is a new record: it states every key, like rank 0. */
+    /* A ported record is a new record: it states every key, like a dump. */
     if( ok ) ok = cp_keys_check_lines(ctx, t, name, &lines);
     if( ok ) cp_lines_write(&lines, name, out);
     cp_lines_free(&lines);

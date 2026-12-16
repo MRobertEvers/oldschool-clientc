@@ -195,7 +195,6 @@ cp_names_load(
 
         snprintf(names->packs[i].type, sizeof(names->packs[i].type), "%s", t->name);
         snprintf(names->alloc[i].type, sizeof(names->alloc[i].type), "%s", t->name);
-        snprintf(names->client_ours[i].type, sizeof(names->client_ours[i].type), "%s", t->name);
         /* The world's id table: its pins are the records a client cache holds
          * (`packs`), its bare lines the server-only ones (`alloc`), each with
          * the id every reader gives it (rscache_nameids.h). One file, so the
@@ -515,7 +514,6 @@ cp_names_free(struct CP_Names* names)
     {
         lc_pack_free(&names->packs[i]);
         lc_pack_free(&names->alloc[i]);
-        lc_pack_free(&names->client_ours[i]);
     }
     for( int i = 0; i < CP_ASSET_COUNT; i++ )
         lc_pack_free(&names->asset_packs[i]);

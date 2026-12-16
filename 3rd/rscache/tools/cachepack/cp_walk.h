@@ -6,12 +6,9 @@
  * (`engine/tools/pack/config/PackShared.ts:89` `readDirTree`, then `findFiles`
  * per extension).
  *
- * **Declared roots, not the whole tree.** LostCity walks one root because its
- * content tree is small. Ours is not: models 61,615 files, sprites 20,266, maps
- * 17,599, scripts 12,654 — about 112,000 in total, and none of them is found this
- * way. Assets are addressed through their pack file and stay that way. The roots
- * that matter here are tiny by comparison: `configs/` is 40 files and
- * `server/scripts/` is 64.
+ * **No walk.** LostCity walks one root because its content tree is small. Ours
+ * is not, and nothing is found by walking it: assets are addressed through
+ * their pack file and records through the world's lists.
  *
  * **The lists decide, and nothing else.** The files are exactly those the
  * world's lists name, in list order; where a file lives says nothing about its

@@ -411,6 +411,26 @@ Ids are 32-bit everywhere on the server. For the records of a config type:
   assigned id across incremental builds and never reissues a retired one.
   When it cannot be honoured the build says a restart is needed.
 
+### Membership
+
+The one rule (owner, 2026-12-15: "Assets are stored in their folders.
+Worlds/revconfigs specify each asset specifically that they pack. No
+overlay, no implicit rules."):
+
+- **Which files** a world reads: the lines of its `pack/<world>/<type>.packsources`
+  (and `script.packsources`, `spawn.packsources`), in order. A file's folder
+  means nothing: `models/osrs1/x.obj` is read by any world whose list names it.
+- **Which records reach the client**: the pinned lines (`id=name`) of the
+  world's id table, `pack/<world>/<type>.pack`. A bare line (`name`) is a
+  server-only record. A record no line names is refused at its file and line
+  (`cp_pack.c`, `routing_client_member`); a line no listed file states is
+  refused by the backstop (`rv_config_type`). loc, npc and obj lines are
+  always pinned.
+- Nothing else decides: not the base cache (`client.crcs` checks a labelled
+  revision's own build), not a `[sources]` root, not a `.revision` marker.
+  `tools/test_world_files.py` (`make test-world-files`) holds this: a world's
+  files moved to arbitrary paths build the same client, all 20 config types.
+
 ### Sources and includes
 
 ```ini
@@ -422,15 +442,14 @@ include = ../osrs243/pack_revconfig_osrs243.ini   ; a world built on osrs243
 [sources]
 content = ../..
 rev     = osrs243
-configs = configs/osrs243 server/scripts/osrs243
-client  = pure
 ```
 
 - `[sources]` is the packers' section, carried by rscache as written.
-  `content` is the content tree, `configs` the directories searched for
-  record blocks (a custom world names only its own), `rev` the cache
-  profile, and `client` whether the client half is the base revision's
-  cache (`pure`) or the merged tree's (`tree`): always stated. The cache a
+  `content` is the content tree and `rev` the cache profile. There is no
+  `configs` line (cachepack and torirspack refuse one): the files a world
+  reads are the ones its `<type>.packsources` name, wherever they are, and
+  which of their records reach the client is the world's id table's
+  answer alone (below, "Membership"). The cache a
   client output starts from is the build's argument (`torirspack build
   --base DIR`, the make targets' `TORIRSSERVER_CACHE_BASE`), never a path
   in a committed file.
@@ -723,7 +742,8 @@ dbindex/ animayas/`.
   model is a different file.
 - **`.revision` marks a revision's own pack and records folders, not the
   tree's.** `<kind>/osrs1/` and `pack/osrs1/` hold `.revision`, so the
-  tree's walks (sscompile's, the server's) do not enter them. `<kind>/osrs243/`
+  tree's script walks (sscompile's, the server's) do not enter them. The
+  packers read no `.revision`: what they read is what the lists name. `<kind>/osrs243/`
   does not: 243 is the tree's own revision, and a walk over its assets (the
   interface `.compack`s, the clientscripts) must see them.
 - **What is not Jagex's is a world's.** `<kind>/torirs/` and
@@ -1235,24 +1255,15 @@ revconfig/torirs_extras/          client_revconfig_torirs_extras.ini (+ _ui), a 
                                   of osrs243's (check_client_revconfig_twins.py)
 ```
 
-- **One name table per namespace.** sscompile and the server load one
-  world table per namespace (`configs/<world>/<ns>.names`), so
-  `configs/torirs_extras/<ns>.names` restates torirs's names first, at the
-  same ids, then its own. They are copies, kept in step by hand; the
-  generator refuses a torirs name the extras table does not restate
-  (`--world-client configs/torirs --world-client configs/torirs_extras`:
-  the last root's tables are the world's, every earlier root's must be
-  contained in them).
-- **Both world folders' records are the world's.** pack/torirs_extras's
-  [sources] configs lists `configs/torirs` and `configs/torirs_extras`;
-  cachepack reads every `.revision` configs root holding a type's table as
-  that type's world records (`configs/torirs/torirslive.enum` packs as
-  enum_3504 in both worlds). A record file must sit directly in the world
-  folder; the generator refuses one in a subfolder, which would otherwise
-  pack as a server overlay.
+- **One id table per world and type** (`pack/torirs_extras/<type>.pack`),
+  restating torirs's names at the same ids, then its own (see "Membership").
+- **A world's records are wherever its lists name them.** torirs_extras's
+  lists name torirs's files and its own; no folder is read for being a
+  world's. The generator's `--world torirs --world torirs_extras` (the
+  ini's `[world] assets`) says whose asset folders it writes pack lines for.
 - **A cache record the world adds to** (the summoning stat in enums 108,
-  255, 680, 681, 1497, 1505, 5917) is excepted from the cache's table and
-  stated whole in `configs/torirs_extras/summoning.enum`: the 243 record
+  255, 680, 681, 1497, 1505, 5917) is stated whole once, in the file
+  torirs_extras's enum list names: the 243 record
   plus its one line. Interfaces the world extends (`stats`, `orbs`,
   `wornitems`) are likewise the 243 file plus the world's children, in
   `interfaces/torirs_extras/`. Clientscript 8950 is

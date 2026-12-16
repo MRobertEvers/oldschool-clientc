@@ -146,7 +146,6 @@ write_world(void)
         "[pack]\nrevision = 243\nepoch = dat2\n"
         "[ids]\nwide = all\n"
         "[sources]\ncontent = ../../content\nbase = /nowhere/cache\nrev = osrs243\n"
-        "configs = configs server/scripts\n"
         "[dat2_pack:client]\nmaster_index = 255\n2 = c.pack\n7 = m.pack\n"
         "[dat2_pack:server]\nmaster_index = 255\n2 = s.pack\n7 = m.pack\n");
     /* One id table per type, named on both lines: the client takes its
@@ -209,8 +208,6 @@ test_policy(void)
     CHECK(ends_with(carried.sources.content, "/pack/w/../../content"));
     CHECK(strcmp(carried.sources.base, "/nowhere/cache") == 0);
     CHECK(strcmp(carried.sources.rev, "osrs243") == 0);
-    CHECK(carried.sources.root_count == 2 &&
-          strcmp(carried.sources.roots[1], "server/scripts") == 0);
     CHECK(ends_with(carried.renames.path, "/content/port/renames.compack"));
     CHECK(carried.renames.count == 1 &&
           strcmp(carried.renames.list[0].old_name, "old_guard") == 0 &&
@@ -265,7 +262,7 @@ test_wide_stated(void)
     struct Loaded l;
 
     put("unstated/r.ini", "[pack]\nrevision = 243\nepoch = dat2\n"
-                          "[sources]\ncontent = content\nconfigs = configs\n"
+                          "[sources]\ncontent = content\n"
                           "[dat2_pack:client]\nmaster_index = 255\n2 = c.pack\n");
     put("unstated/c.pack", "9 = npc @ npc.compack\n");
     put("unstated/npc.compack", "0=hans\n");
@@ -276,7 +273,7 @@ test_wide_stated(void)
     unload(&l);
 
     put("none/r.ini", "[pack]\nrevision = 243\nepoch = dat2\n[ids]\nwide = none\n"
-                      "[sources]\ncontent = content\nconfigs = configs\n"
+                      "[sources]\ncontent = content\n"
                       "[dat2_pack:client]\nmaster_index = 255\n2 = c.pack\n");
     put("none/c.pack", "9 = npc @ npc.compack\n");
     put("none/npc.compack", "0=hans\n");
@@ -332,7 +329,7 @@ test_wide_sets(void)
 
         snprintf(text, sizeof(text),
                  "[pack]\nrevision = 243\nepoch = dat2\n[ids]\nwide = %s\n"
-                 "[sources]\ncontent = content\nconfigs = configs\n"
+                 "[sources]\ncontent = content\n"
                  "[dat2_pack:client]\nmaster_index = 255\n2 = c.pack\n",
                  k_cases[i].wide);
         put("sets/r.ini", text);
@@ -388,7 +385,8 @@ test_errors(void)
     CHECK(!TorirsPack_CarriedRead(&l.config, &carried, &errors));
     CHECK(has_error(&errors, "pack_revconfig_bad.ini", 7, "nosuchtype"));
     CHECK(has_error(&errors, "pack_revconfig_bad.ini", 8, "only `wide`"));
-    CHECK(has_error(&errors, "pack_revconfig_bad.ini", 11, "missing_dir"));
+    /* The retired record roots: refused at their line (the lists name the files). */
+    CHECK(has_error(&errors, "pack_revconfig_bad.ini", 11, "[sources] configs is gone"));
     CHECK(has_error(&errors, "pack_revconfig_bad.ini", 12, "colour"));
     CHECK(has_error(&errors, "pack_revconfig_bad.ini", 5, "frobnicate"));
     CHECK(has_error(&errors, "renames.txt", 2, "not `<type> <old>=<new>`"));
@@ -415,8 +413,8 @@ test_errors(void)
     TorirsPack_CarriedRead(&l.config, &carried, &errors);
     CHECK(carried.wide.all);
     CHECK(TorirsPack_CheckPinned(&l.config, &carried.wide, &errors));
-    /* No [sources] configs is the server's error, not rscache's. */
-    CHECK(has_error(&errors, "r.ini", 0, "[sources] configs is not stated"));
+    /* No [sources] content is the server's error, not rscache's. */
+    CHECK(has_error(&errors, "r.ini", 0, "[sources] content is not stated"));
     TorirsPack_CarriedFree(&carried);
     TorirsPack_ErrorsFree(&errors);
     unload(&l);
@@ -440,11 +438,9 @@ test_full(void)
 }
 
 /*
- * The server agrees with the cache (docs/PACK_REVCONFIG.md): what a server
- * section's line for a client key is, by the field register's
- * `server_section` class. The build-level proof is the pure client's
- * byte-for-byte equality with the cache while 3,852 loc and 32 obj server
- * sections add a category; this pins the rule itself.
+ * The field register's `server_section` classes parse, and which keys are
+ * client keys at all (a record is stated once, whole: there is no server
+ * section to judge a client key against any more).
  */
 static void
 test_client_key_rules(void)
@@ -478,18 +474,6 @@ test_client_key_rules(void)
     CHECK(name && name->server_section == RSCACHE_REGISTER_SERVER_SECTION_NONE);
     RSCache_RegisterParse(reg_bad, "loc", bad, sizeof(bad) - 1);
     CHECK(reg_bad->rejected == 1);
-
-    /* adds: allowed only where the cache's copy states none. */
-    CHECK(cp_client_key_verdict(category, 0, 0) == CP_CLIENT_KEY_ACCEPT);
-    CHECK(cp_client_key_verdict(category, 1, 1) == CP_CLIENT_KEY_REDUNDANT);
-    CHECK(cp_client_key_verdict(category, 1, 0) == CP_CLIENT_KEY_DIFFERS);
-    /* Any other client key: stating what the cache lacks is a fabrication. */
-    CHECK(cp_client_key_verdict(name, 0, 0) == CP_CLIENT_KEY_DIFFERS);
-    CHECK(cp_client_key_verdict(name, 1, 0) == CP_CLIENT_KEY_DIFFERS);
-    CHECK(cp_client_key_verdict(name, 1, 1) == CP_CLIENT_KEY_REDUNDANT);
-    CHECK(cp_client_key_verdict(NULL, 0, 0) == CP_CLIENT_KEY_DIFFERS);
-    /* Both stating nothing is the cache's own (absent) value. */
-    CHECK(cp_client_key_verdict(category, 0, 1) == CP_CLIENT_KEY_REDUNDANT);
 
     /* Which keys are client keys at all: `own` and text-only keys are not. */
     memset(&set, 0, sizeof(set));

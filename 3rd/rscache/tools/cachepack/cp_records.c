@@ -836,7 +836,6 @@ cp_records_want(
     const struct CP_Unit* previous)
 {
     char own_names[64];
-    char own_ours[64];
     const char* why = NULL;
 
     assert(ctx);
@@ -854,7 +853,6 @@ cp_records_want(
         return;
     }
     snprintf(own_names, sizeof(own_names), "@Pnames:%d", type);
-    snprintf(own_ours, sizeof(own_ours), "@Pours:%d", type);
     if( !g_prev[type].present )
         why = "the previous build kept no record index for it";
     else if( ctx->defaults_error )
@@ -870,9 +868,6 @@ cp_records_want(
             if( strncmp(path, "@W", 2) == 0 || strcmp(path, "@records") == 0 ||
                 strncmp(path, "@K", 2) == 0 || strcmp(path, own_names) == 0 ||
                 strcmp(path, "@line") == 0 )
-                continue;
-            /* A pure client asks no record's client membership of its names. */
-            if( ctx->client_pure && strcmp(path, own_ours) == 0 )
                 continue;
             if( strcmp(path, "@M") == 0 )
                 why = "it minted a name";

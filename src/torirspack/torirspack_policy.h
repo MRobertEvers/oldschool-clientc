@@ -78,15 +78,12 @@ uint32_t
 TorirsPack_WideMask(const struct TorirsPack_Wide* wide);
 
 /* `[sources]`, paths resolved against the revconfig that stated them. */
-#define TORIRSPACK_ROOTS_MAX 16
 
 struct TorirsPack_Sources
 {
     char content[1024];
     char base[1024];
     char rev[64];
-    int root_count;
-    char roots[TORIRSPACK_ROOTS_MAX][512];
     /** `scripts = <dir>`: sscompile's output directory, whose blobs
      *  (`blobs/<id>`, `scripts.info`, `script.dbg`) the server output's scripts
      *  index is packed from, and whose `scripts.pack` is that index's pack
