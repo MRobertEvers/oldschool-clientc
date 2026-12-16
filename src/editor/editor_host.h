@@ -529,6 +529,32 @@ Editor_HostLocalWriteFile(
     const void* data,
     size_t length);
 
+/** What the local binding itself did to the content tree, said as it does
+ *  it: a file written (said after its rename into place) or removed, the
+ *  temporary a write goes through (said before it is made), a folder made or
+ *  removed. The editor server's watcher (torirs_maped_watch.c) takes these
+ *  as its own, so its saves never show as changes made outside the editor. */
+enum Editor_HostLocalTouch
+{
+    EDITOR_HOST_TOUCH_FILE,
+    EDITOR_HOST_TOUCH_TEMP,
+    EDITOR_HOST_TOUCH_FOLDER,
+};
+
+typedef void (*Editor_HostLocalTouchFn)(
+    void* user,
+    const char* relative,
+    enum Editor_HostLocalTouch what);
+
+/** Who hears what the binding writes (one listener; NULL `fn`: nobody).
+ *  `relative` is from the content root, '/'-separated. `host` must be a
+ *  local binding. */
+void
+Editor_HostLocalOnTouch(
+    struct EditorHost* host,
+    Editor_HostLocalTouchFn fn,
+    void* user);
+
 /** `relative` (a path from the content root) joins (`present`) or leaves the
  *  open revconfig's list (Editor_HostListFor), as the local host's own saves
  *  do it: the one writer of a list line, for a file that went or came by

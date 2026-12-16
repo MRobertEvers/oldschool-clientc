@@ -21,23 +21,8 @@
 #endif
 
 /*
- * Binary tables: everything that is not a config.
- *
- * Configs are text because a config is a record with named fields. A model, a
- * sprite, a map square, a compiled script and a sound bank are not, and inventing a
- * text form for each would mean a decoder, an encoder and a fidelity claim per
- * table — a much larger job than this one, and one the library already partly
- * refuses (see EXCEPTIONS.md B10/B11 on the model tail).
- *
- * So these move as **raw container bytes**: the compression byte, the lengths and
- * the payload exactly as the cache stores them, never decompressed. Three things
- * follow, and all three are the reason this is the right shape:
- *
- *  - the round trip is byte-exact by construction, with no encoder to be wrong;
- *  - XTEA-encrypted archives (the map table) pass through untouched, where
- *    decompressing and re-framing would have silently dropped the encryption;
- *  - the bzip2 encoder's known non-identity to Jagex's (EXCEPTIONS.md A1) never
- *    enters the picture.
+ * Raw container bytes: the reference tables a pack rewrites, and the config
+ * groups no CP_Type decodes, carried as the bytes the cache stores.
  *
  * On import the reference table entry is rewritten from the bytes actually stored,
  * so an edited archive is not left behind a stale CRC that the client rejects.
@@ -103,117 +88,6 @@ cp_binary_read_raw(
 
     *out_size = archive.data_size;
     return (uint8_t*)archive.data;
-}
-
-static int
-parse_table_list(
-    const char* csv,
-    int* tables,
-    int max)
-{
-    /* null-sentinel: no `--binary=` list: every table the cache has */
-    if( !csv || !*csv )
-        return 0;
-    int count = 0;
-    const char* p = csv;
-    while( *p && count < max )
-    {
-        char* end = NULL;
-        long value = strtol(p, &end, 10);
-        if( end == p )
-            break;
-        tables[count++] = (int)value;
-        if( *end != ',' )
-            break;
-        p = end + 1;
-    }
-    return count;
-}
-
-int
-cp_binary_export(
-    struct CP_Ctx* ctx,
-    const char* tables_csv)
-{
-    char root[1200];
-    snprintf(root, sizeof(root), "%s/binary", ctx->srcdir);
-    if( ensure_dir(ctx->srcdir) != 0 || ensure_dir(root) != 0 )
-    {
-        fprintf(stderr, "cachepack: cannot create %s\n", root);
-        return 0;
-    }
-
-    int tables[64];
-    int table_count = parse_table_list(tables_csv, tables, 64);
-    if( table_count == 0 )
-    {
-        /* Everything the cache actually has, so a plain `--binary` is a full
-         * extraction rather than a list the caller has to know in advance. */
-        for( int t = 0; t < RSCACHE_DAT2_DISK_TABLE_CAPACITY && table_count < 64; t++ )
-        {
-            if( ctx->cache.disk->tables[t] )
-                tables[table_count++] = t;
-        }
-    }
-
-    long long total_bytes = 0;
-    int total_archives = 0;
-
-    for( int i = 0; i < table_count; i++ )
-    {
-        int table_id = tables[i];
-        struct RSCache_ReferenceTable* rt =
-            table_id >= 0 && table_id < RSCACHE_DAT2_DISK_TABLE_CAPACITY
-                ? ctx->cache.disk->tables[table_id]
-                : NULL;
-        if( !rt )
-        {
-            fprintf(stderr, "cachepack: table %d is not in this cache\n", table_id);
-            continue;
-        }
-
-        char dir[1300];
-        snprintf(dir, sizeof(dir), "%s/idx%d", root, table_id);
-        if( ensure_dir(dir) != 0 )
-        {
-            fprintf(stderr, "cachepack: cannot create %s\n", dir);
-            return 0;
-        }
-
-        int written = 0;
-        long long bytes = 0;
-        for( int a = 0; a < rt->id_count; a++ )
-        {
-            int archive_id = rt->ids[a];
-            int size = 0;
-            uint8_t* raw = cp_binary_read_raw(ctx, table_id, archive_id, &size);
-            if( !raw || size <= 0 )
-            {
-                free(raw);
-                continue;
-            }
-            char path[1500];
-            snprintf(path, sizeof(path), "%s/%d.bin", dir, archive_id);
-            FILE* out = fopen(path, "wb");
-            if( !out )
-            {
-                fprintf(stderr, "cachepack: cannot write %s: %s\n", path, strerror(errno));
-                free(raw);
-                return 0;
-            }
-            fwrite(raw, 1, (size_t)size, out);
-            fclose(out);
-            free(raw);
-            written++;
-            bytes += size;
-        }
-        printf("  idx%-3d %6d archives, %lld bytes\n", table_id, written, bytes);
-        total_archives += written;
-        total_bytes += bytes;
-    }
-
-    printf("Exported %d archives, %lld bytes into %s\n", total_archives, total_bytes, root);
-    return 1;
 }
 
 static uint32_t
@@ -710,89 +584,6 @@ cp_reference_write(
     return rc == 0;
 }
 
-int
-cp_binary_import(
-    struct CP_Ctx* ctx,
-    const char* out_cache_dir)
-{
-    char root[1200];
-    snprintf(root, sizeof(root), "%s/binary", ctx->srcdir);
-    struct stat st;
-    if( stat(root, &st) != 0 || !S_ISDIR(st.st_mode) )
-    {
-        printf("No binary/ directory in the source tree; nothing to import.\n");
-        return 1;
-    }
-
-    int total = 0;
-    for( int table_id = 0; table_id < RSCACHE_DAT2_DISK_TABLE_CAPACITY; table_id++ )
-    {
-        char dir[1300];
-        snprintf(dir, sizeof(dir), "%s/idx%d", root, table_id);
-        if( stat(dir, &st) != 0 || !S_ISDIR(st.st_mode) )
-            continue;
-
-        int written = 0;
-        int dirty = 0;
-        struct RSCache_ReferenceTable* rt = ctx->cache.disk->tables[table_id];
-        int limit = rt ? rt->id_count : 0;
-
-        /*
-         * Walk the reference table's own id list rather than the directory, so an
-         * archive id the table does not know about is reported instead of being
-         * written where nothing will look for it.
-         */
-        for( int a = 0; a < limit; a++ )
-        {
-            int archive_id = rt->ids[a];
-            char path[1500];
-            snprintf(path, sizeof(path), "%s/%d.bin", dir, archive_id);
-            FILE* in = fopen(path, "rb");
-            if( !in )
-                continue;
-            fseek(in, 0, SEEK_END);
-            long size = ftell(in);
-            fseek(in, 0, SEEK_SET);
-            if( size <= 0 )
-            {
-                fclose(in);
-                continue;
-            }
-            uint8_t* data = malloc((size_t)size);
-            if( !data || fread(data, 1, (size_t)size, in) != (size_t)size )
-            {
-                free(data);
-                fclose(in);
-                fprintf(stderr, "cachepack: failed to read %s\n", path);
-                return 0;
-            }
-            fclose(in);
-
-            if( RSCache_Dat2DiskWriteArchive(out_cache_dir, table_id, archive_id, data,
-                                             (int)size) != 0 )
-            {
-                free(data);
-                fprintf(stderr, "cachepack: failed to write idx%d archive %d\n", table_id,
-                        archive_id);
-                return 0;
-            }
-            cp_reference_sync(ctx, table_id, archive_id, data, (int)size, NULL, 0, &dirty);
-            free(data);
-            written++;
-        }
-
-        if( dirty && !cp_reference_write(ctx, out_cache_dir, table_id) )
-            return 0;
-        if( written )
-            printf("  idx%-3d %6d archives%s\n", table_id, written,
-                   dirty ? " (reference table updated)" : "");
-        total += written;
-    }
-
-    printf("Imported %d binary archives.\n", total);
-    return 1;
-}
-
 /* ---- raw config groups --------------------------------------------------- */
 
 /*
@@ -861,9 +652,19 @@ cp_raw_groups_export(struct CP_Ctx* ctx)
         return 0;
     }
 
+    /* The folder this unpack writes its world's raw groups into,
+     * configs/<world>/; each line names its file there (`file("<world>/
+     * config_2")`) and each member list is stated in the world's revconfig,
+     * so a pack reads both from the lists and finds no folder by a name. */
     char dir[1300];
+    const char* folder;
+    char top[1300];
+    snprintf(top, sizeof(top), "%s/configs", ctx->srcdir);
     cp_tree_dir(dir, sizeof(dir), ctx->srcdir, "configs");
-    if( ensure_dir(ctx->srcdir) != 0 || ensure_dir(dir) != 0 )
+    folder = strrchr(dir, '/');
+    assert(folder);
+    folder++;
+    if( ensure_dir(ctx->srcdir) != 0 || ensure_dir(top) != 0 || ensure_dir(dir) != 0 )
     {
         fprintf(stderr, "cachepack: cannot create %s\n", dir);
         lc_pack_free(&index);
@@ -892,6 +693,16 @@ cp_raw_groups_export(struct CP_Ctx* ctx)
                 return 0;
             }
             name = lc_pack_name(&index, archive_id);
+        }
+        {
+            char file[200];
+
+            snprintf(file, sizeof(file), "%s/%s", folder, name);
+            if( !lc_pack_set_file(&index, archive_id, file) )
+            {
+                lc_pack_free(&index);
+                return 0;
+            }
         }
 
         int size = 0;
@@ -954,6 +765,14 @@ cp_raw_groups_export(struct CP_Ctx* ctx)
                 lc_pack_free(&index);
                 return 0;
             }
+            {
+                char key[200];
+                char at[400];
+
+                snprintf(key, sizeof(key), "%s.memberpack", name);
+                snprintf(at, sizeof(at), "../../configs/%s/%s.memberpack", folder, name);
+                cp_unpack_state_at(ctx, key, at);
+            }
         }
         written++;
     }
@@ -998,6 +817,7 @@ cp_raw_groups_import(
     int written = 0;
     int missing = 0;
     int dirty = 0;
+    assert(ctx->statements_stated);
     LC_PACK_FOR_EACH(&index, archive_id)
     {
         const char* name = lc_pack_name(&index, archive_id);
@@ -1006,10 +826,22 @@ cp_raw_groups_import(
         if( raw_group_claimed(ctx, config_table, archive_id) )
             continue; /* the type's own encoder owns this group */
 
+        /* The line names its file under configs/ (`file("osrs243/config_18")`)
+         * and the revconfig states its member list: no folder is searched. */
+        const char* file = lc_pack_file(&index, archive_id);
+        if( !file )
+        {
+            fprintf(stderr,
+                    "cachepack: %s: raw config group %d (%s) names no file: write it "
+                    "`%d = %s file(\"<folder>/%s\")` (configs/<folder>/%s.bin)\n",
+                    pack_path, archive_id, name, archive_id, name, name, name);
+            missing++;
+            continue;
+        }
         char path[1600];
-        char cfg_dir[1300];
-        cp_tree_dir(cfg_dir, sizeof(cfg_dir), ctx->srcdir, "configs");
-        snprintf(path, sizeof(path), "%s/%s.bin", cfg_dir, name);
+        char stem[1600];
+        snprintf(stem, sizeof(stem), "%s/configs/%s", ctx->srcdir, file);
+        snprintf(path, sizeof(path), "%s.bin", stem);
         FILE* in = fopen(path, "rb");
         if( !in )
         {
@@ -1018,7 +850,7 @@ cp_raw_groups_import(
             fprintf(stderr,
                     "cachepack: configs/%s is indexed and in the cache, but no file is on "
                     "disk\n",
-                    name);
+                    file);
             missing++;
             continue;
         }
@@ -1048,17 +880,39 @@ cp_raw_groups_import(
                 return 0;
             }
 
-            /* The member ids ride in `<name>.memberpack`; without them a
-             * from-scratch reference table holds a childless entry and the
-             * multi-file payload can never be parsed again. */
+            /* The member ids ride in the `<file>.memberpack` the revconfig
+             * states; without them a from-scratch reference table holds a
+             * childless entry and the multi-file payload can never be parsed
+             * again. */
             int* file_ids = NULL;
             int file_count = 0;
             {
                 struct LC_Pack members;
-                char stem[1600];
+                const char* base = strrchr(file, '/');
+                char key[200];
+                char members_path[1100];
 
-                snprintf(stem, sizeof(stem), "%s/%s", cfg_dir, name);
-                cp_member_pack_load(&members, stem, "memberpack", "record");
+                snprintf(key, sizeof(key), "%s.memberpack", base ? base + 1 : file);
+                cp_state_path(ctx, key, members_path, sizeof(members_path));
+                memset(&members, 0, sizeof(members));
+                if( members_path[0] )
+                {
+                    size_t length = strlen(members_path);
+                    size_t suffix = strlen(".memberpack");
+
+                    if( length <= suffix ||
+                        strcmp(members_path + length - suffix, ".memberpack") != 0 )
+                    {
+                        fprintf(stderr, "cachepack: [statements] %s names %s, not a .memberpack "
+                                        "file\n",
+                                key, members_path);
+                        free(data);
+                        lc_pack_free(&index);
+                        return 0;
+                    }
+                    members_path[length - suffix] = '\0';
+                    cp_member_pack_load(&members, members_path, "memberpack", "record");
+                }
                 if( members.max > 0 )
                 {
                     file_ids = malloc((size_t)members.count * sizeof(int));

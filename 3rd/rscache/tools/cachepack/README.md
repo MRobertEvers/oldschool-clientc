@@ -381,22 +381,28 @@ to fall through and simply vanish from a tree-only cache:
 - **Undecoded config groups.** osrs239's idx2 holds 41 groups; the type table
   decodes 20. The other 21 (`2`, `7`, `15`, `18`, `20`, `22`, `24`–`31`, `37`,
   `47`, `54`, `70`–`73`) are a few hundred bytes of near-empty records each,
-  exported as `configs/<name>.bin` and indexed by `pack/2_configs.pack` — the
-  same file that names the decoded groups, because they are archives of index 2
-  like any other. A group that gains a decoder later just stops being unclaimed;
+  exported as `configs/<world>/<name>.bin` and indexed by the world's
+  `2_configs.pack`, each line naming its file (`18=config_18
+  file("osrs243/config_18")`) — the same file that names the decoded groups,
+  because they are archives of index 2 like any other. A group that gains a decoder later just stops being unclaimed;
   its `.bin` becomes an orphan to delete, with no migration step.
 - **The nested gameval archives.** `--gamevals` regenerates the flat archives
   from the pack files, but 14 (interface + component names) and 10 (dbtable +
   column names) are shapes a flat write would destroy, and 11 names songs and
   jingles in one id space no pack file mirrors. They ride as
-  `gamevals/<rev>/<name>.bin`, indexed by `gamevals/<rev>/gamevals.filepack`
-  (the tree's revision; nothing sits at the top of `gamevals/`), and the emit
-  imports them after the flat archives.
+  `gamevals/<world>/<name>.bin`, indexed by the world's `24_gamevals.pack`
+  (`10 = gameval_10 file("osrs243/gameval_10")`), and the emit imports them
+  after the flat archives.
 
-Both are **raw container bytes** — byte-exact by construction, like the
-`--binary` escape hatch — and both travel with a `<name>.memberpack` stating the
-archive's member ids, because a multi-file payload cannot be parsed without its
-child list and a from-scratch reference table has no entry to inherit one from.
+Both are **raw container bytes** — byte-exact by construction — and both travel
+with a `<name>.memberpack` stating the archive's member ids, because a
+multi-file payload cannot be parsed without its child list and a from-scratch
+reference table has no entry to inherit one from. The world's revconfig states
+each one (`config_18.memberpack = ../../configs/osrs243/config_18.memberpack`
+in `[statements]`), and so are the stored opcode orders
+(`all.loc.order = ../../configs/osrs243/all.loc.order`): a pack reads what the
+world's files name and finds no folder by a revision's name. `unpack` writes
+the lines and the statements with the files.
 
 **The member ids are the tree's to state, not just for raw archives.** A whole
 payload carries its chunk table but never its file ids — those live only in the
@@ -415,8 +421,8 @@ script compiles its callee's signature on demand from the tree
 (`cs2_compile_from_tree`), because during a tree-only pack the output cache does
 not hold the callee yet. With all three in place, `unpack --assets` followed by
 `pack --assets --gamevals` with no `--base` reproduces **every archive** of
-cache.osrs239 — 116,726 of 116,726, measured by exporting both caches with
-`--binary` and diffing the file lists.
+cache.osrs239 — 116,726 of 116,726. `cachepack exact` now holds the whole
+cache to this, byte for byte (`make -C 3rd/rscache test-exact`).
 
 ## Adding an asset
 

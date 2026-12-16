@@ -665,6 +665,8 @@ order_load(
 
     file->loaded = 1;
     cp_order_path(ctx, cp_type(type_id)->name, path, sizeof(path));
+    if( !path[0] )
+        return; /* the world states none: no record has an order of its own */
     in = fopen(path, "rb");
     if( !in )
         return; /* no record has an order of its own */
@@ -1049,7 +1051,20 @@ cp_order_path(
     assert(ctx);
     assert(type);
     assert(out);
-    /* The revision's records are its own: configs/<rev>/. */
+    char name[96];
+    char at[300];
+
+    snprintf(name, sizeof(name), "all.%s.order", type);
+    if( ctx->statements_stated )
+    {
+        /* The world's revconfig names it; no folder is searched. */
+        cp_state_path(ctx, name, out, cap);
+        return;
+    }
+    /* An unpack writes its revision's records into configs/<rev>/ and
+     * states the file in its world's revconfig (cp_unpack_statements_state). */
     assert(ctx->rev_name[0]);
-    snprintf(out, cap, "%s/configs/%s/all.%s.order", ctx->srcdir, ctx->rev_name, type);
+    snprintf(out, cap, "%s/configs/%s/%s", ctx->srcdir, ctx->rev_name, name);
+    snprintf(at, sizeof(at), "../../configs/%s/%s", ctx->rev_name, name);
+    cp_unpack_state_at(ctx, name, at);
 }

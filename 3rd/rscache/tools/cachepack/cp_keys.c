@@ -528,25 +528,57 @@ cp_ctx_fields(
     return ctx->register_fields[type];
 }
 
-/* The statement names an unpack asked for (cp_state_path in statedir mode):
- * what cp_unpack_statements_state states. */
-static char (*g_state_asked)[128];
+/* The statement names an unpack asked for (cp_state_path in statedir mode)
+ * or wrote elsewhere (cp_unpack_state_at): what cp_unpack_statements_state
+ * states. `at` is the file's path from the world folder, "" for one in
+ * statedir. */
+struct state_asked_entry
+{
+    char name[128];
+    char at[400];
+};
+static struct state_asked_entry* g_state_asked;
 static int g_state_asked_count;
 
 static void
-state_asked(const char* file)
+state_asked_at(
+    const char* file,
+    const char* at)
 {
-    char(*grown)[128];
+    struct state_asked_entry* grown;
 
     if( !file[0] || strchr(file, '*') || strchr(file, '/') )
         return; /* the folder itself, a pattern for a message */
     for( int i = 0; i < g_state_asked_count; i++ )
-        if( strcmp(g_state_asked[i], file) == 0 )
+        if( strcmp(g_state_asked[i].name, file) == 0 )
             return;
     grown = realloc(g_state_asked, (size_t)(g_state_asked_count + 1) * sizeof(g_state_asked[0]));
     assert(grown);
     g_state_asked = grown;
-    snprintf(g_state_asked[g_state_asked_count++], sizeof(g_state_asked[0]), "%s", file);
+    snprintf(g_state_asked[g_state_asked_count].name, sizeof(g_state_asked[0].name), "%s", file);
+    snprintf(g_state_asked[g_state_asked_count].at, sizeof(g_state_asked[0].at), "%s", at);
+    g_state_asked_count++;
+}
+
+static void
+state_asked(const char* file)
+{
+    state_asked_at(file, "");
+}
+
+void
+cp_unpack_state_at(
+    const struct CP_Ctx* ctx,
+    const char* name,
+    const char* relative)
+{
+    assert(ctx);
+    assert(name);
+    assert(relative);
+    assert(!ctx->statements_stated);
+    assert(strchr(name, '/') == NULL);
+    assert(relative[0] != '/');
+    state_asked_at(name, relative);
 }
 
 void
@@ -653,13 +685,18 @@ cp_unpack_statements_state(const struct CP_Ctx* ctx)
     {
         char file[1300];
 
-        snprintf(file, sizeof(file), "%s/%s", ctx->statedir, g_state_asked[i]);
+        const char* name = g_state_asked[i].name;
+        const char* at = g_state_asked[i].at[0] ? g_state_asked[i].at : name;
+
+        if( g_state_asked[i].at[0] )
+            snprintf(file, sizeof(file), "%s/%s", ctx->world_dir, at);
+        else
+            snprintf(file, sizeof(file), "%s/%s", ctx->statedir, name);
         if( stat(file, &st) != 0 )
             continue; /* asked for, not written */
-        if( text && statements_names(text, g_state_asked[i]) )
+        if( text && statements_names(text, name) )
             continue;
-        used += (size_t)snprintf(lines + used, sizeof(lines) - used, "%s = %s\n", g_state_asked[i],
-                                 g_state_asked[i]);
+        used += (size_t)snprintf(lines + used, sizeof(lines) - used, "%s = %s\n", name, at);
         assert(used < sizeof(lines));
     }
     if( text && !lines[0] )

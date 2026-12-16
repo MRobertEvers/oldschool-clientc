@@ -622,6 +622,8 @@ saved_path_add(
      * before the watcher's event for this write could arrive. */
     if( maped->changes )
         ToriRSMapEdChangeSet_Note(maped->changes, rel);
+    /* The watcher's event for this write is this server's own. */
+    ToriRSMapEd_WatchOwnFile(maped, rel);
 }
 
 /** Whether a file call that returned `status` may have changed the tree: OK,

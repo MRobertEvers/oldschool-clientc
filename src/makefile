@@ -8766,7 +8766,8 @@ check-design-colours:
 # inserted into it slides every id after it, and the only symptom would be the
 # client-side step moving the wrong row for one tick.
 check-design-panel:
-	@cd $(REPO_ROOT) && python3 tools/check_player_design_panel.py
+	@cd $(REPO_ROOT) && python3 tools/check_player_design_panel.py \
+		--content $(TORIRSSERVER_CONTENT_DIR) --world $(OSRS_REV)
 
 check-smithing:
 	@cd $(REPO_ROOT) && python3 tools/check_smithing_contract.py
@@ -9044,7 +9045,7 @@ torirsserver-cache: check-crystal-set-contract check-design-panel
 		--revconfig $(TORIRSSERVER_TREE_REVCONFIG) \
 		$(if $(wildcard $(TORIRSSERVER_CACHE_BASE)),--base $(TORIRSSERVER_CACHE_BASE),) \
 		--out $(TORIRSSERVER_CACHE_DIR) \
-		--rev $(OSRS_REV) --assets --binary --gamevals
+		--rev $(OSRS_REV) --assets --gamevals
 	@$(MAKE) --no-print-directory torirsserver-cache-check TORIRSSERVER_CACHE_DIR=$(TORIRSSERVER_CACHE_DIR)
 
 # Every dat2 table an OldSchool cache carries, by idx id â the OSRS column of
@@ -9054,7 +9055,7 @@ torirsserver-cache: check-crystal-set-contract check-design-panel
 #
 # A bake is only "the whole cache" if every one of these lands. They come from
 # three different writers (configs from the pack itself, the asset tables from
-# --assets/--binary, gamevals from --gamevals), so a missing flag silently costs
+# --assets, gamevals from --gamevals), so a missing flag silently costs
 # a table rather than failing â which is exactly what --gamevals did before it
 # was added above.
 TORIRSSERVER_CACHE_TABLES = 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 18 19 20 21 22 24 255

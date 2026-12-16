@@ -5,9 +5,7 @@
  * The asset tree: every non-config table as one named file per asset, laid out
  * the way LostCity_Server's `content/` is.
  *
- * `--binary` already moves these tables, as raw container blobs under
- * `binary/idx7/1234.bin`. That is byte-exact and useless to read. This is the
- * other half of the trade: the archive's *payload*, decompressed, written to a
+ * The archive's *payload*, decompressed, written to a
  * file named after the asset with an extension that says what it is —
  * `models/npc/goblin.model`, `songs/harmony.jmid`, `binary/title.jpg`.
  *

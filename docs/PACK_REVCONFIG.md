@@ -808,11 +808,13 @@ dbindex/ animayas/`.
   `maps/instance_singleway.csv` are the server's zone data (LostCity's
   `content/maps/multiway.csv`), read by that path for every world
   (`torirs_server_content.c`); they are not a cache asset. Nothing of
-  Jagex's stays at the top of `gamevals/` either: `cachepack unpack` writes the raw gameval groups and their index
-  (`gamevals.filepack`) to `gamevals/<rev>/` (cp_tree_dir), `cachepack
-  pack` and `pack_revconfig_init.py` read that index from the tree's
-  revision's folder, and every `24_gamevals.pack` line names its group's
-  file (`10 = gameval_10 file("osrs243/gameval_10")`).
+  Jagex's stays at the top of `gamevals/` either: `cachepack unpack` writes the raw gameval groups
+  to `gamevals/<rev>/`, and the world's `24_gamevals.pack` indexes them,
+  each line naming its group's file (`10 = gameval_10
+  file("osrs243/gameval_10")`), each member list stated in its revconfig.
+  `cachepack pack` reads that index and those statements; no command finds
+  `gamevals/<rev>/` (or `configs/<rev>/`, the raw config groups and the
+  stored orders `all.<type>.order`) by a revision's name.
 - **Stale Jagex files are not kept.** Files an older cache wrote that no
   pack line of a counted revision names (three interfaces from 242 and
   earlier, 58 models from 241's unpack) were removed: their bytes are in
@@ -3115,7 +3117,8 @@ re-reads the new directory.
      beside `pack_revconfig_<rev>.ini` and the revision's `.pack` files
      (name hashes on their lines); an unpacked tree writes them there too (`<rev>` is
      meta.ini's `rev_name`), and the config record orders go to
-     `configs/<rev>/all.<type>.order`. The sprite palette is one of those
+     `configs/<rev>/all.<type>.order`, each stated in the revconfig
+     (`all.<type>.order = ../../configs/<rev>/all.<type>.order`). The sprite palette is one of those
      statements: `8_sprites.encoding` states it per revision (sprite 871
      is stored with another palette in osrs1 than in osrs243), `pack.meta`
      no longer carries one, and it is not read for one while the revision

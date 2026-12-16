@@ -850,6 +850,93 @@ test_watch(const char* scratch)
     ToriRSMapEdCatalog_Counters(maped.catalog, &after);
     check(after.merges - before.merges == 1, "watch: the editor's own save is merged once, not again for its events");
     printf("catalog_persist: own save: %ld merge(s)\n", after.merges - before.merges);
+
+    /* A world's first save: its files go in a folder the save makes
+     * (scripts/area_b/t/), each through a temporary, and the world's lists
+     * name them (pack/t/loc.packsources, pack/t/script.packsources, each
+     * through its own temporary) -- the editor server's file host writing
+     * as a save (or Make copy) writes, then what the server does after it
+     * (catalog_saved). None of it is a change made outside the editor: no
+     * path is named to the windows. */
+    {
+        static const char* const k_loc = "scripts/area_b/t/new.loc";
+        static const char* const k_rs2 = "scripts/area_b/t/new.rs2";
+        static const char* const k_loc_text = "[door_saved]\nname=Door Saved\nop1=Open\n";
+        static const char* const k_rs2_text = "[oploc1,door_saved]\n";
+        long const own_before = maped.watch_own_events;
+        long named_before = maped.watch_named_paths;
+        long own_after;
+        char list_path[1100];
+        char list[4096];
+        size_t got = 0;
+        FILE* f;
+
+        t0 = now_ms();
+        while( now_ms() - t0 < 400.0 )
+            ToriRSMapEd_Service(&maped);
+        check(Editor_HostLocalWriteFile(&maped.files, k_loc, k_loc_text, strlen(k_loc_text)) == EDITOR_HOST_OK,
+            "watch: the first save writes its record file in a new folder");
+        Editor_HostLocalListNote(&maped.files, k_loc, 1);
+        check(Editor_HostLocalWriteFile(&maped.files, k_rs2, k_rs2_text, strlen(k_rs2_text)) == EDITOR_HOST_OK,
+            "watch: ...and a script beside it");
+        Editor_HostLocalListNote(&maped.files, k_rs2, 1);
+        {
+            const char* rels[] = { k_loc, "pack/t/loc.packsources", k_rs2, "pack/t/script.packsources" };
+            (void)ToriRSMapEdCatalog_RefreshPaths(maped.catalog, rels, 4);
+            maped.links_stale = 1;
+            maped.links_stale_serial++;
+        }
+        snprintf(list_path, sizeof(list_path), "%s/pack/t/loc.packsources", root);
+        f = fopen(list_path, "rb");
+        if( f )
+        {
+            got = fread(list, 1, sizeof(list) - 1, f);
+            fclose(f);
+        }
+        list[got] = '\0';
+        check(strstr(list, k_loc) != NULL, "watch: the save's list names the new file");
+        t0 = now_ms();
+        while( now_ms() - t0 < 1000.0 || maped.links_stale || maped.links_job )
+            ToriRSMapEd_Service(&maped);
+        own_after = maped.watch_own_events;
+        printf("catalog_persist: first save in a new folder: %ld event(s) its own, %ld path(s) named\n",
+            own_after - own_before, maped.watch_named_paths - named_before);
+        check(own_after - own_before >= 5,
+            "watch: the save's events (folder, temporaries, files, lists) reached the watcher as its own");
+        check(maped.watch_named_paths == named_before,
+            "watch: a save that makes a folder names nothing as changed outside the editor");
+        check(links_has(&maped, "oploc1", "door_saved"), "watch: the links hold the saved script");
+
+        /* Then another program edits both files that save made: neither is
+         * taken as the server's own, the script is named to the windows,
+         * and both are taken in. */
+        t0 = now_ms();
+        seen_catalog = -1.0;
+        seen_links = -1.0;
+        named_before = maped.watch_named_paths;
+        put(root, k_loc, "[door_saved]\nname=Door Saved\nop1=Open\n\n[door_outside]\nname=Door Outside\n", 0);
+        put(root, k_rs2, "[oploc1,door_saved]\n[oploc2,door_saved]\n", 0);
+        while( now_ms() - t0 < 5000.0 && (seen_catalog < 0.0 || seen_links < 0.0) )
+        {
+            ToriRSMapEd_Service(&maped);
+            if( seen_catalog < 0.0 )
+            {
+                ask(&maped, TORIRSMAPED_CATALOG_LOC, "door_outside", names, sizeof(names), &flags, &total);
+                if( total == 1 )
+                    seen_catalog = now_ms() - t0;
+            }
+            if( seen_links < 0.0 && !maped.links_stale && !maped.links_job && links_has(&maped, "oploc2", "door_saved") )
+                seen_links = now_ms() - t0;
+        }
+        printf("catalog_persist: another program's edit of the saved files: catalog after %.0f ms, links after %.0f "
+               "ms, %ld path(s) named, %ld event(s) taken as own\n",
+            seen_catalog, seen_links, maped.watch_named_paths - named_before, maped.watch_own_events - own_after);
+        check(seen_catalog >= 0.0, "watch: another program's edit of a record file the editor made is taken in");
+        check(seen_links >= 0.0, "watch: another program's edit of a script the editor made is in the links");
+        check(maped.watch_own_events == own_after, "watch: another program's edits are not taken as the server's own");
+        check(maped.watch_named_paths > named_before,
+            "watch: another program's edit of a file the editor made is named as changed outside the editor");
+    }
     ToriRSMapEd_Close(&maped);
 }
 

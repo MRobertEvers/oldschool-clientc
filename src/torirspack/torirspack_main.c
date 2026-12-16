@@ -688,28 +688,18 @@ build_inputs_listed(
             continue;
         snprintf(path, sizeof(path), "%s/fields/%s.ini", sources->content, name);
         TorirsPackInputs_AddFile(inputs, path); /* only the registers the tree has */
-        snprintf(path, sizeof(path), "%s/configs/%s/all.%s.order", sources->content, sources->rev, name);
-        TorirsPackInputs_AddFile(inputs, path); /* only the types the export orders */
         snprintf(path, sizeof(path), "%s/%s.pack", dir, name);
         TorirsPackInputs_AddFile(inputs, path); /* the world's id table of the type */
     }
-    /* The revision's own description (`names = revision`: pack/<rev>/meta.ini,
-     * names.ini, configs/<rev>/groups.pack), when it has one. */
-    {
-        static const char* const own[] = { "pack/%s/meta.ini", "pack/%s/names.ini", "configs/%s/groups.pack" };
-        char rel[300];
-
-        for( size_t o = 0; o < sizeof(own) / sizeof(own[0]); o++ )
-        {
-            snprintf(rel, sizeof(rel), own[o], sources->rev);
-            snprintf(path, sizeof(path), "%s/%s", sources->content, rel);
-            TorirsPackInputs_AddFile(inputs, path);
-        }
-    }
+    /* The world's own description (`names = revision`: its folder's
+     * meta.ini), when it has one. */
+    snprintf(path, sizeof(path), "%s/meta.ini", dir);
+    TorirsPackInputs_AddFile(inputs, path);
     /* What the build reads by name beside the lists: the revision's
      * statements (the revconfig's `[statements]` lines, each a file: every
      * `<n>_<kind>.groups`, the sprite encodings, the long script vars, the
-     * raw groups' `.memberpack`), each interface's component names (the
+     * raw groups' `.memberpack`, the stored orders `all.<type>.order`), each
+     * interface's component names (the
      * `.compack` beside the file its line names) and the undecoded config
      * groups' bytes (the `file("...")` of each `config_<g>` line under
      * configs/). cp_rev_open refuses a revconfig with no `[statements]`. */

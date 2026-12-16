@@ -122,20 +122,27 @@ CURATED_25 = ("// 25\n[clientscript,closebutton](int $parent_int0)\n"
               "~closebutton_action($parent_int0);\n")
 
 # Writes what `cachepack unpack --rev <rev> --assets` would: each group's files
-# under the name the cache gives it, the same bytes every run.
+# under the name the cache gives it, the same bytes every run; the world it
+# writes, pack/<rev>/, its index lists naming each raw group's bytes
+# (`file("...")`) and its revconfig stating what else it wrote.
 FAKE_CACHEPACK = """#!/bin/sh
 while [ $# -gt 0 ]; do
   case "$1" in --src) shift; SRC="$1";; --rev) shift; REV="$1";; esac
   shift
 done
 P="$SRC/pack/$REV"
-mkdir -p "$SRC/configs/$REV" "$P" "$SRC/sprites" "$SRC/synth" "$SRC/maps" "$SRC/scripts/_unpack/$REV"
-printf '// 25\\n[clientscript,script25](int $int0)\\n~script26($int0);\\n' > "$SRC/scripts/script_25.cs2"
+mkdir -p "$SRC/configs/$REV" "$P" "$SRC/sprites" "$SRC/synth" "$SRC/maps" "$SRC/scripts/_unpack/$REV" \\
+  "$SRC/clientscripts"
+printf '// 25\\n[clientscript,script25](int $int0)\\n~script26($int0);\\n' > "$SRC/clientscripts/script_25.cs2"
 printf '25=script_25\\n' > "$P/12_clientscripts.pack"
 printf '[cache]\\nrevision = 1\\n' > "$SRC/meta.ini"
 printf '[npc_0]\\nname=npc\\n\\n' > "$SRC/scripts/_unpack/$REV/all.npc"
 printf '// order\\n' > "$SRC/configs/$REV/all.npc.order"
-printf '9=npc\\n' > "$P/2_configs.pack"
+printf 'raw' > "$SRC/configs/$REV/config_2.bin"
+printf '0=record_0\\n1=record_1\\n' > "$SRC/configs/$REV/config_2.memberpack"
+printf '2=config_2 file("%s/config_2")\\n9=npc\\n' "$REV" > "$P/2_configs.pack"
+printf '// npc\\nscripts/_unpack/%s/all.npc\\n' "$REV" > "$P/npc.packsources"
+printf '; The %s tree cachepack unpack wrote.\\n[sources]\\ncontent = ../..\\nrev = %s\\n\\n[statements]\\n8_sprites.groups = 8_sprites.groups\\nconfig_2.memberpack = ../../configs/%s/config_2.memberpack\\nall.npc.order = ../../configs/%s/all.npc.order\\n' "$REV" "$REV" "$REV" "$REV" > "$P/pack_revconfig_$REV.ini"
 printf 'protocol=6\\n' > "$P/8_sprites.groups"
 printf 'm' > "$SRC/maps/m50_50.map"
 printf '0=m50_50\\n' > "$P/5_maps.pack"
@@ -164,6 +171,11 @@ else
   printf '0=red_icon\\n2=red_icon_2\\n5=flower_0\\n6=flower_1\\n7=blue_7\\n8=blue_8\\n' > "$P/8_sprites.pack"
   printf '3=thunder\\n4=thunder_2\\n' > "$P/4_soundeffects.pack"
 fi
+mkdir -p "$SRC/gamevals/$REV"
+printf 'gv' > "$SRC/gamevals/$REV/gameval_10.bin"
+printf '0=record_0\\n' > "$SRC/gamevals/$REV/gameval_10.memberpack"
+printf '10 = gameval_10 file("%s/gameval_10")\\n' "$REV" > "$P/24_gamevals.pack"
+printf 'gameval_10.memberpack = ../../gamevals/%s/gameval_10.memberpack\\n' "$REV" >> "$P/pack_revconfig_$REV.ini"
 """
 
 
@@ -227,11 +239,28 @@ class ContentAssets(unittest.TestCase):
         self.assertEqual(self.read("sprites/osrs1/sprite_0/0.bmp"), "red")
         self.assertEqual(self.read("pack/osrs1/5_maps.pack"),
                          '// files: maps/\n0=m50_50 file("osrs1/m50_50")\n')
-        for rel in (OSRS1_NPC_NAMES, "configs/osrs1/groups.pack", "configs/osrs1/all.npc.order",
+        for rel in (OSRS1_NPC_NAMES, "configs/osrs1/all.npc.order", "configs/osrs1/config_2.bin",
+                    "configs/osrs1/config_2.memberpack", "gamevals/osrs1/gameval_10.bin",
+                    "gamevals/osrs1/gameval_10.memberpack", "pack/osrs1/24_gamevals.pack",
                     "maps/osrs1/m50_50.map", "pack/osrs1/5_maps.xteas.json", "pack/osrs1/meta.ini",
                     "pack/osrs1/8_sprites.groups", "pack/osrs1/assets.manifest"):
             self.assertTrue(self.exists(rel), rel)
-        self.assertFalse(self.exists("pack/osrs1/2_configs.pack"))
+        # Only the files the unpack's world states, where it wrote them: no
+        # group list under the revision's name.
+        self.assertFalse(self.exists("configs/osrs1/groups.pack"))
+        # The world's own files, the unpack's until the world is made: its
+        # config group list (each raw line naming its bytes), its revconfig's
+        # statements, its lists. In no manifest.
+        self.assertEqual(self.read("pack/osrs1/2_configs.pack"),
+                         '2=config_2 file("osrs1/config_2")\n9=npc\n')
+        self.assertIn("config_2.memberpack = ../../configs/osrs1/config_2.memberpack",
+                      self.read("pack/osrs1/pack_revconfig_osrs1.ini"))
+        self.assertTrue(self.exists("pack/osrs1/npc.packsources"))
+        manifest = self.read("pack/osrs1/assets.manifest")
+        for rel in ("pack/osrs1/2_configs.pack", "pack/osrs1/pack_revconfig_osrs1.ini",
+                    "pack/osrs1/npc.packsources"):
+            self.assertNotIn("  " + rel + "\n", manifest)
+        self.assertIn("  configs/osrs1/config_2.memberpack\n", manifest)
         # No folder is marked: a world's revision is its inis'.
         marked = [d for d, _, files in os.walk(self.content) if ".revision" in files]
         self.assertEqual(marked, [])
@@ -263,8 +292,38 @@ class ContentAssets(unittest.TestCase):
         # The tree's own revision: no dump, no configs, no manifest,
         # and nothing written at the top of <kind>/.
         for rel in (content_layout.unpack_dir("osrs243"), "configs/osrs243", "pack/osrs243/assets.manifest",
-                    "pack/osrs243/meta.ini", "sprites/flower_0", "synth/thunder_2.synth"):
+                    "pack/osrs243/meta.ini", "sprites/flower_0", "synth/thunder_2.synth",
+                    "gamevals/osrs243", "pack/osrs243/24_gamevals.pack", "pack/osrs243/2_configs.pack",
+                    "pack/osrs243/pack_revconfig_osrs243.ini", "pack/osrs243/npc.packsources"):
             self.assertFalse(self.exists(rel), rel)
+
+    def test_made_world_keeps_its_own_files(self):
+        """Once the generator has made the world, its own files are hand-kept:
+        a re-unpack writes none of them, and stops when the world's revconfig
+        does not state a file the unpack states."""
+        self.assertEqual(self.run_tool().returncode, 0)
+        made = ("; made\n[sources]\nrev = osrs1\n[statements]\n8_sprites.groups = 8_sprites.groups\n"
+                "config_2.memberpack = ../../configs/osrs1/config_2.memberpack\n"
+                "all.npc.order = ../../configs/osrs1/all.npc.order\n"
+                "gameval_10.memberpack = ../../gamevals/osrs1/gameval_10.memberpack\n"
+                "[dat2_pack:client]\n2 = 2_configs.client.pack\n")
+        own = {"pack/osrs1/pack_revconfig_osrs1.ini": made,
+               "pack/osrs1/2_configs.pack": "2 = config_2 file(\"osrs1/config_2\") // mine\n",
+               "pack/osrs1/npc.packsources": "// mine\n"}
+        for rel, text in own.items():
+            with open(os.path.join(self.content, rel), "w") as f:
+                f.write(text)
+        again = self.run_tool()
+        self.assertEqual(again.returncode, 0, again.stdout)
+        for rel, text in own.items():
+            self.assertEqual(self.read(rel), text)
+        # A statement moved elsewhere: not the file this files.
+        with open(os.path.join(self.content, "pack/osrs1/pack_revconfig_osrs1.ini"), "w") as f:
+            f.write(made.replace("../../configs/osrs1/all.npc.order", "../../orders/npc.order"))
+        refused = self.run_tool()
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertIn("does not state 1 file(s) the unpack states, first: "
+                      "all.npc.order = ../../configs/osrs1/all.npc.order", refused.stdout)
 
     def test_earlier_files_are_its_unpack(self):
         self.assertEqual(self.run_tool().returncode, 0)

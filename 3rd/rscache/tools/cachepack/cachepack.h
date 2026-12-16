@@ -324,6 +324,16 @@ cp_state_path(
 int
 cp_unpack_statements_state(const struct CP_Ctx* ctx);
 
+/** An unpack wrote statement `name` outside statedir, at `relative` (a path
+ *  from the world folder, `../../configs/<world>/config_2.memberpack`):
+ *  cp_unpack_statements_state states it as `<name> = <relative>` once the
+ *  file exists, so a command given the revconfig reads it there. */
+void
+cp_unpack_state_at(
+    const struct CP_Ctx* ctx,
+    const char* name,
+    const char* relative);
+
 /** An export's lists: every `<world_dir>/<type>.packsources` (and
  *  script.packsources) the tree does not hold yet, naming the one file the
  *  export wrote for the type, its dump scripts/_unpack/<rev>/all.<type>
@@ -610,9 +620,9 @@ cp_gameval_payload(
  * Archive 14 is nested (interface + component names), 10 is keyed (dbtable +
  * column names), and 11 names songs and jingles in one id space no pack file
  * mirrors. Regenerating any of them flat destroys names nothing else carries,
- * so they ride as bytes — `gamevals/<rev>/<name>.bin`, indexed by
- * `gamevals/<rev>/gamevals.filepack` (cp_tree_dir: the tree's revision, never
- * the top of gamevals/) — and `cp_names_emit_gamevals` imports them
+ * so they ride as bytes — `gamevals/<world>/<name>.bin`, indexed by the
+ * world's own `24_gamevals.pack` (`file("<world>/<name>")` lines), each member
+ * list stated in the world's revconfig — and `cp_names_emit_gamevals` imports them
  * after the flat archives, which is what makes idx24 complete on a pack with
  * no --base.
  */
@@ -1068,22 +1078,6 @@ typedef uint32_t (*cp_codec_fn)(
 cp_codec_fn
 cp_codec_roundtrip(enum CP_TypeId type);
 
-/* ---- binary tables ------------------------------------------------------ */
-
-/**
- * Export whole tables as raw container payloads, and import them back.
- *
- * Configs are text because a config is a record with named fields. Models,
- * sprites, maps, scripts and the rest are not, and inventing a text form for them
- * would mean a decoder, an encoder and a fidelity claim per table. These go out as
- * the bytes the container holds, which is byte-exact by construction and is what
- * makes a full unpack/pack cycle reproduce a working cache.
- */
-int
-cp_binary_export(
-    struct CP_Ctx* ctx,
-    const char* tables_csv);
-
 /**
  * True when `base_dir`'s main_file_cache.dat2 is the one `<srcdir>/meta.ini`
  * records under [source] (size and crc32) — the build this tree was unpacked
@@ -1102,11 +1096,6 @@ cp_check_base_identity(const char* srcdir, const char* base_dir);
 int
 cp_scripts_link_check(struct CP_Ctx* ctx);
 
-int
-cp_binary_import(
-    struct CP_Ctx* ctx,
-    const char* out_cache_dir);
-
 /* ---- raw passthrough ---------------------------------------------------- */
 
 /**
@@ -1116,9 +1105,11 @@ cp_binary_import(
  * a few hundred bytes of near-empty records the client can still ask for. A
  * pack with no --base used to drop them, which is the one way a tree-only
  * cache differed from the original at the index level. They ride as bytes —
- * `configs/<name>.bin`, indexed by `pack/<rev>/2_configs.pack` like every other
- * archive of index 2 — because a group with no decoder has no text form to
- * take, and raw is byte-exact by construction.
+ * `configs/<folder>/<name>.bin`, named by the line's `file("<folder>/<name>")`
+ * in the world's `2_configs.pack` like every other archive of index 2, each
+ * member list the `<name>.memberpack` the world's revconfig states — because a
+ * group with no decoder has no text form to take, and raw is byte-exact by
+ * construction. An unpack writes all three; a pack reads only them.
  *
  * `cp_raw_groups_import` with a NULL `out_cache_dir` checks that every indexed
  * raw group has a file, writing nothing (the `--check-only` contract).

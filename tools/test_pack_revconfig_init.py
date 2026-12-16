@@ -36,7 +36,9 @@ def read(root, rel):
 def stated_gameval(root, rev, name, names):
     """gamevals/<rev>/<name>.bin + .memberpack as tools/pack_revision_statements.py
     writes them: a stored group (an uncompressed container of one file per id,
-    each the bare name) and its file ids."""
+    each the bare name) and its file ids. The world states them itself: its
+    24_gamevals.pack line's file() and its revconfig's [statements]
+    (unpack_revconfig)."""
     import struct
     ids = sorted(names)
     files = [names[i].encode() for i in ids]
@@ -54,6 +56,25 @@ def stated_gameval(root, rev, name, names):
         f.write(stored)
     put(root, "gamevals/%s/%s.memberpack" % (rev, name),
         "".join("%d=record_%d\n" % (i, i) for i in ids))
+
+
+def unpack_revconfig(root, world, statements):
+    """pack/<world>/pack_revconfig_<world>.ini as `cachepack unpack` leaves it:
+    [sources] and the [statements] of the files it wrote, no
+    [dat2_pack:client]."""
+    put(root, "pack/%s/pack_revconfig_%s.ini" % (world, world),
+        "; The %s tree cachepack unpack wrote.\n[sources]\ncontent = ../..\nrev = %s\n\n"
+        "[statements]\n%s" % (world, world, "".join("%s = %s\n" % kv for kv in statements)))
+
+
+# What the osrs243 unpack states: its statements beside its tables (bare
+# names), and the files it wrote elsewhere, each by its path.
+OSRS243_STATED = [
+    ("2_configs.groups", "2_configs.groups"),
+    ("config_18.memberpack", "../../configs/osrs243/config_18.memberpack"),
+    ("gameval_10.memberpack", "../../gamevals/osrs243/gameval_10.memberpack"),
+    ("all.npc.order", "../../configs/osrs243/all.npc.order"),
+]
 
 
 def body(text):
@@ -77,7 +98,8 @@ class Tree(unittest.TestCase):
         put(r, "meta.ini", "[cache]\nepoch = 2\nrevision = 243\nrev_name = osrs243\n"
                            "[source]\ndir = /caches/cache.osrs243\n")
         # The revision's own sources, in its folder: there is no pack/ root.
-        put(r, "pack/osrs243/2_configs.pack", "// header\n9=npc\n16=varp\n18=config_18\n")
+        put(r, "pack/osrs243/2_configs.pack",
+            '// header\n9=npc\n16=varp\n18=config_18 file("osrs243/config_18")\n')
         put(r, "pack/osrs243/7_models.pack",
             '0=npc/goblin file("osrs243/npc/goblin")\n1=npc/hans file("osrs1/npc/hans")\n')
         put(r, "pack/osrs243/12_clientscripts.pack",
@@ -89,13 +111,18 @@ class Tree(unittest.TestCase):
         # cache holds, bare lines the server's alone (the band).
         put(r, "pack/osrs243/npc.pack", "0=hans\n1=man  // cache: npc_1\n// ours\n27400=td_melee\ntd_server\n")
         put(r, "pack/osrs243/varp.pack", "0=mcannon\nbankpin\n")
-        put(r, "gamevals/osrs243/gamevals.filepack", "10=gameval_10\n14=gameval_14\n")
+        # The gameval groups the unpack carried as bytes: its 24_gamevals.pack
+        # lines name them (the namespaces' groups are written from names).
+        put(r, "pack/osrs243/24_gamevals.pack",
+            '10 = gameval_10 file("osrs243/gameval_10")\n14 = gameval_14 file("osrs243/gameval_14")\n')
         put(r, "pack/osrs243/stat.pack", "// skills\n0=attack\n1=defence\n")
         put(r, "pack/osrs243/category.pack", "5=cooked_meat\n")
         # The raw config group's bytes, and the revision's statements.
         put(r, "configs/osrs243/config_18.bin", "")
         put(r, "configs/osrs243/config_18.memberpack", "0=a\n")
         put(r, "gamevals/osrs243/gameval_10.memberpack", "0=a\n")
+        put(r, "configs/osrs243/all.npc.order", "0=a\n")
+        unpack_revconfig(r, "osrs243", OSRS243_STATED)
         for f in ("12_clientscripts.groups", "2_configs.groups", "7_models.groups",
                   "8_sprites.encoding", "12_clientscripts.long.vars", "client.crcs"):
             put(r, "pack/osrs243/" + f, "x\n")
@@ -160,7 +187,8 @@ class Tree(unittest.TestCase):
             "12_clientscripts.long.vars = 12_clientscripts.long.vars",
             "client.crcs = client.crcs",
             "config_18.memberpack = ../../configs/osrs243/config_18.memberpack",
-            "gameval_10.memberpack = ../../gamevals/osrs243/gameval_10.memberpack"])
+            "gameval_10.memberpack = ../../gamevals/osrs243/gameval_10.memberpack",
+            "all.npc.order = ../../configs/osrs243/all.npc.order"])
         self.assertIn("24 = 24_gamevals.pack", rc)
         self.assertEqual(section(rc, "dat2_pack:server"), [
             "master_index = 255", "2 = 2_configs.server.pack", "32 = 32_server.pack"])
@@ -186,7 +214,8 @@ class Tree(unittest.TestCase):
         # Index 2: a type names its one id table on both lines, and a raw
         # group names its bytes. The source list, 2_configs.pack, is left as it is.
         self.assertIn("2 = 2_configs.client.pack", rc)
-        self.assertEqual(read(out, "2_configs.pack"), "// header\n9=npc\n16=varp\n18=config_18\n")
+        self.assertEqual(read(out, "2_configs.pack"),
+                         '// header\n9=npc\n16=varp\n18=config_18 file("osrs243/config_18")\n')
         self.assertEqual(body(read(out, "2_configs.client.pack")), [
             "9 = npc @ npc.pack", "16 = varp @ varp.pack", '18 = config_18 file("osrs243/config_18")'])
         self.assertEqual(body(read(out, "2_configs.server.pack")), [
@@ -200,6 +229,7 @@ class Tree(unittest.TestCase):
         self.assertIn("1 = gameval_npc", gv)
         self.assertIn("12 = gameval_8_sprites", gv)
         self.assertIn('10 = gameval_10 file("osrs243/gameval_10")', gv)
+        self.assertIn('14 = gameval_14 file("osrs243/gameval_14")', gv)
 
     def test_new_world(self):
         """A new world over the revision: the revision's index pack lines as
@@ -223,7 +253,8 @@ class Tree(unittest.TestCase):
             "12_clientscripts.long.vars = ../osrs243/12_clientscripts.long.vars",
             "client.crcs = ../osrs243/client.crcs",
             "config_18.memberpack = ../../configs/osrs243/config_18.memberpack",
-            "gameval_10.memberpack = ../../gamevals/osrs243/gameval_10.memberpack"])
+            "gameval_10.memberpack = ../../gamevals/osrs243/gameval_10.memberpack",
+            "all.npc.order = ../../configs/osrs243/all.npc.order"])
         self.assertEqual(section(rc, "dat2_pack:client"), [
             "master_index = 255", "2 = 2_configs.client.pack", "7 = 7_models.pack",
             "12 = 12_clientscripts.pack", "24 = 24_gamevals.pack"])
@@ -253,7 +284,40 @@ class Tree(unittest.TestCase):
         self.assertEqual(body(read(out, "34_mapspawns.pack")), ["0 = spawns", "1 = spawn_squares"])
         self.assertIn("wire = osrs243", read(out, "server_revconfig_torirs.ini"))
         # The revision's folder is only read.
-        self.assertFalse(os.path.exists(os.path.join(self.root, "pack/osrs243/pack_revconfig_osrs243.ini")))
+        self.assertNotIn("[dat2_pack:client]", read(self.root, "pack/osrs243/pack_revconfig_osrs243.ini"))
+
+    def test_new_world_reads_what_the_revision_states(self):
+        """A new world over a made revision takes its statements from the
+        revision's revconfig, each path as it states it: a file in any folder
+        is found by its statement, never by the revision's name."""
+        init.generate(self.root, "osrs243", None)
+        put(self.root, "pack/osrs243/pack_revconfig_osrs243.ini",
+            read(self.root, "pack/osrs243/pack_revconfig_osrs243.ini").replace(
+                "../../configs/osrs243/all.npc.order", "../../orders/npc.order"))
+        put(self.root, "pack/osrs243/2_configs.pack",
+            '9=npc\n16=varp\n18=config_18 file("elsewhere/c18")\n')
+        put(self.root, "configs/elsewhere/c18.bin", "")
+        out = self.make_world("torirs")
+        init.generate(self.root, "torirs", None)
+        rc = read(out, "pack_revconfig_torirs.ini")
+        self.assertIn("all.npc.order = ../../orders/npc.order\n", rc)
+        self.assertEqual(body(read(out, "2_configs.client.pack"))[-1],
+                         '18 = config_18 file("elsewhere/c18")')
+        # Its memberpack is the statement named after the line's file:
+        # config_18's is not c18's.
+        self.assertNotIn("config_18.memberpack", rc)
+
+    def test_raw_config_names_its_file(self):
+        """A raw config line with no file() is refused: its bytes are the file
+        the line states, not a file found under the revision's name."""
+        put(self.root, "pack/osrs243/2_configs.pack", "9=npc\n16=varp\n18=config_18\n")
+        with self.assertRaises(init.Gap) as e:
+            init.generate(self.root, "osrs243", None)
+        self.assertIn("raw config group config_18 names no file", str(e.exception))
+        out = self.make_world("torirs")
+        with self.assertRaises(init.Gap):
+            init.generate(self.root, "torirs", None)
+        self.assertFalse(os.path.exists(os.path.join(out, "pack_revconfig_torirs.ini")))
 
     def test_pure_world(self):
         """A pure new world: a model the cache lacks is left out, and index 24
@@ -408,9 +472,23 @@ class Tree(unittest.TestCase):
         self.assertIn("7_models.pack:1", str(cm.exception))
 
     def test_gap_raw_and_named_gameval(self):
-        put(self.root, "gamevals/osrs243/gamevals.filepack", "1=gameval_1\n")
+        put(self.root, "pack/osrs243/24_gamevals.pack", '1 = gameval_1 file("osrs243/gameval_1")\n')
         with self.assertRaises(init.Gap):
             init.generate(self.root, "osrs243", None)
+
+    def test_gap_raw_gameval_without_file(self):
+        put(self.root, "pack/osrs243/24_gamevals.pack", "10 = gameval_10\n")
+        with self.assertRaises(init.Gap) as e:
+            init.generate(self.root, "osrs243", None)
+        self.assertIn("gameval group 10 (gameval_10)", str(e.exception))
+
+    def test_made_world_refused_unpack_revconfig_written(self):
+        """The unpack's revconfig (no [dat2_pack:client]) is written whole;
+        a made world's is refused (test_existing_folder_refused)."""
+        init.generate(self.root, "osrs243", None)
+        rc = read(self.root, "pack/osrs243/pack_revconfig_osrs243.ini")
+        self.assertIn("[dat2_pack:client]", rc)
+        self.assertNotIn("cachepack unpack wrote", rc)
 
     def test_pure_client(self):
         """--pure: the client half lists only what the base cache holds. The
@@ -424,10 +502,17 @@ class Tree(unittest.TestCase):
             24: {0: set(), 1: set(), 3: set(), 4: set(), 10: set()},
         }
         put(self.root, "pack/osrs243/varbit.pack", "0=varbit_x\n")
-        for g, n in ((0, "gameval_obj"), (1, "gameval_npc"), (4, "gameval_varbit"),
-                     (10, "gameval_10")):
-            stated_gameval(self.root, "osrs243", n, {0: "x"})
-        stated_gameval(self.root, "osrs243", "gameval_varp", {0: "mcannon"})
+        groups = ((0, "gameval_obj"), (1, "gameval_npc"), (3, "gameval_varp"),
+                  (4, "gameval_varbit"), (10, "gameval_10"))
+        for g, n in groups:
+            stated_gameval(self.root, "osrs243", n, {0: "mcannon" if g == 3 else "x"})
+        # Each stated by the world: its line's file() and its member list.
+        put(self.root, "pack/osrs243/24_gamevals.pack", "".join(
+            '%d = %s file("osrs243/%s")\n' % (g, n, n) for g, n in groups)
+            + '14 = gameval_14 file("osrs243/gameval_14")\n')
+        unpack_revconfig(self.root, "osrs243", OSRS243_STATED[:2] + [
+            ("%s.memberpack" % n, "../../gamevals/osrs243/%s.memberpack" % n)
+            for g, n in groups])
         with self.assertRaises(init.Gap) as e:
             init.generate(self.root, "osrs243", None, pure=True, inventory=inventory)
         self.assertIn("7_models.pack:2: group 1 is not in the base cache", str(e.exception))
@@ -457,6 +542,9 @@ class Tree(unittest.TestCase):
         inventory = {2: {9: {0, 1}, 16: {0}, 18: {0}}, 7: {0: {0}, 1: {0}},
                      12: {0: {0}, 1: {0}, 2: {0}, 3: {0}}, 24: {3: {0}}}
         stated_gameval(self.root, "osrs243", "gameval_varp", {0: "mcannon_cache"})
+        put(self.root, "pack/osrs243/24_gamevals.pack", '3 = gameval_varp file("osrs243/gameval_varp")\n')
+        unpack_revconfig(self.root, "osrs243", OSRS243_STATED[:2] + [
+            ("gameval_varp.memberpack", "../../gamevals/osrs243/gameval_varp.memberpack")])
         with self.assertRaises(init.Gap) as e:
             init.generate(self.root, "osrs243", None, pure=True, inventory=inventory)
         self.assertIn("`mcannon_cache`, the tree `mcannon`", str(e.exception))
@@ -473,8 +561,9 @@ class Tree(unittest.TestCase):
 
 class Revision(unittest.TestCase):
     """The revision mode: a cache content_assets.py filed into the shared
-    folders (pack/osrs1/ holds its pack files and meta.ini, configs/osrs1/ its
-    records) and world.ini naming the server half."""
+    folders (pack/osrs1/ holds its pack files, its config group list, meta.ini
+    and the unpack's revconfig stating what else it wrote) and world.ini
+    naming the server half."""
 
     def setUp(self):
         self.root = tempfile.mkdtemp(prefix="pack_revconfig_init_rev.")
@@ -499,11 +588,17 @@ class Revision(unittest.TestCase):
         put(r, p + "5_maps.xteas.json", "[]\n")
         put(r, p + "6_musictracks.groups", "x\n")
         put(r, p + "5_maps.groups", "x\n")
-        put(r, "configs/osrs1/groups.pack", "9=npc\n16=varp\n18=config_18\n32=hitsplat\n")
+        put(r, p + "2_configs.pack", '9=npc\n16=varp\n18=config_18 file("osrs1/config_18")\n32=hitsplat\n')
         put(r, p + "npc.pack", "0=npc_0\n")
         put(r, p + "varp.pack", "0=varp_0\n")
         put(r, "configs/osrs1/config_18.bin", "")
         put(r, "configs/osrs1/config_18.memberpack", "0=a\n")
+        put(r, "configs/osrs1/all.npc.order", "0=a\n")
+        unpack_revconfig(r, "osrs1", [
+            ("5_maps.groups", "5_maps.groups"), ("6_musictracks.groups", "6_musictracks.groups"),
+            ("5_maps.xteas.json", "5_maps.xteas.json"),
+            ("config_18.memberpack", "../../configs/osrs1/config_18.memberpack"),
+            ("all.npc.order", "../../configs/osrs1/all.npc.order")])
         put(r, p + "world.ini", "[sources]\nregisters = .\nids = engine_ids.ini\n"
                                 "scripts = build/scripts/osrs1\n"
                                 "[names]\nstat = pack/osrs1/stat.pack\n")
@@ -540,17 +635,21 @@ class Revision(unittest.TestCase):
         self.assertEqual(section(rc, "statements"), [
             "5_maps.groups = 5_maps.groups", "6_musictracks.groups = 6_musictracks.groups",
             "5_maps.xteas.json = 5_maps.xteas.json",
-            "config_18.memberpack = ../../configs/osrs1/config_18.memberpack"])
+            "config_18.memberpack = ../../configs/osrs1/config_18.memberpack",
+            "all.npc.order = ../../configs/osrs1/all.npc.order"])
         self.assertEqual(section(rc, "dat2_pack:client"), [
-            "master_index = 255", "2 = 2_configs.pack", "5 = 5_maps.pack",
+            "master_index = 255", "2 = 2_configs.client.pack", "5 = 5_maps.pack",
             "6 = 6_musictracks.pack", "15 = 15_musicpatches.pack"])
         self.assertEqual(section(rc, "dat2_pack:server"), [
             "master_index = 255", "2 = 2_configs.server.pack", "32 = 32_server.pack",
             "33 = ../../build/scripts/osrs1/scripts.pack", "34 = 34_mapspawns.pack"])
-        self.assertEqual(body(read(out, "2_configs.pack")), [
+        self.assertEqual(body(read(out, "2_configs.client.pack")), [
             "9 = npc @ npc.pack", "16 = varp @ varp.pack", '18 = config_18 file("osrs1/config_18")'])
         self.assertEqual(stats["absent"], ["hitsplat"])
-        for f in ("2_configs.pack", "2_configs.server.pack", "32_server.pack", "34_mapspawns.pack"):
+        # The unpack's list is the world's index-2 source, left as it is.
+        self.assertEqual(read(out, "2_configs.pack"),
+                         '9=npc\n16=varp\n18=config_18 file("osrs1/config_18")\n32=hitsplat\n')
+        for f in ("2_configs.client.pack", "2_configs.server.pack", "32_server.pack", "34_mapspawns.pack"):
             self.assertTrue(read(out, f).startswith(init.pack_header("osrs1")), f)
         # The index pack files are content_assets.py's, left as they are.
         self.assertEqual(read(out, "5_maps.pack"),
@@ -594,6 +693,21 @@ class Revision(unittest.TestCase):
             self.gen()
         self.assertIn("[sources] configs is gone", str(caught.exception))
 
+    def test_needs_the_unpack_statements(self):
+        """Without the unpack's revconfig nothing says where its member lists
+        and orders are: refused, nothing written."""
+        os.remove(os.path.join(self.root, "pack/osrs1/pack_revconfig_osrs1.ini"))
+        with self.assertRaises(init.Gap) as e:
+            self.gen()
+        self.assertIn("cachepack unpack states there what it wrote", str(e.exception))
+        self.assertFalse(os.path.exists(os.path.join(self.root, "pack/osrs1/2_configs.client.pack")))
+
+    def test_raw_config_needs_its_bytes(self):
+        os.remove(os.path.join(self.root, "configs/osrs1/config_18.bin"))
+        with self.assertRaises(init.Gap) as e:
+            self.gen()
+        self.assertIn("configs/osrs1/config_18.bin", str(e.exception))
+
     def test_tree_output_unchanged_by_revision(self):
         path, stats = init.generate(self.root, "osrs243", "/caches/cache.osrs243")
         rc = read(os.path.dirname(path), "pack_revconfig_osrs243.ini")
@@ -604,7 +718,7 @@ class Revision(unittest.TestCase):
         and nothing of it is touched."""
         path, _ = self.gen()
         out = os.path.dirname(path)
-        with open(os.path.join(out, "2_configs.pack"), "a") as fh:
+        with open(os.path.join(out, "2_configs.client.pack"), "a") as fh:
             fh.write("99 = by_hand\n")
         before = {f: read(out, f) for f in os.listdir(out)}
         with self.assertRaises(SystemExit):

@@ -12,8 +12,9 @@
  *   - obj, npc, loc, healthbar, idk and seq tables and the shop index holding a
  *     server-only record in one row, found by id;
  *   - the wire: a server-only id handed to a packet encoder aborts;
- *   - minted: a pinned id the world's stated gameval table does not name, and
- *     every server-only id (ToriRSServer_ContentSymbolIsMinted).
+ *   - minted: a pinned id the world's stated gameval table does not name (not
+ *     for varp, whose table names fewer than the cache holds), and every
+ *     server-only id (ToriRSServer_ContentSymbolIsMinted).
  *
  * No cache and no content tree: the symbols come from a scratch tree this
  * writes under the build directory. Built with asserts on whatever the build
@@ -343,8 +344,9 @@ test_minted(const char* scratch)
           "a pinned loc it does not name is minted");
     CHECK(!ToriRSServer_ContentSymbolIsMinted(TORIRSSERVER_PACK_VARP, LOW_VARP),
           "a varp the gameval names is the cache's");
-    CHECK(ToriRSServer_ContentSymbolIsMinted(TORIRSSERVER_PACK_VARP, LOW_VARP + 1),
-          "a pinned varp it does not name is minted");
+    CHECK(!ToriRSServer_ContentSymbolIsMinted(TORIRSSERVER_PACK_VARP, LOW_VARP + 1),
+          "a pinned varp it does not name is the cache's too: Jagex's varp table "
+          "names fewer than its cache holds, so it is not read");
     server_varp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "server_varp");
     CHECK(server_varp >= (int)TORIRSSERVER_ID_SERVER_BASE, "the bare varp is server-only");
     CHECK(ToriRSServer_ContentSymbolIsMinted(TORIRSSERVER_PACK_VARP, server_varp),

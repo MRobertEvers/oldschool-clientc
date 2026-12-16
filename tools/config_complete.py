@@ -24,7 +24,7 @@ import world_lists  # noqa: E402
 DEFAULT_CACHEPACK = os.path.join(HERE, "..", "3rd", "rscache", "tools", "cachepack", "cachepack")
 
 
-def missing(cachepack, revconfig, rev):
+def missing(cachepack, src, revconfig, rev):
     argv = [cachepack, "missing", "--revconfig", revconfig] + (["--rev", rev] if rev else [])
     out = subprocess.run(argv,
                          check=True, capture_output=True, text=True, encoding="latin-1").stdout
@@ -33,16 +33,23 @@ def missing(cachepack, revconfig, rev):
         kind, record, path, key, marker = line.split("\t")
         if path == "-":
             # A block with no lines carries no origin; find it by its header.
-            path = find_block(src, kind, record)
+            path = find_block(src, world_of(src, revconfig), kind, record)
         by_file[path][record].append((key, marker))
     return by_file
 
 
-def find_block(src, kind, record):
+def world_of(src, revconfig):
+    """The world a pack revconfig is for: its folder, pack/<world>/."""
+    world = os.path.basename(os.path.dirname(os.path.abspath(revconfig)))
+    assert world in world_lists.worlds(src), "%s is in no world's pack folder of %s" % (revconfig, src)
+    return world
+
+
+def find_block(src, world, kind, record):
     """The first file holding `[record]` among the `.<kind>` record files the
-    worlds' lists name."""
+    world's lists name."""
     header = "[%s]" % record
-    for rel in world_lists.files(src, None, ("." + kind,)):
+    for rel in world_lists.files(src, world, ("." + kind,)):
         path = os.path.join(src, rel)
         with open(path, encoding="latin-1") as handle:
             if any(line.strip() == header for line in handle):
@@ -93,7 +100,7 @@ def main():
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
 
-    by_file = missing(args.cachepack, args.revconfig, args.rev)
+    by_file = missing(args.cachepack, args.src, args.revconfig, args.rev)
     total = sum(len(k) for r in by_file.values() for k in r.values())
     records = sum(len(r) for r in by_file.values())
     if args.check:

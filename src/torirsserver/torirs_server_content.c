@@ -592,7 +592,11 @@ pack_load_table(
      * gameval table of the namespace (`gameval_<ns>.memberpack` in its
      * [statements]) and that table names no record of the id. A world that
      * states none (osrs1) has no record of what its cache names: its pinned
-     * lines read as the cache's. */
+     * lines read as the cache's. So do varp's, varbit's and dbrow's: Jagex's
+     * table names fewer of them than its cache holds (osrs243: 3,271 of 6,273
+     * varps, 13,930 of 19,925 varbits, 15,762 of 17,249 dbrows), and nothing
+     * else the world states lists the cache's ids of those types, so an
+     * unnamed pinned one cannot be told from a cache record. */
     {
         char root[1100];
         char statement[256];
@@ -608,7 +612,9 @@ pack_load_table(
                  (int)((size_t)(world - g_tables_dir) > 6 ? (size_t)(world - g_tables_dir) - 6 : 0),
                  g_tables_dir);
         snprintf(statement, sizeof(statement), "gameval_%s.memberpack", name);
-        if( RSCache_WorldStatement(root, world, statement, members_path, sizeof(members_path)) )
+        if( strcmp(name, "varp") != 0 && strcmp(name, "varbit") != 0 &&
+            strcmp(name, "dbrow") != 0 &&
+            RSCache_WorldStatement(root, world, statement, members_path, sizeof(members_path)) )
         {
             if( !RSCache_MemberIdsLoad(members_path, &members, &member_count) )
                 CONTENT_ERROR("%s/pack_revconfig_%s.ini states %s = %s, which does not open\n",

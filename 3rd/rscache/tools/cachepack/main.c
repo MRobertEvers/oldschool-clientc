@@ -38,9 +38,9 @@ usage(void)
         "                   docs/ORGANIZE.md)\n"
         "  cachepack unpack --cache DIR --rev NAME --src DIR [--types a,b]\n"
         "                   [--compare DIR] [--compare-rev NAME]\n"
-        "                   [--assets[=models,songs]] [--binary[=1,2]]\n"
+        "                   [--assets[=models,songs]]\n"
         "  cachepack pack   --revconfig FILE --out DIR [--base DIR] [--rev NAME] [--types a,b]\n"
-        "                   [--assets] [--binary] [--gamevals]\n"
+        "                   [--assets] [--gamevals]\n"
         "  cachepack pack   --revconfig FILE --out DIR --rev NAME --asset-only\n"
         "                   --assets=interfaces,scripts [--archive-list FILE]\n"
         "  cachepack pack   --revconfig FILE --server-only [--server-out DIR] [--force]\n"
@@ -147,13 +147,11 @@ usage(void)
         "  --archive-list F restrict asset import to <asset>=<archive id> rows in F\n"
         "  --raw-assets    skip the friendly decoders, so every asset writes its raw\n"
         "                  payload. Use when a decoded form is in the way.\n"
-        "  --gamevals      on pack, write pack/<rev>/<ns>.pack back into the cache's own\n"
-        "                  symbol table (idx 24), so the cache is self-describing.\n"
-        "                  Names go out normalised, and archive 14 is skipped because\n"
-        "                  it nests components inside interfaces. Nothing outside\n"
+        "  --gamevals      on pack, write the world's <ns>.pack names back into the\n"
+        "                  cache's own symbol table (idx 24), so the cache is\n"
+        "                  self-describing, and the groups the world's 24_gamevals.pack\n"
+        "                  carries as bytes (its file(\"...\") lines). Nothing outside\n"
         "                  cachepack reads the table, so this cannot affect a boot.\n"
-        "  --binary        also move the non-config tables, as raw container bytes.\n"
-        "                  On unpack, --binary=5,7 limits it to those idx files.\n"
         "  --tmp DIR       scratch directory for `verify --assets` (default\n"
         "                  build/cachepack_verify). Never the content tree.\n"
         "  --warn N        cap repeated warnings at N per kind (-1 for no cap, default 20)\n"
@@ -681,6 +679,10 @@ unpack_dump_command(
         opts.organized_count = organized_count;
         rc = cp_unpack_dump_run(&ctx, &sel, &opts) ? 0 : 1;
     }
+    /* The statement files it wrote (the stored orders), each stated in the
+     * world's revconfig, so a command given that revconfig reads them. */
+    if( rc == 0 && !cp_unpack_statements_state(&ctx) )
+        rc = 1;
     if( ctx.compare_open )
         tool_dat2_close(&ctx.compare);
 out_cache:
@@ -760,7 +762,6 @@ main(int argc, char** argv)
     const char* compare_dir = NULL;
     const char* compare_rev = NULL;
     const char* types_csv = NULL;
-    const char* binary_tables = NULL;
     const char* server_out = NULL;
     int force_server = 0;
     int defaults_error = 0;
@@ -769,7 +770,6 @@ main(int argc, char** argv)
     const char* archive_list_path = NULL;
     const char* tmp_dir = "build/cachepack_verify";
     int want_gamevals = 0;
-    int want_binary = 0;
     int want_assets = 0;
     int check_only = 0;
     int server_only = 0;
@@ -790,8 +790,16 @@ main(int argc, char** argv)
             list_assets();
             return 0;
         }
-        else if( strcmp(arg, "--binary") == 0 )
-            want_binary = 1;
+        else if( strcmp(arg, "--binary") == 0 || strncmp(arg, "--binary=", 9) == 0 )
+        {
+            /* The raw tables under binary/idx<N>/ were found by a folder's
+             * name, and binary/ is the binary asset kind's folder now:
+             * --assets carries every table, and a pack states each group's
+             * container from the world's .groups statements. */
+            fprintf(stderr, "cachepack: --binary is gone: --assets carries every table, "
+                            "byte for byte (cachepack exact)\n");
+            return 1;
+        }
         else if( strcmp(arg, "--digests") == 0 && i + 1 < argc )
             digest_dir = argv[++i];
         else if( strcmp(arg, "--check-only") == 0 )
@@ -825,11 +833,6 @@ main(int argc, char** argv)
         {
             want_assets = 1;
             asset_kinds = arg + 9;
-        }
-        else if( strncmp(arg, "--binary=", 9) == 0 )
-        {
-            want_binary = 1;
-            binary_tables = arg + 9;
         }
         else if( i + 1 >= argc )
         {
@@ -1079,8 +1082,6 @@ main(int argc, char** argv)
                 rc = 1;
             if( rc == 0 && want_assets )
                 rc = cp_assets_export(&ctx, asset_kinds) ? 0 : 1;
-            if( rc == 0 && want_binary )
-                rc = cp_binary_export(&ctx, binary_tables) ? 0 : 1;
             /* The pack files gain a line per asset, so they are written again
              * after the asset tree rather than only after the configs. */
             if( rc == 0 && want_assets && !cp_names_save(&ctx.names, src_dir) )
@@ -1121,10 +1122,10 @@ main(int argc, char** argv)
             cp_names_free(&ctx.names);
             return 1;
         }
-        if( asset_only && (check_only || server_only || want_binary || want_gamevals || types_csv) )
+        if( asset_only && (check_only || server_only || want_gamevals || types_csv) )
         {
             fprintf(stderr, "cachepack: --asset-only cannot be combined with --check-only, "
-                            "--server-only, --binary, --gamevals or --types\n");
+                            "--server-only, --gamevals or --types\n");
             cp_names_free(&ctx.names);
             return 1;
         }
@@ -1210,7 +1211,7 @@ main(int argc, char** argv)
 
         if( want_assets && ctx.cache_open && !writable )
             fprintf(stderr, "cachepack: the config pack did not commit — skipping "
-                            "--assets/--binary/--gamevals rather than writing them into a "
+                            "--assets/--gamevals rather than writing them into a "
                             "cache with no config table\n");
 
         /* The undecoded config groups, from their raw passthrough. Before the
@@ -1233,18 +1234,10 @@ main(int argc, char** argv)
                 rc = 1;
         }
         /* After the configs and the assets, because it writes the *names* of what
-         * they wrote — and after `--binary`, which may replace the very table
-         * this is emitting into. */
+         * they wrote. */
         if( want_gamevals && ctx.cache_open && writable && !check_only )
         {
             if( !cp_names_emit_gamevals(&ctx, out_dir) )
-                rc = 1;
-        }
-        if( want_binary && ctx.cache_open && writable )
-        {
-            /* After the configs, so a binary import of the config table (if the
-             * caller asked for one) is the version that lands. */
-            if( !cp_binary_import(&ctx, out_dir) )
                 rc = 1;
         }
         /* Only when the import wrote the client scripts: an `--assets=maps`

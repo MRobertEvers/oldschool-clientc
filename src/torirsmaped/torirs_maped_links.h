@@ -684,6 +684,15 @@ ToriRSMapEd_WatchStop(struct ToriRSMapEd* maped);
 void
 ToriRSMapEd_WatchService(struct ToriRSMapEd* maped);
 
+/** `rel` (content-relative) was written or removed by this server by a way
+ *  its file host does not say (a Changes panel Discard's git restore): the
+ *  watcher's event for it, while the file stays as it is now, is its own,
+ *  not a change made outside the editor. */
+void
+ToriRSMapEd_WatchOwnFile(
+    struct ToriRSMapEd* maped,
+    const char* rel);
+
 /** Wait for a build in flight (the close). */
 void
 ToriRSMapEd_LinksClose(struct ToriRSMapEd* maped);
