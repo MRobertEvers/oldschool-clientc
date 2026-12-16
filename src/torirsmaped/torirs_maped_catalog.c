@@ -7448,7 +7448,8 @@ cat_view_order(
     case CAT_SRC_OVERLAY:
     {
         /* What the lists say the file is (Editor_RecordsRank): the
-         * revision's 0, a world's own record file 1, other 3. */
+         * revision's 0, the world's alone 1, another world's too 2, a
+         * server section over the old export 3. */
         int const at = Editor_RecordsSnapshotFind(&catalog->lists, src->path);
         return at >= 0 ? catalog->lists.ranks[at] : 3;
     }
@@ -7708,6 +7709,13 @@ cat_handle_record(
         {
             if( catalog->refs[r].source == sources[i] )
                 prov = src->contribs[catalog->refs[r].contrib].prov;
+        }
+        /* Another revconfig's list names the file (the lists alone say so,
+         * never its folder): a world's save makes a file of its own. */
+        {
+            int const at = Editor_RecordsSnapshotFind(&catalog->lists, src->path);
+            if( at >= 0 && catalog->lists.shared[at] )
+                prov |= TORIRSMAPED_CATALOG_SOURCE_SHARED;
         }
         ToriRSMapEd_PutString(out, src->path);
         ToriRSMapEd_PutU32(out, prov);

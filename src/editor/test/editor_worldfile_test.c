@@ -88,17 +88,35 @@ main(void)
     check_path("torirs", EDITOR_WORLDFILE_BESIDE, "server/scripts/osrs243/_unpack/all.npc", NULL, NULL);
     check_path("torirs", EDITOR_WORLDFILE_BESIDE, "configs/osrs243/all.npc", NULL, NULL);
 
-    /* Whose tree a file is in. */
-    CHECK(Editor_WorldFileIsOf("configs/torirs/thistle.npc", "torirs"), "configs/torirs is torirs's");
-    CHECK(Editor_WorldFileIsOf("server/scripts/torirs/a/b.rs2", "torirs"), "server/scripts/torirs is torirs's");
-    CHECK(!Editor_WorldFileIsOf("server/scripts/torirs_extras/a/b.rs2", "torirs"), "torirs_extras's is not torirs's");
-    CHECK(!Editor_WorldFileIsOf("pack/torirs/npc.packsources", "torirs"), "a list is in no tree");
-    CHECK(Editor_WorldFileOwner("server/scripts/torirs_extras/player/death.rs2", out, sizeof(out))
-              && strcmp(out, "torirs_extras") == 0,
-        "owner %s", out);
-    CHECK(Editor_WorldFileOwner("configs/osrs243/all.loc", out, sizeof(out)) && strcmp(out, "osrs243") == 0, "owner %s",
+    /* The world's new file in place of a shared one: attempt 0 is the file's
+     * place in the world's tree, then "_<world>[n]" before the extension; a
+     * file under no root this header knows gets the world's folder beside
+     * it. Which attempt is free is the caller's (the lists'). */
+    CHECK(Editor_WorldFileNew("torirs", "server/scripts/osrs243/areas/area_lumbridge/scripts/hans.rs2", 0, out,
+              sizeof(out))
+              && strcmp(out, "server/scripts/torirs/areas/area_lumbridge/scripts/hans.rs2") == 0,
+        "new 0: %s", out);
+    CHECK(Editor_WorldFileNew("torirs", "server/scripts/torirs/thistle/scripts/thistle.rs2", 0, out, sizeof(out))
+              && strcmp(out, "server/scripts/torirs/thistle/scripts/thistle.rs2") == 0,
+        "new 0 of a file already in the world's tree is the file itself (the caller passes it over): %s", out);
+    CHECK(Editor_WorldFileNew("torirs", "server/scripts/torirs/thistle/scripts/thistle.rs2", 1, out, sizeof(out))
+              && strcmp(out, "server/scripts/torirs/thistle/scripts/thistle_torirs.rs2") == 0,
+        "new 1: %s", out);
+    CHECK(Editor_WorldFileNew("torirs", "server/scripts/torirs/thistle/scripts/thistle.rs2", 2, out, sizeof(out))
+              && strcmp(out, "server/scripts/torirs/thistle/scripts/thistle_torirs2.rs2") == 0,
+        "new 2: %s", out);
+    CHECK(Editor_WorldFileNew("torirs", "configs/osrs243/sheep.npc", 0, out, sizeof(out))
+              && strcmp(out, "configs/torirs/sheep.npc") == 0,
+        "new of a record file: %s", out);
+    CHECK(Editor_WorldFileNew("w1", "weird/place/x.npc", 0, out, sizeof(out))
+              && strcmp(out, "weird/place/w1/x.npc") == 0,
+        "new of a file at any path: the world's folder beside it: %s", out);
+    CHECK(Editor_WorldFileNew("w1", "weird/place/x.npc", 1, out, sizeof(out))
+              && strcmp(out, "weird/place/w1/x_w1.npc") == 0,
+        "new 1 of a file at any path: %s", out);
+    CHECK(Editor_WorldFileNew("w1", "x.npc", 0, out, sizeof(out)) && strcmp(out, "w1/x.npc") == 0, "new at the root: %s",
         out);
-    CHECK(!Editor_WorldFileOwner("tools/x.py", out, sizeof(out)) && !out[0], "no owner");
+    CHECK(!Editor_WorldFileNew("torirs", "server/scripts/osrs243/a.rs2", 0, out, 8) && !out[0], "new: does not fit");
     CHECK(Editor_WorldFileRoot("torirs", 0, out, sizeof(out)) && strcmp(out, "configs/torirs") == 0, "root 0 %s", out);
     CHECK(Editor_WorldFileRoot("torirs", 1, out, sizeof(out)) && strcmp(out, "server/scripts/torirs") == 0, "root 1 %s",
         out);

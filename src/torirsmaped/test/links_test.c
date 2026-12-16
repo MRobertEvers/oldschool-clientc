@@ -183,12 +183,14 @@ test_torirs_lookups(void)
     n = ToriRSMapEd_LinksForEntity(&set, &index, "loc", "poordoor", NULL, rows, ROWS);
     CHECK(!effective(rows, n, "oploc1"), "without its category the door has no oploc1 handler (exact name finds nothing)");
 
+    /* torirs_extras's list names torirs's quest file too: shared, from the
+     * lists alone (the owner's 2026-12-15 rule), whatever folder it is in. */
     n = ToriRSMapEd_LinksForEntity(&set, &index, "npc", "thistle_elder", NULL, rows, ROWS);
     hit = effective(rows, n, "opnpc1");
     CHECK(hit && strcmp(hit->rel, "server/scripts/torirs/thistle/quest_thistlewick/scripts/quest_thistlewick.rs2") == 0
-              && hit->origin == TORIRSMAPED_LINK_OWN,
-        "thistle_elder's [opnpc1] is in %s:%d (%s)", hit ? hit->rel : "(none)", hit ? hit->line : 0,
-        hit ? hit->note : "");
+              && hit->origin == TORIRSMAPED_LINK_INHERITED,
+        "thistle_elder's [opnpc1] is in %s:%d, shared with torirs_extras (%s)", hit ? hit->rel : "(none)",
+        hit ? hit->line : 0, hit ? hit->note : "");
 
     n = ToriRSMapEd_LinksForEntity(&set, &index, "npc", "hans", NULL, rows, ROWS);
     hit = effective(rows, n, "opnpc1");
@@ -198,12 +200,14 @@ test_torirs_lookups(void)
 
     /* Records outside a configs/ folder are record files too. */
     n = ToriRSMapEd_LinksConfig(g_content, &set, "npc", "thistle_elder", rows, ROWS);
-    CHECK(n >= 1 && rows[0].config_rank == 1 && strcmp(rows[0].rel, "configs/torirs/thistle.npc") == 0,
-        "Open config on thistle_elder: %s:%d first (%s)", n ? rows[0].rel : "(none)", n ? rows[0].line : 0,
-        n ? rows[0].note : "");
+    CHECK(n >= 1 && rows[0].config_rank == 3 && strcmp(rows[0].rel, "configs/torirs/thistle.npc") == 0
+              && rows[0].origin == TORIRSMAPED_LINK_INHERITED,
+        "Open config on thistle_elder: %s:%d first, shared with torirs_extras's list (%s)", n ? rows[0].rel : "(none)",
+        n ? rows[0].line : 0, n ? rows[0].note : "");
     {
         /* A cast member's name from the world's record file: its block is
-         * whole there (tools/organize_worlds.py), the world's own layer. */
+         * whole there (tools/organize_worlds.py); torirs_extras's list names
+         * the file too, so it is shared. */
         FILE* f;
         char path[1200];
         char line[256];
@@ -219,8 +223,8 @@ test_torirs_lookups(void)
         {
             int found = 0;
             for( int i = 0; i < n; i++ )
-                found |= strcmp(rows[i].rel, "configs/torirs/halloween2026.npc") == 0 && rows[i].config_rank == 1;
-            CHECK(found, "configs/torirs/halloween2026.npc is the world's own record source for %s (%d rows)", name, n);
+                found |= strcmp(rows[i].rel, "configs/torirs/halloween2026.npc") == 0 && rows[i].config_rank == 3;
+            CHECK(found, "configs/torirs/halloween2026.npc is the shared record source for %s (%d rows)", name, n);
         }
     }
     n = ToriRSMapEd_LinksConfig(g_content, &set, "npc", "hans", rows, ROWS);
@@ -289,15 +293,21 @@ test_add_rules(void)
     load("torirs", &t, &it);
     load("osrs243", &a, &ia);
 
+    /* torirs_extras's lists name torirs's thistle files too (scripts and
+     * records): from the lists alone they are shared, so no rule writes into
+     * them: the feature's script, which no list names yet, is new. */
     rule = ToriRSMapEd_LinksPlanAdd(g_content, &t, &it, "npc", "thistle_elder", NULL, "opnpc3", NULL, NULL, &plan);
-    CHECK(rule == 1 && strcmp(plan.rel, "server/scripts/torirs/thistle/quest_thistlewick/scripts/quest_thistlewick.rs2") == 0,
-        "rule 1: [opnpc3,thistle_elder] goes beside its triggers: %s (%s)", plan.rel, plan.note);
+    CHECK(rule == 3 && strcmp(plan.rel, "server/scripts/torirs/thistle/scripts/thistle.rs2") == 0,
+        "[opnpc3,thistle_elder]: its triggers' file is shared, so the feature's new script: %s (%s)", plan.rel,
+        plan.note);
     rule = ToriRSMapEd_LinksPlanAdd(g_content, &t, &it, "npc", "thistle_elder", NULL, "opnpc1", NULL, NULL, &plan);
-    CHECK(rule == 0 && plan.copy_line > 0, "a second [opnpc1,thistle_elder] is refused: %s", plan.note);
+    CHECK(rule == 4 && plan.copy_line > 0
+              && strcmp(plan.copy_of, "server/scripts/torirs/thistle/quest_thistlewick/scripts/quest_thistlewick.rs2") == 0,
+        "a second [opnpc1,thistle_elder] is refused, Make copy of the shared file offered: %s", plan.note);
 
     rule = ToriRSMapEd_LinksPlanAdd(g_content, &t, &it, "obj", "thistle_pelt", NULL, "opheld1", NULL, NULL, &plan);
-    CHECK(rule == 2 && strcmp(plan.rel, "server/scripts/torirs/thistle/scripts/thistle.rs2") == 0,
-        "rule 2: torirs's own record thistle_pelt -> %s (%s)", plan.rel, plan.note);
+    CHECK(rule == 3 && strcmp(plan.rel, "server/scripts/torirs/thistle/scripts/thistle.rs2") == 0,
+        "thistle_pelt's record file is shared: the feature's new script: %s (%s)", plan.rel, plan.note);
 
     rule = ToriRSMapEd_LinksPlanAdd(g_content, &t, &it, "npc", "tanner", NULL, "ai_queue20", "alkharid", NULL, &plan);
     CHECK(rule == 3 && strcmp(plan.rel, "server/scripts/torirs/alkharid/scripts/alkharid.rs2") == 0,
@@ -538,7 +548,8 @@ test_make_copy(const char* scratch)
 
     snprintf(root, sizeof(root), "%s/copy", scratch);
     mkdir(root, 0755);
-    CHECK(copy_tree_part(root, "pack/torirs") && copy_tree_part(root, "pack/torirs_extras")
+    CHECK(copy_tree_part(root, "pack/osrs243") && copy_tree_part(root, "pack/torirs")
+              && copy_tree_part(root, "pack/torirs_extras")
               && copy_tree_part(root, "server/scripts/torirs")
               && copy_tree_part(root, "server/scripts/osrs243/areas/area_alkharid")
               && copy_tree_part(root, "server/scripts/osrs243/skill_cooking"),
@@ -625,9 +636,31 @@ test_make_copy(const char* scratch)
     write_file(root, "server/scripts/torirs/areas/area_alkharid/scripts/silk_trader.rs2", "// not in any list\n");
     CHECK(ToriRSMapEd_LinksPlanCopy(root, &set, "server/scripts/osrs243/areas/area_alkharid/scripts/silk_trader.rs2",
               &plan)
-                  == TORIRSMAPED_COPY_REFUSED
-              && plan.copy[0] == '\0',
-        "a file already at the version's path that the list does not name is refused: %s", plan.why);
+                  == TORIRSMAPED_COPY_OK
+              && strcmp(plan.copy, "server/scripts/torirs/areas/area_alkharid/scripts/silk_trader_torirs.rs2") == 0,
+        "a file already at the new file's first path that the list does not name is passed over: %s", plan.copy);
+    {
+        /* A file no other list names is the world's own: edited, not copied
+         * -- wherever it is. The shared one is copied, even in torirs's own
+         * folder. */
+        CHECK(ToriRSMapEd_LinksPlanCopy(root, &set, "server/scripts/torirs/areas/area_alkharid/scripts/tanner.rs2", &plan)
+                  == TORIRSMAPED_COPY_REFUSED,
+            "torirs's own tanner.rs2 (no other list names it) is edited, not copied: %s", plan.why);
+        {
+            struct ToriRSMapEdAddPlan add;
+            int const rule = ToriRSMapEd_LinksPlanAdd(root, &set, &index, "npc", "tanner", NULL, "opnpc5", NULL, NULL,
+                &add);
+            CHECK(rule == 1 && strcmp(add.rel, "server/scripts/torirs/areas/area_alkharid/scripts/tanner.rs2") == 0,
+                "Add trigger on tanner goes beside its triggers in torirs's own file (rule %d): %s (%s)", rule, add.rel,
+                add.note);
+        }
+        CHECK(ToriRSMapEd_LinksPlanCopy(root, &set,
+                  "server/scripts/torirs/thistle/quest_thistlewick/scripts/quest_thistlewick.rs2", &plan)
+                      == TORIRSMAPED_COPY_OK
+                  && strcmp(plan.copy, "server/scripts/torirs/thistle/quest_thistlewick/scripts/quest_thistlewick_torirs.rs2")
+                         == 0,
+            "torirs's quest file that torirs_extras's list names too gets torirs a new file: %s", plan.copy);
+    }
     CHECK(ToriRSMapEd_LinksPlanCopy(root, &set, "server/scripts/torirs/thistle/thistle.spawn", &plan)
               == TORIRSMAPED_COPY_REFUSED,
         "a .spawn is refused: %s", plan.why);
@@ -639,6 +672,40 @@ test_make_copy(const char* scratch)
         "a file the world does not compile is refused: %s", plan.why);
     ToriRSMapEd_TriggerIndexFree(&index);
     ToriRSMapEd_CompileSetFree(&set);
+    {
+        /* Add trigger's target named by both worlds' lists: torirs gets a
+         * file of its own beside it (the lists alone decide, whatever folder
+         * the file is in). */
+        static const char* const lists[2] = { "pack/torirs/script.packsources", "pack/torirs_extras/script.packsources" };
+        struct ToriRSMapEdAddPlan add;
+        int rule;
+
+        for( int l = 0; l < 2; l++ )
+        {
+            char path[1400];
+            FILE* f;
+
+            snprintf(path, sizeof(path), "%s/%s", root, lists[l]);
+            f = fopen(path, "ab");
+            assert(f);
+            fputs("server/scripts/torirs/sharedfeat/scripts/sharedfeat.rs2\n", f);
+            fclose(f);
+        }
+        write_file(root, "server/scripts/torirs/sharedfeat/scripts/sharedfeat.rs2", "[opnpc1,nobody]\n");
+        CHECK(ToriRSMapEd_CompileSetLoad(root, "torirs", &set, why, sizeof(why)), "torirs's set with a shared feature");
+        ToriRSMapEd_TriggerIndexBuild(root, &set, &index);
+        CHECK(ToriRSMapEd_CompileSetShared(&set, "server/scripts/torirs/sharedfeat/scripts/sharedfeat.rs2") == 2
+                  && ToriRSMapEd_CompileSetShared(&set, "server/scripts/torirs/areas/area_alkharid/scripts/tanner.rs2") == 0
+                  && ToriRSMapEd_CompileSetShared(&set, official) == 1,
+            "shared: from the lists alone (another world's 2, the world's alone 0, the revision's 1)");
+        rule = ToriRSMapEd_LinksPlanAdd(root, &set, &index, "npc", "hans", NULL, "ai_queue21", "sharedfeat", NULL, &add);
+        CHECK(rule == 3 && strcmp(add.rel, "server/scripts/torirs/sharedfeat/scripts/sharedfeat_torirs.rs2") == 0
+                  && strstr(add.note, "another revconfig's list") != NULL,
+            "Add trigger into a feature script torirs_extras's list names too: torirs's own file beside it: %s (%s)",
+            add.rel, add.note);
+        ToriRSMapEd_TriggerIndexFree(&index);
+        ToriRSMapEd_CompileSetFree(&set);
+    }
 }
 
 /* ---- the external editor's command line ---------------------------------------- */

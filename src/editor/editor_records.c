@@ -9,6 +9,7 @@
 #include "rscache_nameids.h"
 
 #include <assert.h>
+#include <dirent.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -46,6 +47,14 @@ struct rec_file
     int dirty;
 };
 
+/* A file another revconfig's list of the type names too: `by` 1 the
+ * revision's list, 2 another world's (both when both do). */
+struct rec_other
+{
+    char* rel;
+    int by;
+};
+
 struct rec_entry
 {
     char* name;
@@ -67,6 +76,12 @@ struct rec_type
     int entry_count;
     int entry_capacity;
     int sorted;
+    /* What the other revconfigs' lists of the type name, sorted by path, and
+     * their stamp: who else builds a file is the lists' to say, never a
+     * folder's. */
+    struct rec_other* others;
+    int other_count;
+    int64_t others_stamp;
 };
 
 /* The catalog's verify build reads the lists from its own thread
@@ -97,6 +112,11 @@ struct rec_ctx
     char world[128];
     struct rec_type types[EDITOR_RECORDS_TYPE_COUNT];
     unsigned used;
+    /* The other revconfigs (pack/<name>/ but this one's), read again when
+     * pack/ changes. */
+    char (*peers)[128];
+    int peer_count;
+    int64_t pack_mtime;
 };
 
 /* A few revconfigs' lookups are kept (the open one, and a world the links
@@ -197,6 +217,9 @@ rec_type_clear(struct rec_type* type)
     for( int i = 0; i < type->entry_count; i++ )
         ToriMem_Free(ToriMem_Editor(), type->entries[i].name);
     ToriMem_Free(ToriMem_Editor(), type->entries);
+    for( int i = 0; i < type->other_count; i++ )
+        ToriMem_Free(ToriMem_Editor(), type->others[i].rel);
+    ToriMem_Free(ToriMem_Editor(), type->others);
     memset(type, 0, sizeof(*type));
 }
 
@@ -205,6 +228,7 @@ rec_reset(struct rec_ctx* ctx)
 {
     for( int t = 0; t < EDITOR_RECORDS_TYPE_COUNT; t++ )
         rec_type_clear(&ctx->types[t]);
+    ToriMem_Free(ToriMem_Editor(), ctx->peers);
     memset(ctx, 0, sizeof(*ctx));
 }
 
@@ -350,6 +374,181 @@ rec_read(
     return text;
 }
 
+/* ---- who else builds a file: the other revconfigs' lists ---------------- */
+
+/* The other revconfigs: every folder of pack/ but the open one's (a
+ * revision's, a world's), re-read when pack/ changes. */
+static void
+rec_peers(void)
+{
+    char path[1200];
+    struct stat st;
+    DIR* dir;
+    struct dirent* entry;
+    int capacity = 0;
+
+    snprintf(path, sizeof(path), "%s/pack", g_rec.content_dir);
+    if( stat(path, &st) != 0 )
+    {
+        g_rec.peer_count = 0;
+        g_rec.pack_mtime = -1;
+        return;
+    }
+    if( g_rec.peers && g_rec.pack_mtime == (int64_t)st.st_mtime )
+        return;
+    ToriMem_Free(ToriMem_Editor(), g_rec.peers);
+    g_rec.peers = NULL;
+    g_rec.peer_count = 0;
+    g_rec.pack_mtime = (int64_t)st.st_mtime;
+    dir = opendir(path);
+    while( dir && (entry = readdir(dir)) != NULL )
+    {
+        if( entry->d_name[0] == '.' || strcmp(entry->d_name, g_rec.label) == 0
+            || strlen(entry->d_name) >= sizeof(g_rec.peers[0]) )
+            continue;
+        if( g_rec.peer_count == capacity )
+        {
+            capacity = capacity ? capacity * 2 : 8;
+            g_rec.peers = ToriMem_Realloc(ToriMem_Editor(), g_rec.peers, sizeof(*g_rec.peers) * (size_t)capacity);
+            assert(g_rec.peers);
+        }
+        snprintf(g_rec.peers[g_rec.peer_count++], sizeof(g_rec.peers[0]), "%s", entry->d_name);
+    }
+    if( dir )
+        closedir(dir);
+    if( !g_rec.peers )
+    {
+        /* "Read, none": remembered as an empty allocation. */
+        g_rec.peers = ToriMem_Alloc(ToriMem_Editor(), sizeof(*g_rec.peers));
+        assert(g_rec.peers);
+    }
+}
+
+/* The stamp of the other revconfigs' lists of type `t`. */
+static int64_t
+rec_others_stamp(int t)
+{
+    int64_t stamp = 1469598103934665603LL;
+
+    rec_peers();
+    for( int p = 0; p < g_rec.peer_count; p++ )
+    {
+        char rel[400];
+        int64_t mtime = -1;
+        int64_t size = -1;
+
+        snprintf(rel, sizeof(rel), "pack/%s/%s.packsources", g_rec.peers[p], k_types[t]);
+        if( !rec_stat(rel, &mtime, &size) )
+            continue;
+        stamp = (stamp ^ (int64_t)p) * 1099511628211LL;
+        stamp = (stamp ^ mtime) * 1099511628211LL;
+        stamp = (stamp ^ size) * 1099511628211LL;
+    }
+    return stamp;
+}
+
+static int
+rec_other_cmp(
+    const void* a,
+    const void* b)
+{
+    return strcmp(((const struct rec_other*)a)->rel, ((const struct rec_other*)b)->rel);
+}
+
+/* Read the other revconfigs' lists of type `t` into type->others. */
+static void
+rec_others_load(
+    struct rec_type* type,
+    int t)
+{
+    int capacity = 0;
+    int kept = 0;
+
+    for( int i = 0; i < type->other_count; i++ )
+        ToriMem_Free(ToriMem_Editor(), type->others[i].rel);
+    ToriMem_Free(ToriMem_Editor(), type->others);
+    type->others = NULL;
+    type->other_count = 0;
+    rec_peers();
+    for( int p = 0; p < g_rec.peer_count; p++ )
+    {
+        char rel[400];
+        size_t length = 0;
+        char* text;
+        int const by = strcmp(g_rec.peers[p], g_rec.rev) == 0 ? 1 : 2;
+
+        snprintf(rel, sizeof(rel), "pack/%s/%s.packsources", g_rec.peers[p], k_types[t]);
+        text = rec_read(rel, &length);
+        for( size_t at = 0; text && at < length; )
+        {
+            size_t end = at;
+            size_t next;
+
+            while( end < length && text[end] != '\n' )
+                end++;
+            next = end < length ? end + 1 : end;
+            while( end > at && (text[end - 1] == '\r' || text[end - 1] == ' ' || text[end - 1] == '\t') )
+                end--;
+            if( end > at && text[at] != ';' && text[at] != '#' && !(text[at] == '/' && end > at + 1 && text[at + 1] == '/')
+                && end - at < EDITOR_RECORDS_PATH_MAX )
+            {
+                if( type->other_count == capacity )
+                {
+                    capacity = capacity ? capacity * 2 : 64;
+                    type->others
+                        = ToriMem_Realloc(ToriMem_Editor(), type->others, sizeof(*type->others) * (size_t)capacity);
+                    assert(type->others);
+                }
+                type->others[type->other_count].rel = ToriMem_Alloc(ToriMem_Editor(), end - at + 1);
+                assert(type->others[type->other_count].rel);
+                memcpy(type->others[type->other_count].rel, text + at, end - at);
+                type->others[type->other_count].rel[end - at] = '\0';
+                type->others[type->other_count].by = by;
+                type->other_count++;
+            }
+            at = next;
+        }
+        ToriMem_Free(ToriMem_Editor(), text);
+    }
+    if( type->other_count > 1 )
+        qsort(type->others, (size_t)type->other_count, sizeof(*type->others), rec_other_cmp);
+    /* One entry a path, its `by` the union. */
+    for( int i = 0; i < type->other_count; i++ )
+    {
+        if( kept > 0 && strcmp(type->others[kept - 1].rel, type->others[i].rel) == 0 )
+        {
+            type->others[kept - 1].by |= type->others[i].by;
+            ToriMem_Free(ToriMem_Editor(), type->others[i].rel);
+            continue;
+        }
+        type->others[kept++] = type->others[i];
+    }
+    type->other_count = kept;
+}
+
+/* Which other revconfigs' lists name `rel` (struct rec_other's `by`), 0 none. */
+static int
+rec_other_by(
+    const struct rec_type* type,
+    const char* rel)
+{
+    int lo = 0;
+    int hi = type->other_count;
+
+    while( lo < hi )
+    {
+        int const mid = lo + (hi - lo) / 2;
+        int const c = strcmp(type->others[mid].rel, rel);
+        if( c == 0 )
+            return type->others[mid].by;
+        if( c < 0 )
+            lo = mid + 1;
+        else
+            hi = mid;
+    }
+    return 0;
+}
+
 static int
 rec_rank(
     const struct rec_type* type,
@@ -357,24 +556,22 @@ rec_rank(
     const char* rel,
     int export_listed)
 {
-    char owner[128];
+    int const by = rec_other_by(type, rel);
 
-    (void)type;
     (void)t;
-    /* Whose tree the file is in (editor_worldfile.h), never what folder of
-     * it: the revision's, the open world's own, another world's. On a tree
-     * whose lists still name the revision's export (configs/<rev>/all.<type>,
-     * the records before they had homes), every file of a script tree is a
-     * server section over that export (3). */
-    if( !Editor_WorldFileOwner(rel, owner, sizeof(owner)) )
-        return 3;
+    /* Who else builds the file, from the lists alone (never its folder): the
+     * revision's list names it (0), another world's list does (2), or no
+     * other list does: the open world's alone (1). On a revision every file
+     * it lists is its own (0). On a tree whose lists still name the
+     * revision's export (configs/<rev>/all.<type>, the records before they
+     * had homes) a script file is a server section over it (3). */
     if( export_listed && Editor_WorldFileDocKey(rel) )
         return 3;
-    if( strcmp(owner, g_rec.rev) == 0 )
+    if( !g_rec.world[0] || (by & 1) )
         return 0;
-    if( g_rec.world[0] && strcmp(owner, g_rec.world) == 0 )
-        return 1;
-    return 2;
+    if( by & 2 )
+        return 2;
+    return 1;
 }
 
 /* The list of type `t`, read again when its stamp moved. The index keeps
@@ -400,8 +597,13 @@ rec_list(int t)
         mtime = -1;
         size = -1;
     }
-    if( type->loaded && type->list_mtime == mtime && type->list_size == size )
-        return type;
+    {
+        int64_t const others = rec_others_stamp(t);
+        if( type->loaded && type->list_mtime == mtime && type->list_size == size && type->others_stamp == others )
+            return type;
+        rec_others_load(type, t);
+        type->others_stamp = others;
+    }
     text = mtime >= 0 ? rec_read(rel, &length) : NULL;
     for( size_t at = 0; text && at < length; )
     {
@@ -429,12 +631,9 @@ rec_list(int t)
             files[count].rel[end - at] = '\0';
             files[count].dirty = 1;
             files[count].mtime = -1;
-            if( Editor_RecordsIsExport(files[count].rel) )
-            {
-                char owner[128];
-
-                export_listed |= Editor_WorldFileOwner(files[count].rel, owner, sizeof(owner)) && strcmp(owner, g_rec.rev) == 0;
-            }
+            /* An export (configs/<rev>/all.<type>, every record of the type)
+             * listed: the tree's records are not organized yet. */
+            export_listed |= Editor_RecordsIsExport(files[count].rel);
             count++;
         }
         at = next;
@@ -673,6 +872,7 @@ rec_where_current(
         snprintf(out[count].rel, sizeof(out[count].rel), "%s", file->rel);
         out[count].line = type->entries[e].line;
         out[count].rank = file->rank;
+        out[count].shared = rec_other_by(type, file->rel);
         count++;
     }
     return count;
@@ -846,6 +1046,24 @@ Editor_RecordsListed(
     }
     rec_unlock();
     return found;
+}
+
+int
+Editor_RecordsShared(
+    const char* content_dir,
+    const char* rel)
+{
+    int const t = Editor_RecordsTypeOfPath(rel);
+    int by = 0;
+
+    assert(rel);
+    if( t < 0 )
+        return 0;
+    rec_lock();
+    if( rec_context(content_dir) )
+        by = rec_other_by(rec_list(t), rel);
+    rec_unlock();
+    return by;
 }
 
 int
@@ -1040,7 +1258,8 @@ Editor_RecordsSnapshotTake(
         rec_unlock();
         return;
     }
-    /* "<path>\0<type><rank>": sorted by path, the two bytes after it. */
+    /* "<path>\0<type><rank><shared>": sorted by path, the three bytes after
+     * it (shared: rec_other_by's bits). */
     keys = ToriMem_Alloc(ToriMem_Editor(), sizeof(*keys) * (size_t)total);
     assert(keys);
     for( int t = 0; t < EDITOR_RECORDS_TYPE_COUNT; t++ )
@@ -1049,11 +1268,12 @@ Editor_RecordsSnapshotTake(
         for( int i = 0; i < type->file_count; i++ )
         {
             size_t const n = strlen(type->files[i].rel);
-            char* key = ToriMem_Alloc(ToriMem_Editor(), n + 3);
+            char* key = ToriMem_Alloc(ToriMem_Editor(), n + 4);
             assert(key);
             memcpy(key, type->files[i].rel, n + 1);
             key[n + 1] = (char)t;
             key[n + 2] = (char)type->files[i].rank;
+            key[n + 3] = (char)rec_other_by(type, type->files[i].rel);
             keys[out->count++] = key;
         }
     }
@@ -1063,15 +1283,18 @@ Editor_RecordsSnapshotTake(
     out->types = ToriMem_Alloc(ToriMem_Editor(), (size_t)out->count);
     out->ranks = ToriMem_Alloc(ToriMem_Editor(), (size_t)out->count);
     out->bases = ToriMem_Alloc(ToriMem_Editor(), (size_t)out->count);
+    out->shared = ToriMem_Alloc(ToriMem_Editor(), (size_t)out->count);
     assert(out->types);
     assert(out->ranks);
     assert(out->bases);
+    assert(out->shared);
     for( int i = 0; i < out->count; i++ )
     {
         size_t const n = strlen(keys[i]);
         out->types[i] = (unsigned char)keys[i][n + 1];
         out->ranks[i] = (unsigned char)keys[i][n + 2];
         out->bases[i] = (unsigned char)Editor_RecordsIsBase(keys[i], out->ranks[i]);
+        out->shared[i] = (unsigned char)keys[i][n + 3];
     }
 }
 
@@ -1101,5 +1324,6 @@ Editor_RecordsSnapshotFree(struct Editor_RecordsSnapshot* snapshot)
     ToriMem_Free(ToriMem_Editor(), snapshot->types);
     ToriMem_Free(ToriMem_Editor(), snapshot->ranks);
     ToriMem_Free(ToriMem_Editor(), snapshot->bases);
+    ToriMem_Free(ToriMem_Editor(), snapshot->shared);
     memset(snapshot, 0, sizeof(*snapshot));
 }

@@ -15,23 +15,26 @@
  *
  * What the header answers:
  *   Editor_WorldFile          the path of a new file of a world
- *   Editor_WorldFileIsOf      whether a file is in a world's own tree (the
- *                             editor writes into its own world's files only;
- *                             a world's version of another's file is a new
- *                             file of its own, EDITOR_WORLDFILE_VERSION)
- *   Editor_WorldFileOwner     whose tree a file is in (what the editor says
- *                             of it; never what a build does with it)
- *   Editor_WorldFileRoot      the folders of a world's own tree (the lists
- *                             check reports a file there that no list names)
+ *   Editor_WorldFileNew       the path of the world's new file in place of a
+ *                             file another revconfig's list names too (the
+ *                             owner's 2026-12-15 rule: a save writes in place
+ *                             only into a file no other world's list names;
+ *                             which files those are the caller asks the
+ *                             lists, never a folder: no code may decide
+ *                             anything by whose folder a file is in)
+ *   Editor_WorldFileRoot      the folders new files of a world go to (the
+ *                             lists check reports a file there that no list
+ *                             names)
  *   Editor_WorldFileDocKey    a script-tree path as the "rs2:" document key
  *   Editor_WorldFileDumpType / Editor_WorldFileExportType
  *                             a revision's raw dump and its old export file
  *   the version note          `// version of <path> hash <h>` above a list
- *                             line: the file on that line is the world's
- *                             version of <path> (Make copy, a world's first
- *                             save of a record another file states); the
- *                             links draw their arrows from it and nothing
- *                             else
+ *                             line: the file on that line was made from
+ *                             <path> (Make copy, a world's first save of a
+ *                             record in a shared file). Provenance only: the
+ *                             links draw their arrows and say "changed
+ *                             upstream" from it; nothing that decides a build
+ *                             or where a save goes reads it
  *
  * Header-only (static inline): the pure editor modules (alloc, builder, shop,
  * snippets), the links and their tests use it without another object to link.
@@ -213,50 +216,64 @@ Editor_WorldFile(
 }
 
 /**
- * Whether `rel` is in `owner`'s own tree: what the editor says of a listed
- * file, and whether a save may write into it. Never what a build does with
- * it (that is only what the lists name).
+ * The world's new file in place of `of`, a file another revconfig's list also
+ * names (a save never writes into such a file: the other worlds never change;
+ * the caller asks the lists which files those are, never a folder). Attempt
+ * 0 is `of`'s place in the world's tree: today the same path with the world's
+ * folder in place of the owner's (EDITOR_WORLDFILE_VERSION); a path under no
+ * root this header knows, the world's folder beside the file
+ * ("<dir>/<world>/<file>"). Attempt n >= 1 is that with "_<world>" (n > 1:
+ * "_<world><n>") before the extension, for when that path is `of` itself or
+ * taken. The caller tries attempts until its lists say one is free. 0 (out
+ * "") when it does not fit.
  */
 static inline int
-Editor_WorldFileIsOf(
-    const char* rel,
-    const char* owner)
-{
-    size_t const length = strlen(owner);
-    size_t root = 0;
-
-    assert(rel);
-    assert(length > 0);
-    if( !editor_worldfile_rest(rel, &root) )
-        return 0;
-    return strncmp(rel + root, owner, length) == 0 && rel[root + length] == '/';
-}
-
-/** The world (or revision) whose tree `rel` is in, to `out`. 0 (out "") when
- *  `rel` is in no world's tree or the name does not fit. */
-static inline int
-Editor_WorldFileOwner(
-    const char* rel,
+Editor_WorldFileNew(
+    const char* world,
+    const char* of,
+    int attempt,
     char* out,
     size_t out_size)
 {
-    size_t root = 0;
-    const char* rest;
-    size_t length;
+    char base[1024];
+    const char* slash;
+    const char* dot;
+    int written;
 
-    assert(rel);
+    assert(world);
+    assert(world[0]);
+    assert(of);
+    assert(of[0]);
     assert(out);
     assert(out_size > 0);
+    assert(attempt >= 0);
     out[0] = '\0';
-    rest = editor_worldfile_rest(rel, &root);
-    if( !rest )
-        return 0;
-    length = (size_t)(rest - 1 - (rel + root));
-    if( length == 0 || length >= out_size )
-        return 0;
-    memcpy(out, rel + root, length);
-    out[length] = '\0';
-    return 1;
+    if( !Editor_WorldFile(world, EDITOR_WORLDFILE_VERSION, of, NULL, base, sizeof(base)) )
+    {
+        slash = strrchr(of, '/');
+        written = slash ? snprintf(base, sizeof(base), "%.*s/%s/%s", (int)(slash - of), of, world, slash + 1)
+                        : snprintf(base, sizeof(base), "%s/%s", world, of);
+        if( written <= 0 || (size_t)written >= sizeof(base) )
+            return 0;
+    }
+    if( attempt == 0 )
+        written = snprintf(out, out_size, "%s", base);
+    else
+    {
+        char number[16] = "";
+
+        slash = strrchr(base, '/');
+        dot = strrchr(slash ? slash : base, '.');
+        if( !dot )
+            dot = base + strlen(base);
+        if( attempt > 1 )
+            snprintf(number, sizeof(number), "%d", attempt);
+        written = snprintf(out, out_size, "%.*s_%s%s%s", (int)(dot - base), base, world, number, dot);
+    }
+    if( written > 0 && (size_t)written < out_size )
+        return 1;
+    out[0] = '\0';
+    return 0;
 }
 
 /** The `index`th folder of `world`'s own tree (0 and 1 today), to `out`;

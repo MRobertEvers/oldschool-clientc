@@ -212,7 +212,9 @@ struct RecordPanel
     /** On a world: the world's own file that states the record
      *  ("thistle.obj" of configs/<world>/), where its client half is saved;
      *  empty when the world has no copy yet (the save makes <name>.<type>). */
-    char world_file[64];
+    char world_file[EDITOR_DOC_KEY_MAX];
+    /* Another revconfig's list names the base's file (edp_record_layers). */
+    int base_shared;
     /** The file the record's base block is in now, as the catalog answers
      *  from the open revconfig's lists (the export, a home, the dump, the
      *  world's own copy); "" when none states it yet. */
@@ -557,21 +559,19 @@ record_resolve(
             continue;
         if( layer->rank == 0 && Editor_AllocActiveWorld() )
         {
-            /* On a world the cache's block is saved in a file of the
-             * world's own (Editor_HostDocPath): its record file
-             * (EDITOR_WORLDFILE_RECORD), or the world file that already
-             * states it (editor_host_local.c, world_cfg_resolve). */
+            /* On a world the cache's block is saved where the lists say
+             * (editor_host_local.c, cfg_base_files): in place in a file no
+             * other revconfig's list names; otherwise in a new file of the
+             * world's own, which its list then names in that file's place. */
             const char* base = strrchr(self->base_label, '/');
 
             if( self->world_file[0] )
-                snprintf(self->layer_labels[o], sizeof(self->layer_labels[o]), "in %s/%.40s (world's own)",
-                    Editor_AllocActiveWorld(), self->world_file);
+                snprintf(self->layer_labels[o], sizeof(self->layer_labels[o]), "in %.50s (world's own)",
+                    self->world_file);
+            else if( self->base_whole && base && !self->base_shared )
+                snprintf(self->layer_labels[o], sizeof(self->layer_labels[o]), "in %.50s (world's own)", base + 1);
             else if( self->base_whole && base && !Editor_RecordsIsDump(self->base_label) )
-                /* A revision home file (or a world's version of one): the
-                 * save writes the world's version of that whole file, a file
-                 * of the world's own at the same path in its tree
-                 * (EDITOR_WORLDFILE_VERSION), which its list then names. */
-                snprintf(self->layer_labels[o], sizeof(self->layer_labels[o]), "in %s's version of %.40s",
+                snprintf(self->layer_labels[o], sizeof(self->layer_labels[o]), "in %s's own file for %.40s",
                     Editor_AllocActiveWorld(), base + 1);
             else
                 snprintf(self->layer_labels[o], sizeof(self->layer_labels[o]), "in %s/%.40s.%s (world's own)",
@@ -2707,6 +2707,7 @@ Editor_Record_Open(
         const struct EditorHost_CatalogRecord* asked = NULL;
         enum EditorHost_Status status = EDITOR_HOST_BUSY;
         self->world_file[0] = '\0';
+        self->base_shared = 0;
         self->base_label[0] = '\0';
         self->base_own = 1;
         self->base_whole = 0;
@@ -2736,6 +2737,7 @@ Editor_Record_Open(
 
             edp_record_layers(rec, type, EDITOR_CFG_RECORD_LAYERS_MAX, &layers);
             snprintf(self->world_file, sizeof(self->world_file), "%s", layers.world_file);
+            self->base_shared = layers.base_shared;
             snprintf(self->base_label, sizeof(self->base_label), "%s", layers.base);
             self->base_own = layers.own;
             self->base_whole = layers.base_whole;

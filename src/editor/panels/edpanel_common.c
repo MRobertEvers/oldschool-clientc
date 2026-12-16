@@ -1089,7 +1089,6 @@ edp_record_layers(
     struct EdpRecordLayers* out)
 {
     const char* world = Editor_AllocActiveWorld();
-    size_t const world_length = world ? strlen(world) : 0;
     size_t const type_length = strlen(type);
     int base_export = 0;
     int authored = 0;
@@ -1103,26 +1102,25 @@ edp_record_layers(
     {
         const char* path = record->sources[i].path;
         size_t const length = strlen(path);
-        /* The world's own file (editor_worldfile.h: its tree), and of those
-         * its record files outside the script tree. */
-        int const in_world = world && Editor_WorldFileIsOf(path, world);
-        int const in_world_configs = in_world && !Editor_WorldFileDocKey(path);
+        /* The world's own file is the one no other revconfig's list names
+         * (the server says so per source: the lists alone, never a folder);
+         * a record file outside the script tree holds no server fields. */
+        int const own = world && !record->sources[i].shared;
+        int const configs = !Editor_WorldFileDocKey(path);
 
         if( length <= type_length + 1 || path[length - type_length - 1] != '.' || strcmp(path + length - type_length, type) != 0 )
             continue;
-        if( in_world_configs && strlen(path + 9 + world_length) < sizeof(out->world_file) )
-            snprintf(out->world_file, sizeof(out->world_file), "%s", path + 9 + world_length);
         if( record->sources[i].provenance == TORIRSMAPED_PROV_CACHE )
         {
-            /* The world's own: a file of its tree (its record file, or its
-             * version of another's file). */
-            int const own = in_world;
             if( (!out->base[0] || own) && length < sizeof(out->base) )
+            {
                 snprintf(out->base, sizeof(out->base), "%s", path);
-            if( !own )
-                base_export = Editor_RecordsIsExport(path);
-            else if( in_world_configs )
-                base_export = 1;
+                out->base_shared = record->sources[i].shared;
+                out->world_file[0] = '\0';
+                if( own && configs && length < sizeof(out->world_file) )
+                    snprintf(out->world_file, sizeof(out->world_file), "%s", path);
+                base_export = own ? configs : Editor_RecordsIsExport(path);
+            }
             continue;
         }
         if( strncmp(path, "server/scripts/", 15) != 0 || strlen(path + 15) >= sizeof(out->overlays[0])

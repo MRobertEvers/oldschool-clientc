@@ -1220,6 +1220,22 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
         "set: worn.3 by id, count 1");
     check(status.obj == 1277 && status.count == 1, "set: the status fact carries the resolved item");
     check(set_ok(&a, "tester_one", "worn.3", "#1277 1", &status) && status.obj == 1277, "set: #<id> is an id");
+    {
+        /* A save names its objs: an id with no name is refused, never
+         * written as the number (pk11's gap 2). */
+        size_t before_size = 0;
+        size_t after_size = 0;
+        char* before = slurp(path, &before_size);
+        check(!set_ok(&a, "tester_one", "worn.3", "#59999 1", &status) && strstr(status.message, "obj 59999 has no name"),
+            "set: an obj id with no name is refused, not written as the number");
+        {
+            char* after = slurp(path, &after_size);
+            check(before && after && strcmp(before, after) == 0 && !file_has(path, "59999"),
+                "set: the refused write left the save as it was (no number written)");
+            free(after);
+        }
+        free(before);
+    }
     check(!set_ok(&a, "tester_one", "worn.3", "#bronze_sword", &status) && strstr(status.message, "#<id> takes a number"),
         "set: #<name> is refused, not resolved");
     check(set_ok(&a, "tester_one", "worn.3", "bronze_sword", &status) && status.obj == 1277, "set: the exact pack name");

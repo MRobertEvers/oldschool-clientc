@@ -1943,20 +1943,24 @@ Editor_HostServerRoot(
  *            (Editor_RecordsHomeFor) and leaves the dump, which is then what
  *            `cachepack unpack --organized` regenerates; a new record goes to
  *            its home (the export, while the list names one).
- *     on a world (THE RULE): the record's file is the one its lists name
- *            that states it. When that file is in the world's own tree
- *            (Editor_WorldFileIsOf), the save writes into it. When it is
- *            another's -- the revision's or another world's -- the save makes
- *            the world's version of that whole file (`whole_copy`,
- *            Editor_WorldFile EDITOR_WORLDFILE_VERSION), and its list line
- *            takes that file's, with the version note above it; when the
- *            world's list already names a file at that path, the other file's
- *            blocks join it (`append`) and the other file's line goes. A record
- *            in the revision's raw dump or old export (every record of its
- *            type) is refused: organize it in the revision first. A record no
- *            listed file states is the world's new record
- *            (EDITOR_WORLDFILE_RECORD). Never a write into another's file,
- *            never a second statement of one name.
+ *     on a world (THE RULE, the owner's 2026-12-15): the record's file is
+ *            the one its lists name that states it. When no other
+ *            revconfig's list names that file (Editor_RecordsShared, the
+ *            lists alone: never its folder), the save writes into it. When
+ *            another's list does -- the revision's or another world's -- the
+ *            save makes the world a new file with that whole file's blocks
+ *            (`whole_copy`, Editor_WorldFileNew: the first of its paths that
+ *            is not that file, that no other list names, and that is either
+ *            free or already the world's), and its list line takes that
+ *            file's, with the version note above it (provenance only); the
+ *            other worlds never change. When the world's list already names
+ *            the new path, the other file's blocks join it (`append`) and the
+ *            other file's line goes. A record in the revision's raw dump or
+ *            old export (every record of its type) is refused: organize it
+ *            in the revision first. A record no listed file states is the
+ *            world's new record (EDITOR_WORLDFILE_RECORD). Never a write into
+ *            a file another revconfig builds, never a second statement of one
+ *            name.
  */
 struct cfg_base
 {
@@ -2005,8 +2009,9 @@ cfg_base_files(
         }
         return Editor_RecordsHomeFor(content_dir, type, name, out->write, sizeof(out->write));
     }
+    /* The world's alone (no other list names it): in place. */
     for( int i = 0; i < count; i++ )
-        if( Editor_WorldFileIsOf(places[i].rel, world) )
+        if( !places[i].shared )
         {
             snprintf(out->from, sizeof(out->from), "%s", places[i].rel);
             snprintf(out->write, sizeof(out->write), "%s", places[i].rel);
@@ -2015,36 +2020,43 @@ cfg_base_files(
     if( count > 0 )
     {
         const char* rel = places[0].rel;
-        char path[2200];
 
         snprintf(out->from, sizeof(out->from), "%s", rel);
         if( Editor_RecordsIsDump(rel) || Editor_RecordsIsExport(rel) )
         {
-            TORIRS_ERR("editor: %s is in %s, which states every record of its type: %s would name its version of "
+            TORIRS_ERR("editor: %s is in %s, which states every record of its type: %s would have its own file of "
                        "the file that holds the record, so organize the record first (open %s and save it there)\n",
                 key, rel, world, rev);
             return 0;
         }
-        if( !Editor_WorldFile(world, EDITOR_WORLDFILE_VERSION, rel, NULL, out->write, sizeof(out->write)) )
+        /* Another revconfig builds that file: the world gets a new one. The
+         * first path that is not that file, that no other list names, and
+         * that is the world's own listed file (its blocks join it) or free. */
+        for( int attempt = 0; attempt < 10; attempt++ )
         {
-            TORIRS_ERR("editor: %s is stated in %s, which has no place in %s's tree\n", key, rel, world);
-            return 0;
-        }
-        out->whole_copy = 1;
-        if( Editor_RecordsListed(content_dir, out->write) )
-            out->append = 1;
-        else
-        {
+            char path[2200];
+
+            if( !Editor_WorldFileNew(world, rel, attempt, out->write, sizeof(out->write)) )
+                break;
+            if( strcmp(out->write, rel) == 0 || Editor_RecordsShared(content_dir, out->write) )
+                continue;
+            if( Editor_RecordsListed(content_dir, out->write) )
+            {
+                out->whole_copy = 1;
+                out->append = 1;
+                return 1;
+            }
             snprintf(path, sizeof(path), "%s/%s", content_dir, out->write);
             if( access(path, F_OK) == 0 )
-            {
-                TORIRS_ERR("editor: %s is stated in %s; %s's version of that file would be %s, which is already "
-                           "there but named by no list of %s: name it in the list or move it, then save again\n",
-                    key, rel, world, out->write, world);
-                return 0;
-            }
+                continue;
+            out->whole_copy = 1;
+            return 1;
         }
-        return 1;
+        out->write[0] = '\0';
+        TORIRS_ERR("editor: %s is stated in %s, which another revconfig's list names too, and %s has no free path "
+                   "for a file of its own beside it\n",
+            key, rel, world);
+        return 0;
     }
     /* No listed file states it: the world's new record. */
     {
@@ -2974,8 +2986,9 @@ cfg_base_save(
             if( status != EDITOR_HOST_OK )
                 return status;
             list_note_file(host, base.write, 1, base.from);
-            TORIRS_LOG("editor: %s is the world's version of %s (its list line takes that file's)\n", base.write,
-                base.from);
+            TORIRS_LOG("editor: %s is %s's own file in place of %s, which another revconfig's list names too (its "
+                       "list line takes that file's; the other lists are unchanged)\n",
+                base.write, Editor_RecordsWorld(), base.from);
         }
     }
     status = cfg_splice(host, base.write, key, text, length);

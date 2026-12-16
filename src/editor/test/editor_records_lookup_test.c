@@ -14,15 +14,20 @@
  *              record's save ORGANIZES it (its whole block, with the edit, to
  *              its family home; the dump without it; the home's list line in
  *              its place); no configs/<rev>/all.* file is made;
- *   a world    on the organized revision: a home record's edit makes the
- *              world's version of the whole home file, at the same path in its
- *              own tree (editor_worldfile.h), whose line takes the revision
- *              file's in the world's list under the version note; the next
- *              edit writes that file in place; a dump record is refused; a
- *              file already at the version's path that no list names is
- *              refused; one the list names takes the other file's blocks; a
- *              record no file states is the world's new record; the
- *              revision's files are never written.
+ *   a world    on the organized revision: a home record's edit (a file the
+ *              revision's list names) makes the world a new file with the
+ *              whole home file (editor_worldfile.h Editor_WorldFileNew), whose
+ *              line takes the revision file's in the world's list under the
+ *              provenance note; the next edit writes that file in place; a
+ *              dump record is refused; a file already at the new file's path
+ *              that no list names is passed over; one the list names takes
+ *              the other file's blocks; a record no file states is the
+ *              world's new record; the revision's files are never written;
+ *   shared     two worlds' lists name one file: the owner's rule, from the
+ *              lists alone (files at paths that say nothing, or the wrong
+ *              thing, about whose they are): a file no other list names is
+ *              written in place; a shared one gets the world a new file, its
+ *              line swapped, the other world's list and the file unchanged.
  */
 
 #include "editor/editor_alloc.h"
@@ -370,18 +375,31 @@ test_world(const char* scratch)
               && strcmp(slurp(root, "pack/farmworld/npc.packsources"), list_kept) == 0,
         "world: the next edit writes the world's own file in place, and no list changes");
 
-    /* A second revision file: its version's path is taken by a file no list
-     * names (refused), then named by the world's list (the revision file's
-     * blocks join it, and the revision file's line goes). */
+    /* A second revision file: its new file's first path is taken by a file no
+     * list names (passed over for the next path, never written), then named
+     * by the world's list (the revision file's blocks join it, and the
+     * revision file's line goes). */
     put(root, "server/scripts/org/areas/pen/configs/pen.npc", "[pig]\nname=Pig\nvislevel=1\n");
     put(root, "server/scripts/farmworld/areas/pen/configs/pen.npc", "[hen]\nname=Hen\n");
+    put(root, "pack/org/npc.packsources",
+        "// org\nserver/scripts/org/_unpack/all.npc\nserver/scripts/org/areas/farm/configs/farm.npc\n"
+        "server/scripts/org/areas/pen/configs/pen.npc\nserver/scripts/org/npc/configs/rat.npc\n");
     put(root, "pack/farmworld/npc.packsources",
         "// farmworld\nserver/scripts/org/_unpack/all.npc\nserver/scripts/org/areas/pen/configs/pen.npc\n"
         "server/scripts/farmworld/areas/farm/configs/farm.npc\nserver/scripts/org/npc/configs/rat.npc\n");
     Editor_RecordsReset();
-    check(save(&host, "npc:pig", "[pig]\nname=Pig\nvislevel=4\n") == EDITOR_HOST_REFUSED
-              && strcmp(slurp(root, "server/scripts/farmworld/areas/pen/configs/pen.npc"), "[hen]\nname=Hen\n") == 0,
-        "world: a file already at the version's path that no list names is refused, not written");
+    check(save(&host, "npc:pig", "[pig]\nname=Pig\nvislevel=4\n") == EDITOR_HOST_OK
+              && strcmp(slurp(root, "server/scripts/farmworld/areas/pen/configs/pen.npc"), "[hen]\nname=Hen\n") == 0
+              && strcmp(slurp(root, "server/scripts/farmworld/areas/pen/configs/pen_farmworld.npc"),
+                     "[pig]\nname=Pig\nvislevel=4\n")
+                     == 0,
+        "world: a file already at the new file's first path that no list names is passed over, not written");
+    {
+        char gone[1300];
+
+        snprintf(gone, sizeof(gone), "%s/server/scripts/farmworld/areas/pen/configs/pen_farmworld.npc", root);
+        remove(gone);
+    }
     put(root, "pack/farmworld/npc.packsources",
         "// farmworld\nserver/scripts/org/_unpack/all.npc\nserver/scripts/org/areas/pen/configs/pen.npc\n"
         "server/scripts/farmworld/areas/farm/configs/farm.npc\nserver/scripts/farmworld/areas/pen/configs/pen.npc\n"
@@ -409,6 +427,129 @@ test_world(const char* scratch)
     Editor_AllocSetActiveWorld(NULL);
 }
 
+/* The owner's rule (2026-12-15), from the lists alone: a world's save writes
+ * in place only into a file no other revconfig's list names; into a shared
+ * one never -- the world gets a new file (Editor_WorldFileNew) and its list
+ * line swaps to it, while the other world's list and the file stay as they
+ * were. The files sit at paths that say nothing (or the wrong thing) about
+ * whose they are: no answer may depend on a folder. */
+static void
+test_shared(const char* scratch)
+{
+    char root[1100];
+    char list_w2[4096];
+    struct EditorHost host;
+    struct Editor_RecordsPlace places[4];
+    int const npc = Editor_RecordsType("npc", 3);
+    const char* list;
+
+    snprintf(root, sizeof(root), "%s/shared", scratch);
+    put(root, "meta.ini", "[cache]\nrev_name = base\n");
+    put(root, "server/scripts/base/_unpack/all.npc", "[cow]\nname=Cow\n");
+    put(root, "pack/base/npc.packsources", "// base\nserver/scripts/base/_unpack/all.npc\n");
+    put(root, "weird/place/x.npc", "// pigs\n\n[pig]\nname=Pig\nvislevel=1\n");
+    put(root, "elsewhere/mine/y.npc", "[hen]\nname=Hen\n");
+    put(root, "server/scripts/w2/z.npc", "[duck]\nname=Duck\n");
+    put(root, "server/scripts/w1/q.npc", "[goat]\nname=Goat\n");
+    for( int w = 1; w <= 2; w++ )
+    {
+        char rel[128];
+        char text[64];
+
+        snprintf(rel, sizeof(rel), "configs/w%d/.revision", w);
+        snprintf(text, sizeof(text), "w%d\n", w);
+        put(root, rel, text);
+        snprintf(rel, sizeof(rel), "pack/w%d/pack_revconfig_w%d.ini", w, w);
+        put(root, rel, "[sources]\nrev = base\n");
+    }
+    /* w1: x and q shared with w2; y alone; z in "w2's" folder, but only w1's
+     * list names it. */
+    put(root, "pack/w1/npc.packsources",
+        "// w1\nserver/scripts/base/_unpack/all.npc\nweird/place/x.npc\nelsewhere/mine/y.npc\n"
+        "server/scripts/w2/z.npc\nserver/scripts/w1/q.npc\n");
+    put(root, "pack/w2/npc.packsources", "// w2\nserver/scripts/base/_unpack/all.npc\nweird/place/x.npc\nserver/scripts/w1/q.npc\n");
+    snprintf(list_w2, sizeof(list_w2), "%s", slurp(root, "pack/w2/npc.packsources"));
+    Editor_AllocSetPackRevconfig("pack_revconfig_w1.ini");
+    check(Editor_AllocSetActiveWorld(root) == EDITOR_ALLOC_WORLD_OWN, "shared: w1 is an own world");
+    Editor_RecordsReset();
+
+    check(Editor_RecordsWhere(root, npc, "pig", places, 4) == 1 && places[0].rank == 2 && places[0].shared == 2,
+        "shared: a file w2's list names too is shared, rank 2");
+    check(Editor_RecordsWhere(root, npc, "hen", places, 4) == 1 && places[0].rank == 1 && places[0].shared == 0,
+        "shared: a file no other list names is w1's alone, rank 1, wherever it is");
+    check(Editor_RecordsWhere(root, npc, "duck", places, 4) == 1 && places[0].rank == 1 && places[0].shared == 0,
+        "shared: a file in a folder named for w2 that only w1's list names is w1's alone");
+    check(Editor_RecordsWhere(root, npc, "goat", places, 4) == 1 && places[0].rank == 2,
+        "shared: a file in a folder named for w1 that w2's list names too is shared");
+    check(Editor_RecordsWhere(root, npc, "cow", places, 4) == 1 && places[0].rank == 0 && places[0].shared == 3,
+        "shared: the revision's dump is the revision's (and w2's list names it too)");
+
+    Editor_HostOpenLocal(&host, root, NULL);
+    check(host.vtable->session(host.user_data, 1) == EDITOR_HOST_OK, "shared: the session lock");
+
+    /* An unshared file: in place, at any path, the lists unchanged. */
+    list = slurp(root, "pack/w1/npc.packsources");
+    {
+        char list_w1[4096];
+
+        snprintf(list_w1, sizeof(list_w1), "%s", list);
+        check(save(&host, "npc:hen", "[hen]\nname=Hen\nvislevel=3\n") == EDITOR_HOST_OK
+                  && strcmp(slurp(root, "elsewhere/mine/y.npc"), "[hen]\nname=Hen\nvislevel=3\n") == 0,
+            "shared: a file only w1's list names is written in place");
+        check(save(&host, "npc:duck", "[duck]\nname=Duck\nvislevel=2\n") == EDITOR_HOST_OK
+                  && strcmp(slurp(root, "server/scripts/w2/z.npc"), "[duck]\nname=Duck\nvislevel=2\n") == 0,
+            "shared: so is one in a folder named for another world (no folder decides)");
+        check(strcmp(slurp(root, "pack/w1/npc.packsources"), list_w1) == 0, "shared: and w1's list is unchanged");
+    }
+
+    /* A shared file: a new file for w1, its line swapped; w2 never changes. */
+    check(save(&host, "npc:pig", "[pig]\nname=Pig\nvislevel=4\n") == EDITOR_HOST_OK, "shared: the pig save is accepted");
+    check(strcmp(slurp(root, "weird/place/w1/x.npc"), "// pigs\n\n[pig]\nname=Pig\nvislevel=4\n") == 0,
+        "shared: w1's new file (the world's folder beside the shared one) is the whole file with the edit");
+    check(strcmp(slurp(root, "weird/place/x.npc"), "// pigs\n\n[pig]\nname=Pig\nvislevel=1\n") == 0,
+        "shared: the shared file is not written");
+    list = slurp(root, "pack/w1/npc.packsources");
+    check(strstr(list, "\nweird/place/w1/x.npc\n") != NULL && strstr(list, "\nweird/place/x.npc\n") == NULL
+              && strstr(list, "// version of weird/place/x.npc hash ") != NULL,
+        "shared: w1's list names its new file in the shared file's place, under the provenance note");
+    check(strcmp(slurp(root, "pack/w2/npc.packsources"), list_w2) == 0, "shared: w2's list is unchanged");
+    check(Editor_RecordsWhere(root, npc, "pig", places, 4) == 1 && strcmp(places[0].rel, "weird/place/w1/x.npc") == 0
+              && places[0].rank == 1,
+        "shared: the lookup finds pig in w1's own file, which no other list names");
+    check(save(&host, "npc:pig", "[pig]\nname=Pig\nvislevel=5\n") == EDITOR_HOST_OK
+              && strstr(slurp(root, "weird/place/w1/x.npc"), "vislevel=5") != NULL
+              && strstr(slurp(root, "pack/w1/npc.packsources"), "\nweird/place/w1/x.npc\n") != NULL,
+        "shared: the next save writes w1's own file in place");
+
+    /* A shared file already in w1's own folder: the new file's first path is
+     * the file itself, passed over for the next. */
+    check(save(&host, "npc:goat", "[goat]\nname=Goat\nvislevel=6\n") == EDITOR_HOST_OK
+              && strcmp(slurp(root, "server/scripts/w1/q_w1.npc"), "[goat]\nname=Goat\nvislevel=6\n") == 0
+              && strcmp(slurp(root, "server/scripts/w1/q.npc"), "[goat]\nname=Goat\n") == 0,
+        "shared: a shared file in a folder named for w1 still gets w1 a new file (q_w1.npc), and is not written");
+    check(strstr(slurp(root, "pack/w1/npc.packsources"), "\nserver/scripts/w1/q_w1.npc\n") != NULL
+              && strstr(slurp(root, "pack/w1/npc.packsources"), "\nserver/scripts/w1/q.npc\n") == NULL
+              && strcmp(slurp(root, "pack/w2/npc.packsources"), list_w2) == 0,
+        "shared: w1's line swapped to it; w2's list unchanged");
+
+    /* A taken path that no list names is passed over, never written. */
+    put(root, "pack/w1/npc.packsources", "// w1\nserver/scripts/base/_unpack/all.npc\nweird/place/x.npc\n");
+    put(root, "weird/place/w1/x.npc", "[sheep]\nname=Sheep\n");
+    Editor_RecordsReset();
+    check(save(&host, "npc:pig", "[pig]\nname=Pig\nvislevel=7\n") == EDITOR_HOST_OK
+              && strcmp(slurp(root, "weird/place/w1/x.npc"), "[sheep]\nname=Sheep\n") == 0
+              && strstr(slurp(root, "weird/place/w1/x_w1.npc"), "vislevel=7") != NULL,
+        "shared: a free path is taken after one that holds a file no list names");
+
+    /* The revision's dump: refused on a world, nothing written. */
+    check(save(&host, "npc:cow", "[cow]\nname=Cow\nvislevel=9\n") == EDITOR_HOST_REFUSED
+              && strcmp(slurp(root, "server/scripts/base/_unpack/all.npc"), "[cow]\nname=Cow\n") == 0,
+        "shared: a record in the revision's dump is refused on a world");
+    Editor_HostClose(&host);
+    Editor_AllocSetPackRevconfig(NULL);
+    Editor_AllocSetActiveWorld(NULL);
+}
+
 int
 main(
     int argc,
@@ -422,6 +563,7 @@ main(
     test_today(argv[1]);
     test_organized(argv[1]);
     test_world(argv[1]);
+    test_shared(argv[1]);
     printf("editor_records_lookup_test: %d checks, %d failed\n", g_checks, g_failures);
     return g_failures ? 1 : 0;
 }

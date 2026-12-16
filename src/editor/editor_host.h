@@ -1059,6 +1059,10 @@ struct EditorHost_CatalogSource
     uint32_t provenance;
     /** 1-based line of the record in that file (its block header). */
     uint32_t line;
+    /** Another revconfig's list names the file too (the lists alone say so):
+     *  a world's save of it writes a file of the world's own, and swaps its
+     *  list line to that (editor_host_local.c cfg_base_files). */
+    int shared;
 };
 
 struct EditorHost_CatalogRecordField

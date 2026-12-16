@@ -1076,7 +1076,10 @@ aa4cd368a^) downloads 25 groups, 2,681,462 bytes, when the world moves:
   official script names nothing of ours; a world that changes it has its
   own version of the whole file in its own tree (the editor's Make copy
   puts it at the official path with the world's folder in place of the
-  revision's), and its `script.packsources` names that file instead of the
+  revision's, editor_worldfile.h Editor_WorldFileNew; and a world's save
+  of a record writes in place only into a file no other revconfig's list
+  names, otherwise into a new file of its own the same way, the owner's
+  2026-12-15 rule), and its `script.packsources` names that file instead of the
   official one (the lists name every file, so the official one is simply
   not listed), under a version note:
 

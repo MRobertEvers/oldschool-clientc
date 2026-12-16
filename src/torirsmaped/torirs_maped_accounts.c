@@ -748,8 +748,8 @@ acct_var_name(
  * server still reads. These turn a save's TOKEN into the id the panel shows
  * and an id into the token a write puts down, through the catalog (the
  * compacks and pack/<rev>/<ns>.names both). Before the catalog is built a name
- * resolves to -1 and a write falls back to the number -- a legacy token the
- * server accepts, never a wrong one.
+ * resolves to -1, and a write waits: it is refused with "try again when it is
+ * built" (acct_edit_unnamed), never written as the number.
  *
  * A token matches only a record's name exactly as its table spells it, as the
  * server's load does (ToriRSServer_SaveId; docs/PACK_REVCONFIG.md, "Names,
@@ -786,8 +786,10 @@ acct_token_id(
     return -1;
 }
 
-/** `id` as a save writes it: its catalog name, else the number. */
-static const char*
+/** `id` as a save writes it: its catalog name, always (a save names its
+ *  records: never the number). 0 (out "") when the catalog has no name for
+ *  it, or is not built yet: the write is refused or waits (acct_names_ready). */
+static int
 acct_token_name(
     struct ToriRSMapEd* maped,
     uint32_t kind,
@@ -798,18 +800,27 @@ acct_token_name(
     struct ToriRSMapEdCatalogEntry entry;
     char text[16];
 
+    out[0] = '\0';
     snprintf(text, sizeof(text), "%d", id);
-    if( acct_catalog_find(maped, kind, text, &entry) >= 0 && entry.name[0] )
-        snprintf(out, out_size, "%s", entry.name);
-    else
-        snprintf(out, out_size, "%d", id);
-    return out;
+    if( acct_catalog_find(maped, kind, text, &entry) < 0 || !entry.name[0] )
+        return 0;
+    snprintf(out, out_size, "%s", entry.name);
+    return 1;
+}
+
+/** Whether a write can name what it writes: the catalog is built. A write
+ *  asked before that waits (BUSY), never writes a number. */
+static int
+acct_names_ready(struct ToriRSMapEd* maped)
+{
+    return maped->catalog && ToriRSMapEdCatalog_Built(maped->catalog);
 }
 
 /** The key of `[section]` (a varps line, a container header's tail) whose
  *  token resolves to `id`, into `out`: the line the save already has, in
- *  whichever form it says it, else the token a new line gets. */
-static void
+ *  whichever form it says it, else the name a new line gets. 0 (out "")
+ *  when there is neither. */
+static int
 acct_token_key(
     struct ToriRSMapEd* maped,
     uint32_t kind,
@@ -827,10 +838,10 @@ acct_token_key(
         if( acct_token_id(maped, kind, k) == id )
         {
             snprintf(out, out_size, "%s", k);
-            return;
+            return 1;
         }
     }
-    acct_token_name(maped, kind, id, out, out_size);
+    return acct_token_name(maped, kind, id, out, out_size);
 }
 
 /** An item line's value, `<obj> <count>`, as the obj's id and the count;
@@ -850,8 +861,9 @@ acct_item_line(
     return *out_obj >= 0;
 }
 
-/** `<obj> <count>` as a save writes it, the obj by name. */
-static void
+/** `<obj> <count>` as a save writes it, the obj by name. 0 (out "") when
+ *  the obj has no name to write. */
+static int
 acct_item_text(
     struct ToriRSMapEd* maped,
     int obj,
@@ -861,8 +873,11 @@ acct_item_text(
 {
     char name[128];
 
-    snprintf(out, out_size, "%s %d", acct_token_name(maped, TORIRSMAPED_CATALOG_OBJ, obj, name, sizeof(name)),
-        count);
+    out[0] = '\0';
+    if( !acct_token_name(maped, TORIRSMAPED_CATALOG_OBJ, obj, name, sizeof(name)) )
+        return 0;
+    snprintf(out, out_size, "%s %d", name, count);
+    return 1;
 }
 
 /** A varbit's base varp and bit range from the catalog; 0 when unknown. */
@@ -1328,7 +1343,8 @@ acct_values_varp(
     int varp)
 {
     char key[128];
-    acct_token_key(maped, TORIRSMAPED_CATALOG_VARP, &values->save, "varps", varp, key, sizeof(key));
+    if( !acct_token_key(maped, TORIRSMAPED_CATALOG_VARP, &values->save, "varps", varp, key, sizeof(key)) )
+        return 0;
     return acct_values_int(values, "varps", key, 0);
 }
 
@@ -1927,8 +1943,9 @@ acct_save_containers(
 }
 
 /** `[container.<inv>]` and `[container_var.<inv>]` for `inv_id`: the header
- *  the save already has, in whichever form, else the inv's name. */
-static void
+ *  the save already has, in whichever form, else the inv's name. 0 (both
+ *  "") when there is neither. */
+static int
 acct_container_sections(
     struct ToriRSMapEd* maped,
     const struct ToriRSMapEdAcctSave* save,
@@ -1940,7 +1957,9 @@ acct_container_sections(
 {
     char token[128];
 
-    acct_token_name(maped, TORIRSMAPED_CATALOG_INV, inv_id, token, sizeof(token));
+    section[0] = '\0';
+    var_section[0] = '\0';
+    (void)acct_token_name(maped, TORIRSMAPED_CATALOG_INV, inv_id, token, sizeof(token));
     for( int i = 0; i < save->count; i++ )
     {
         char name[192];
@@ -1951,8 +1970,11 @@ acct_container_sections(
             break;
         }
     }
+    if( !token[0] )
+        return 0;
     snprintf(section, section_size, "container.%s", token);
     snprintf(var_section, var_size, "container_var.%s", token);
+    return 1;
 }
 
 /** The slots of inv `inv_id` an edit or a view accepts: its size, else
@@ -2117,9 +2139,12 @@ acct_broadcast_view(
             ToriRSMapEd_PutU32(&payload, (uint32_t)ids[i]);
             ToriRSMapEd_PutString(&payload, inv ? inv->name : "");
             ToriRSMapEd_PutU32(&payload, (uint32_t)(inv ? inv->size : 0));
-            acct_container_sections(maped, &values.save, ids[i], section, sizeof(section), var_section,
-                sizeof(var_section));
-            acct_put_items(maped, &payload, &values, section, acct_container_slots(state, ids[i]));
+            /* No name yet (the catalog indexing) and no header: no items. */
+            if( acct_container_sections(maped, &values.save, ids[i], section, sizeof(section), var_section,
+                    sizeof(var_section)) )
+                acct_put_items(maped, &payload, &values, section, acct_container_slots(state, ids[i]));
+            else
+                acct_put_items(maped, &payload, &values, "container.", acct_container_slots(state, ids[i]));
         }
     }
     ToriRSMapEd_AcctSaveFree(&values.save);
@@ -2342,6 +2367,13 @@ acct_handle_loadout_save(
         acct_status(maped, session, request, EDITOR_HOST_UNSUPPORTED, account, "no session is bound (torirsmaped --live-dir)");
         return;
     }
+    if( !acct_names_ready(maped) )
+    {
+        acct_status(maped, session, request, EDITOR_HOST_BUSY, account,
+            "the catalog is still indexing: a loadout names its objs, and the names are not known yet; save it again "
+            "when the catalog is built");
+        return;
+    }
     ToriRSMapEd_AcctLoadoutName(loadout_text, name, sizeof(name));
     if( !name[0] )
     {
@@ -2371,6 +2403,32 @@ acct_handle_loadout_save(
             return;
         }
     }
+    /* Every obj is written by name: one with none refuses the whole save
+     * before the registry is touched. */
+    for( int pass = 1; pass >= 0; pass-- )
+    {
+        const char* from = pass ? "worn" : "inv";
+        int const slots = pass ? TORIRSMAPED_ACCT_WORN_SLOTS : TORIRSMAPED_ACCT_INV_SLOTS;
+        for( int slot = 0; slot < slots; slot++ )
+        {
+            char key[32];
+            char value[256];
+            int obj = -1;
+            int n = 0;
+            snprintf(key, sizeof(key), "%d", slot);
+            if( !ToriRSMapEd_AcctSaveGet(&values.save, from, key, value, sizeof(value))
+                || !acct_item_line(maped, value, &obj, &n) )
+                continue;
+            if( !acct_item_text(maped, obj, n, value, sizeof(value)) )
+            {
+                ToriRSMapEd_AcctSaveFree(&values.save);
+                acct_status(maped, session, request, EDITOR_HOST_REFUSED, file,
+                    "%s slot %d holds obj %d, which has no name to write it under (a loadout names its objs)", from,
+                    slot, obj);
+                return;
+            }
+        }
+    }
     acct_registry_drop_section(state, section);
     /* The header even when both are empty: an empty loadout strips an
      * account bare, which is a loadout worth keeping. */
@@ -2394,7 +2452,11 @@ acct_handle_loadout_save(
                 || !acct_item_line(maped, value, &obj, &n) )
                 continue;
             snprintf(key, sizeof(key), "%s.%d", from, slot);
-            acct_item_text(maped, obj, n, value, sizeof(value));
+            {
+                int const named = acct_item_text(maped, obj, n, value, sizeof(value));
+                assert(named); /* checked above */
+                (void)named;
+            }
             ToriRSMapEd_AcctSaveSet(&state->registry, section, key, value);
             if( pass )
                 worn++;
@@ -2515,6 +2577,24 @@ acct_edit_refuse(
     vsnprintf(edit->why, sizeof(edit->why), format, args);
     va_end(args);
     return 0;
+}
+
+/** A write that cannot name what it writes: while the catalog indexes, wait
+ *  (try again when it is built); after, the record has no name. Never the
+ *  number (a save names its records). */
+static int
+acct_edit_unnamed(
+    struct ToriRSMapEd* maped,
+    struct acct_edit* edit,
+    const char* kind,
+    int id)
+{
+    if( !acct_names_ready(maped) )
+        return acct_edit_refuse(edit,
+            "the catalog is still indexing: %s %d's name is not known yet, and a save names its %ss; try again when "
+            "it is built",
+            kind, id, kind);
+    return acct_edit_refuse(edit, "%s %d has no name to write it under (a save names its %ss)", kind, id, kind);
 }
 
 static void
@@ -2735,7 +2815,8 @@ acct_edit_var(
     {
         char key[128];
         char text[16];
-        acct_token_key(maped, TORIRSMAPED_CATALOG_VARP, &values->save, "varps", id, key, sizeof(key));
+        if( !acct_token_key(maped, TORIRSMAPED_CATALOG_VARP, &values->save, "varps", id, key, sizeof(key)) )
+            return acct_edit_unnamed(maped, edit, "varp", id);
         snprintf(text, sizeof(text), "%d", a);
         if( a == 0 )
             edit->save_changed |= ToriRSMapEd_AcctSaveRemove(&values->save, "varps", key);
@@ -2759,7 +2840,8 @@ acct_edit_var(
             return acct_edit_refuse(edit, "varbit %d holds %d bit(s): at most %u (got %d)", id, end - start + 1, mask, a);
         old = (uint32_t)acct_values_varp(maped, values, varp);
         fresh = (old & ~(mask << start)) | (((uint32_t)a & mask) << start);
-        acct_token_key(maped, TORIRSMAPED_CATALOG_VARP, &values->save, "varps", varp, key, sizeof(key));
+        if( !acct_token_key(maped, TORIRSMAPED_CATALOG_VARP, &values->save, "varps", varp, key, sizeof(key)) )
+            return acct_edit_unnamed(maped, edit, "varp", varp);
         snprintf(text, sizeof(text), "%d", (int)fresh);
         if( fresh == 0 )
             edit->save_changed |= ToriRSMapEd_AcctSaveRemove(&values->save, "varps", key);
@@ -2880,7 +2962,8 @@ acct_edit_items(
         }
         {
             char text[160];
-            acct_item_text(state->maped, obj, count, text, sizeof(text));
+            if( !acct_item_text(state->maped, obj, count, text, sizeof(text)) )
+                return acct_edit_unnamed(state->maped, edit, "obj", obj);
             edit->save_changed |= ToriRSMapEd_AcctSaveSet(&values->save, section, key, text);
         }
         return 1;
@@ -3025,8 +3108,9 @@ acct_edit_container(
     if( online )
         return acct_edit_refuse(edit, "no cheat edits a container online: edit it when the account is offline");
     slots = acct_container_slots(state, inv_id);
-    acct_container_sections(state->maped, &values->save, inv_id, section, sizeof(section), var_section,
-        sizeof(var_section));
+    if( !acct_container_sections(state->maped, &values->save, inv_id, section, sizeof(section), var_section,
+            sizeof(var_section)) )
+        return acct_edit_unnamed(state->maped, edit, "inv", inv_id);
     if( strcmp(dot + 1, "clear") == 0 )
     {
         char k[64];
@@ -3074,7 +3158,8 @@ acct_edit_container(
             }
             edit->obj = obj;
             edit->count = count;
-            acct_item_text(state->maped, obj, count, text, sizeof(text));
+            if( !acct_item_text(state->maped, obj, count, text, sizeof(text)) )
+                return acct_edit_unnamed(state->maped, edit, "obj", obj);
             edit->save_changed |= ToriRSMapEd_AcctSaveSet(&values->save, section, key, text);
             snprintf(edit->what, sizeof(edit->what), "%s slot %ld = %s%s%d x%d", inv ? inv->name : section, slot, obj_name,
                 obj_name[0] ? " " : "", obj, count);
@@ -3156,7 +3241,8 @@ acct_edit_loadout(
         char key[16];
         char text[160];
         snprintf(key, sizeof(key), "%d", items[i].slot);
-        acct_item_text(state->maped, items[i].obj, items[i].count, text, sizeof(text));
+        if( !acct_item_text(state->maped, items[i].obj, items[i].count, text, sizeof(text)) )
+            return acct_edit_unnamed(state->maped, edit, "obj", items[i].obj);
         edit->save_changed |= ToriRSMapEd_AcctSaveSet(&values->save, items[i].section ? "worn" : "inv", key, text);
     }
     snprintf(edit->what, sizeof(edit->what), "loadout %s: %d worn, %d in the backpack", name, worn, inv);
