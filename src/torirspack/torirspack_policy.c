@@ -490,9 +490,6 @@ read_sources(
                                      "[sources] spawns names folders; the spawn files are the lines "
                                      "of spawn.packsources beside the layout (run "
                                      "tools/revconfig_lists.py convert, then make pack-revconfig-<world>)");
-        else if( strcmp(value->key, "client_keys") == 0 )
-            ; /* cachepack's (cp_rev_open): the client keys server sections still
-               * state, the list the build holds them to */
         else if( strcmp(value->key, "statements") == 0 )
         {
             /* cachepack's (cp_rev_open): the revision folder whose statements
@@ -562,7 +559,7 @@ read_sources(
             ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
                                      "[sources] %s: not one of content, base, rev, configs, "
                                      "scripts, registers, server_keys, keys, ids, "
-                                     "names, statements, client_keys",
+                                     "names, statements",
                                      value->key);
     }
     if( !configs )

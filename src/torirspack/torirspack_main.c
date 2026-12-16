@@ -705,13 +705,12 @@ build_inputs_listed(
     }
     /* What the build reads by name beside the lists: the revision's
      * statements of each index it restates (`<statements>/<n>_<kind>.groups`,
-     * the sprite encodings, the long script vars, the client keys), and the
-     * undecoded config groups (`configs/<rev>/config_<g>.bin`, `.memberpack`). */
+     * the sprite encodings, the long script vars), and the undecoded config
+     * groups (`configs/<rev>/config_<g>.bin`, `.memberpack`). */
     {
         int at = RSCache_PackRevValueNext(&s->config, "sources", "statements", -1);
         char statedir[1100];
-        static const char* const extras[] = { "8_sprites.encoding", "12_clientscripts.long.vars",
-                                              "server_client_keys.txt" };
+        static const char* const extras[] = { "8_sprites.encoding", "12_clientscripts.long.vars" };
 
         if( at >= 0 && s->config.values[at].value[0] )
         {
