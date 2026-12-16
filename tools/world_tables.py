@@ -508,8 +508,14 @@ def step_delete(plan, worlds):
     content = plan.content
     for world in worlds:
         pdir = os.path.join(content, "pack", world)
+        # world.ini [names] tables are server-only name tables (osrs1's stat and
+        # hitsplat): their names are constants, not records, so none is deleted.
+        wini = ini(os.path.join(pdir, "world.ini"))
+        name_tables = set(wini["names"]) if wini.has_section("names") else set()
         for ty in sorted(f[:-5] for f in os.listdir(pdir)
                          if f.endswith(".pack") and not INDEX_PACK.match(f)):
+            if ty in name_tables:
+                continue
             recs = records(content, world, ty)
             if recs is None:
                 continue
