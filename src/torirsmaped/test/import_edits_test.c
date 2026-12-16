@@ -231,7 +231,7 @@ make_tree(const char* root)
     put(root, "pack/osrs243/underlay.pack", "2=grass\n");
     put(root, "configs/osrs243/all.overlay", "[water]\ncolour=0x0000FF\n");
     put(root, "pack/osrs243/overlay.pack", "0=water\n");
-    put(root, "pack/osrs243/pack_revconfig_osrs243.ini", "[sources]\nrev = osrs243\n\n[world]\nassets = osrs243\n");
+    put(root, "pack/osrs243/pack_revconfig_osrs243.ini", "[sources]\nrev = osrs243\n\n[statements]\n");
     /* Each world's record lists name every record file it builds. */
     put(root, "pack/osrs243/loc.packsources", "// osrs243\nconfigs/osrs243/all.loc\n");
     put(root, "pack/osrs243/npc.packsources", "// osrs243\nconfigs/osrs243/all.npc\n");
@@ -267,7 +267,7 @@ make_tree(const char* root)
     put(root, "pack/wa/obj.pack", "1=coins\n");
     put(root, "pack/wa/underlay.pack", "// wa's underlay ids\n2=grass\n");
     put(root, "pack/wa/overlay.pack", "0=water\n");
-    put(root, "pack/wa/pack_revconfig_wa.ini", "[sources]\nrev = osrs243\n\n[world]\nassets = wa\n");
+    put(root, "pack/wa/pack_revconfig_wa.ini", "[sources]\nrev = osrs243\n\n[statements]\n");
     put(root, "pack/wa/loc.packsources", "// wa\nconfigs/osrs243/all.loc\n");
     put(root, "pack/wa/npc.packsources", "// wa\nconfigs/osrs243/all.npc\n");
     put(root, "pack/wa/obj.packsources", "// wa\nconfigs/osrs243/all.obj\n");
@@ -314,7 +314,7 @@ make_tree(const char* root)
     put(root, "server/scripts/wb/guards/configs/guards.npc", "[wb_guard]\nhitpoints=42\nattack=7\n");
     put(root, "configs/wb/wb.underlay", "[wb_sand]\ncolour=0xC2B280\n");
     put(root, "pack/wb/underlay.pack", "2=grass\n50=wb_sand\n");
-    put(root, "pack/wb/pack_revconfig_wb.ini", "[sources]\nrev = osrs243\n\n[world]\nassets = wb\n");
+    put(root, "pack/wb/pack_revconfig_wb.ini", "[sources]\nrev = osrs243\n\n[statements]\n");
     put(root, "pack/wb/loc.packsources", "// wb\nconfigs/osrs243/all.loc\nconfigs/wb/table.loc\nconfigs/wb/wb.loc\n");
     put(root, "pack/wb/npc.packsources", "// wb\nconfigs/osrs243/all.npc\nconfigs/wb/wb.npc\nserver/scripts/wb/guards/configs/guards.npc\n");
     put(root, "pack/wb/obj.packsources", "// wb\nconfigs/osrs243/all.obj\n");

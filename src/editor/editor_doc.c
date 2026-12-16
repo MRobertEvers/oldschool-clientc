@@ -596,9 +596,8 @@ Editor_DocTreeAssetDir(
     return cache[slot].dir;
 }
 
-/** The pack file stem (`3_interfaces`) of an asset folder, or NULL. */
-static const char*
-tree_asset_pack(const char* kind)
+const char*
+Editor_DocTreeAssetPack(const char* kind) /* editor_doc.h */
 {
     static const char* const k_packs[][2] = {
         { "interfaces", "3_interfaces" },     { "scripts", "12_clientscripts" },
@@ -624,7 +623,7 @@ Editor_DocTreeAssetPath(
     char* out,
     size_t out_size)
 {
-    const char* stem = tree_asset_pack(kind);
+    const char* stem = Editor_DocTreeAssetPack(kind);
     char pack_dir[1200];
     char path[1400];
     char line[1024];

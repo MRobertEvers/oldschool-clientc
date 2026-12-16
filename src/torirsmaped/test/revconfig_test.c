@@ -412,14 +412,14 @@ fixture(
     copy_tool(real_repo, repo, "tools/pack_revconfig_init.py");
     put(content, "meta.ini", "[cache]\nepoch = 2\nrevision = 243\nrev_name = osrs243\n\n[worlds]\n"
                              "list = osrs1 osrs243 torirs torirs_extras\n");
-    put(content, "pack/osrs243/pack_revconfig_osrs243.ini", "[sources]\nrev = osrs243\n\n[world]\nassets = osrs243\n");
+    put(content, "pack/osrs243/pack_revconfig_osrs243.ini", "[sources]\nrev = osrs243\n\n[statements]\n");
     put(content, "pack/osrs243/script.packsources", "server/scripts/osrs243/areas/a.rs2\n");
     put(content, "pack/osrs243/spawn.packsources", "// osrs243\n");
-    put(content, "pack/osrs1/pack_revconfig_osrs1.ini", "[sources]\nrev = osrs1\n\n[world]\nassets = osrs1\n");
+    put(content, "pack/osrs1/pack_revconfig_osrs1.ini", "[sources]\nrev = osrs1\n\n[statements]\n");
     put(content, "pack/osrs243/npc.pack", "0=hans\n");
     put(content, "server/scripts/osrs243/areas/a.rs2", "[proc,a]\n");
     put(content, "pack/torirs/pack_revconfig_torirs.ini",
-        "[sources]\nrev = osrs243\n\n[world]\nassets = torirs\n");
+        "[sources]\nrev = osrs243\n\n[statements]\n");
     put(content, "pack/torirs/script.packsources",
         "server/scripts/osrs243/areas/a.rs2\nserver/scripts/torirs/thistle/scripts/t.rs2\n");
     put(content, "pack/torirs/spawn.packsources", "// torirs\n");
@@ -444,7 +444,7 @@ fixture(
     put(content, "server/scripts/torirs/thistle/scripts/t.rs2", "[proc,t]\n");
     put(content, "maps/torirs/m50_50.jm2", "square\n");
     put(content, "pack/torirs_extras/pack_revconfig_torirs_extras.ini",
-        "[sources]\nrev = osrs243\n\n[world]\nassets = torirs torirs_extras\n");
+        "[sources]\nrev = osrs243\n\n[statements]\n");
     put(content, "maps/torirs_extras/m50_50.jm2", "extras square\n");
     put(repo, "revconfig/osrs243/client_revconfig_osrs243.ini", k_client);
     put(repo, "revconfig/osrs243/client_revconfig_osrs243_ui.ini", "[ui]\na = 1\n");

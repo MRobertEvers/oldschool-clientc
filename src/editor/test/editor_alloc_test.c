@@ -1211,16 +1211,15 @@ test_world(const char* scratch_dir)
     write_text(root, "configs/osrs243/all.loc", "[x]\n");
     write_text(root, "configs/half/thing.loc", "[x]\n");
     write_text(root, "pack/osrs1/pack_revconfig_osrs1.ini",
-        "[sources]\nconfigs = configs/osrs1 server/scripts/osrs1/tutorial/configs\n");
-    write_text(root, "pack/osrs243/pack_revconfig_osrs243.ini", "[sources]\nconfigs = configs/osrs243 server/scripts/osrs243\n");
+        "[sources]\n");
+    write_text(root, "pack/osrs243/pack_revconfig_osrs243.ini", "[sources]\n");
     write_text(root, "pack/torirs/pack_revconfig_torirs.ini",
-        "[sources]\nconfigs = configs/osrs243 configs/torirs server/scripts/osrs243 server/scripts/torirs\n");
+        "[sources]\n");
     /* torirs_extras lists torirs's folder before its own: the world is still
      * torirs_extras (the pack revconfig's own name). */
     write_text(root, "pack/torirs_extras/pack_revconfig_torirs_extras.ini",
-        "[sources]\nconfigs = configs/osrs243 configs/torirs configs/torirs_extras server/scripts/osrs243 "
-        "server/scripts/torirs server/scripts/torirs_extras\n");
-    write_text(root, "pack/half/pack_revconfig_half.ini", "[sources]\nconfigs = configs/osrs243 configs/torirs\n");
+        "[sources]\nrev = osrs243\n\n[statements]\n");
+    write_text(root, "pack/half/pack_revconfig_half.ini", "[sources]\n");
 
     world_case(root, NULL, EDITOR_ALLOC_WORLD_TREE, "", "");
     world_case(root, "pack_revconfig_torirs.ini", EDITOR_ALLOC_WORLD_OWN, "torirs", "torirs");
@@ -1350,9 +1349,9 @@ test_world_name(const char* scratch_dir)
         write_text(root, "meta.ini", meta);
     }
     snprintf(rel, sizeof(rel), "pack/%s/pack_revconfig_%s.ini", name40, name40);
-    write_text(root, rel, "[sources]\nconfigs = configs/t\n");
+    write_text(root, rel, "[sources]\n");
     snprintf(rel, sizeof(rel), "pack/%s/pack_revconfig_%s.ini", name41, name41);
-    write_text(root, rel, "[sources]\nconfigs = configs/t\n");
+    write_text(root, rel, "[sources]\n");
 
     snprintf(rel, sizeof(rel), "pack_revconfig_%s.ini", name40);
     world_case(root, rel, EDITOR_ALLOC_WORLD_OWN, name40, name40);

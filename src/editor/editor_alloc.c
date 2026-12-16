@@ -1736,8 +1736,8 @@ Editor_AllocWorldDescribe(
                 label, why, EDITOR_WORLD_NAME_LEN_MIN, EDITOR_WORLD_NAME_LEN_MAX);
         else if( stat(path, &st) != 0 )
             snprintf(out, out_size,
-                "world %s is not made: %s is missing (tools/pack_revconfig_init.py makes a world's pack "
-                "revconfig); refusing to serve it rather than save its work into another world",
+                "world %s is not made: %s is missing (tools/revconfig_new.py new makes a world: its "
+                "pack folder, once, and its meta.ini [worlds] line); refusing to serve it rather than save its work into another world",
                 label, path);
         else
             snprintf(out, out_size,

@@ -597,7 +597,7 @@ test_world_reader(const char* root)
     put(root, "pack/wb/loc.pack", "// header\n1=door\n2=table\n100=wb_fountain\n");
     put(root, "server/scripts/wb/areas/x/configs/x.loc", "[table]\nblockwalk=no\n");
     put(root, "pack/wb/pack_revconfig_wb.ini",
-        "[pack]\nrevision = 243\n[sources]\ncontent = ../..\n[world]\nassets = wb\n");
+        "[pack]\nrevision = 243\n[sources]\ncontent = ../..\n[statements]\n");
     put(root, "pack/wb/loc.packsources",
         "// wb\nconfigs/osrs243/all.loc\nconfigs/wb/wb.loc\nserver/scripts/wb/areas/x/configs/x.loc\n");
     put(root, "pack/wb/spawn.packsources",

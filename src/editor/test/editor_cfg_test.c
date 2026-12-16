@@ -488,8 +488,8 @@ test_tree(const char* content_dir)
     snprintf(path, sizeof(path), "%s/server/scripts", content_dir);
     walk_scripts(path, 0, &server, &elsewhere);
 
-    /* A world's own records: configs/<world>/<name>.<type>, a folder a
-     * `.revision` file marks. */
+    /* A world's own records: configs/<world>/<name>.<type>, the folder of a
+     * made world (pack/<world>/pack_revconfig_<world>.ini). */
     snprintf(path, sizeof(path), "%s/configs", content_dir);
     names = list_dir(path, &count);
     for( int i = 0; i < count; i++ )
@@ -501,7 +501,7 @@ test_tree(const char* content_dir)
         char** world_names;
 
         snprintf(world, sizeof(world), "%s/%s", path, names[i]);
-        snprintf(marker, sizeof(marker), "%s/.revision", world);
+        snprintf(marker, sizeof(marker), "%s/pack/%s/pack_revconfig_%s.ini", content_dir, names[i], names[i]);
         if( !is_dir(world) || stat(marker, &st) != 0 )
             continue;
         world_names = list_dir(world, &world_count);

@@ -681,7 +681,7 @@ main(
         snprintf(path, sizeof(path), "%s/pack/tw/pack_revconfig_tw.ini", content);
         f = fopen(path, "wb");
         assert(f);
-        fputs("[pack]\nrevision = 243\n\n[sources]\nrev = osrs243\nconfigs = configs/tw\n", f);
+        fputs("[pack]\nrevision = 243\n\n[sources]\nrev = osrs243\n", f);
         fclose(f);
         Editor_AllocSetPackRevconfig("pack_revconfig_tw.ini");
         Editor_AllocSetActiveWorld(content);
