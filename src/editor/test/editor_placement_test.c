@@ -135,7 +135,7 @@ write_fixture(const char* root)
     write_text(root, "meta.ini", "[cache]\nrev_name = t\n"); /* its tables: pack/t/ */
     make_dir(root, "editor");
     write_text(root, "configs/t/all.loc", "[test_wall]\nname=Wall\n\n[test_crate]\nname=Crate\n");
-    write_text(root, "configs/t/all.loc.compack", "0=test_wall\n1=test_crate\n");
+    write_text(root, "pack/t/loc.pack", "0=test_wall\n1=test_crate\n");
     write_text(root, "maps/m50_50.jm2", "==== MAP ====\n");
     write_text(root, "maps/m50_50.jl2", "==== LOC ====\n");
     write_text(root, "maps/m50_51.jm2", "==== MAP ====\n");

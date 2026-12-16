@@ -153,14 +153,14 @@ end
 
 def varp_names(content=CONTENT):
     """The varp name table the server boots with, id -> name: the cache's
-    (configs/osrs243/all.varp.compack, `<id>=<name>` lines) and our names
-    (pack/<rev>/varp.names and each lane's, with the ids the build gives them:
+    (pack/osrs243/varp.pack, `<id>=<name>` lines) and our names
+    (pack/<rev>/varp.pack and each lane's, with the ids the build gives them:
     tools/name_ids.py). Empty when the content tree is not checked out
     here."""
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     import name_ids  # noqa: E402
     names = {}
-    path = os.path.join(content, "configs", "osrs243", "all.varp.compack")
+    path = os.path.join(content, "pack", "osrs243", "varp.pack")
     if os.path.exists(path):
         for line in open(path):
             m = re.match(r"^(\d+)=(\w+)\s*$", line)

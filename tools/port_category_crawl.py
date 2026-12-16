@@ -45,7 +45,7 @@ states the number: config opcode 18 on an npc record, decoded into
 
     LostCity `.npc` blocks with `category=bank_teller`
         -> 6 record names
-        -> resolved through configs/osrs243/all.npc.compack (name -> osrs239 id)
+        -> resolved through pack/osrs243/npc.pack (name -> osrs239 id)
         -> each of those records' own `category=` in configs/osrs243/all.npc
         -> all six say 249
         -> `249=bank_teller` is READ, not chosen.
@@ -105,13 +105,13 @@ DOMAINS = {
         "suffix": ".npc",
         "config": "npc",
         "map": os.path.join("port", "categories.map"),
-        "compack": "configs/osrs243/all.npc.compack",
+        "compack": "pack/osrs243/npc.pack",
     },
     "loc": {
         "suffix": ".loc",
         "config": "loc",
         "map": os.path.join("port", "categories_loc.map"),
-        "compack": "configs/osrs243/all.loc.compack",
+        "compack": "pack/osrs243/loc.pack",
     },
 }
 DEFAULT_DOMAIN = "npc"

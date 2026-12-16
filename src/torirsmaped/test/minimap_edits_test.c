@@ -218,7 +218,7 @@ make_tree(
     const char* jm2,
     const char* jl2)
 {
-    put(root, "meta.ini", "[cache]\nrev_name = osrs243\n");
+    put(root, "meta.ini", "[cache]\nrev_name = osrs243\n[worlds]\nlist = osrs243 wt\n");
     put(root, "configs/osrs243/all.underlay", k_all_underlay);
     put(root, "configs/osrs243/all.overlay", k_all_overlay);
     put(root, "configs/osrs243/all.loc", k_all_loc);
@@ -227,11 +227,16 @@ make_tree(
     put(root, "fields/loc.ini", "[loc.respawnrate]\ntype = int\n");
     /* The revision's indexes: a cache record's world copy is pinned to the
      * cache's id from them. */
-    put(root, "configs/osrs243/all.underlay.compack", "4=underlay_4\n");
-    put(root, "configs/osrs243/all.overlay.compack", "2=overlay_2\n");
-    put(root, "configs/osrs243/all.loc.compack", "1=marker_shop\n2=barrel\n");
-    put(root, "configs/osrs243/all.mapelement.compack", "5=mapelement_5\n");
+    put(root, "pack/osrs243/underlay.pack", "4=underlay_4\n");
+    put(root, "pack/osrs243/overlay.pack", "2=overlay_2\n");
+    put(root, "pack/osrs243/loc.pack", "1=marker_shop\n2=barrel\n");
+    put(root, "pack/osrs243/mapelement.pack", "5=mapelement_5\n");
     put(root, "configs/wt/.revision", "w\n");
+    /* The world's tables restate every name it packs (pack/<world>/<type>.pack). */
+    put(root, "pack/wt/underlay.pack", "4=underlay_4\n");
+    put(root, "pack/wt/overlay.pack", "2=overlay_2\n");
+    put(root, "pack/wt/loc.pack", "1=marker_shop\n2=barrel\n");
+    put(root, "pack/wt/mapelement.pack", "5=mapelement_5\n");
     put(root, "pack/wt/pack_revconfig_wt.ini", "[sources]\nconfigs = configs/osrs243 configs/wt\n");
     put(root, "pack/osrs243/pack_revconfig_osrs243.ini", "[sources]\nconfigs = configs/osrs243\n");
     copy_into(jm2, root, "maps/m50_50.jm2");
@@ -347,9 +352,9 @@ test_record_edits(const char* root)
     drain(&host);
     check(file_has(root, "configs/wt/barrel.loc", "mapscene=7"), "mapscene: configs/wt/barrel.loc has mapscene=7");
 
-    check(file_has(root, "configs/wt/underlay.names", "4=underlay_4"),
-        "recolour underlay: the world pins its copy to the cache's id 4");
-    check(file_has(root, "configs/wt/loc.names", "2=barrel"), "mapscene: the world pins its copy to the cache's id 2");
+    check(file_has(root, "pack/wt/underlay.pack", "4=underlay_4\n"),
+        "recolour underlay: the world's copy keeps the cache's id 4 in its table");
+    check(file_has(root, "pack/wt/loc.pack", "1=marker_shop\n2=barrel\n"), "mapscene: the world's copy keeps the cache's id 2");
 
     /* New icon type: Copy to new of the marker, then its mapfunction=. The
      * copy waits for the catalog index (SAVE_AS answers BUSY until then). */
@@ -383,6 +388,10 @@ test_record_edits(const char* root)
               && file_has(root, "configs/wt/marker_mine.loc", "mapfunction=6")
               && file_has(root, "configs/wt/marker_mine.loc", "name=Shop marker"),
         "new icon type: configs/wt/marker_mine.loc is the marker's copy with mapfunction=6");
+    check(Editor_HostMapEdSave(&host, EDITOR_DOC_TEXT, "table:wt/loc") == 1, "new icon type: the world's table saves");
+    drain(&host);
+    check(file_has(root, "pack/wt/loc.pack", "=marker_mine\n") && !file_has(root, "pack/osrs243/loc.pack", "marker_mine"),
+        "new icon type: its id is appended to the world's table, not the revision's");
     {
         char what[64];
         enum EditorHost_Status status =

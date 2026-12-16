@@ -550,13 +550,12 @@ main(
     }
 
     /* A loc of ours is written by its name (docs/PACK_REVCONFIG.md, "Names,
-     * not ids, on disk"): the host turns the name into the id the build gives
-     * it (RSCache_NameIdsLoad: a pin, else the server-only id its place in
-     * the tables gives it) on load and back into the name on save; Jagex's
-     * locs stay numbers. A world's own square (maps/<world>/, the active
- * world's) reads the world's table (configs/<world>/loc.names) too. Every loc
-     * a map places is client-visible, so pinned: a bare (server-only) name
-     * would be in the band, which no client map can hold. */
+     * not ids, on disk"): in a world's own square (maps/<world>/, the active
+     * world's) the host turns each pin of the world's table
+     * (pack/<world>/loc.pack) that the revision's table does not state into
+     * its id on load and back into the name on save; Jagex's locs stay
+     * numbers. Every loc a map places is client-visible, so pinned: a bare
+     * (server-only) name would be in the band, which no client map can hold. */
     {
         char path[1300];
         FILE* f;
@@ -568,28 +567,29 @@ main(
         snprintf(path, sizeof(path), "%s/meta.ini", argv[1]);
         f = fopen(path, "wb");
         assert(f);
-        fputs("[cache]\nrev_name = t\n", f);
+        fputs("[cache]\nrev_name = t\n[worlds]\nlist = w1\n", f);
         fclose(f);
         snprintf(path, sizeof(path), "%s/pack/t", argv[1]);
         mkdir_p(path);
-        snprintf(path, sizeof(path), "%s/pack/t/loc.names", argv[1]);
+        snprintf(path, sizeof(path), "%s/pack/t/loc.pack", argv[1]);
         f = fopen(path, "wb");
-        fputs("// ours\n65000=test_crate\n65001=root_bare\n", f);
+        fputs("// the revision's: the cache's locs\n1234=jagex_crate\n", f);
         fclose(f);
-        /* The world w1: its folder (a `.revision` marks it), its table, and
-         * the pack revconfig that names it the active world. */
+        /* The world w1: its folder (a `.revision` marks it), its table (which
+         * restates every name it packs, t's included), and the pack
+         * revconfig that names it the active world. */
         snprintf(path, sizeof(path), "%s/configs/w1", argv[1]);
         mkdir_p(path);
         snprintf(path, sizeof(path), "%s/configs/w1/.revision", argv[1]);
         f = fopen(path, "wb");
         fputs("w1\n", f);
         fclose(f);
-        snprintf(path, sizeof(path), "%s/configs/w1/loc.names", argv[1]);
-        f = fopen(path, "wb");
-        fputs("65002=world_wall\n", f);
-        fclose(f);
         snprintf(path, sizeof(path), "%s/pack/w1", argv[1]);
         mkdir_p(path);
+        snprintf(path, sizeof(path), "%s/pack/w1/loc.pack", argv[1]);
+        f = fopen(path, "wb");
+        fputs("1234=jagex_crate\n65000=test_crate\n65001=root_bare\n65002=world_wall\n", f);
+        fclose(f);
         snprintf(path, sizeof(path), "%s/pack/w1/pack_revconfig_w1.ini", argv[1]);
         f = fopen(path, "wb");
         fputs("[sources]\nconfigs = configs configs/w1\n", f);

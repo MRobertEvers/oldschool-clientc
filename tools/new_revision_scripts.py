@@ -62,14 +62,13 @@ def is_comment(line):
 
 
 def below_folder(path):
-    """`server/scripts/<folder>/[replaces/]<rel>` -> (<folder>, <rel>)."""
+    """`server/scripts/<folder>/<rel>` -> (<folder>, <rel>). No folder below
+    it means anything: a copy is the same file when it has the same <rel>."""
     if not path.startswith(SCRIPTS):
         raise Refused("%s: not under %s" % (path, SCRIPTS))
     folder, _, rel = path[len(SCRIPTS):].partition("/")
     if not rel:
         raise Refused("%s: no file below a folder of %s" % (path, SCRIPTS))
-    if rel.startswith("replaces/"):
-        rel = rel[len("replaces/"):]
     return folder, rel
 
 

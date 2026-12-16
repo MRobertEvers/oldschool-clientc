@@ -22,7 +22,7 @@ Five files have to agree or the npc is half-present in a way nothing reports:
     configs/torirs_extras/7_models.pack      `id = name file("torirs_extras/name")`,
                                              how the packer finds it
     configs/torirs_extras/rs2012.npc         the record itself
-    configs/torirs_extras/npc.names          `id=symbol`: pinned, the client sees it
+    pack/torirs_extras/npc.pack              `id=symbol`: pinned, the client sees it
     port/rs2012_qbd_td.map                   the provenance ledger
 """
 
@@ -86,7 +86,7 @@ def main() -> int:
 
     # The world's npc table (tools/name_ids.py): the npc is client-visible, so
     # it is pinned at its id. Any earlier line for the symbol or the id goes.
-    table = WORLD / "npc.names"
+    table = TREE / "pack" / "torirs_extras" / "npc.pack"
     rows = [
         l
         for l in table.read_text().splitlines()

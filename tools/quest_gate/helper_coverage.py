@@ -1779,7 +1779,7 @@ class MapWalls:
     def names(self):
         if self._names is None:
             self._names = {}
-            path = os.path.join(os.path.dirname(self.root), "configs", "osrs243", "all.loc.compack")
+            path = os.path.join(os.path.dirname(self.root), "pack", "osrs243", "loc.pack")
             if os.path.isfile(path):
                 with open(path, "r", encoding="utf-8", errors="replace") as handle:
                     for line in handle:

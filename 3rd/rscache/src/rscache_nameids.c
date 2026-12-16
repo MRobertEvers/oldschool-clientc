@@ -1,11 +1,9 @@
 #include "rscache_nameids.h"
 
 #include <assert.h>
-#include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
 
 uint32_t
 RSCache_ServerOnlyIdBase(int64_t high_water)
@@ -102,20 +100,82 @@ RSCache_TreePackDir(
 }
 
 int
-RSCache_TreeConfigsDir(
+RSCache_TreeWorlds(
     const char* content_root,
+    char (*out)[RSCACHE_WORLD_NAME_MAX],
+    int max)
+{
+    char path[2048];
+    char line[4096];
+    FILE* meta;
+    int in_worlds = 0;
+    int count = 0;
+
+    assert(content_root);
+    assert(out);
+    assert(max > 0);
+    snprintf(path, sizeof(path), "%s/meta.ini", content_root);
+    meta = fopen(path, "rb");
+    if( !meta )
+        return 0;
+    while( fgets(line, sizeof(line), meta) )
+    {
+        char* s = line;
+        char* end;
+        char* eq;
+        char* value;
+
+        while( *s == ' ' || *s == '\t' )
+            s++;
+        end = s + strcspn(s, ";#\r\n");
+        *end = '\0';
+        if( s[0] == '[' )
+        {
+            in_worlds = strncmp(s, "[worlds]", 8) == 0;
+            continue;
+        }
+        eq = strchr(s, '=');
+        if( !in_worlds || !eq )
+            continue;
+        value = eq + 1;
+        *eq = '\0';
+        while( eq > s && (eq[-1] == ' ' || eq[-1] == '\t') )
+            *--eq = '\0';
+        if( strcmp(s, "list") != 0 )
+            continue;
+        for( char* word = strtok(value, " \t"); word && count < max; word = strtok(NULL, " \t") )
+        {
+            assert(strlen(word) < RSCACHE_WORLD_NAME_MAX);
+            snprintf(out[count++], RSCACHE_WORLD_NAME_MAX, "%s", word);
+        }
+    }
+    fclose(meta);
+    return count;
+}
+
+int
+RSCache_NameIdsTablePath(
+    const char* content_root,
+    const char* world,
+    const char* ns,
     char* out,
     size_t out_size)
 {
     char rev[256];
 
     assert(content_root);
+    assert(ns);
     assert(out);
     assert(out_size > 0);
     out[0] = '\0';
-    if( !RSCache_TreeRev(content_root, rev, sizeof(rev)) )
-        return 0;
-    snprintf(out, out_size, "%s/configs/%s", content_root, rev);
+    /* null-sentinel: no world is the tree's own revision */
+    if( !world )
+    {
+        if( !RSCache_TreeRev(content_root, rev, sizeof(rev)) )
+            return 0;
+        world = rev;
+    }
+    snprintf(out, out_size, "%s/pack/%s/%s.pack", content_root, world, ns);
     return 1;
 }
 
@@ -260,35 +320,10 @@ nameids_close(struct nameids_reader* reader)
     memset(reader, 0, sizeof(*reader));
 }
 
-/* The highest `id=` of an `id=name` file, or -1. A missing file is none. */
-static int64_t
-nameids_file_high(
-    const struct nameids_overlay* overlay,
-    const char* path)
-{
-    struct nameids_reader reader;
-    char line[4096];
-    int64_t high = -1;
-
-    if( !nameids_open(&reader, overlay, path) )
-        return -1;
-    while( nameids_next(&reader, line, sizeof(line)) )
-    {
-        int64_t id = -1;
-        char* name = NULL;
-
-        if( nameids_parse_line(line, &id, &name) == 1 && id > high )
-            high = id;
-    }
-    nameids_close(&reader);
-    return high;
-}
-
 struct nameids_line
 {
     char* name;
     int64_t id; /* -1: unpinned */
-    int world;
     int line;
 };
 
@@ -297,7 +332,6 @@ static int
 nameids_read_table(
     const struct nameids_overlay* overlay,
     const char* path,
-    int world,
     struct nameids_line** lines,
     int* count,
     int* capacity,
@@ -336,7 +370,6 @@ nameids_read_table(
         }
         (*lines)[*count].name = nameids_strdup(name);
         (*lines)[*count].id = kind == 1 ? id : -1;
-        (*lines)[*count].world = world;
         (*lines)[*count].line = number;
         (*count)++;
     }
@@ -344,7 +377,7 @@ nameids_read_table(
     return 1;
 }
 
-/* Open addressing over the rows' names, for the duplicate rule. */
+/* Open addressing over the rows' names and ids, for the stated-twice rule. */
 static uint32_t
 nameids_hash(const char* s)
 {
@@ -358,259 +391,206 @@ nameids_hash(const char* s)
     return h;
 }
 
-/* A type whose every record ships in the client that packs it: a world
- * must state the id it ships (`id=name`), never leave it to the band. */
-static int
-nameids_client_type(const char* ns)
+int
+RSCache_NameIdsMustPin(const char* ns)
 {
+    assert(ns);
     return strcmp(ns, "loc") == 0 || strcmp(ns, "npc") == 0 || strcmp(ns, "obj") == 0;
 }
 
-/* A world table's own rules, on its lines `[from, to)`: each name and id
- * once, and no unpinned line of a client type. */
+/* Each name once and each pinned id once; no bare client-type line. A table
+ * that restates another world's names states each with the partner that
+ * world gives it, so a name or id twice is a restatement gone wrong. */
 static int
-nameids_check_world(
+nameids_check(
     const char* path,
     const char* ns,
     const struct nameids_line* lines,
-    int from,
-    int to,
+    int count,
     char* err,
     int err_size)
 {
-    for( int i = from; i < to; i++ )
+    uint32_t mask = 1;
+    int* by_name;
+    int* by_id;
+    int ok = 1;
+
+    while( mask < (uint32_t)count * 2u + 2u )
+        mask <<= 1;
+    by_name = malloc(sizeof(*by_name) * mask);
+    by_id = malloc(sizeof(*by_id) * mask);
+    assert(by_name);
+    assert(by_id);
+    for( uint32_t k = 0; k < mask; k++ )
     {
-        if( lines[i].id < 0 && nameids_client_type(ns) )
+        by_name[k] = -1;
+        by_id[k] = -1;
+    }
+    mask -= 1;
+    for( int i = 0; ok && i < count; i++ )
+    {
+        uint32_t at = nameids_hash(lines[i].name) & mask;
+
+        if( lines[i].id < 0 && RSCache_NameIdsMustPin(ns) )
         {
             if( err )
                 snprintf(err, (size_t)err_size,
                          "%s:%d: `%s` is not pinned: every %s record ships in the world's "
                          "client, so its table states the id (`id=name`)",
                          path, lines[i].line, lines[i].name, ns);
-            return 0;
+            ok = 0;
+            break;
         }
-        for( int j = from; j < i; j++ )
+        while( by_name[at] >= 0 )
         {
-            if( strcmp(lines[j].name, lines[i].name) == 0 ||
-                (lines[i].id >= 0 && lines[j].id == lines[i].id) )
+            const struct nameids_line* other = &lines[by_name[at]];
+
+            if( strcmp(other->name, lines[i].name) == 0 )
             {
                 if( err )
                     snprintf(err, (size_t)err_size,
-                             "%s:%d: `%s` binds a name or id line %d already bound", path,
-                             lines[i].line, lines[i].name, lines[j].line);
-                return 0;
+                             "%s:%d: `%s` is stated twice (line %d too): a table names each "
+                             "record once",
+                             path, lines[i].line, lines[i].name, other->line);
+                ok = 0;
+                break;
             }
+            at = (at + 1) & mask;
         }
+        if( !ok )
+            break;
+        by_name[at] = i;
+        if( lines[i].id < 0 )
+            continue;
+        at = (uint32_t)((uint64_t)lines[i].id * 2654435761u) & mask;
+        while( by_id[at] >= 0 )
+        {
+            const struct nameids_line* other = &lines[by_id[at]];
+
+            if( other->id == lines[i].id )
+            {
+                if( err )
+                    snprintf(err, (size_t)err_size,
+                             "%s:%d: id %lld is `%s` here and `%s` on line %d: an id is one "
+                             "record's",
+                             path, lines[i].line, (long long)lines[i].id, lines[i].name,
+                             other->name, other->line);
+                ok = 0;
+                break;
+            }
+            at = (at + 1) & mask;
+        }
+        by_id[at] = i;
     }
-    return 1;
+    free(by_name);
+    free(by_id);
+    return ok;
 }
 
 static int
 nameids_load(
     const struct nameids_overlay* overlay,
-    const char* content_root,
+    const char* path,
     const char* ns,
-    const char* world_table,
+    int required,
     struct RSCache_NameIds* out,
     char* err,
     int err_size)
 {
-    char path[2600];
     struct nameids_line* lines = NULL;
     int line_count = 0;
     int line_capacity = 0;
-    int* slots = NULL;
-    uint32_t mask;
     uint32_t next;
     int ok = 1;
 
-    assert(content_root);
+    assert(path);
     assert(ns);
     assert(out);
 
     memset(out, 0, sizeof(*out));
     snprintf(out->ns, sizeof(out->ns), "%s", ns);
-
-    /* The high-water mark: the cache's member index, in the tree's records
-     * folder (configs/<rev>/); a tree that names no revision has none. */
     out->high_water = -1;
     {
-        char configs[2048];
-
-        if( RSCache_TreeConfigsDir(content_root, configs, sizeof(configs)) )
-        {
-            snprintf(path, sizeof(path), "%s/all.%s.compack", configs, ns);
-            out->high_water = nameids_file_high(overlay, path);
-        }
-    }
-
-    /* Every world's pins too (configs/<world>/<ns>.names, a folder a
-     * `.revision` file marks): ids a world's client ships, which a record
-     * the tree pins must never take. */
-    {
-        DIR* worlds;
-        struct dirent* entry;
-
-        snprintf(path, sizeof(path), "%s/configs", content_root);
-        worlds = opendir(path);
-        while( worlds && (entry = readdir(worlds)) != NULL )
-        {
-            struct stat st;
-            int64_t high;
-
-            if( entry->d_name[0] == '.' )
-                continue;
-            snprintf(path, sizeof(path), "%s/configs/%s/.revision", content_root, entry->d_name);
-            if( stat(path, &st) != 0 )
-                continue;
-            snprintf(path, sizeof(path), "%s/configs/%s/%s.names", content_root, entry->d_name, ns);
-            high = nameids_file_high(overlay, path);
-            if( high > out->high_water )
-                out->high_water = high;
-        }
-        if( worlds )
-            closedir(worlds);
-    }
-
-    /* The tree's own table, in its revision's folder (RSCache_TreePackDir); a
-     * tree that names no revision has none. */
-    {
-        char tree_pack[2048];
-
-        if( RSCache_TreePackDir(content_root, tree_pack, sizeof(tree_pack)) )
-        {
-            snprintf(path, sizeof(path), "%s/%s.names", tree_pack, ns);
-            ok = nameids_read_table(overlay, path, 0, &lines, &line_count, &line_capacity, err,
-                                    err_size);
-        }
-    }
-    /* A world's own table last: its unpinned names number after the tree's,
-     * so the tree's ids are the same with or without it. A world names its
-     * tables, so a missing one is a broken layout. */
-    if( ok && world_table )
-    {
         struct nameids_reader probe;
-        int from = line_count;
 
-        if( !nameids_open(&probe, overlay, world_table) )
+        if( !nameids_open(&probe, overlay, path) )
         {
-            if( err )
-                snprintf(err, (size_t)err_size, "%s: the name table does not exist", world_table);
-            ok = 0;
+            if( required )
+            {
+                if( err )
+                    snprintf(err, (size_t)err_size, "%s: the id table does not exist", path);
+                return 0;
+            }
+            out->server_base = RSCache_ServerOnlyIdBase(-1);
+            return 1;
         }
-        else
-        {
-            nameids_close(&probe);
-            ok = nameids_read_table(overlay, world_table, 1, &lines, &line_count,
-                                    &line_capacity, err, err_size) &&
-                 nameids_check_world(world_table, ns, lines, from, line_count, err, err_size);
-        }
+        nameids_close(&probe);
     }
+    ok = nameids_read_table(overlay, path, &lines, &line_count, &line_capacity, err, err_size) &&
+         nameids_check(path, ns, lines, line_count, err, err_size);
     for( int i = 0; ok && i < line_count; i++ )
     {
         if( lines[i].id > out->high_water )
             out->high_water = lines[i].id;
     }
     out->server_base = RSCache_ServerOnlyIdBase(out->high_water);
-
-    /* Each line's distinct name (`line_name[i]`), by first appearance, and
-     * the name's pin: a name pinned in any table has that id in every table.
-     * A world may pin a name the tree lists unpinned (the world's client
-     * holds it, the tree's does not); two pins must agree. */
+    /* One row per line: a pin, else the next server-only id in line order. */
+    next = out->server_base;
+    if( ok && line_count > 0 )
     {
-        int distinct = 0;
-        int* line_name = malloc(sizeof(*line_name) * (size_t)(line_count ? line_count : 1));
-        int* first = malloc(sizeof(*first) * (size_t)(line_count ? line_count : 1));
-        int64_t* pin = malloc(sizeof(*pin) * (size_t)(line_count ? line_count : 1));
-        uint32_t* ids = malloc(sizeof(*ids) * (size_t)(line_count ? line_count : 1));
-        uint8_t* seen = calloc((size_t)(line_count ? line_count : 1), 1);
-
-        assert(line_name);
-        assert(first);
-        assert(pin);
-        assert(ids);
-        assert(seen);
-        mask = 1;
-        while( mask < (uint32_t)line_count * 2u + 2u )
-            mask <<= 1;
-        slots = malloc(sizeof(*slots) * mask);
-        assert(slots);
-        for( uint32_t k = 0; k < mask; k++ )
-            slots[k] = -1;
-        mask -= 1;
-        for( int i = 0; ok && i < line_count; i++ )
+        out->rows = malloc(sizeof(*out->rows) * (size_t)line_count);
+        assert(out->rows);
+        for( int i = 0; i < line_count; i++ )
         {
-            uint32_t at = nameids_hash(lines[i].name) & mask;
-            int d = -1;
+            struct RSCache_NameId* row = &out->rows[out->count++];
 
-            while( slots[at] >= 0 )
-            {
-                if( strcmp(lines[first[slots[at]]].name, lines[i].name) == 0 )
-                {
-                    d = slots[at];
-                    break;
-                }
-                at = (at + 1) & mask;
-            }
-            if( d < 0 )
-            {
-                d = distinct++;
-                first[d] = i;
-                pin[d] = -1;
-                slots[at] = d;
-            }
-            line_name[i] = d;
-            if( lines[i].id >= 0 )
-            {
-                if( pin[d] >= 0 && pin[d] != lines[i].id )
-                {
-                    if( err )
-                        snprintf(err, (size_t)err_size, "%s: `%s` is pinned at %lld and at %lld (line %d)", ns,
-                                 lines[i].name, (long long)pin[d], (long long)lines[i].id, lines[i].line);
-                    ok = 0;
-                }
-                pin[d] = lines[i].id;
-            }
+            row->name = lines[i].name;
+            lines[i].name = NULL;
+            row->id = lines[i].id >= 0 ? (uint32_t)lines[i].id : next++;
+            row->pinned = lines[i].id >= 0;
+            row->line = lines[i].line;
         }
-        /* The ids: a pin, else the next server-only id in order of first
-         * appearance (table order, then line order). */
-        next = out->server_base;
-        for( int d = 0; d < distinct; d++ )
-            ids[d] = pin[d] >= 0 ? (uint32_t)pin[d] : next++;
-        /* One row per line: its own table's pinned-ness, the name's id; a
-         * name's later lines are repeats. */
-        if( ok && line_count > 0 )
-        {
-            out->rows = malloc(sizeof(*out->rows) * (size_t)line_count);
-            assert(out->rows);
-            for( int i = 0; i < line_count; i++ )
-            {
-                struct RSCache_NameId* row = &out->rows[out->count++];
-                int d = line_name[i];
-
-                row->name = lines[i].name;
-                lines[i].name = NULL;
-                row->id = ids[d];
-                row->pinned = lines[i].id >= 0;
-                row->world = lines[i].world;
-                row->line = lines[i].line;
-                row->repeat = seen[d];
-                seen[d] = 1;
-            }
-        }
-        free(line_name);
-        free(first);
-        free(pin);
-        free(ids);
-        free(seen);
     }
     for( int i = 0; i < line_count; i++ )
         free(lines[i].name);
     free(lines);
-    free(slots);
     if( !ok )
+    {
         RSCache_NameIdsFree(out);
+        return ok;
+    }
+    /* The name index RSCache_NameIdsFind reads. */
+    {
+        uint32_t size = 1;
+
+        while( size < (uint32_t)out->count * 2u + 2u )
+            size <<= 1;
+        out->slots = malloc(sizeof(*out->slots) * size);
+        assert(out->slots);
+        for( uint32_t k = 0; k < size; k++ )
+            out->slots[k] = -1;
+        out->slot_mask = size - 1;
+        for( int r = 0; r < out->count; r++ )
+        {
+            uint32_t at = nameids_hash(out->rows[r].name) & out->slot_mask;
+
+            while( out->slots[at] >= 0 )
+                at = (at + 1) & out->slot_mask;
+            out->slots[at] = r;
+        }
+    }
     return ok;
+}
+
+int
+RSCache_NameIdsLoadTable(
+    const char* path,
+    const char* ns,
+    struct RSCache_NameIds* out,
+    char* err,
+    int err_size)
+{
+    return nameids_load(NULL, path, ns, 1, out, err, err_size);
 }
 
 int
@@ -621,14 +601,27 @@ RSCache_NameIdsLoad(
     char* err,
     int err_size)
 {
-    return nameids_load(NULL, content_root, ns, NULL, out, err, err_size);
+    char path[2600];
+
+    assert(content_root);
+    assert(ns);
+    assert(out);
+    if( !RSCache_NameIdsTablePath(content_root, NULL, ns, path, sizeof(path)) )
+    {
+        memset(out, 0, sizeof(*out));
+        snprintf(out->ns, sizeof(out->ns), "%s", ns);
+        out->high_water = -1;
+        out->server_base = RSCache_ServerOnlyIdBase(-1);
+        return 1;
+    }
+    return nameids_load(NULL, path, ns, 0, out, err, err_size);
 }
 
 int
 RSCache_NameIdsLoadOverlay(
     const char* content_root,
     const char* ns,
-    const char* world_table,
+    const char* table,
     const struct RSCache_NameIdsText* texts,
     int text_count,
     struct RSCache_NameIds* out,
@@ -636,8 +629,10 @@ RSCache_NameIdsLoadOverlay(
     int err_size)
 {
     struct nameids_overlay overlay;
+    char path[2600];
 
     assert(content_root);
+    assert(ns);
     assert(text_count >= 0);
     assert(texts || text_count == 0);
     for( int i = 0; i < text_count; i++ )
@@ -648,21 +643,18 @@ RSCache_NameIdsLoadOverlay(
     overlay.root = content_root;
     overlay.texts = texts;
     overlay.count = text_count;
-    /* null-sentinel: no world table is the tree alone */
-    return nameids_load(&overlay, content_root, ns, world_table, out, err, err_size);
-}
-
-int
-RSCache_NameIdsLoadWorld(
-    const char* content_root,
-    const char* ns,
-    const char* world_table,
-    struct RSCache_NameIds* out,
-    char* err,
-    int err_size)
-{
-    assert(world_table);
-    return nameids_load(NULL, content_root, ns, world_table, out, err, err_size);
+    /* null-sentinel: no table is the tree revision's table of `ns` */
+    if( table )
+        snprintf(path, sizeof(path), "%s/%s", content_root, table);
+    else if( !RSCache_NameIdsTablePath(content_root, NULL, ns, path, sizeof(path)) )
+    {
+        memset(out, 0, sizeof(*out));
+        snprintf(out->ns, sizeof(out->ns), "%s", ns);
+        out->high_water = -1;
+        out->server_base = RSCache_ServerOnlyIdBase(-1);
+        return 1;
+    }
+    return nameids_load(&overlay, path, ns, 0, out, err, err_size);
 }
 
 void
@@ -673,6 +665,7 @@ RSCache_NameIdsFree(struct RSCache_NameIds* ids)
     for( int i = 0; i < ids->count; i++ )
         free(ids->rows[i].name);
     free(ids->rows);
+    free(ids->slots);
     memset(ids, 0, sizeof(*ids));
 }
 
@@ -683,10 +676,201 @@ RSCache_NameIdsFind(
 {
     assert(ids);
     assert(name);
-    for( int i = 0; i < ids->count; i++ )
+    /* null-sentinel: a namespace with no table loaded no index and no rows */
+    if( !ids->slots )
+        return NULL;
+    for( uint32_t at = nameids_hash(name) & ids->slot_mask; ids->slots[at] >= 0;
+         at = (at + 1) & ids->slot_mask )
     {
-        if( strcmp(ids->rows[i].name, name) == 0 )
-            return &ids->rows[i];
+        if( strcmp(ids->rows[ids->slots[at]].name, name) == 0 )
+            return &ids->rows[ids->slots[at]];
     }
     return NULL;
+}
+
+
+int
+RSCache_WorldRev(
+    const char* content_root,
+    const char* world,
+    char* out,
+    size_t out_size)
+{
+    char path[2048];
+    char line[4096];
+    FILE* ini;
+    int in_sources = 0;
+
+    assert(content_root);
+    assert(world);
+    assert(out);
+    assert(out_size > 0);
+    snprintf(path, sizeof(path), "%s/pack/%s/pack_revconfig_%s.ini", content_root, world, world);
+    ini = fopen(path, "rb");
+    if( !ini )
+        return 0;
+    snprintf(out, out_size, "%s", world);
+    while( fgets(line, sizeof(line), ini) )
+    {
+        char* s = line;
+        char* end;
+        char* eq;
+        char* value;
+
+        while( *s == ' ' || *s == '\t' )
+            s++;
+        end = s + strcspn(s, ";#\r\n");
+        while( end > s && (end[-1] == ' ' || end[-1] == '\t') )
+            end--;
+        *end = '\0';
+        if( s[0] == '[' )
+        {
+            in_sources = strcmp(s, "[sources]") == 0;
+            continue;
+        }
+        eq = strchr(s, '=');
+        if( !in_sources || !eq )
+            continue;
+        value = eq + 1;
+        *eq = '\0';
+        while( eq > s && (eq[-1] == ' ' || eq[-1] == '\t') )
+            *--eq = '\0';
+        while( *value == ' ' || *value == '\t' )
+            value++;
+        if( strcmp(s, "rev") == 0 && value[0] )
+            snprintf(out, out_size, "%s", value);
+    }
+    fclose(ini);
+    return 1;
+}
+
+static const struct RSCache_NameIds* g_restated_sort;
+
+static int
+restated_by_id(
+    const void* a,
+    const void* b)
+{
+    uint32_t const x = g_restated_sort->rows[*(const int*)a].id;
+    uint32_t const y = g_restated_sort->rows[*(const int*)b].id;
+
+    return x < y ? -1 : x > y ? 1 : 0;
+}
+
+/** The row of `ids` pinned at `id`, by `order` (its pinned rows sorted by
+ *  id), or NULL. */
+static const struct RSCache_NameId*
+restated_pinned_at(
+    const struct RSCache_NameIds* ids,
+    const int* order,
+    int count,
+    uint32_t id)
+{
+    int lo = 0;
+    int hi = count - 1;
+
+    while( lo <= hi )
+    {
+        int const mid = (lo + hi) / 2;
+        uint32_t const at = ids->rows[order[mid]].id;
+
+        if( at == id )
+            return &ids->rows[order[mid]];
+        if( at < id )
+            lo = mid + 1;
+        else
+            hi = mid - 1;
+    }
+    return NULL;
+}
+
+int
+RSCache_NameIdsCheckRestated(
+    const char* content_root,
+    const char* world,
+    const char* ns,
+    const struct RSCache_NameIds* own,
+    const char* own_path,
+    char* err,
+    int err_size)
+{
+    char worlds[64][RSCACHE_WORLD_NAME_MAX];
+    char rev[RSCACHE_WORLD_NAME_MAX];
+    int count;
+
+    assert(content_root);
+    assert(world);
+    assert(ns);
+    assert(own);
+    assert(own_path);
+    assert(err);
+    assert(err_size > 0);
+    err[0] = '\0';
+    if( !RSCache_WorldRev(content_root, world, rev, sizeof(rev)) )
+        return 1;
+    count = RSCache_TreeWorlds(content_root, worlds, 64);
+    for( int w = 0; w < count; w++ )
+    {
+        char other_rev[RSCACHE_WORLD_NAME_MAX];
+        char path[2048];
+        struct RSCache_NameIds other;
+        int* order;
+        int pinned = 0;
+        int ok = 1;
+        FILE* probe;
+
+        if( strcmp(worlds[w], world) == 0 )
+            continue;
+        if( !RSCache_WorldRev(content_root, worlds[w], other_rev, sizeof(other_rev))
+            || strcmp(other_rev, rev) != 0 )
+            continue;
+        snprintf(path, sizeof(path), "%s/pack/%s/%s.pack", content_root, worlds[w], ns);
+        probe = fopen(path, "rb");
+        if( !probe )
+            continue;
+        fclose(probe);
+        if( !RSCache_NameIdsLoadTable(path, ns, &other, err, err_size) )
+            return 0;
+        order = malloc(sizeof(*order) * (size_t)(other.count > 0 ? other.count : 1));
+        assert(order);
+        for( int r = 0; r < other.count; r++ )
+            if( other.rows[r].pinned )
+                order[pinned++] = r;
+        g_restated_sort = &other;
+        qsort(order, (size_t)pinned, sizeof(*order), restated_by_id);
+        g_restated_sort = NULL;
+        for( int r = 0; ok && r < own->count; r++ )
+        {
+            const struct RSCache_NameId* mine = &own->rows[r];
+            const struct RSCache_NameId* theirs = RSCache_NameIdsFind(&other, mine->name);
+
+            if( theirs && theirs->id != mine->id )
+            {
+                snprintf(err, (size_t)err_size,
+                         "%s:%d: `%s` is %u here and %u in %s:%d: worlds on %s restate one another, "
+                         "so a name has one id in every table",
+                         own_path, mine->line, mine->name, mine->id, theirs->id, path, theirs->line, rev);
+                ok = 0;
+                break;
+            }
+            if( mine->pinned )
+            {
+                theirs = restated_pinned_at(&other, order, pinned, mine->id);
+                if( theirs && strcmp(theirs->name, mine->name) != 0 )
+                {
+                    snprintf(err, (size_t)err_size,
+                             "%s:%d: id %u is `%s` here and `%s` in %s:%d: worlds on %s restate one "
+                             "another, so an id has one name in every table",
+                             own_path, mine->line, mine->id, mine->name, theirs->name, path, theirs->line,
+                             rev);
+                    ok = 0;
+                }
+            }
+        }
+        free(order);
+        RSCache_NameIdsFree(&other);
+        if( !ok )
+            return 0;
+    }
+    return 1;
 }

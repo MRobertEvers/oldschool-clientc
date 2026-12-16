@@ -10,7 +10,7 @@ messages, and the local player's sequences and graphics.
 
 --npc keeps npcs whose name holds any SUBSTR (default: all). A rev whose
 transcript has bare ids (no names, e.g. rev 227) gets them per type from our
-configs (OSRS-Content/osrs-content/configs/osrs243/all.<type>.compack, `id=name`). --timeline prints the ordered event stream
+configs (OSRS-Content/osrs-content/pack/osrs243/<type>.pack, `id=name`). --timeline prints the ordered event stream
 instead of the inventory, for timing work.
 """
 import argparse
@@ -47,7 +47,7 @@ def load_names():
     names = {}
     for kind in ("seq", "spotanim", "npc", "loc"):
         table = {}
-        with open(os.path.join(CONFIGS, "osrs243", "all.%s.compack" % kind), "r", encoding="utf-8", errors="replace") as handle:
+        with open(os.path.join(os.path.dirname(CONFIGS), "pack", "osrs243", "%s.pack" % kind), "r", encoding="utf-8", errors="replace") as handle:
             for line in handle:
                 key, _, value = line.rstrip("\n").partition("=")
                 if key.isdigit():

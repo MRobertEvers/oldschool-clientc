@@ -287,11 +287,11 @@ main(void)
              getenv("TMPDIR") && getenv("TMPDIR")[0] ? getenv("TMPDIR") : "/tmp", (int)test_getpid());
     snprintf(g_content, sizeof(g_content), "%s/tree", g_root);
     snprintf(g_cache, sizeof(g_cache), "%s/cache.server", g_root);
-    put("tree/configs/osrs243/all.npc.compack", "0=hans\n");
+    put("tree/pack/osrs243/varp.pack", "0=mcannon\n");
     put("tree/configs/npc/hans.npc", "[hans]\nname=Hans\n");
     put("tree/fields/npc.ini", "[field]\n");
     put("tree/pack/osrs243/2_configs.pack", "9=npc\n");
-    put("tree/pack/osrs243/npc.names", "27400=td\n");
+    put("tree/pack/osrs243/npc.pack", "0=hans\n27400=td\n");
     put("tree/server/scripts/area/m50_50.spawn", "==== NPC ====\nhans 3222 3218 0\n");
     put("tree/server/scripts/area/hans.rs2", "[opnpc1,hans]\n");
     put("tree/server/scripts/area/hans.constant", "^x = 1\n");
@@ -367,14 +367,14 @@ main(void)
 
     printf("one of each class edited:\n");
     put("tree/configs/npc/hans.npc", "[hans]\nname=Hans the Elder\n");
-    put("tree/pack/osrs243/npc.names", "27400=td\n27401=td2\n");
+    put("tree/pack/osrs243/npc.pack", "0=hans\n27400=td\n27401=td2\n");
     put("tree/server/scripts/area/m50_50.spawn", "==== NPC ====\nhans 3222 3217 0\n");
     put("out/scripts/blobs/0", "body0'");
     put("layout/pack_revconfig.ini", "[pack]\nrevision = 244\n");
     put("tree/fields/npc.ini", "[field]\nname=x\n");
     CHECK(check(&seen) == 6, "six edits, %d seen", seen.count);
     CHECK(seen_has(&seen, "edited configs/npc/hans.npc"), "a record source");
-    CHECK(seen_has(&seen, "edited pack/osrs243/npc.names"), "a name table");
+    CHECK(seen_has(&seen, "edited pack/osrs243/npc.pack"), "an id table");
     CHECK(seen_has(&seen, "edited server/scripts/area/m50_50.spawn"), "a .spawn file");
     CHECK(seen_has(&seen, "edited fields/npc.ini"), "a register");
     CHECK(seen_has(&seen, "edited ../out/scripts/blobs/0"), "a script blob");
@@ -389,14 +389,14 @@ main(void)
     put("out/scripts/blobs/2", "body2");
     drop("tree/server/scripts/area/m50_50.spawn");
     drop("out/scripts/scripts.info");
-    drop("tree/configs/osrs243/all.npc.compack");
+    drop("tree/pack/osrs243/varp.pack");
     CHECK(check(&seen) == 7, "four new and three removed, %d seen", seen.count);
     CHECK(seen_has(&seen, "new configs/npc/goblin.npc"), "a new record source");
     CHECK(seen_has(&seen, "new server/scripts/area2/m51_50.spawn"), "a new .spawn file");
     CHECK(seen_has(&seen, "new configs/npc/goblin2.obj"), "a second new record source");
     CHECK(seen_has(&seen, "new ../out/scripts/blobs/2"), "a new blob");
     CHECK(seen_has(&seen, "removed server/scripts/area/m50_50.spawn"), "a removed .spawn file");
-    CHECK(seen_has(&seen, "removed configs/osrs243/all.npc.compack"), "a removed name table");
+    CHECK(seen_has(&seen, "removed pack/osrs243/varp.pack"), "a removed id table");
     CHECK(seen_has(&seen, "removed ../out/scripts/scripts.info"), "a removed scripts.info");
 
     printf("racy: other bytes of the same length under the very same mtime:\n");

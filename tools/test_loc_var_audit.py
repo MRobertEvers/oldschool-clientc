@@ -51,10 +51,12 @@ def build_tree(root, *, script, varp_decl, loc_extra="", varbit_extra="",
     """
     cfg = root / "configs" / "osrs243"
     cfg.mkdir(parents=True)
-    (cfg / "all.loc.compack").write_text(
+    tables = root / "pack" / "osrs243"
+    tables.mkdir(parents=True, exist_ok=True)
+    (tables / "loc.pack").write_text(
         "100=gate_multi\n101=gate_shut\n102=gate_ajar\n", encoding="utf8")
-    (cfg / "all.varbit.compack").write_text("7=gate_open\n", encoding="utf8")
-    (cfg / "all.varp.compack").write_text("3=gate_carrier\n", encoding="utf8")
+    (tables / "varbit.pack").write_text("7=gate_open\n", encoding="utf8")
+    (tables / "varp.pack").write_text("3=gate_carrier\n", encoding="utf8")
     (cfg / "all.varbit").write_text(
         "[gate_open]\nbasevar=gate_carrier\nstartbit=0\nendbit=0\n" + varbit_extra,
         encoding="utf8")
@@ -80,7 +82,7 @@ def build_tree(root, *, script, varp_decl, loc_extra="", varbit_extra="",
         (pkg / "configs" / "gates.varp").write_text(varp_decl, encoding="utf8")
     # What the revision's lists name (the tool reads the lists, docs/ORGANIZE.md).
     lists = root / "pack" / "osrs243"
-    lists.mkdir(parents=True)
+    lists.mkdir(parents=True, exist_ok=True)
     (lists / "loc.packsources").write_text("// locs\nconfigs/osrs243/all.loc\n", encoding="utf8")
     (lists / "varbit.packsources").write_text("// varbits\nconfigs/osrs243/all.varbit\n", encoding="utf8")
     (lists / "varp.packsources").write_text(

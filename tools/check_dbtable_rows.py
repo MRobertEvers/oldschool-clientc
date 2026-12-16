@@ -38,7 +38,7 @@ SCRIPTS = DEFAULT_CONTENT + "/server/scripts"
 # the point of use.
 KNOWN_EMPTY = {
 }
-CACHE_INDEX = DEFAULT_CONTENT + "/configs/osrs243/all.dbtable.compack"
+CACHE_INDEX = DEFAULT_CONTENT + "/pack/osrs243/dbtable.pack"
 
 
 def declared_tables():
@@ -78,7 +78,7 @@ def main():
     args = ap.parse_args()
     global SCRIPTS, CACHE_INDEX
     SCRIPTS = args.content + "/server/scripts"
-    CACHE_INDEX = args.content + "/configs/osrs243/all.dbtable.compack"
+    CACHE_INDEX = args.content + "/pack/osrs243/dbtable.pack"
 
     declared = declared_tables()
     with_rows = tables_with_rows()

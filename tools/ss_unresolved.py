@@ -64,21 +64,12 @@ TRIGGERS = re.compile(
 def namespace_for(filename):
     """The namespace a pack filename belongs to, or None.
 
-    Two levels of index live in two directories and two spellings.
-    `pack/<rev>/7_models.pack` names the archives of a cache index; the leading number is
-    part of the name. `configs/osrs243/all.npc.compack` names the records inside one
-    archive, and the type is between the two dots. Reading only `.pack` skipped
-    every config type, which is most of them.
+    `pack/<rev>/7_models.pack` names the archives of a cache index; the leading
+    number is part of the name. `pack/<rev>/npc.pack` is the revision's id
+    table of a type: `id=name` pinned, `name` alone server-only.
     """
-    if filename.endswith('.compack'):
-        stem = filename[:-len('.compack')]
-        return stem[len('all.'):] if stem.startswith('all.') else None
-    if filename.endswith('.pack'):
+    if filename.endswith('.pack') and filename.count('.') == 1:
         return filename[:-len('.pack')]
-    # Our name table, `pack/<rev>/<ns>.names` — the second layer of the namespace
-    # the compack indexes: `id=name` pinned, `name` alone server-only.
-    if filename.endswith('.names'):
-        return filename[:-len('.names')]
     return None
 
 
@@ -93,7 +84,7 @@ def load_packs(dirs):
             if ns is None:
                 continue
             path = os.path.join(d, f)
-            if f.endswith('.names'):
+            if not f[0].isdigit():
                 # A bare (unpinned) line names a record too: its id is the
                 # build's (tools/name_ids.py), not written down.
                 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -260,7 +251,7 @@ def dbtable_columns(root):
 
 
 def cache_records(dirs):
-    """{type: names} the cache holds (`configs/<rev>/all.<type>.compack`). Since
+    """{type: names} the cache holds (`pack/<rev>/<type>.pack`). Since
     `cachepack organize` (docs/ORGANIZE.md) Jagex's records are authored whole in
     homes beside ours: a block of one of these names is the cache's own record,
     which the `_unpack` dump held before and this gate never read."""

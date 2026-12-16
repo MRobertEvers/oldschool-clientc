@@ -1,5 +1,6 @@
 #include "editor_vars.h"
 
+#include "editor_alloc.h"
 #include "editor_cfg.h"
 #include "editor_records.h"
 #include "log/torirs_log.h"
@@ -504,26 +505,30 @@ compare_names(
     return strcmp(*(char* const*)a, *(char* const*)b);
 }
 
-/** Our varp names, the tree's pack/<rev>/varp.names, with the ids the build
- *  gives them (rscache_nameids.h), fed as `<id>=<name>` lines. Every row
- *  RSCache_NameIdsLoad returns is the tree's own (a world's table is read only
- *  by RSCache_NameIdsLoadWorld), so only a repeated name is skipped. A table
- *  that does not load feeds nothing; the reason is logged. */
+/** The world's id table of `ns` (pack/<world>/<ns>.pack: the active world's,
+ *  else the tree's own revision's; rscache_nameids.h), fed as `<id>=<name>`
+ *  lines to `add`. A table that does not load feeds nothing; the reason is
+ *  logged. */
 static void
-feed_varp_names(
+feed_table(
     struct Editor_VarsIndex* index,
-    const char* content_dir)
+    const char* content_dir,
+    const char* ns,
+    void (*add)(struct Editor_VarsIndex*, const char*, size_t))
 {
     struct RSCache_NameIds ids;
     char err[512];
+    char table[3200];
     char* text;
     size_t capacity = 1;
     size_t used = 0;
 
     err[0] = '\0';
-    if( !RSCache_NameIdsLoad(content_dir, "varp", &ids, err, (int)sizeof(err)) )
+    if( !RSCache_NameIdsTablePath(content_dir, Editor_AllocTableWorld(), ns, table, sizeof(table)) )
+        return;
+    if( !RSCache_NameIdsLoadTable(table, ns, &ids, err, (int)sizeof(err)) )
     {
-        TORIRS_LOG("editor: pack/<rev>/varp.names does not load: %s\n", err);
+        TORIRS_LOG("editor: %s does not load: %s\n", table, err);
         return;
     }
     for( int i = 0; i < ids.count; i++ )
@@ -531,13 +536,8 @@ feed_varp_names(
     text = ToriMem_Alloc(ToriMem_Editor(), capacity);
     assert(text);
     for( int i = 0; i < ids.count; i++ )
-    {
-        assert(ids.rows[i].world == 0);
-        if( ids.rows[i].repeat )
-            continue;
         used += (size_t)snprintf(text + used, capacity - used, "%u=%s\n", ids.rows[i].id, ids.rows[i].name);
-    }
-    Editor_VarsAddVarps(index, text, used);
+    add(index, text, used);
     ToriMem_Free(ToriMem_Editor(), text);
     RSCache_NameIdsFree(&ids);
 }
@@ -548,20 +548,13 @@ Editor_VarsIndexLoad(
     const char* content_dir)
 {
     char path[4096];
-    char configs[3000];
 
     assert(index);
     assert(content_dir);
 
-    /* The tree's records, configs/<rev>/: a tree that names no revision has
-     * no varbits to index. */
-    if( !RSCache_TreeConfigsDir(content_dir, configs, sizeof(configs)) )
-        return 0;
-    snprintf(path, sizeof(path), "%s/all.varp.compack", configs);
-    feed(index, path, Editor_VarsAddVarps);
-    feed_varp_names(index, content_dir);
-    snprintf(path, sizeof(path), "%s/all.varbit.compack", configs);
-    feed(index, path, Editor_VarsAddVarbits);
+    /* The world's tables: every varp and varbit it packs. */
+    feed_table(index, content_dir, "varp", Editor_VarsAddVarps);
+    feed_table(index, content_dir, "varbit", Editor_VarsAddVarbits);
     /* The varbit records: every file the open revconfig's varbit.packsources
      * names (the revision's export and server sections today; its homes and
      * dump once organized), never a fixed file. */

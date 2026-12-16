@@ -15,10 +15,8 @@
  * The record index (`<state>.records`, beside the state, written by every
  * build): per type, each of its record files as the build read it (size,
  * mtime, the racy rule's content hash: a CP_Read) with its blocks in file
- * order (name, offset, length, hash of the block's bytes), the keys the
- * export (rank 0) states and states more than once (what cp_merge learns from
- * it), every record name with the digest of its id lookup, the client-key
- * entries each record's lines used, and the names of the type's own records
+ * order (name, offset, length, hash of the block's bytes), every record name
+ * with the digest of its id lookup, and the names of the type's own records
  * each record's encoding asked for.
  *
  * A following build plans a type (cp_records_type_begin): a file the file
@@ -27,21 +25,18 @@
  * blocks whose bytes differ, or that came or went, name the records that
  * moved; so do the files that came or went, a record whose id lookup answers
  * otherwise, a record that asked for one of those names, and always
- * `[default]`. Those are "the plan's records". When the export moved, a file
- * kept no index, or what the merge learns from overlays could differ
- * (a key the export does not state repeated at one rank: cp_merge's
- * remember_multi), the type is packed whole, as before.
+ * `[default]`. Those are "the plan's records". When a file kept no index,
+ * the type is packed whole, as before.
  *
  * A half (the client's or the server's) packs only the plan's records when the
  * caller found its unit the same but for the type's own record files and name
  * table (cp_records_want): the merge is the plan's blocks alone (the unchanged
- * files' blocks read from their recorded offsets), seeded with what the export
- * teaches; the client-key check and every record check run on exactly the
+ * files' blocks read from their recorded offsets: each record is one block,
+ * so it needs no other); every record check runs on exactly the
  * blocks they ran on for those records; the outputs are the previous build's
  * for every other record (the client group's files by id, the gathering's
  * bodies and bands by name) and the new ones for the plan's records. The
- * entries the other records' lines used are replayed into the stale-entry
- * check. The result is the bytes a build from nothing writes: the
+ * result is the bytes a build from nothing writes: the
  * incremental check holds every record case to that.
  */
 
@@ -117,13 +112,6 @@ cp_records_type_begin(
 int
 cp_records_was_delta(int type);
 
-/** After a delta half's merges: 1 when they learnt a list key above the
- *  export (cp_merge's remember_multi), which a merge of every record would
- *  have applied to the records after it: the half packs the type whole
- *  again (and the other half does too). */
-int
-cp_records_unsafe(int type);
-
 /** Load file `i` (`path`, found[i]) of the type: whole, or the plan's blocks
  *  alone when `delta`. Noted as read either way. 1, or 0 with a message. */
 int
@@ -133,13 +121,6 @@ cp_records_load(
     int i,
     const char* path,
     struct CP_ConfigFile* layer);
-
-/** Seed a merge of the plan's blocks with what the export teaches it (the
- *  keys it states, and states more than once). */
-void
-cp_records_seed(
-    int type,
-    struct CP_MergeSet* set);
 
 /** 1 when `name` is one of the plan's records. */
 int
@@ -153,13 +134,6 @@ int
 cp_records_planned_id(
     int type,
     int id);
-
-/** After a delta half's pack: replay the client-key entries the other
- *  records' lines used (before the type's record ends). */
-void
-cp_records_replay_hits(
-    struct CP_Ctx* ctx,
-    int type);
 
 /** The unit's own pseudo-reads of the previous build that this delta half did
  *  not make again (the other records' lookups, the tables they named), added
@@ -176,22 +150,12 @@ cp_records_current(
     int type,
     const char* name);
 
-/** Hooks: a client-key entry `entry` used by record `name`'s lines; a lookup
- *  of the current type's names (cp_lookup_note); the merge learnt a list key
- *  from a layer above the export. */
-void
-cp_records_note_hit(
-    const char* name,
-    const char* entry);
-
+/** Hook: a lookup of the current type's names (cp_lookup_note). */
 void
 cp_records_note_own_lookup(
     int type,
     int id,
     const char* name);
-
-void
-cp_records_note_rank_multi(void);
 
 /** Hook: the current record leaves a server field to a default (the
  *  build's defaults count, cp_pack.c defaults_note). */
@@ -205,7 +169,7 @@ cp_records_replay_defaults(
     struct CP_Ctx* ctx,
     int type);
 
-/** The type's half was packed: its record list, hits and references are final
+/** The type's half was packed: its record list, defaults and references are final
  *  (`ctx` answers the ids). */
 void
 cp_records_type_end(

@@ -122,6 +122,8 @@ struct CP_ConfigLine
 struct CP_Config
 {
     char* debugname;
+    /** The `[name]` line's number in its file (0 for a block made in memory). */
+    int line_no;
     struct CP_ConfigLine* lines;
     int count;
     int capacity;

@@ -23,6 +23,7 @@ def write(root, rel, text):
 class CheckWorldFiles(unittest.TestCase):
     def tree(self, pack):
         root = tempfile.mkdtemp(prefix="check_world_files_")
+        write(root, "meta.ini", "[worlds]\nlist = wa\n")
         write(root, "configs/wa/.revision", "w\n")
         write(root, "maps/wa/m50_50.jm2", "==== MAP ====\n")
         write(root, "maps/wa/m50_50.jl2", "==== LOC ====\n")
@@ -50,6 +51,20 @@ class CheckWorldFiles(unittest.TestCase):
         root = self.tree('12850 = m50_50 file("wa/m50_50")\n12851 = m50_51 file("osrs243/m50_51")\n')
         self.assertEqual(check_world_files.check_world(root, "wa"), [])
         self.assertEqual(check_world_files.main(["--content", root]), 0)
+
+    def test_world_list(self):
+        """meta.ini's [worlds] list against pack/: a world folder it does not
+        name and a world it names with no folder are each a problem."""
+        root = self.tree('12850 = m50_50 file("wa/m50_50")\n')
+        self.assertEqual(check_world_files.world_list_problems(root, ["wa"]), [])
+        os.makedirs(os.path.join(root, "pack", "wz"))
+        self.assertEqual(check_world_files.world_list_problems(root, ["wa"]),
+                         ["pack/wz/: a world folder meta.ini's [worlds] list does not name"])
+        self.assertEqual(check_world_files.main(["--content", root]), 1)
+        write(root, "meta.ini", "[worlds]\nlist = wa wy wz\n")
+        self.assertEqual(check_world_files.world_list_problems(root, ["wa", "wy", "wz"]),
+                         ["meta.ini [worlds] list names wy, which has no pack/wy/ folder"])
+        self.assertEqual(check_world_files.main(["--content", root]), 1)
 
     def test_redirect_to_own_file_passes(self):
         root = self.tree('12850 = m50_50 file("wa/m50_51")\n')

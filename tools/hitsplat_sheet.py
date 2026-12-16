@@ -23,7 +23,7 @@ import name_ids
 # ---- reading what the tree already holds ---------------------------------
 SPRITES = 'OSRS-Content/osrs-content/sprites'
 CONTENT = 'OSRS-Content/osrs-content'   # osrs243's hitsplat records: the files its list names
-COMPACK = 'OSRS-Content/osrs-content/configs/osrs243/all.hitsplat.compack'
+COMPACK = 'OSRS-Content/osrs-content/pack/osrs243/hitsplat.pack'
 SPRPACK = os.path.join(name_ids.tree_pack('OSRS-Content/osrs-content'), '8_sprites.pack')
 
 def read_bmp32(path):

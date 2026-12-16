@@ -161,14 +161,14 @@ write_fixture(void)
     write_at(g_content, "configs/osrs243/all.npc",
         "[shop_keeper_lumbridge]\nname=Shop keeper\nop1=Talk-to\nop3=Trade\n\n[other_keeper]\nname=Other\nop3=Trade\n\n"
         "[cook]\nname=Cook\nop1=Talk-to\n");
-    write_at(g_content, "configs/osrs243/all.npc.compack", "2813=shop_keeper_lumbridge\n2814=other_keeper\n4626=cook\n");
+    write_at(g_content, "pack/osrs243/npc.pack", "2813=shop_keeper_lumbridge\n2814=other_keeper\n4626=cook\n");
     write_at(g_content, "configs/osrs243/all.obj",
         "[pot]\nname=Pot\ncost=1\n\n[bread]\nname=Bread\ncost=12\n\n[feather]\nname=Feather\ncost=2\n");
-    write_at(g_content, "configs/osrs243/all.obj.compack", "1931=pot\n2309=bread\n314=feather\n");
+    write_at(g_content, "pack/osrs243/obj.pack", "1931=pot\n2309=bread\n314=feather\n");
     write_at(g_content, "configs/osrs243/all.inv", "[lumbridge_general]\nsize=2\n\n[generalshop1]\nsize=40\n");
-    write_at(g_content, "configs/osrs243/all.inv.compack", "900=lumbridge_general\n3=generalshop1\n");
+    write_at(g_content, "pack/osrs243/inv.pack", "900=lumbridge_general\n3=generalshop1\n");
     write_at(g_content, "configs/osrs243/all.dbrow", "[quest_cook]\ntable=quest\ndata=points,1\ndata=difficulty,novice\n");
-    write_at(g_content, "configs/osrs243/all.dbrow.compack", "1=quest_cook\n");
+    write_at(g_content, "pack/osrs243/dbrow.pack", "1=quest_cook\n");
     write_at(g_content, "server/scripts/osrs243/areas/area_lumbridge/scripts/keepers.rs2",
         "[opnpc3,other_keeper]\nmes(\"I've nothing to trade just now.\");\n");
     write_at(g_content, "wiki/shop_stock.csv",

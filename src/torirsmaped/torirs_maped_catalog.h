@@ -10,10 +10,10 @@
  *   pack/<table>.pack                    id=name tables (models, sprites, synths,
  *                                  songs, jingles, interfaces, clientscripts,
  *                                  maps, categories, stats, ...)
- *   pack/<rev>/<ns>.names                our names, by namespace: `id=name` pinned (a
+ *   pack/<rev>/<ns>.pack                our names, by namespace: `id=name` pinned (a
  *                                  client holds it), `name` server-only; ids
  *                                  as RSCache_NameIdsLoad numbers them
- *   configs/osrs243/all.<type>.compack     the cache member index: id=name
+ *   pack/osrs243/<type>.pack     the cache member index: id=name
  *   configs/osrs243/all.<type>             the cache `[name]` blocks
  *   server/scripts/.../configs/<file>.<type>   server overlay `[name]` blocks
  *   npc_stats/, npc_combat/        per-npc server stats and combat anims
@@ -381,17 +381,17 @@ enum ToriRSMapEdCatalogProvenance
 {
     /** A `[name]` block in configs/osrs243/all.<type>. */
     TORIRSMAPED_PROV_CACHE = 1,
-    /** configs/osrs243/all.<type>.compack or interfaces/<name>.compack. */
+    /** pack/osrs243/<type>.pack or interfaces/<name>.compack. */
     TORIRSMAPED_PROV_COMPACK = 2,
     /** A server overlay block under server/scripts/.../configs/. */
     TORIRSMAPED_PROV_OVERLAY = 4,
-    /** A line of pack/<rev>/<ns>.names. */
+    /** A line of pack/<rev>/<ns>.pack. */
     TORIRSMAPED_PROV_NAMES = 8,
     /** A pack/<table>.pack row. */
     TORIRSMAPED_PROV_PACK = 16,
-    /** Pinned (`id=name`) in pack/<rev>/<ns>.names: a client cache holds it. */
+    /** Pinned (`id=name`) in pack/<rev>/<ns>.pack: a client cache holds it. */
     TORIRSMAPED_PROV_CLIENT = 32,
-    /** Listed bare in pack/<rev>/<ns>.names: server-only. */
+    /** Listed bare in pack/<rev>/<ns>.pack: server-only. */
     TORIRSMAPED_PROV_SERVER = 64,
     /** npc_stats/ or npc_combat/. */
     TORIRSMAPED_PROV_STATS = 128,
@@ -613,7 +613,7 @@ ToriRSMapEdCatalog_RefreshPathsIfChanged(
  * PendingAdd notes that record `name` of `kind` was given `id` (SAVE_AS calls
  * it). PendingSync, before a catalog request is answered, makes the index
  * agree with the authority's CFG document "<type>:<name>" for every noted
- * record: listed (its id as pack/<rev>/<type>.names will pin it, its block as
+ * record: listed (its id as pack/<rev>/<type>.pack will pin it, its block as
  * configs/osrs243/all.<type> will hold it, parsed from the document's text) while the
  * document is unsaved; parsed again when its text moved; taken out when the
  * block is gone (the copy was undone -- a redo lists it again) and for good

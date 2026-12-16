@@ -106,9 +106,9 @@ REPO = HERE.parent.parent
 QUEUE_REL = "test/quests/QUEUE.tsv"
 LOCK_REL = "test/quests/CONTENT_LOCK"
 SUBMODULE = "OSRS-Content"
-# Our name tables (tools/name_ids.py): each revision folder's (pack/<rev>/;
-# there is no pack/ root) and each world's own (configs/<world>/).
-NAMES_GLOBS = ("osrs-content/pack/*/*.names", "osrs-content/configs/*/*.names")
+# Every world's id tables (tools/name_ids.py), pack/<world>/<type>.pack: no
+# digit first (an index's pack file has one).
+NAMES_GLOBS = ("osrs-content/pack/*/[a-z]*.pack",)
 REMOTE = "origin"
 BRANCH = "v3"
 WORKTREE_REL = "build/claim_v3_worktree"
@@ -474,7 +474,7 @@ def cmd_pr_sync(args) -> int:
 # ------------------------------------------------------------------ done
 
 def union_names(ours: str, theirs: str, path: str) -> str:
-    """A conflicted name table (`pack/<rev>/<ns>.names`), merged: origin's text as
+    """A conflicted name table (`pack/<rev>/<ns>.pack`), merged: origin's text as
     it stands, then every line of the batch's that names a record origin's
     does not, in the batch's order. Unpinned names store no id (the build
     numbers them, rscache_nameids.h), so appending them is the whole merge;

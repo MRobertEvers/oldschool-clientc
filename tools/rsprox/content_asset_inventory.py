@@ -51,17 +51,17 @@ import name_ids  # noqa: E402  (tools/name_ids.py)
 
 # type -> the names file (id=name per line)
 SOURCES = {
-    "npc": "configs/osrs243/all.npc.compack",
-    "loc": "configs/osrs243/all.loc.compack",
-    "obj": "configs/osrs243/all.obj.compack",
-    "seq": "configs/osrs243/all.seq.compack",
-    "spotanim": "configs/osrs243/all.spotanim.compack",
-    "varbit": "configs/osrs243/all.varbit.compack",
-    "varp": "configs/osrs243/all.varp.compack",
-    "enum": "configs/osrs243/all.enum.compack",
-    "struct": "configs/osrs243/all.struct.compack",
-    "dbrow": "configs/osrs243/all.dbrow.compack",
-    "inv": "configs/osrs243/all.inv.compack",
+    "npc": "pack/osrs243/npc.pack",
+    "loc": "pack/osrs243/loc.pack",
+    "obj": "pack/osrs243/obj.pack",
+    "seq": "pack/osrs243/seq.pack",
+    "spotanim": "pack/osrs243/spotanim.pack",
+    "varbit": "pack/osrs243/varbit.pack",
+    "varp": "pack/osrs243/varp.pack",
+    "enum": "pack/osrs243/enum.pack",
+    "struct": "pack/osrs243/struct.pack",
+    "dbrow": "pack/osrs243/dbrow.pack",
+    "inv": "pack/osrs243/inv.pack",
 }
 # type -> the tree's pack file (pack/<rev>/: tools/name_ids.py tree_pack)
 PACK_SOURCES = {

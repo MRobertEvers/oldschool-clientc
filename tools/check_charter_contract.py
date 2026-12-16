@@ -341,7 +341,7 @@ def main() -> int:
         else:
             want = [int(v) for v in master.group(1).split(",")]
             row_ids = {}
-            for line in (BASE / "configs/osrs243/all.dbrow.compack").read_bytes().decode(
+            for line in (BASE / "pack/osrs243/dbrow.pack").read_bytes().decode(
                     "utf-8", "replace").splitlines():
                 m = re.match(r"^(\d+)=(\S+)$", line.strip())
                 if m:

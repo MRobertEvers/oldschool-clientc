@@ -490,8 +490,7 @@ load_list(struct RS_World* world, const char* list, int spawns)
 
 /**
  * A config group file's tables: `5 = inv @ ../../configs/osrs243/all.inv.compack
- * tables/inv.server.names`, paths relative to the pack folder, `except(...)`
- * words skipped.
+ * tables/inv.server.names`, paths relative to the pack folder.
  */
 static void
 load_group_tables(struct RS_World* world, const char* pack_dir, const char* file)
@@ -530,7 +529,6 @@ load_group_tables(struct RS_World* world, const char* pack_dir, const char* file
             while( *end && *end != ' ' && *end != '\t' )
                 end++;
             word = Str_DupN(p, (size_t)(end - p));
-            if( strncmp(word, "except(", 7) != 0 )
             {
                 char* table = path_join(pack_dir, word);
 

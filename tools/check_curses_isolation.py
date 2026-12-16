@@ -9,10 +9,9 @@ differently and two of them fail silently:
   2. the client half lives in the torirs_extras world's folders
      (configs/torirs_extras/curses/ and the records beside it), which only
      that world's pack revconfig lists;
-  3. the curses prefix appears nowhere in the base tree outside the world's
-     server folder (server/scripts/torirs_extras/, its copies of official
-     scripts included), so another world cannot name a curses record even by
-     accident.
+  3. no script another world's list names (pack/<world>/script.packsources)
+     states a curses name: a world's files are whatever its lists name, so a
+     script is the torirs_extras world's alone when no other list names it.
 
 A zero-check pass is a vacuous pass — the count is printed and a run that
 verified nothing exits non-zero. That is the lesson recorded against the
@@ -29,9 +28,8 @@ from pathlib import Path
 
 CLIENT_DIR = Path("configs/torirs_extras") / "curses"
 SERVER_DIR = Path("server/scripts/torirs_extras") / "curses"
-# The world's whole server folder: its curses scripts and its copies of the
-# official scripts that call them (replaces/).
-SERVER_WORLD = Path("server/scripts/torirs_extras")
+# The world whose lists may name the curses scripts.
+WORLD = "torirs_extras"
 # A symbol that could only be this port's. Two families of false positive have
 # to be excluded and both are real records in this tree:
 #
@@ -80,6 +78,25 @@ def proc_body(text: str, header: str) -> str | None:
     return rest[: end.start()] if end else rest
 
 
+def listed_worlds(tree: Path) -> list[str]:
+    """meta.ini's `[worlds] list`."""
+    m = re.search(r"(?ms)^\[worlds\].*?^list\s*=\s*(.*?)$", (tree / "meta.ini").read_text())
+    return m.group(1).split() if m else []
+
+
+def script_list(tree: Path, world: str) -> list[str]:
+    """The files pack/<world>/script.packsources names."""
+    path = tree / "pack" / world / "script.packsources"
+    if not path.is_file():
+        return []
+    out = []
+    for line in path.read_text().splitlines():
+        line = line.split("//", 1)[0].strip()
+        if line:
+            out.append(line)
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--tree", type=Path, required=True)
@@ -125,18 +142,17 @@ def main() -> int:
         elif "~curses_active" not in body and "^curses_enabled" not in body:
             failures.append(f"shared-caller proc does not fail closed: {header}")
 
-    # 3. the curses prefix must not appear in the base content tree. The
+    # 3. no file another world's script list names states a curses name. The
     #    official scripts that CALL the curses (prayer, combat_stats, death,
-    #    stat_restore, npc_combat_magic/_ranged) are the world's copies under
-    #    server/scripts/torirs_extras/replaces/ (script.packsources names them in
-    #    place of the official files), so the
-    #    whole world folder is skipped and any other hit is a leak.
-    allowed_callers: set[Path] = set()
-    world = tree / SERVER_WORLD
-    for path in sorted(tree.rglob("*.rs2")):
-        if CLIENT_DIR.as_posix() in path.as_posix():
-            continue
-        if world == path.parent or world in path.parents:
+    #    stat_restore, npc_combat_magic/_ranged) are files only torirs_extras's
+    #    list names; any file another world's list names is a leak.
+    listed: dict[str, set[str]] = {}
+    for world in listed_worlds(tree):
+        listed[world] = set(script_list(tree, world))
+    others = set().union(*(names for w, names in listed.items() if w != WORLD)) if listed else set()
+    for rel in sorted(set().union(*listed.values()) if listed else set()):
+        path = tree / rel
+        if not rel.endswith(".rs2") or not path.is_file():
             continue
         # Anchored at a word boundary, or every mention of The Corsair Curse
         # matches: that quest's `~cc_curses_solved` contains the prefix but is
@@ -147,8 +163,8 @@ def main() -> int:
         if not CURSES_SYMBOL.search(code):
             continue
         checks += 1
-        if path not in allowed_callers:
-            failures.append(f"curses name leaked into a script outside the world's folder: {path}")
+        if rel in others:
+            failures.append(f"curses name in a script another world's list names: {rel}")
 
     print(f"check_curses_isolation: {checks} check(s)")
     if checks < 10:

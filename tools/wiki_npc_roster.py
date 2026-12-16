@@ -69,7 +69,7 @@ def spawned_names() -> set[str]:
 
 def load_name_to_id() -> dict[str, int]:
     out = {}
-    with open(os.path.join(CONTENT, "configs", "osrs243", "all.npc.compack"), encoding="latin-1") as f:
+    with open(os.path.join(CONTENT, "pack", "osrs243", "npc.pack"), encoding="latin-1") as f:
         for line in f:
             line = line.rstrip("\n")
             if not line or line.startswith("//") or "=" not in line:

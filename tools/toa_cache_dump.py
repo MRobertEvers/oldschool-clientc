@@ -33,7 +33,7 @@ EXTRA = re.compile(
 def ids(kind):
     """symbol -> id, from all.<kind>.compack (`id=symbol` per line)."""
     out = {}
-    p = CONTENT / "configs" / "osrs243" / f"all.{kind}.compack"
+    p = CONTENT / "pack" / "osrs243" / f"{kind}.pack"
     if not p.exists():
         return out
     for line in p.read_text(encoding="cp1252", errors="replace").splitlines():

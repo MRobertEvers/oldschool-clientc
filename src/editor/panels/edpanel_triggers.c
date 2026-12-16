@@ -222,7 +222,7 @@ struct TriggersPanel
     unsigned remote_ticks;
     /** The active world (Editor_AllocWorld) when it has its own folders,
      *  "torirs": a new quest goes to server/scripts/<world>/quests and its
-     *  variable to configs/<world>/varp.names. "" for the tree's own. */
+     *  variable to pack/<world>/varp.pack. "" for the tree's own. */
     char world[64];
     /** The server root the quest being worked on lives in ("torirs",
      *  "osrs243"); "" for a quest saved before worlds under the bare
@@ -1968,13 +1968,13 @@ static const enum Editor_SnippetFile k_quest_files[] = {
 
 /**
  * A new quest's variable listed now (editor_alloc.h): `<name>_quest` coined
- * varp_torirs_<name>_quest against the tree's name tables, and its line in
- * pack/<rev>/varp.names -- a bare name: a server-only var, numbered by the build,
- * no id written -- as commands for the caller's stroke. So the quest's
+ * varp_torirs_<name>_quest against the world's id table, and its line in
+ * pack/<world>/varp.pack -- a bare name: a server-only var, numbered by the
+ * build, no id written -- as commands for the caller's stroke. So the quest's
  * script names a variable the server lists: Check passes before the first
  * RUN.
  *
- * The table is the document "pack:varp.names", opened here. Anything may
+ * The table is the document "table:<world>/varp", opened here. Anything may
  * write that file behind the document (the owner's text editor), so a clean
  * document that differs from the disk is brought up to it first, in the same
  * stroke: appending to a stale copy and saving it would drop the file's
@@ -2009,11 +2009,8 @@ triggers_alloc_quest_var(
     struct Editor_AllocText table;
     char base_name[EDITOR_QUEST_NAME_MAX + 8];
     char path[TRIGGERS_PATH_MAX + 128];
-    char tree_pack[TRIGGERS_PATH_MAX + 64];
     char* disk = NULL;
     size_t disk_length = 0;
-    char* root_disk = NULL;
-    struct Editor_AllocText root_table;
     char const* const world = self->world[0] ? self->world : NULL;
     enum Editor_AllocStatus status;
     FILE* file;
@@ -2028,23 +2025,15 @@ triggers_alloc_quest_var(
         snprintf(why, why_size, "this window has no content folder to read the varp names from");
         return 0;
     }
-    if( !RSCache_TreePackDir(self->content_root, tree_pack, sizeof(tree_pack)) )
+    /* The world's id table (editor_alloc.h): pack/<world>/varp.pack. */
     {
-        snprintf(why, why_size, "%s/meta.ini names no [cache] rev_name, so its varp.names is not known",
-                 self->content_root);
-        return 0;
+        const char* slash = strchr(out_key + 6, '/');
+
+        assert(strncmp(out_key, "table:", 6) == 0);
+        assert(slash);
+        snprintf(path, sizeof(path), "%s/pack/%.*s/varp.pack", self->content_root, (int)(slash - (out_key + 6)),
+                 out_key + 6);
     }
-    /* The table the line goes to: the active world's own
-     * (configs/<world>/varp.names), else the tree's (pack/<rev>/varp.names). */
-    if( world )
-    {
-        int const written = snprintf(out_key, key_size, "configs:%s/varp.names", world);
-        assert(written > 0 && (size_t)written < key_size);
-        (void)written;
-        snprintf(path, sizeof(path), "%s/configs/%s/varp.names", self->content_root, world);
-    }
-    else
-        snprintf(path, sizeof(path), "%s/varp.names", tree_pack);
     if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, out_key)
         || !Editor_DocFind(&ui->editor->doc, EDITOR_DOC_TEXT, out_key, &handle) || !handle.text
         || !handle.text->loaded )
@@ -2096,35 +2085,9 @@ triggers_alloc_quest_var(
     request.ns = "varp";
     request.name = base_name;
     request.target = EDITOR_ALLOC_SERVER_ONLY;
-    root_table = table;
-    if( world )
-    {
-        /* The tree's own table numbers the state; the world's takes the line. */
-        snprintf(path, sizeof(path), "%s/varp.names", tree_pack);
-        root_table.text = "";
-        root_table.length = 0;
-        file = fopen(path, "rb");
-        if( file )
-        {
-            long size;
-            fseek(file, 0, SEEK_END);
-            size = ftell(file);
-            fseek(file, 0, SEEK_SET);
-            if( size >= 0 )
-            {
-                root_disk = ToriMem_Alloc(ToriMem_Editor(), (size_t)size + 1);
-                assert(root_disk);
-                root_table.length = fread(root_disk, 1, (size_t)size, file);
-                root_disk[root_table.length] = '\0';
-                root_table.text = root_disk;
-            }
-            fclose(file);
-        }
-        request.world = world;
-        request.world_names_file = table;
-    }
-    request.names_file = root_table;
-    if( !Editor_AllocNsLoadWith(state, self->content_root, "varp", NULL, &root_table) )
+    request.world = world;
+    request.names_file = table;
+    if( !Editor_AllocNsLoadWith(state, self->content_root, "varp", NULL, &table) )
     {
         snprintf(why, why_size, "the varp name tables do not load: %s", state->error);
         status = EDITOR_ALLOC_REFUSED;
@@ -2143,7 +2106,6 @@ triggers_alloc_quest_var(
     Editor_AllocNsFree(state);
     ToriMem_Free(ToriMem_Editor(), state);
     ToriMem_Free(ToriMem_Editor(), disk);
-    ToriMem_Free(ToriMem_Editor(), root_disk);
     /* A name a table holds already (a quest made and deleted before) keeps
      * the id it has: nothing to append. */
     if( (status == EDITOR_ALLOC_OK || status == EDITOR_ALLOC_EXISTS) && result.name[0]
@@ -2266,7 +2228,7 @@ Editor_Triggers_NewQuest(
         Editor_UiLog(ui,
             "editor: New quest: %s; the variable is written [varp_torirs_%s_quest] but is not in "
             "%s yet, so a RUN cannot number it until it is listed there",
-            why, name, self->world[0] ? "the world's varp.names" : "the tree's varp.names");
+            why, name, "the world's varp table");
     snprintf(label, sizeof(label), "New quest %s", name);
     Editor_StrokeBegin(ui->editor);
     Editor_HistoryLabel(ui->editor, label);

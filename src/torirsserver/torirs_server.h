@@ -559,7 +559,7 @@ enum
     /*
      * Room above the cache for the tree's own varps, and it is a MEASUREMENT.
      *
-     * 512 was a guess and the tree outgrew it: `configs/osrs243/all.varp.compack` now
+     * 512 was a guess and the tree outgrew it: `pack/osrs243/varp.pack` now
      * reaches 6223 where the array reached 6216, and the seven ids over the end
      * were the `%com_*` block the combat stats are computed into. The symptom
      * was not "combat is slightly wrong" — `[proc,player_combat_stat]` aborted

@@ -226,7 +226,7 @@ def main() -> int:
         encoding="utf-8"
     )
     # The world's obj name table: the charm is client-visible, so it is pinned.
-    wolf_obj_names = (args.tree / "configs/torirs_extras/obj.names").read_text(
+    wolf_obj_names = (args.tree / "pack/torirs_extras/obj.pack").read_text(
         encoding="utf-8"
     )
     client_npc = config_text.read_text(

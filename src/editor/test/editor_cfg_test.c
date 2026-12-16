@@ -465,7 +465,7 @@ test_tree(const char* content_dir)
      * the dump is not in git, and an organized tree has every record in a
      * home under configs/ (docs/ORGANIZE.md), so it may be empty or absent.
      * The export configs/<rev>/all.<type> is gone. */
-    check(RSCache_TreeConfigsDir(content_dir, path, sizeof(path)), "the content names its records folder");
+    check(RSCache_TreePackDir(content_dir, path, sizeof(path)), "the content names its revision");
     {
         const char* rev = strrchr(path, '/');
         char dump[4096];

@@ -40,7 +40,7 @@
  * a reason to care.
  *
  * The membership files themselves are gone: whether a record of ours has a
- * client half is whether its name table pins it (`pack/<rev>/<ns>.names`,
+ * client half is whether its name table pins it (`pack/<rev>/<ns>.pack`,
  * rscache_nameids.h), and the register states no id floor either -- ids of ours
  * are numbered from the tables.
  *
@@ -93,7 +93,7 @@ struct ContentNamespace
      * Stated in the register because it is the *evidence* for the `names`
      * column, and keeping the two apart is what let three namespaces claim
      * `names = cache` while having no archive to be generated from — which told
-     * cachepack it could rewrite `configs/osrs243/all.param.compack`, and the save path then
+     * cachepack it could rewrite `pack/osrs243/param.pack`, and the save path then
      * deleted the 58-line header justifying every name in it.
      *
      * With both facts in one row the invariant is checkable without either side
@@ -106,7 +106,7 @@ struct ContentNamespace
      *
      * Two levels of pack file exist and they were previously told apart only by
      * knowing which was which. `pack/<rev>/7_models.pack` names the archives of index 7;
-     * `configs/osrs243/all.npc.compack` names records *inside* archive 9 of index 2. Both are
+     * `pack/osrs243/npc.pack` names records *inside* archive 9 of index 2. Both are
      * `id=name` and neither said which it was.
      *
      * Stating the index does three things: it puts the number in the file name, it
@@ -198,7 +198,7 @@ ContentRegister_Find(
  * compiler's filename table.
  *
  * Both levels of index resolve: `7_models.pack` -> `7_models`, the archive index of
- * cache index 7, and `all.varp.compack` -> `varp`, the member index of one config
+ * cache index 7, and `pack/<world>/varp.pack` -> `varp`, the member index of one config
  * archive.
  */
 const struct ContentNamespace*

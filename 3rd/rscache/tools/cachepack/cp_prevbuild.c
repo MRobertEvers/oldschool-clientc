@@ -2478,8 +2478,7 @@ static void
 layout_add(
     struct CP_PrevBuild* pb,
     const char* path,
-    int32_t table,
-    int prefix)
+    int32_t table)
 {
     char folded[2400];
 
@@ -2491,14 +2490,10 @@ layout_add(
     pb->table_paths = realloc(pb->table_paths, ((size_t)pb->table_count + 1) * sizeof(char*));
     pb->table_indexes =
         realloc(pb->table_indexes, ((size_t)pb->table_count + 1) * sizeof(*pb->table_indexes));
-    pb->table_prefix =
-        realloc(pb->table_prefix, ((size_t)pb->table_count + 1) * sizeof(*pb->table_prefix));
     assert(pb->table_paths);
     assert(pb->table_indexes);
-    assert(pb->table_prefix);
     pb->table_paths[pb->table_count] = strdup(folded);
     assert(pb->table_paths[pb->table_count]);
-    pb->table_prefix[pb->table_count] = (uint8_t)prefix;
     pb->table_indexes[pb->table_count++] = table;
 }
 
@@ -2508,16 +2503,7 @@ cp_prevbuild_layout_table(
     const char* path,
     int32_t table)
 {
-    layout_add(pb, path, table, 0);
-}
-
-void
-cp_prevbuild_layout_root(
-    struct CP_PrevBuild* pb,
-    const char* dir,
-    int32_t table)
-{
-    layout_add(pb, dir, table, 1);
+    layout_add(pb, path, table);
 }
 
 /* The index a name table is read for, or -1 when `path` is none. */
@@ -2532,19 +2518,12 @@ layout_table_index(
         return -1;
     path_fold(path, folded, sizeof(folded));
     for( int i = 0; i < pb->table_count; i++ )
-    {
-        size_t length = strlen(pb->table_paths[i]);
-
-        if( strcmp(pb->table_paths[i], folded) == 0 ||
-            (pb->table_prefix[i] && strncmp(pb->table_paths[i], folded, length) == 0 &&
-             folded[length] == '/') )
+        if( strcmp(pb->table_paths[i], folded) == 0 )
             return pb->table_indexes[i];
-    }
     return -1;
 }
 
-/* 1 when `path` is one of index `table`'s name tables, 2 when it is under one
- * of its folders of records (cp_prevbuild_layout_root), else 0. */
+/* 1 when `path` is one of index `table`'s name tables (or lists), else 0. */
 static int
 layout_kind(
     const struct CP_PrevBuild* pb,
@@ -2558,17 +2537,8 @@ layout_kind(
         return 0;
     path_fold(path, folded, sizeof(folded));
     for( int i = 0; i < pb->table_count && kind != 1; i++ )
-    {
-        size_t length = strlen(pb->table_paths[i]);
-
-        if( pb->table_indexes[i] != table )
-            continue;
-        if( !pb->table_prefix[i] && strcmp(pb->table_paths[i], folded) == 0 )
+        if( pb->table_indexes[i] == table && strcmp(pb->table_paths[i], folded) == 0 )
             kind = 1;
-        else if( pb->table_prefix[i] && strncmp(pb->table_paths[i], folded, length) == 0 &&
-                 (folded[length] == '/' || folded[length] == '\0') )
-            kind = 2;
-    }
     return kind;
 }
 
@@ -3687,10 +3657,9 @@ cp_prevbuild_index_common_same(struct CP_PrevBuild* pb)
         int kind = read->path[0] == '@' ? 0 : layout_kind(pb, read->path, pb->index_table);
         const char* moved;
 
-        /* A name table (each type's lookups say what of it the type asked),
-         * and a listing of a folder of the records (each type's walk says
-         * which files of its own it found). */
-        if( kind == 1 || (kind == 2 && read->kind == CP_READ_DIR) )
+        /* A name table or list (each type's lookups say what of it the
+         * type asked). */
+        if( kind == 1 )
             continue;
         moved = read_moved_any(read);
         if( moved )
@@ -3854,7 +3823,6 @@ cp_prevbuild_end_units(
         free(pb->table_paths[i]);
     free(pb->table_paths);
     free(pb->table_indexes);
-    free(pb->table_prefix);
     return ok;
 }
 

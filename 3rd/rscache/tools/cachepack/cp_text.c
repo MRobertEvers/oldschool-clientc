@@ -551,6 +551,7 @@ config_file_read(
                 break;
             }
             current->debugname = name;
+            current->line_no = line_no;
             continue;
         }
 

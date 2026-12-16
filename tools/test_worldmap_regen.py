@@ -53,7 +53,9 @@ class WorldMapRegen(unittest.TestCase):
         write(os.path.join(t, "worldmap", "areas", REV, "compositemap.wmc"),
               "[main]\nregion1=0,0,4,50,50,0,0,50,50,0,0,-1,-1\nregion2=0,0,4,50,51,0,0,50,51,0,0,-1,-1\n")
         # Loc 100 is a map icon (mapfunction), loc 101 a plain ground decoration.
-        write(os.path.join(t, "configs", REV, "all.loc.compack"), "100=bank_icon\n101=flowers\n102=fence\n")
+        # The world's loc ids (its table restates the revision's).
+        write(os.path.join(t, "pack", REV, "loc.pack"), "100=bank_icon\n101=flowers\n102=fence\n")
+        write(os.path.join(t, "pack", WORLD, "loc.pack"), "100=bank_icon\n101=flowers\n102=fence\n")
         write(os.path.join(t, "configs", REV, "all.loc"),
               "[bank_icon]\nmapfunction=33\nmapscene=default\n\n[flowers]\nmapfunction=default\n\n[fence]\n")
         # The world's loc list: the loc records it builds from (worldmap_regen reads no other).

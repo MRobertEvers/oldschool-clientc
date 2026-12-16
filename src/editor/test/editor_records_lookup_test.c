@@ -229,7 +229,7 @@ test_organized(const char* scratch)
 
     snprintf(root, sizeof(root), "%s/organized", scratch);
     put(root, "meta.ini", "[cache]\nrev_name = org\n");
-    put(root, "configs/org/all.npc.compack", "0=cow\n1=rat_2\n2=zombie\n3=goblin\n");
+    put(root, "pack/org/npc.pack", "0=cow\n1=rat_2\n2=zombie\n3=goblin\n");
     put(root, "server/scripts/org/_unpack/all.npc", k_dump);
     put(root, "server/scripts/org/areas/farm/configs/farm.npc", k_home);
     put(root, "pack/org/npc.packsources",
@@ -327,9 +327,11 @@ test_world(const char* scratch)
     check(Editor_HostDocPath(root, EDITOR_DOC_CFG, "npc:goblin", 0, rel, sizeof(rel))
               && strcmp(rel, "server/scripts/farmworld/replaces/areas/farm/configs/farm.npc") == 0,
         "world: a home record's document saves to the world's copy of the home file");
-    check(!Editor_HostCfgWorldRecord(root, "npc:goblin"),
-        "world: the world's copy of a home file pins nothing (the revision's names and ids)");
-    check(Editor_HostCfgWorldRecord(root, "npc:cow"), "world: a dump record's world record file is pinned");
+    check(!Editor_HostDocPath(root, EDITOR_DOC_CFG, "npc:cow", 0, rel, sizeof(rel)),
+        "world: a record still in the revision's dump has no world document path (organize it first)");
+    check(Editor_HostDocPath(root, EDITOR_DOC_CFG, "npc:sheep", 0, rel, sizeof(rel))
+              && strcmp(rel, "configs/farmworld/sheep.npc") == 0,
+        "world: a record no listed file states is the world's own, in configs/farmworld/");
     Editor_HostOpenLocal(&host, root, NULL);
     check(host.vtable->session(host.user_data, 1) == EDITOR_HOST_OK, "world: the session lock");
     check(load(&host, "npc:goblin", text, sizeof(text)) == EDITOR_HOST_OK
@@ -357,10 +359,11 @@ test_world(const char* scratch)
     check(load(&host, "npc:goblin", text, sizeof(text)) == EDITOR_HOST_OK && strstr(text, "vislevel=5") != NULL,
         "world: and the next load reads the copy");
 
-    /* A dump record on a world: the world's own file (changes at step 4). */
-    check(save(&host, "npc:cow", "[cow]\nname=Cow\nvislevel=9\nwanderrange=default\n\n") == EDITOR_HOST_OK
-              && strcmp(slurp(root, "configs/farmworld/cow.npc"), "[cow]\nname=Cow\nvislevel=9\nwanderrange=default\n\n") == 0,
-        "world: a dump record is the world's own configs/farmworld/cow.npc");
+    /* A dump record on a world: refused, nothing written (a record is stated
+     * once: the world could only state it twice, or copy the whole dump). */
+    check(save(&host, "npc:cow", "[cow]\nname=Cow\nvislevel=9\nwanderrange=default\n\n") == EDITOR_HOST_REFUSED
+              && !exists(root, "configs/farmworld/cow.npc") && !exists(root, "server/scripts/farmworld/replaces/_unpack"),
+        "world: a record still in the revision's dump is refused on a world, nothing written");
     check(strstr(slurp(root, "server/scripts/org/_unpack/all.npc"), "[cow]\nname=Cow\nvislevel=2\n") != NULL,
         "world: the revision's dump is not written");
     Editor_HostClose(&host);

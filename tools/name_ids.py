@@ -1,15 +1,12 @@
 """The ids the build gives our names: the Python twin of rscache_nameids.c.
 
-A namespace's tables of ours are `pack/<rev>/<ns>.names`, in the tree's own
-revision's folder (`<rev>` is meta.ini's `[cache] rev_name`: pack/osrs243/;
-nothing at the top of pack/ is read), and a world's own
-(`configs/<world>/<ns>.names`, a folder a `.revision` marks): `id=name` is
-pinned (a record a client cache holds), `name` is unpinned (server-only).
-The high-water mark is the highest pinned id anywhere in the tree
-(`configs/osrs243/all.<ns>.compack`, every pinned line of ours, every world's pins);
-an unpinned name takes server_only_base(high water) + n in table order (the
-tree's, then the world's) then line order; a repeat of an earlier line is that
-record. (docs/PACK_REVCONFIG.md, "How unpinned names get ids".)
+A world's id table of a namespace is ONE file, `pack/<world>/<ns>.pack`
+(docs/PACK_REVCONFIG.md, "One id table per world and type"): every name the
+world packs, `id=name` (the id is fixed: a client cache holds it) or `name`
+alone (server-only: the build numbers it RSCACHE_SERVER_ONLY_BAND + its rank
+among the table's bare lines). A world's table restates every name it packs;
+no table reads another. With no world named, the tree's own revision's table
+(`pack/<rev>/<ns>.pack`, meta.ini's `[cache] rev_name`) is read.
 
     from name_ids import name_ids
     rows = name_ids(content, "varp")   # [(name, id, pinned, table), ...]
@@ -56,19 +53,20 @@ WORLD = "<world>"
 CLIENT_TYPES = ("loc", "npc", "obj")
 
 
-def _world_lines(path, ns):
-    """A world table's lines, by its own rules: it exists, each name and id
-    once, and no unpinned line of a client type."""
-    if not os.path.isfile(path):
-        raise ValueError(f"{path}: the name table does not exist")
+def _table_lines(path, ns):
+    """A table's lines by the loader's rules: each name once, each pinned id
+    once, no bare line of a client type."""
     names, ids, out = {}, {}, []
     for ident, name, number in _lines(path):
         if ident is None and ns in CLIENT_TYPES:
             raise ValueError(f"{path}:{number}: `{name}` is not pinned: every {ns} record ships "
                              f"in the world's client, so its table states the id (`id=name`)")
-        if name in names or (ident is not None and ident in ids):
-            raise ValueError(f"{path}:{number}: `{name}` binds a name or id line "
-                             f"{names.get(name, ids.get(ident))} already bound")
+        if name in names:
+            raise ValueError(f"{path}:{number}: `{name}` is stated twice (line {names[name]} too): "
+                             "a table names each record once")
+        if ident is not None and ident in ids:
+            raise ValueError(f"{path}:{number}: id {ident} is `{name}` here and on line {ids[ident]}: "
+                             "an id is one record's")
         names[name] = number
         if ident is not None:
             ids[ident] = number
@@ -89,19 +87,30 @@ def tree_rev(content):
     return rev
 
 
+def listed_worlds(content):
+    """Every world of the tree: meta.ini's `[worlds] list`, sorted (a revision
+    is a world too). Nothing walks pack/ for worlds."""
+    ini = configparser.ConfigParser(inline_comment_prefixes=(";",), strict=False)
+    ini.read(os.path.join(content, "meta.ini"))
+    return sorted(ini.get("worlds", "list", fallback="").split())
+
+
+def world_rev(content, world):
+    """The revision world `world` stands on: its pack revconfig's `[sources]
+    rev`, else itself; None when it has no pack revconfig."""
+    path = os.path.join(content, "pack", world, "pack_revconfig_%s.ini" % world)
+    if not os.path.isfile(path):
+        return None
+    ini = configparser.ConfigParser(inline_comment_prefixes=(";",), strict=False, allow_no_value=True)
+    ini.read(path)
+    return ini.get("sources", "rev", fallback="").strip() or world
+
+
 def tree_pack(content):
     """`pack/<rev>/` (tree_rev): the tree's pack files (`<index>_<name>.pack`),
-    name tables (`<ns>.names`) and server-only name tables (stat.pack,
+    id tables (`<ns>.pack`, stat.pack and
     category.pack)."""
     return os.path.join(content, "pack", tree_rev(content))
-
-
-def tree_configs(content):
-    """`configs/<rev>/` (tree_rev): the tree's own config records (`all.<type>`,
-    their member indexes `all.<type>.compack`, the raw groups `config_<n>.bin`),
-    filed under their revision like every other revision's (docs/PACK_REVCONFIG.md,
-    "First seen")."""
-    return os.path.join(content, "configs", tree_rev(content))
 
 
 # The asset kinds the tree's pack files place, by folder: the pack file of
@@ -195,76 +204,55 @@ def asset_dirs(content, kind):
 
 
 def world_table(content, world, ns):
-    """`configs/<world>/<ns>.names`: a world's own table."""
-    return os.path.join(content, "configs", world, f"{ns}.names")
+    """`pack/<world>/<ns>.pack`: world `world`'s id table of `ns`."""
+    return os.path.join(content, "pack", world, f"{ns}.pack")
 
 
 def high_water(content, ns):
+    """The highest pinned id of the tree revision's table, -1 when none."""
     high = -1
-    paths = [os.path.join(tree_configs(content), f"all.{ns}.compack")]
-    paths += [os.path.join(tree_pack(content), f"{ns}.names")]
-    # Every world's pins too (configs/<world>/<ns>.names in a .revision folder).
-    configs = os.path.join(content, "configs")
-    if os.path.isdir(configs):
-        paths += [os.path.join(configs, w, f"{ns}.names") for w in sorted(os.listdir(configs))
-                  if os.path.isfile(os.path.join(configs, w, ".revision"))]
-    for path in paths:
-        for ident, _name, _n in _lines(path):
-            if ident is not None and ident > high:
-                high = ident
+    for ident, _name, _n in _lines(table_path(content, ns)):
+        if ident is not None and ident > high:
+            high = ident
     return high
 
 
-def name_ids(content, ns, repeats=False, world=None):
-    """[(name, id, pinned, table)] for namespace `ns`, table None for the
-    tree's own table (pack/<rev>/), WORLD for `world`'s:
-    one row per name, its first table and pinned-ness (rscache_nameids.c
-    lists every line; with `repeats` so does this, each line's own pinned-ness).
-    A name pinned in any table has that id everywhere; other names take
-    server_only_base(high water) + n in order of first appearance. `world`, a
-    world's own table (configs/<world>/<ns>.names, a path), is read last, its
-    rows' table WORLD (RSCache_NameIdsLoadWorld): its server-only names number after
-    every tree name."""
-    base = server_only_base(high_water(content, ns))
-    path = os.path.join(tree_pack(content), f"{ns}.names")
-    lines = [(None, ident, name, number, path) for ident, name, number in _lines(path)]
-    if world is not None:
-        lines += [(WORLD, ident, name, number, world) for ident, name, number in _world_lines(world, ns)]
-        # A world's pins count toward the high-water mark too (rscache_nameids.c).
-        pins = [ident for table, ident, _n, _l, _p in lines if table == WORLD and ident is not None]
-        if pins:
-            base = server_only_base(max(high_water(content, ns), max(pins)))
-    pins, order = {}, []
-    for _table, ident, name, number, path in lines:
-        if name not in pins:
-            pins[name] = None
-            order.append(name)
-        if ident is not None:
-            if pins[name] is not None and pins[name] != ident:
-                raise ValueError(f"{path}:{number}: `{name}` is pinned at {pins[name]} and at {ident}")
-            pins[name] = ident
-    ids, n = {}, 0
-    for name in order:
-        if pins[name] is not None:
-            ids[name] = pins[name]
+def _number(lines):
+    """{name: id} of a table's lines: a pin, else the band + bare rank."""
+    ids, rank = {}, 0
+    for ident, name, _number in lines:
+        if ident is None:
+            ids[name] = server_only_base(-1) + rank
+            rank += 1
         else:
-            ids[name] = base + n
-            n += 1
-    rows, seen = [], set()
-    for table, ident, name, _number, _path in lines:
-        if name in seen and not repeats:
-            continue
-        seen.add(name)
-        rows.append((name, ids[name], ident is not None, table))
-    return rows
+            ids[name] = ident
+    return ids
+
+
+def name_ids(content, ns, repeats=False, world=None):
+    """[(name, id, pinned, table)] for namespace `ns`: the tree revision's
+    table (`world` None; table None), or the world table at path `world`
+    (its rows' table WORLD for the names the tree revision's table does not
+    hold: the world's own; None for the names it restates). One row per line
+    (`repeats` is kept for the callers: a table states each name once)."""
+    path = world if world is not None else table_path(content, ns)
+    lines = _table_lines(path, ns) if world is not None or os.path.exists(path) else []
+    ids = _number(lines)
+    tree = set()
+    if world is not None:
+        tree = {name for _i, name, _n in _lines(table_path(content, ns))}
+    return [(name, ids[name], ident is not None, WORLD if world is not None and name not in tree else None)
+            for ident, name, _n in lines]
 
 
 def namespaces(content):
-    """Every namespace the tree of `content` has a `.names` table for."""
+    """Every namespace the tree revision has an id table for (pack/<rev>/<ns>.pack
+    that is no index's pack file)."""
     pack = tree_pack(content)
     if not os.path.isdir(pack):
         return []
-    return sorted(f[:-6] for f in os.listdir(pack) if f.endswith(".names"))
+    return sorted(f[:-5] for f in os.listdir(pack)
+                  if f.endswith(".pack") and f.count(".") == 1 and not f[0].isdigit())
 
 
 # ---------------------------------------------------------------- helpers
@@ -272,26 +260,25 @@ def namespaces(content):
 # tables. None of them changes the numbering rule above.
 
 HEADER = (
-    "// Our {ns} names (docs/PACK_REVCONFIG.md, \"Name tables: one format, one id rule\").\n"
-    "// `id=name` is pinned: a record a client cache holds, whose id that cache fixes.\n"
-    "// `name` alone is server-only: the build numbers it (rscache_nameids.h), so add a\n"
-    "// new one at the end and never write an id for it.\n"
+    "// The world's {ns} ids (docs/PACK_REVCONFIG.md, \"One id table per world and type\").\n"
+    "// `id=name`: the id is fixed (a client cache holds it). `name` alone: server-only,\n"
+    "// numbered by the build from 0x01000000 in line order, so a new one goes at the end.\n"
 )
 
 
 def table_path(content, ns, world=None):
-    """`<ns>.names` of the tree (`world` None: pack/<rev>/, tree_pack) or of
-    a world (configs/<world>/)."""
+    """`pack/<world>/<ns>.pack`, the id table of world `world` (None: the tree's
+    own revision, tree_pack)."""
     if world is None:
-        return os.path.join(tree_pack(content), f"{ns}.names")
+        return os.path.join(tree_pack(content), f"{ns}.pack")
     return world_table(content, world, ns)
 
 
 def id_map(content, ns, world=None):
-    """{name: id} the build gives namespace `ns`: the tree's names when
-    `world` is None, else only the names configs/<world>/<ns>.names lists
-    (with the ids the build of that world gives them). Raises ValueError on a
-    malformed table or a name bound two ways."""
+    """{name: id} the build gives namespace `ns`: the tree revision's names
+    when `world` is None, else only the world's own names (those its table
+    states and the tree revision's does not), with that world's ids. Raises
+    ValueError on a malformed table or a name bound two ways."""
     if world is None:
         return {name: ident for name, ident, _p, _t in name_ids(content, ns)}
     rows = name_ids(content, ns, repeats=True, world=world_table(content, world, ns))
@@ -299,16 +286,16 @@ def id_map(content, ns, world=None):
 
 
 def pinned(content, ns, world=None):
-    """The names pinned (`id=name`) in one table: the tree's (pack/<rev>/)
-    when `world` is None, else configs/<world>/'s. These are the records that
-    tree's or world's client cache holds ("is it client-visible")."""
+    """The names pinned (`id=name`) in one world's table (None: the tree
+    revision's): the records that world's client cache holds ("is it
+    client-visible")."""
     return {name for ident, name, _n in _lines(table_path(content, ns, world))
             if ident is not None}
 
 
 def read_table(path):
-    """[(id or None, name)] of one `.names` file, in line order ([] when the
-    file does not exist)."""
+    """[(id or None, name)] of one id table, in line order ([] when the file
+    does not exist)."""
     return [(ident, name) for ident, name, _n in _lines(path)]
 
 
@@ -343,7 +330,7 @@ def add_names(path, entries, ns=None):
         if text and not text.endswith("\n"):
             text += "\n"
     else:
-        stem = ns or os.path.basename(path)[:-len(".names")]
+        stem = ns or os.path.basename(path)[:-len(".pack")]
         text = HEADER.format(ns=stem)
     with open(path, "w", encoding="utf-8") as f:
         f.write(text + "".join(line + "\n" for line in new))
@@ -368,21 +355,15 @@ def write_table(path, entries, ns):
 
 
 def cache_names(content, ns):
-    """Every name the cache layer binds in namespace `ns`: the member index
-    `configs/osrs243/all.<ns>.compack`. These are Jagex's records; our tables never
-    list them."""
-    out = set()
-    paths = [os.path.join(tree_configs(content), f"all.{ns}.compack")]
-    for path in paths:
-        for _ident, name, _n in _lines(path):
-            out.add(name)
-    return out
+    """Every name the tree revision's table pins in namespace `ns`: its cache's
+    records (and any pinned record of ours)."""
+    return {name for ident, name, _n in _lines(table_path(content, ns)) if ident is not None}
 
 
 def ensure_named(content, ns, names):
     """Make every name of `names` one the build can number: a name the cache
     layer binds (cache_names) or a table of ours lists already needs nothing;
-    any other is appended to the tree's `pack/<rev>/<ns>.names` as a bare
+    any other is appended to the tree revision's `pack/<rev>/<ns>.pack` as a bare
     (server-only) line. There are no membership lists: a record that states a
     server field gets its server half by that alone. Returns the names
     appended, in order. Idempotent."""

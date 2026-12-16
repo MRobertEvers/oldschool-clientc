@@ -53,7 +53,7 @@ GENERATED_MAPLINKS = (
     / "configs"
     / "maplink.dbrow"
 )
-LOC_COMPACK = CONTENT / "configs" / "osrs243" / "all.loc.compack"
+LOC_COMPACK = CONTENT / "pack" / "osrs243" / "loc.pack"
 # The tree's squares: maps/<rev>/, the first cache they were in.
 MAPS = Path(name_ids.tree_asset_dir(str(CONTENT), "maps"))
 

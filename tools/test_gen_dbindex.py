@@ -37,7 +37,6 @@ def main() -> int:
         rev = name_ids.tree_rev(str(SOURCE))
         records = configs / rev
         records.mkdir(parents=True)
-        source_records = Path(name_ids.tree_configs(str(SOURCE)))
         # The revision's rows and tables, as one file each that its lists name
         # (the tree's are its homes, docs/ORGANIZE.md; the generator reads the
         # lists, not where the files are).
@@ -51,15 +50,15 @@ def main() -> int:
                     joined.write(data if data.endswith(b"\n") or not data else data + b"\n")
             (content / "pack" / rev / f"{kind}.packsources").write_text(
                 f"// test\nserver/scripts/{rev}/dbtest/configs/all.{kind}\n", encoding="utf-8")
-        # Its row names: the server-only rows' bare names among them.
-        shutil.copy2(Path(name_ids.tree_pack(str(SOURCE))) / "dbrow.names", content / "pack" / rev / "dbrow.names")
         # A row names what it references (`data=icon,invis_rod`), so the
         # generator reads every name source cachepack spells values from:
-        # each config type's member index, the stat and category packs, and
-        # the interface names a component value is spelled with.
-        for compack in source_records.glob("*.compack"):
-            shutil.copy2(compack, records / compack.name)
-        (content / "meta.ini").write_text(f"[cache]\nrev_name = {rev}\n", encoding="utf-8")
+        # each type's id table (the server-only rows' bare names among the
+        # dbrow table's), the stat and category tables, and the interface
+        # names a component value is spelled with.
+        for ns in name_ids.namespaces(str(SOURCE)):
+            shutil.copy2(name_ids.table_path(str(SOURCE), ns), content / "pack" / rev / f"{ns}.pack")
+        (content / "meta.ini").write_text(
+            f"[cache]\nrev_name = {rev}\n\n[worlds]\nlist = {rev} testworld\n", encoding="utf-8")
         for name in ("stat.pack", "category.pack", "3_interfaces.pack"):
             shutil.copy2(Path(name_ids.tree_pack(str(SOURCE))) / name, content / "pack" / rev / name)
         # The interfaces as the tree files them: each in the folder of the
@@ -120,9 +119,9 @@ def main() -> int:
             return 1
 
         # An authored client row the revision's list names, pinned in the tree's
-        # name table (pack/<rev>/dbrow.names), must become visible to DB_FIND.
+        # id table (pack/<rev>/dbrow.pack), must become visible to DB_FIND.
         pack = content / "pack" / rev
-        with open(pack / "dbrow.names", "a", encoding="utf-8") as names_file:
+        with open(pack / "dbrow.pack", "a", encoding="utf-8") as names_file:
             names_file.write("70000=summoning_test_subsection\n"
                              "70001=summoning_test_empty\n")
         authored = configs / "authored/test.dbrow"
@@ -179,13 +178,12 @@ def main() -> int:
             return 1
 
         # A world's rows (configs/<world>/, a .revision folder, pinned in its
-        # own dbrow.names) index in the world's own file and never in the
+        # own pack/<world>/dbrow.pack) index in the world's own file and never in the
         # tree's: dbindex/<world>/dbindex_212.{dbi,compack}.
         tree_212 = (tree / "dbindex_212.dbi").read_bytes()
         world = configs / "testworld"
         world.mkdir()
         (world / ".revision").write_text("", encoding="utf-8")
-        (world / "dbrow.names").write_text("70100=testworld_subsection\n", encoding="utf-8")
         (world / "testworld.dbrow").write_text(
             "[testworld_subsection]\n"
             "table=skill_guide_subsections\n"
@@ -194,11 +192,13 @@ def main() -> int:
             "data=header,Overview\n"
             "data=membersonly,true\n", encoding="utf-8")
         (content / "pack/testworld").mkdir()
+        (content / "pack/testworld/dbrow.pack").write_text(
+            (pack / "dbrow.pack").read_text(encoding="utf-8") + "70100=testworld_subsection\n", encoding="utf-8")
         (content / "pack/testworld/dbrow.packsources").write_text(
             (pack / "dbrow.packsources").read_text(encoding="utf-8") + "configs/testworld/testworld.dbrow\n",
             encoding="utf-8")
         (content / "pack/testworld/pack_revconfig_testworld.ini").write_text(
-            "[sources]\ncontent = ../..\nconfigs = configs/%s configs/testworld\n" % rev, encoding="utf-8")
+            "[sources]\ncontent = ../..\nrev = %s\n" % rev, encoding="utf-8")
         world_stale = run(content, "--check")
         checks += 1
         if world_stale.returncode == 0 or "testworld/dbindex_212.dbi" not in world_stale.stdout:

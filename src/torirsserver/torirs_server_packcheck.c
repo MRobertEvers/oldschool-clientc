@@ -129,19 +129,12 @@ server_unit_of(const char* rel, char* out, size_t capacity)
     const char* dot;
 
     base = base ? base + 1 : rel;
-    if( strncmp(base, "all.", 4) == 0 )
-    {
-        const char* end = strchr(base + 4, '.');
-
-        snprintf(out, capacity, "%.*s%s", (int)(end ? end - (base + 4) : (long)strlen(base + 4)),
-                 base + 4, end ? " (names)" : "");
-        return;
-    }
     dot = strrchr(base, '.');
     if( dot && strcmp(dot, ".constant") == 0 )
         snprintf(out, capacity, "the types that read it");
-    else if( dot && (strcmp(dot, ".names") == 0 || strcmp(dot, ".pack") == 0) )
-        snprintf(out, capacity, "names");
+    else if( dot && strcmp(dot, ".pack") == 0 )
+        /* A world's id table, `pack/<world>/<type>.pack`, or an index's. */
+        snprintf(out, capacity, "%.*s (names)", (int)(dot - base), base);
     else if( dot && strcmp(dot, ".compack") != 0 && strncmp(rel, "fields/", 7) != 0 &&
              strcmp(base, "meta.ini") != 0 && strcmp(base, "content.ini") != 0 )
         snprintf(out, capacity, "%s", dot + 1);

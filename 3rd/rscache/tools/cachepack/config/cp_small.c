@@ -640,7 +640,7 @@ cp_pack_healthbar(
  * So the keys are the field names and the values are spelled in the namespace
  * they belong to — sprites through `pack/<rev>/8_sprites.pack`, the selector's var
  * through `all.varbit`/`all.varp`, and its variant ids through this same file's
- * own `all.hitsplat.compack`, exactly as the `[section]` names already are. A
+ * own `pack/<world>/hitsplat.pack`, exactly as the `[section]` names already are. A
  * bare number is still accepted everywhere, for an id no pack lists yet.
  *
  * `opcodeorder` is written in the same key names, because the packing order is

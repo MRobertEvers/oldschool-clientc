@@ -828,35 +828,37 @@ links_config_row(
     if( rank == 1 )
         snprintf(row->note, sizeof(row->note), "%s's own record", set->world);
     else if( rank == 2 )
-        snprintf(row->note, sizeof(row->note), "%s's own server section", set->world);
+        snprintf(row->note, sizeof(row->note), "%s's own server-only record", set->world);
     else if( rank == 3 )
         links_origin_note(set, rel, row->note, sizeof(row->note));
-    else if( rank == 4 )
-        snprintf(row->note, sizeof(row->note),
-            "the cache record: shared by every world on %s, read-only for one world", set->rev);
     else
-        snprintf(row->note, sizeof(row->note), "generated: a tool rewrites it");
+        snprintf(row->note, sizeof(row->note),
+            "the revision's record: shared by every world on %s, read-only for one world", set->rev);
 }
 
-/** A record file's rank for `set`'s world (LinksConfig's order), from the
- *  lookup's merge rank (`merge_rank`, editor_records.h): 1 the world's own
- *  record, 2 its own server section, 3 another (the revision's) server
- *  section, 4 the revision's base block (its export today; its home or the
- *  dump once organized), 5 a generated file. */
+/** A record file's place for `set`'s world (LinksConfig's order), from what
+ *  the lookup says the file is (`kind`, editor_records.h): 1 the world's own
+ *  record (its record file, or its whole copy of a revision file), 2 its own
+ *  server-only record, 3 another world's file, 4 the revision's file. A
+ *  record is stated once, so a world shows one place for it. */
 static int
 links_config_rank(
     const struct ToriRSMapEdCompileSet* set,
     const char* rel,
-    int merge_rank)
+    int kind)
 {
     char own_configs[200];
     char own_scripts[200];
+    char own_copies[220];
     snprintf(own_configs, sizeof(own_configs), "configs/%s", set->world);
     snprintf(own_scripts, sizeof(own_scripts), "server/scripts/%s", set->world);
-    if( merge_rank == 0 )
+    snprintf(own_copies, sizeof(own_copies), "server/scripts/%s/replaces", set->world);
+    if( !set->labelled && links_under(rel, own_copies) )
+        return 1;
+    if( kind == 0 && strncmp(rel, "server/scripts/", 15) == 0 && strstr(rel, "/replaces/") )
+        return 3;
+    if( kind == 0 )
         return 4;
-    if( merge_rank == 2 )
-        return 5;
     if( !set->labelled && links_under(rel, own_configs) )
         return 1;
     if( !set->labelled && links_under(rel, own_scripts) )

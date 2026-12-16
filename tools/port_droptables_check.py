@@ -178,7 +178,7 @@ def resolve_body(block, labels, seen=None):
 
 def run(tree, report):
     scripts = os.path.join(tree, "server", "scripts")
-    npc_pack = load_pack(os.path.join(tree, "configs", "osrs243", "all.npc.compack"))
+    npc_pack = load_pack(os.path.join(tree, "pack", "osrs243", "npc.pack"))
     cat_pack = load_pack(os.path.join(name_ids.tree_pack(tree), "category.pack"))
     npc_cat = load_npc_categories(tree)
     cat_map = load_categories_map(os.path.join(tree, "port", "categories.map"))
@@ -238,7 +238,7 @@ def run(tree, report):
         where = "%s:%d" % (os.path.relpath(b.path, tree), b.line)
         if b.subject not in npc_pack:
             problems.append(
-                "[%s,%s] at %s names an npc configs/osrs243/all.npc.compack does not state"
+                "[%s,%s] at %s names an npc pack/osrs243/npc.pack does not state"
                 % (b.kind, b.subject, where))
             continue
         rows.append(("npc", b.kind, b.subject, str(npc_pack[b.subject]),

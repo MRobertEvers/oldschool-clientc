@@ -19,7 +19,7 @@ The shape, and why it is keyed by the requirement and not by the obj
 ------------------------------------------------------------------
 
 The obvious table is one row per obj with a LIST of (stat, level) tuples: 857
-rows, 857 names in `configs/osrs243/all.dbrow.compack`. The one this emits is the
+rows, 857 names in `pack/osrs243/dbrow.pack`. The one this emits is the
 transpose — one row per **distinct (stat, level) pair**, holding the LIST of
 objs that require it:
 
@@ -66,7 +66,7 @@ Two files hold this now, and the cross-check is not in this tool
 The `.obj` params stay the authored home: `equipment.obj` is written by
 `tools/kronos_item_import.py` and a human edits `equipment_disputed.obj` and
 `equipment_lostcity.obj` by hand, one line per fact, next to the item. This file
-is the generated *index* of them, the way `configs/osrs243/all.obj.compack` is a
+is the generated *index* of them, the way `pack/osrs243/obj.pack` is a
 generated index, and it says so in its own header.
 
 `--check` exits non-zero when the emitted text would differ, for a build gate.
@@ -78,7 +78,7 @@ what a diff of generated output cannot catch.
 
     tools/gen_levelrequire_dbrow.py --tree OSRS-Content/osrs-content [--check]
 
-A new row's name is appended to `pack/<rev>/dbrow.names` as a bare (server-only)
+A new row's name is appended to `pack/<rev>/dbrow.pack` as a bare (server-only)
 line, so the build gives it an id (tools/name_ids.py); `--check` also fails
 when a row is not listed there.
 """
@@ -197,7 +197,7 @@ def main():
     known = name_ids.cache_names(args.tree, 'dbrow') | set(name_ids.id_map(args.tree, 'dbrow'))
     unnamed = [r for r in rows if r not in known]
     if args.check and unnamed:
-        sys.stderr.write('pack/<rev>/dbrow.names lacks %d row(s); re-run without --check\n' % len(unnamed))
+        sys.stderr.write('pack/<rev>/dbrow.pack lacks %d row(s); re-run without --check\n' % len(unnamed))
         stale = 1
     for path, text in outputs:
         if args.check:
@@ -213,7 +213,7 @@ def main():
         return stale
     added = name_ids.ensure_named(args.tree, 'dbrow', rows)
     if added:
-        sys.stderr.write('pack/<rev>/dbrow.names: %d name(s) added\n' % len(added))
+        sys.stderr.write('pack/<rev>/dbrow.pack: %d name(s) added\n' % len(added))
     return 0
 
 
