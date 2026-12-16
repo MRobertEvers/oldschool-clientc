@@ -408,6 +408,7 @@ fixture(
     char text[600];
 
     copy_tool(real_repo, repo, "tools/revconfig_new.py");
+    copy_tool(real_repo, repo, "tools/name_ids.py");
     copy_tool(real_repo, repo, "tools/pack_revconfig_init.py");
     put(content, "meta.ini", "[cache]\nepoch = 2\nrevision = 243\nrev_name = osrs243\n");
     put(content, "pack/osrs243/pack_revconfig_osrs243.ini", "[sources]\nrev = osrs243\nconfigs = configs/osrs243\n");
