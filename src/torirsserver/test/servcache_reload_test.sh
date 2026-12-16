@@ -43,17 +43,37 @@ REBUILD=${SERVCACHE_RELOAD_REBUILD:-server} BASE=${SERVCACHE_RELOAD_BASE:-}
 CHECKS=0 FAILS=0
 check(){ CHECKS=$((CHECKS+1)); if [ "$1" = 0 ]; then echo "servcache-reload: ok   $2"; else FAILS=$((FAILS+1)); echo "servcache-reload: FAIL $2"; fi; }
 
-# The tree's files the steps edit, put back however the test ends.
-NPC=server/scripts/osrs243/areas/area_lumbridge/configs/lumbridge.npc
-SPAWN=server/scripts/osrs243/areas/area_lumbridge/configs/lumbridge.spawn
-SCRIPT=server/scripts/osrs243/areas/area_lumbridge/scripts/bob.rs2
-ALLNPC=configs/osrs243/all.npc
-ALLENUM=configs/osrs243/all.enum
-ALLUNDERLAY=configs/osrs243/all.underlay
-VARP=server/scripts/osrs243/areas/area_alkharid/configs/tanner.varp
+# The tree's files the steps edit, put back however the test ends: each found
+# by the world's own list (beside its revconfig), as the list spells it, never
+# by a folder; a client record by the listed file that states it.
+listed(){ # list file-name [path part]: the one line of the list naming it
+  grep -E "(^|/)$2\$" "$RCDIR/$1.packsources" | grep -F "${3:-}" | head -1; }
+NPC=$(listed npc lumbridge.npc)
+SPAWN=$(listed spawn lumbridge.spawn)
+SCRIPT=$(listed script bob.rs2 area_lumbridge)
+VARP=$(listed varp tanner.varp)
+for f in NPC SPAWN SCRIPT VARP; do
+  [ -n "${!f}" ] || { echo "servcache-reload: the world's lists in $RCDIR name no $f file"; exit 1; }
+done
+stating(){ # list line: the first file the list names holding a line that is exactly `line`
+  while IFS= read -r f; do f=${f%$'\r'}
+    case "$f" in ''|'#'*|';'*|'//'*) continue ;; esac
+    [ -f "$TREE/$f" ] && grep -qxF -- "$2" "$TREE/$f" && { echo "$f"; return; }
+  done < "$RCDIR/$1.packsources"; }
+ALLNPC=$(stating npc '[man]')
+ALLENUM=$(stating enum 'val=0,15 fps')
+ALLUNDERLAY=$(stating underlay 'colour=0xB7D49A')
+for f in ALLNPC ALLENUM ALLUNDERLAY; do
+  [ -n "${!f}" ] || { echo "servcache-reload: no file the world's lists in $RCDIR name states $f's record"; exit 1; }
+done
 mkdir -p "$SCR/orig"
-for f in $NPC $SPAWN $SCRIPT $ALLNPC $ALLENUM $ALLUNDERLAY $VARP; do cp -p "$TREE/$f" "$SCR/orig/$(basename $f)"; done
-restore(){ for f in $NPC $SPAWN $SCRIPT $ALLNPC $ALLENUM $ALLUNDERLAY $VARP; do cp -p "$SCR/orig/$(basename $f)" "$TREE/$f"; done; }
+# Kept by role, not by file name: two roles may be one file ([man] is stated
+# where its server fields are).
+EDITED="NPC SPAWN SCRIPT ALLNPC ALLENUM ALLUNDERLAY VARP"
+for v in $EDITED; do cp -p "$TREE/${!v}" "$SCR/orig/$v"; done
+restore(){ for v in $EDITED; do cp -p "$SCR/orig/$v" "$TREE/${!v}"; done; }
+# [man]'s name back to `Man`, leaving the rest of the file as the steps left it.
+unname(){ sed -i '/^\[man\]$/,/^name=/ s/^name=Man .*$/name=Man/' "$TREE/$ALLNPC"; }
 # ... and the scripts directory compiled from the restored tree again, since
 # the steps compiled edited sources into it.
 cleanup(){ restore; for m in old new; do [ -n "${PID[$m]:-}" ] && kill ${PID[$m]} 2>/dev/null; done
@@ -61,9 +81,12 @@ cleanup(){ restore; for m in old new; do [ -n "${PID[$m]:-}" ] && kill ${PID[$m]
 trap cleanup EXIT
 
 t0=$(date +%s)
-compile(){ COMPILED=1; "$SSC" --src "$TREE/server/scripts" --out "$SCRIPTS" --content-root "$TREE" > "$SCR/ssc.log" 2>&1; }
+compile(){ COMPILED=1; "$SSC" --sources "$RCDIR/script.packsources" --out "$SCRIPTS" --content-root "$TREE" > "$SCR/ssc.log" 2>&1; }
 oldpack(){ "$CP" pack --src "$TREE" --server-only --server-out "$OLDPACK" --defaults=warn > "$SCR/cachepack.log" 2>&1; }
-build(){ "$TP" build "${1:-$RC}" --exact --client-out "${2:-$CLI}" --server-out "${3:-$SRV}" > "$SCR/torirspack.log" 2>&1; }
+# A whole build: on the base cache when there is one. `--exact` re-states the
+# revision's own cache, and a labelled revision's exact build refuses a client
+# record that is not the cache's (client.crcs), which every client step makes.
+build(){ "$TP" build "${1:-$RC}" $([ -n "$BASE" ] || echo --exact) ${BASE:+--base "$BASE"} --client-out "${2:-$CLI}" --server-out "${3:-$SRV}" > "$SCR/torirspack.log" 2>&1; }
 # The rebuild after a server-only edit (see the top).
 srvbuild(){
   if [ "$REBUILD" = full ]; then build; return; fi
@@ -135,7 +158,8 @@ reload_both(){ # step, old reload args
   [ "$(status old)" = 0 ]; check $? "$step: today's reload OK ($(grep '^counts' $SCR/$step.old.answer))"
   [ "$(status new)" = 0 ]; check $? "$step: the server-cache reload OK ($(grep '^counts' $SCR/$step.new.answer))"
 }
-SPAWNREL=osrs243/areas/area_lumbridge/configs/lumbridge.spawn
+# A reload names a spawn file as the world's spawn.packsources does.
+SPAWNREL=$SPAWN
 
 dumps boot
 
@@ -212,7 +236,7 @@ grep -q "waits\|waiting\|wait" "$SCR/new.log"; check $? "lock held 1.5 s: the wa
 
 # A client-visible edit: the npc's name.
 sed -i '/^\[man\]$/,/^name=/ s/^name=Man$/name=Man of Lumbridge/' "$TREE/$ALLNPC"
-grep -q "^name=Man of Lumbridge$" "$TREE/$ALLNPC"; check $? "client edit: [man] renamed in configs/osrs243/all.npc"
+grep -q "^name=Man of Lumbridge$" "$TREE/$ALLNPC"; check $? "client edit: [man] renamed in $ALLNPC"
 # ... built into another client directory: the server cache's stamp no longer
 #     names the client cache the world serves.
 rm -rf "$SCR/cli_other"
@@ -225,7 +249,7 @@ same_world stamp
 build; check $? "client master: rebuilt as a pair"
 send new reload; answer new > "$SCR/client.answer"
 [ "$(status new)" = 0 ] && grep -q "client cache: master index" "$SCR/client.answer"; check $? "client master: reloaded, archives invalidated ($(grep 'client cache' $SCR/client.answer))"
-cp "$SCR/orig/all.npc" "$TREE/$ALLNPC"; build; send new reload; answer new > "$SCR/client_back.answer"
+unname; build; send new reload; answer new > "$SCR/client_back.answer"
 [ "$(status new)" = 0 ]; check $? "client master: the edit undone and reloaded"
 
 # Another world: refused, a restart.
@@ -268,7 +292,7 @@ grep -q "^scope=perm$" "$TREE/$VARP"; check $? "folders: varp_torirs_tanner_were
 # not generation 1's (the mixed pair below must fail its stamp).
 sed -i '/^\[man\]$/,/^name=/ s/^name=Man$/name=Man of generation 2/' "$TREE/$ALLNPC"
 build "$RC" "$GEN/2/client" "$GEN/2/server"; check $? "folders: generation 2 (a varp changed) built"
-cp "$SCR/orig/all.npc" "$TREE/$ALLNPC"
+unname
 send new reload server "$GEN/2/server" client "$GEN/2/client"; answer new > "$SCR/gen2.answer"
 [ "$(status new)" = 1 ]; check $? "folders: generation 2 is RESTART_NEEDED ($(grep '^restart' $SCR/gen2.answer | head -1))"
 grep -q "^restart config varp varp_torirs_tanner_werewolf changed: read at boot" "$SCR/gen2.answer"
@@ -282,7 +306,7 @@ open_in "$GEN/1/server" && ! open_in "$GEN/2/server"; check $? "folders: FAILED:
 send new reload server "$GEN/2/server"; answer new > "$SCR/gen_half.answer"
 [ "$(status new)" = 2 ] && grep -q "a pair is switched whole" "$SCR/gen_half.answer"; check $? "folders: a server cache named without its client cache is FAILED"
 # The varp back, a client-visible edit instead: applied, archives invalidated.
-cp "$SCR/orig/tanner.varp" "$TREE/$VARP"
+cp "$SCR/orig/VARP" "$TREE/$VARP"
 sed -i '/^\[man\]$/,/^name=/ s/^name=Man$/name=Man of the generations/' "$TREE/$ALLNPC"
 build "$RC" "$GEN/3/client" "$GEN/3/server"; check $? "folders: generation 3 (a client edit) built"
 send new reload server "$GEN/3/server" client "$GEN/3/client"; answer new > "$SCR/gen3.answer"
@@ -296,7 +320,7 @@ send new reload; answer new > "$SCR/gen3_again.answer"
 # server keeps no floor table; its clients are owed the rebuilt floors.
 mkdir -p "$GEN/4"
 sed -i '0,/^colour=0xB7D49A$/ s/^colour=0xB7D49A$/colour=0xB7D49B/' "$TREE/$ALLUNDERLAY"
-grep -q "^colour=0xB7D49B$" "$TREE/$ALLUNDERLAY"; check $? "floor: underlay_1 recoloured in configs/osrs243/all.underlay"
+grep -q "^colour=0xB7D49B$" "$TREE/$ALLUNDERLAY"; check $? "floor: underlay_1 recoloured in $ALLUNDERLAY"
 # ... and an enum's value beside it (enums reload live: the values of an enum
 # the boot's names know).
 sed -i '0,/^val=0,15 fps$/ s/^val=0,15 fps$/val=0,16 fps/' "$TREE/$ALLENUM"
@@ -307,8 +331,8 @@ check $? "floor: generation 4 applied live ($(grep 'kind 1 (underlay)' $SCR/gen4
 grep -q "client cache: master index" "$SCR/gen4.answer"; check $? "floor: its client cache's archives invalidated"
 grep -q "config: kind 8 (enum) replaced: [0-9]* enum(s) replaced" "$SCR/gen4.answer"
 check $? "enum: the changed enum applied live with it ($(grep 'kind 8 (enum)' $SCR/gen4.answer | head -1))"
-cp "$SCR/orig/all.underlay" "$TREE/$ALLUNDERLAY"; cp "$SCR/orig/all.enum" "$TREE/$ALLENUM"
-cp "$SCR/orig/all.npc" "$TREE/$ALLNPC"
+cp "$SCR/orig/ALLUNDERLAY" "$TREE/$ALLUNDERLAY"; cp "$SCR/orig/ALLENUM" "$TREE/$ALLENUM"
+unname
 
 # Every server-cache reload above was prepared on the worker, and the
 # thread that applied it never waited on a lock or on the preparation.
