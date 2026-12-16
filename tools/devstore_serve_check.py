@@ -41,6 +41,7 @@ import threading
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import content_layout  # noqa: E402  (tools/content_layout.py)
 import world_lists  # noqa: E402  (tools/world_lists.py)
 
 checks = 0
@@ -156,6 +157,8 @@ def edit(tree, rel, pattern, replace):
 # The files the edits are made in, found by the world's lists (find_files).
 SCRIPT = NPC = SPAWN = None
 SQUARE = "maps/torirs/m72_57.jm2"
+# torirs's own clientscript (its 12_clientscripts.pack line says file("torirs/...")).
+CLIENTSCRIPT = content_layout.clientscript("torirs", "torirs_fps_cap_index.cs2")
 
 
 def find_files(tree, world):
