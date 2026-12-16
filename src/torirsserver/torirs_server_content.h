@@ -938,10 +938,11 @@ ToriRSServer_ContentSymbolCount(enum ToriRSServerPackKind kind);
  * gameval table of the namespace (`gameval_<ns>.memberpack` in its pack
  * revconfig's [statements]) and that table names no record of the id. That
  * is Jagex's own list of the records its cache holds: for loc, npc, obj, inv,
- * seq and spotanim it names every one, while for varp, varbit and dbrow it
- * names fewer than the cache holds, so those unnamed cache ids read minted
- * too. A world that states no gameval table (osrs1) reads every pinned row
- * as the cache's. An asset namespace's rows (interface, component, synth,
+ * seq and spotanim it names every one. For varp, varbit and dbrow it names
+ * fewer than the cache holds and nothing else the world states lists the
+ * cache's ids, so the table is not read for them: their pinned rows read as
+ * the cache's, as every pinned row does in a world that states no gameval
+ * table (osrs1). An asset namespace's rows (interface, component, synth,
  * ...) come from the world's own pack file, which states every group the
  * world packs, cache or not: every row 0. Read by the world selftest's cache
  * loc counts.

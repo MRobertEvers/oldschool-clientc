@@ -221,14 +221,20 @@ def statement_lines(root, world):
     """A world's [statements] (docs/PACK_REVCONFIG.md; required: no folder is
     read for one): every `<n>_<kind>.groups` of pack/<rev>/ by n, then the
     other statements the revision's folder has, each named by its path from
-    the world's folder. No raw config group here, so no .memberpack line."""
+    the world's folder, and the stored orders the unpack wrote
+    (`all.<type>.order`, read only as stated). No raw config group here, so no
+    .memberpack line."""
     d = os.path.join(root, "pack", REV)
     groups = sorted((f for f in os.listdir(d) if re.match(r"^\d+_[a-z]+\.groups$", f)),
                     key=lambda f: int(f.split("_", 1)[0]))
     extra = [f for f in ("5_maps.xteas.json", "8_sprites.encoding", "12_clientscripts.long.vars", "client.crcs")
              if os.path.isfile(os.path.join(d, f))]
     at = "" if world == REV else "../%s/" % REV
-    return "".join("%s = %s%s\n" % (f, at, f) for f in groups + extra)
+    cfg = os.path.join(root, "configs", REV)
+    orders = sorted(f for f in os.listdir(cfg) if re.match(r"^all\.[a-z]+\.order$", f)) \
+        if os.path.isdir(cfg) else []
+    return ("".join("%s = %s%s\n" % (f, at, f) for f in groups + extra)
+            + "".join("%s = ../../configs/%s/%s\n" % (f, REV, f) for f in orders))
 
 
 def revconfig(root, world):

@@ -107,16 +107,27 @@ TWO MODES.
   - A revision of its own (osrs1; any revision but the tree's): its config
     records are the cache's dump, written whole to content_layout.unpack_dir
     (`scripts/_unpack/<rev>/all.<type>`: named by no list; organize gives
-    each record its feature's home and the world's lists name those), and
-    its tables beside the world's other tables in `configs/<rev>/`: the
-    config group list (`groups.pack`; the generator writes
-    `pack/<rev>/2_configs.pack`) and the opcode orders (`all.<type>.order`).
-    The pack files go to `pack/<rev>/`, the unpack's `meta.ini` to
+    each record its feature's home and the world's lists name those). The
+    unpack writes the revision's world, pack/<rev>/ (`cachepack unpack --rev
+    <rev>`; the world is named for its revision), and states there every
+    other file it wrote: the raw config groups' and gameval groups' bytes
+    are the `file("...")` of their lines in `2_configs.pack` and
+    `24_gamevals.pack`, and its revconfig's `[statements]` name the member
+    lists (`<name>.memberpack`) and the opcode orders (`all.<type>.order`).
+    Exactly those files are filed, where the unpack wrote them (configs/<rev>/,
+    gamevals/<rev>/): nothing is found by the revision's name. The pack
+    files go to `pack/<rev>/`, the unpack's `meta.ini` to
     `pack/<rev>/meta.ini`, and its statements (each index's `<stem>.groups`,
     `8_sprites.encoding`, `12_clientscripts.long.vars`, `5_maps.xteas.json`)
-    beside them. No folder is marked: a world builds what its lists name and
-    its revision is its inis'. `pack/<rev>/assets.manifest` lists every file
-    written with its sha256:
+    beside them. The world's own files (WORLD_KEPT: the index-2 and index-24
+    lists, the revconfig, the lists) are the unpack's until the generator
+    makes the world (tools/pack_revconfig_init.py, which writes its
+    revconfig whole); from then on they are hand-kept: never written, and
+    the run stops if the world's revconfig does not state a file the unpack
+    states (the build would not read it). They are in no manifest. No folder
+    is marked: a world builds what its lists name and its revision is its
+    inis'. `pack/<rev>/assets.manifest` lists every other file written with
+    its sha256:
     a second run changes nothing, a written file that no longer matches is
     refused unless `--force`, and `--check` verifies and writes nothing.
   - The tree's own revision (`--own`, assumed when --rev is meta.ini's
@@ -152,6 +163,7 @@ import zlib
 
 import content_layout
 import name_ids
+import pack_revconfig_init
 import world_lists
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -169,6 +181,36 @@ FILE_FIELD = re.compile(r'\s*file\("[^"]*"\)')
 
 def die(message):
     sys.exit("content_assets: " + message)
+
+
+# The world's own index lists: the config groups (index 2) and the gameval
+# groups (index 24) the unpack carries as bytes, each raw line naming its file.
+WORLD_LISTS = ("2_configs.pack", "24_gamevals.pack")
+
+
+def world_kept(rev, name):
+    """Whether pack/<rev>/<name> is a file the world keeps by hand once made:
+    its index lists, its revconfigs and its source lists."""
+    return name in WORLD_LISTS or name in ("pack_revconfig_%s.ini" % rev,
+                                           "server_revconfig_%s.ini" % rev) \
+        or name.endswith(".packsources")
+
+
+def world_made(content, world):
+    """pack/<world>/ has its whole revconfig (the generator's, with
+    [dat2_pack:client]): its own files are hand-kept from then on."""
+    path = os.path.join(content, "pack", world, "pack_revconfig_%s.ini" % world)
+    return os.path.isfile(path) and pack_revconfig_init.has_section(path, "dat2_pack:client")
+
+
+def line_file_fields(path):
+    """The `file("...")` of every line of a pack file."""
+    out = []
+    for line in read_lines(path):
+        m = re.search(r'file\("([^"]*)"\)', line)
+        if m and not line.lstrip().startswith(("//", ";", "#")):
+            out.append(m.group(1))
+    return out
 
 
 def file_hash(path):
@@ -629,7 +671,7 @@ def first_seen(seen, gid, key):
 
 def plan(scratch, content, rev, cache, own_rev=False, earlier=None, seeds=None, changed_from=None,
          replace=None, earlier_unpacked=None, curate=None, carry=None, folded=None,
-         conflicts=None, curated_rec=None, accept_curated=False, force=False):
+         conflicts=None, curated_rec=None, accept_curated=False, force=False, world_files=None):
     """{relpath under content: source path or bytes} for everything this
     revision's unpack puts in the tree, and per-index counts.
 
@@ -640,6 +682,8 @@ def plan(scratch, content, rev, cache, own_rev=False, earlier=None, seeds=None, 
     under the stem `seeds` gives it there (`--names`: a re-unpack keeps the
     revision's own file names), else under its name; a later group of this
     revision with the value of one already placed names that file.
+    `world_files` is filled with the world's own files the plan writes
+    (world_kept: the unpack's until the world is made; in no manifest).
     `curate`, `carry`, `folded` and `conflicts` are filled with the curated
     text the run keeps (CURATED TEXT in the module docstring). `earlier`: {revision: cache} of revisions_through(rev)'s
     earlier ones; `earlier_unpacked`: {revision: its unpack} of those that
@@ -654,6 +698,7 @@ def plan(scratch, content, rev, cache, own_rev=False, earlier=None, seeds=None, 
     carry = {} if carry is None else carry
     folded = set() if folded is None else folded
     conflicts = [] if conflicts is None else conflicts
+    world_files = set() if world_files is None else world_files
     out = {}
     group_of = {}          # a written file -> its group's unpack name
     report = []
@@ -671,8 +716,9 @@ def plan(scratch, content, rev, cache, own_rev=False, earlier=None, seeds=None, 
                    for index, groups in refs.items()}
     # Groups whose name the cache's own hash gives back: {unpack name: name}.
     own = {}
-    # The scratch unpack ran with --rev: its names folder is pack/<rev>/.
+    # The scratch unpack ran with --rev: the world it writes is pack/<rev>/.
     pack_dir = os.path.join(scratch, "pack", rev)
+    made = world_made(content, rev)
     for pack_name in sorted(os.listdir(pack_dir)):
         m = PACK_FILE.match(pack_name)
         if not m:
@@ -680,12 +726,11 @@ def plan(scratch, content, rev, cache, own_rev=False, earlier=None, seeds=None, 
         lines = read_lines(os.path.join(pack_dir, pack_name))
         entries = [(i, LINE.match(l)) for i, l in enumerate(lines)]
         names = [e.group(2) for _, e in entries if e]
-        if m.group(2) == "configs":
-            # The config groups' list is the revision's records' too: it goes
-            # with them, and the generator writes the pack file that gives
-            # each group its tables.
-            if not own_rev:
-                out["configs/%s/groups.pack" % rev] = ("\n".join(lines) + "\n").encode()
+        if pack_name in WORLD_LISTS:
+            # The world's own index lists (the config groups, the gameval
+            # groups it carries as bytes): filed with the world's other own
+            # files below, as the unpack wrote them; the generator writes the
+            # pack files that give each config group its tables.
             continue
         table = identifiers.get(int(m.group(1)), {})
         tree_pack = read_ids(os.path.join(name_ids.tree_pack(content), pack_name))
@@ -913,22 +958,66 @@ def plan(scratch, content, rev, cache, own_rev=False, earlier=None, seeds=None, 
                       % (pack_name, kind, reused + written, reused, kind, written, kind, rev,
                          folded_here, rev))
     # The unpack's records: the revision's dump (content_layout.unpack_dir),
-    # where the unpack wrote it; its tables (the stored opcode orders,
-    # all.<type>.order) with the world's other tables in configs/<rev>/. The
-    # tree's own revision's records are the files its lists name, not this
-    # command's.
+    # where the unpack wrote it. The tree's own revision's records are the
+    # files its lists name, not this command's.
     dump = content_layout.unpack_dir(rev)
     for rel in ([] if own_rev else rel_files(os.path.join(scratch, dump))):
         out["%s/%s" % (dump, rel)] = os.path.join(scratch, dump, rel)
-    for rel in ([] if own_rev else rel_files(os.path.join(scratch, "configs", rev))):
-        out["configs/%s/%s" % (rev, rel)] = os.path.join(scratch, "configs", rev, rel)
+    # Every other file the unpack wrote outside its world folder, as the world
+    # states it: each raw group's bytes, its index list's file() (configs/,
+    # gamevals/), and what the unpack's revconfig [statements] name (the
+    # member lists, the stored orders). Filed where the unpack wrote them;
+    # the tree's own revision's are the tree's, not this command's.
+    stated_texts = set()
+    unpack_rc = os.path.join(pack_dir, "pack_revconfig_%s.ini" % rev)
+    unpack_stated = pack_revconfig_init.read_statements(unpack_rc) or []
+    if not own_rev:
+        for kind, list_name in (("configs", "2_configs.pack"), ("gamevals", "24_gamevals.pack")):
+            path = os.path.join(pack_dir, list_name)
+            for f in (line_file_fields(path) if os.path.isfile(path) else []):
+                src = os.path.join(scratch, kind, *f.split("/")) + ".bin"
+                if not os.path.isfile(src):
+                    die("pack/%s/%s: file(\"%s\") names %s/%s.bin, which the unpack did not "
+                        "write" % (rev, list_name, f, kind, f))
+                out["%s/%s.bin" % (kind, f)] = src
+        for key, src in unpack_stated:
+            where = os.path.relpath(src, scratch).replace(os.sep, "/")
+            if where.startswith("pack/%s/" % rev) or not os.path.isfile(src):
+                continue  # beside the pack files (below), or asked for and not written
+            if where.startswith("../"):
+                die("%s: [statements] %s = %s is outside the unpack" % (unpack_rc, key, where))
+            out[where] = src
+            if not where.endswith((".bin", ".memberpack")):
+                stated_texts.add(where)
+    # A made world states every file the unpack states, where this command
+    # files it (its revconfig is hand-kept; the build reads only what it states).
+    if made:
+        world_rc = os.path.join(content, "pack", rev, "pack_revconfig_%s.ini" % rev)
+        mine = dict(pack_revconfig_init.read_statements(world_rc) or [])
+        missing = []
+        for key, src in unpack_stated:
+            if not os.path.isfile(src):
+                continue
+            where = os.path.normpath(os.path.join(content, os.path.relpath(src, scratch)))
+            if key not in mine or (not own_rev and os.path.normpath(mine[key]) != where):
+                missing.append("%s = %s" % (key, os.path.relpath(
+                    where, os.path.dirname(world_rc)).replace(os.sep, "/")))
+        if missing:
+            die("%s does not state %d file(s) the unpack states, first: %s (state them: the "
+                "build reads only what the world states)" % (world_rc, len(missing),
+                                                           "; ".join(missing[:5])))
     # The unpack's statements beside its pack files (pack/<rev>/: each index's
     # <stem>.groups, 8_sprites.encoding, 12_clientscripts.long.vars,
     # 5_maps.xteas.json, the map keys), keyed by group id: copied as they are.
-    # The pack files themselves were rewritten above.
+    # The asset pack files themselves were rewritten above. The world's own
+    # files (world_kept) are the unpack's until the world is made.
     for rel in rel_files(pack_dir):
-        if "/" not in rel and PACK_FILE.match(rel):
+        if "/" not in rel and PACK_FILE.match(rel) and rel not in WORLD_LISTS:
             continue
+        if "/" not in rel and world_kept(rev, rel):
+            if made or own_rev:
+                continue
+            world_files.add("pack/%s/%s" % (rev, rel))
         out["pack/%s/%s" % (rev, rel)] = os.path.join(pack_dir, rel)
     if own_rev:
         # The tree's own revision: its meta.ini is the tree's, and its names
@@ -941,12 +1030,11 @@ def plan(scratch, content, rev, cache, own_rev=False, earlier=None, seeds=None, 
             rename.setdefault(old, new)
     for rel in sorted(out):
         src = out[rel]
-        text_file = rel.startswith((content_layout.unpack_dir(rev) + "/", "configs/%s/" % rev)) \
-            and not rel.endswith((".bin", ".memberpack"))
+        text_file = rel.startswith(content_layout.unpack_dir(rev) + "/") or rel in stated_texts
         text_file = text_file or (rel.startswith(("interfaces/%s/" % rev, "scripts/%s/" % rev))
                                   and rel.endswith(TEXT_SUFFIXES))
         text_file = text_file or rel.startswith("pack/%s/3_interfaces" % rev) or \
-            rel.startswith("configs/%s/groups" % rev)
+            rel == "pack/%s/2_configs.pack" % rev
         if not text_file or rel in matched:
             continue
         data = src if isinstance(src, bytes) else open(src, "rb").read()
@@ -1464,7 +1552,9 @@ def content_hash(src):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--rev", required=True, help="the cachepack profile (osrs1)")
+    ap.add_argument("--rev", required=True,
+                    help="the cachepack profile (osrs1), and the world it files: `cachepack "
+                         "unpack --rev` writes the revision's world, pack/<rev>/")
     ap.add_argument("--cache", required=True, help="the cache directory")
     ap.add_argument("--content", required=True, help="the content tree")
     ap.add_argument("--cachepack", default=DEFAULT_CACHEPACK)
@@ -1601,10 +1691,11 @@ def main():
         carry = {}             # (earlier revision, rel) -> curated text its shared file takes
         folded = set()         # this revision's files no line names any more
         conflicts = []
+        world_files = set()    # the world's own files, the unpack's until it is made
         out, report = plan(scratch, content, args.rev, cache, own, earlier, seeds,
                            os.path.abspath(args.changed_from) if args.changed_from else None,
                            replace, earlier_unpacked, curate, carry, folded, conflicts,
-                           old_curated, args.curate, args.force)
+                           old_curated, args.curate, args.force, world_files)
         entries = {rel: content_hash(src) for rel, src in out.items()}
         wrote = 0
         kept = []
@@ -1640,6 +1731,10 @@ def main():
             wrote += 1
         for rel in kept:
             del entries[rel]
+        # The world's own files are no manifest's: the generator writes the
+        # revconfig whole, and a made world keeps them by hand.
+        for rel in world_files:
+            entries.pop(rel, None)
         # Curated text a shared file of an earlier revision takes: written
         # there, and recorded as curated where that revision keeps a manifest
         # (its value stays the unpack's).

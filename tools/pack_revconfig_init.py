@@ -14,7 +14,9 @@ are only read.
 
 The contract (docs/PACK_REVCONFIG.md): every file of pack/<world>/ is
 HAND-KEPT SOURCE. This tool runs only for a folder that has no
-pack_revconfig_<name>.ini yet, and refuses one that has (there is no --force,
+pack_revconfig_<name>.ini yet, or only the one `cachepack unpack` writes (its
+`[sources]` and `[statements]`, no `[dat2_pack:client]`: the files the unpack
+wrote, each stated), and refuses a made world's (there is no --force,
 no --check and no regenerate): after it has run, the files are the world's
 own, edited by hand or by the tool or editor that makes a file the world
 packs, which writes the world's line itself. Nothing derives a world's lines
@@ -23,12 +25,16 @@ world's asset file, and the folder a file is in means nothing.
 tools/revconfig_new.py `new` runs it once; `new-from` copies a world's folder
 and runs no generator. tools/check_world_files.py checks a folder's validity.
 
-There is no pack/ root. The tree's own revision (meta.ini `[cache] rev_name`,
-osrs243) keeps its source files in its own folder, pack/<rev>/:
-`<index>_<name>.pack` for every index the cache has (index 2's,
-`2_configs.pack`, is the list of config groups), the statements
-(`<n>_<kind>.groups`, the sprite encodings, ...), the id tables
+There is no pack/ root. A new world is made over the tree's own revision's
+world (meta.ini `[cache] rev_name`, osrs243), which keeps its source files in
+its own folder, pack/<rev>/: `<index>_<name>.pack` for every index the cache
+has (index 2's, `2_configs.pack`, is the list of config groups; a raw group's
+line names its bytes, `file("<folder>/<name>")`, configs/<folder>/<name>.bin),
+the statements (`<n>_<kind>.groups`, the sprite encodings, ...), the id tables
 `<type>.pack` and the server-only name tables `<ns>.pack` (stat, category).
+Every other file of another world is reached through what that world states:
+its pack lines' `file("...")` and its revconfig's `[statements]`. No folder is
+found by a revision's name.
 
 What it writes, and where each fact comes from:
 
@@ -39,8 +45,11 @@ What it writes, and where each fact comes from:
                       their name hashes and `file()` fields, in the world's
                       own file. Index 2's groups name their tables after `@`
                       in `2_configs.client.pack`, a raw group (no decoder) its
-                      bytes, `file("<rev>/<name>")` (configs/<rev>/<name>.bin);
-                      index 24 (gamevals) has no source pack file and gets one.
+                      bytes, the `file("...")` its line in 2_configs.pack
+                      states (a raw line without one is refused); index 24
+                      (gamevals) is written whole from the revision's
+                      24_gamevals.pack lines (a raw group's line names its
+                      bytes, gamevals/<folder>/<name>.bin) and the namespaces'.
   [dat2_pack:server]  Index 2: every config type with its table. Index
                       SERVER_INDEX (32), the server-only index
                       `<n>_server.pack`: group `stamp` (the build's stamp),
@@ -66,7 +75,11 @@ What it writes, and where each fact comes from:
                       and the scripts folder. The base cache is the build's
                       argument, not a path in the file.
   [statements]        Every statement of the revision's cache the build
-                      reads, one file per line (statements_section()).
+                      reads, one file per line (statements_section()): the
+                      revision folder's own, then what the revision's
+                      revconfig states (the raw groups' `.memberpack`s, the
+                      stored orders `all.<type>.order`), each path as it
+                      states it.
   name hashes         A group whose pack line carries `hashname("...")` or
                       `hashcode(N)` has a reference-table name hash that is
                       not the hash of its name; the field stays on the line
@@ -78,9 +91,11 @@ What it writes, and where each fact comes from:
                       else (docs/PACK_REVCONFIG.md, "A labelled revision
                       matches its cache exactly"): every client table and
                       pack file is held to the base cache's inventory, and
-                      index 24 is the cache's own gameval groups the tree
-                      states (gamevals/<rev>/<name>.bin; each stated name must
-                      be the tree's name for that id, its kind stripped).
+                      index 24 is the cache's own gameval groups the
+                      revision's 24_gamevals.pack lines state (each its
+                      `file("...")`, gamevals/<folder>/<name>.bin; each stated
+                      name must be the tree's name for that id, its kind
+                      stripped).
 
 A revision filed into the shared folders (pack/<rev>/meta.ini, osrs1) is
 generate_revision's, by the same rules.
@@ -178,7 +193,7 @@ IDS_SECTION = ("[ids]\n"
 
 def strip_comment(line):
     s = line.strip()
-    if s.startswith("//") or s.startswith("#"):
+    if s.startswith("//") or s.startswith("#") or s.startswith(";"):
         return ""
     return s
 
@@ -369,18 +384,48 @@ def server_revconfig_text(out_name, wire, client_revconfig):
                "".join(l + "\n" for l in logout)))
 
 
-def statements_section(content, out_dir, rev, rev_dir, raw_configs, configs_dir, gv_files):
+def read_statements(revconfig):
+    """[(name, absolute path)] of a revconfig's `[statements]`, in order, each
+    path resolved from the revconfig's folder; None when there is no file."""
+    if not os.path.isfile(revconfig):
+        return None
+    out = []
+    section = None
+    for raw in read_lines(revconfig):
+        line = raw.split(";", 1)[0].strip()
+        if line.startswith("[") and line.endswith("]"):
+            section = line[1:-1].strip()
+        elif section == "statements" and "=" in line:
+            key, value = (s.strip() for s in line.split("=", 1))
+            out.append((key, os.path.normpath(os.path.join(os.path.dirname(revconfig),
+                                                           *value.split("/")))))
+    return out
+
+
+def has_section(revconfig, name):
+    return any(raw.strip() == "[%s]" % name for raw in read_lines(revconfig))
+
+
+def file_stems(files):
+    """The `<name>` of each `file("<folder>/<name>")`: what its statement
+    `<name>.memberpack` is called (cachepack keys a member list so)."""
+    return {f.split("/")[-1] for f in files}
+
+
+def statements_section(out_dir, rev, rev_dir, stated, members):
     """`[statements]`: every statement of the `rev` cache the world's build
     reads, one file per line, named as the build asks for it; each value is
     the file's path from the revconfig's folder (`out_dir`), so in the
     revision's own folder a bare file name. In order:
-      (a) every `<n>_<kind>.groups` of pack/<rev>/ (`rev_dir`), by n;
-      (b) STATEMENT_FILES, each when pack/<rev>/ has it;
-      (c) for each raw config group of the client index-2 pack
-          (`raw_configs`, by id) its `<name>.memberpack` in `configs_dir`,
-          when there is one;
-      (d) for each index-24 line with a file("<rev>/<n>") (`gv_files`, those
-          paths by id) gamevals/<rev>/<n>.memberpack, when there is one."""
+      (a) every `<n>_<kind>.groups` of the revision's world folder
+          (`rev_dir`), by n;
+      (b) STATEMENT_FILES, each when that folder has it;
+      (c) every other statement the revision states (`stated`, its
+          revconfig's [statements] lines: the raw groups' `.memberpack`s,
+          the stored orders `all.<type>.order`), in its order, the path as
+          it states it. A `<name>.memberpack` is kept only for a group this
+          world carries as bytes (`members`, the names of its lines'
+          `file("...")`s)."""
     lines = []
     if os.path.isdir(rev_dir):
         for _, f in sorted((int(m.group(1)), f) for f in os.listdir(rev_dir)
@@ -389,24 +434,20 @@ def statements_section(content, out_dir, rev, rev_dir, raw_configs, configs_dir,
     for f in STATEMENT_FILES:
         if os.path.isfile(os.path.join(rev_dir, f)):
             lines.append((f, os.path.join(rev_dir, f)))
-    for name in raw_configs:
-        path = os.path.join(configs_dir, name + ".memberpack")
-        if os.path.isfile(path):
-            lines.append((name + ".memberpack", path))
-    for f in gv_files:
-        path = os.path.join(content, "gamevals", *f.split("/")) + ".memberpack"
-        if os.path.isfile(path):
-            lines.append((f.split("/")[-1] + ".memberpack", path))
-    seen = set()
-    for key, _ in lines:
-        if key in seen:
-            raise Gap("[statements]: two statements are named %s" % key)
-        seen.add(key)
+    have = {key for key, _ in lines}
+    for key, path in stated or []:
+        if key in have:
+            continue
+        if key.endswith(".memberpack") and key[:-len(".memberpack")] not in members:
+            continue
+        lines.append((key, path))
+        have.add(key)
     return ("[statements]\n"
             "; Every statement of the %s cache this world's build reads, one file per\n"
             "; line, named as the build asks for it: each table's .groups, the map keys,\n"
-            "; the sprite encodings, the long script vars, the client config index and\n"
-            "; each raw group's .memberpack. No other statement is read.\n" % rev
+            "; the sprite encodings, the long script vars, the client config index,\n"
+            "; each raw group's .memberpack and the stored orders. No other statement\n"
+            "; is read.\n" % rev
             + "".join("%s = %s\n" % (key, rel(path, out_dir)) for key, path in lines))
 
 
@@ -421,24 +462,34 @@ def pack_file_fields(path):
 
 
 def refuse_existing(revconfig):
-    """A folder that has its pack revconfig is a made world's: hand-kept."""
-    if os.path.exists(revconfig):
+    """A folder that has its pack revconfig is a made world's: hand-kept,
+    refused. One `cachepack unpack` wrote (it states `[sources]` and
+    `[statements]`, no `[dat2_pack:client]`) is the unpack's statement of the
+    files it wrote: its [statements] lines are returned, and the generator
+    writes the revconfig whole with them. None: there is none."""
+    if not os.path.exists(revconfig):
+        return None
+    if has_section(revconfig, "dat2_pack:client"):
         raise SystemExit("pack_revconfig_init: %s exists: a world's pack files are hand-kept, "
                          "written once when the world is made (tools/revconfig_new.py); "
                          "nothing regenerates them" % revconfig)
+    return read_statements(revconfig)
 
 
-def write_new(out_dir, files):
-    """Write `files` ({name: text}) into `out_dir`, none of which may exist:
-    every file a made world has is its own."""
-    there = sorted(name for name in files if os.path.exists(os.path.join(out_dir, name)))
+def write_new(out_dir, files, replace=()):
+    """Write `files` ({name: text}) into `out_dir`, none of which may exist
+    but the ones `replace` names (the unpack's own statements of what it
+    wrote, which the generator's files state whole): every file a made world
+    has is its own."""
+    there = sorted(name for name in files if name not in replace
+                   and os.path.exists(os.path.join(out_dir, name)))
     if there:
         raise Gap("%s: %s exist(s) already; this tool writes a new world's files once and "
                   "never over a hand-kept one" % (out_dir, " ".join(there)))
     for name, text in sorted(files.items()):
         path = os.path.join(out_dir, name)
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "xb") as fh:
+        with open(path, "wb" if name in replace else "xb") as fh:
             fh.write(text.encode("latin-1"))
 
 
@@ -457,7 +508,7 @@ def generate(content, out_name, base, scripts=None, wire=None, client_revconfig=
     content = os.path.abspath(content)
     out_dir = os.path.join(content, "pack", out_name)
     revconfig = os.path.join(out_dir, "pack_revconfig_%s.ini" % out_name)
-    refuse_existing(revconfig)
+    unpack_stated = refuse_existing(revconfig)
 
     ini = configparser.ConfigParser(inline_comment_prefixes=(";",), strict=False)
     ini.read(os.path.join(content, "meta.ini"))
@@ -473,11 +524,25 @@ def generate(content, out_name, base, scripts=None, wire=None, client_revconfig=
     if not rev_name:
         raise Gap("%s: no [cache] rev_name: the tree's source folder is pack/<rev_name>/"
                   % os.path.join(content, "meta.ini"))
-    # The revision's own folder: its source pack files, statements and name
+    # The revision's world folder: its source pack files, statements and name
     # tables (the module doc). A new world states the revision's lines in
     # files of its own; the revision's own layout lists its sources as they are.
     pack_dir = os.path.join(content, "pack", rev_name)
     own = os.path.normpath(out_dir) == os.path.normpath(pack_dir)
+    # What the revision states beyond its folder (its raw groups' member
+    # lists, its stored orders): its revconfig's [statements]. The revision's
+    # own layout has only the unpack's, if any.
+    replace = ()
+    if own:
+        stated = unpack_stated
+        if unpack_stated is not None:
+            replace = (os.path.basename(revconfig), "24_gamevals.pack")
+    else:
+        if unpack_stated is not None:
+            replace = (os.path.basename(revconfig),)
+        stated = (unpack_stated or []) + (read_statements(
+            os.path.join(pack_dir, "pack_revconfig_%s.ini" % rev_name)) or [])
+    members = set()     # the names of the groups this world carries as bytes
 
     if pure and inventory is None:
         if base is None:
@@ -488,7 +553,7 @@ def generate(content, out_name, base, scripts=None, wire=None, client_revconfig=
     files = {}          # name in out_dir -> text
     client_packs = {}   # index -> pack basename
     server_packs = {}
-    raw_configs = []    # the raw config groups' names, by id ([statements] (c))
+    raw_configs = []    # the raw config groups' names, by id
     stats = {"groups": 0, "types": 0, "hashes": 0, "name_tables": 0,
              "scripts": None, "spawns": None}
     header = pack_header(out_name)
@@ -514,7 +579,7 @@ def generate(content, out_name, base, scripts=None, wire=None, client_revconfig=
             server_lines = []
             config_names = set()
             for gid, value, n in read_id_table(path, "pack"):
-                name, attr = split_pack_value(path, n, value)
+                name, attr, file_ = split_pack_value(path, n, value, with_file=True)
                 if attr:
                     raise Gap("%s:%d: a config group with a name hash" % (path, n))
                 stats["groups"] += 1
@@ -528,13 +593,18 @@ def generate(content, out_name, base, scripts=None, wire=None, client_revconfig=
                     if not os.path.isfile(table):
                         continue
                 if not os.path.isfile(table):
-                    # A group no decoder claims: its bytes, raw, the revision's
-                    # stored group (configs/<rev>/<name>.bin).
-                    if not os.path.isfile(os.path.join(content, "configs", rev_name, name + ".bin")):
-                        raise Gap("%s:%d: raw config group %s has no configs/%s/%s.bin"
-                                  % (path, n, name, rev_name, name))
-                    lines.append('%d = %s file("%s/%s")' % (gid, name, rev_name, name))
+                    # A group no decoder claims: its bytes, raw, the stored
+                    # group the revision's line names (configs/<file>.bin).
+                    if not file_:
+                        raise Gap("%s:%d: raw config group %s names no file(\"...\"): its "
+                                  "bytes are the file its line states" % (path, n, name))
+                    if not os.path.isfile(os.path.join(content, "configs",
+                                                       *file_.split("/")) + ".bin"):
+                        raise Gap("%s:%d: raw config group %s has no configs/%s.bin"
+                                  % (path, n, name, file_))
+                    lines.append('%d = %s file("%s")' % (gid, name, file_))
                     raw_configs.append(name)
+                    members.update(file_stems([file_]))
                     continue
                 stats["types"] += 1
                 # One table for both: the client takes its pinned lines, the
@@ -587,32 +657,44 @@ def generate(content, out_name, base, scripts=None, wire=None, client_revconfig=
 
     # ---- index 24: the gamevals ------------------------------------------
     # A revision's unpack has a gameval index only if its cache had one.
-    gv = gameval_groups(content)
-    # A raw group's bytes are the revision's statement, filed under it
-    # (gamevals/<rev>/<name>.bin; docs/PACK_REVCONFIG.md, "First seen"); a
+    gv_lines = gameval_groups(pack_dir)
+    gv = [(g, n) for g, n, _ in gv_lines]
+    # A raw group's bytes are the revision's statement: the file its line in
+    # the revision's 24_gamevals.pack names (gamevals/<file>.bin); a
     # namespace's group is written from its names and has no file.
     gv_raw = raw_gameval_ids(gv)
-    gv_file = {g: "%s/%s" % (rev_name, n) for g, n in gv if g in gv_raw}
+    gv_stated = {g: f for g, _, f in gv_lines if f}
+    for g, n in gv:
+        if g in gv_raw and g not in gv_stated:
+            raise Gap("%s/24_gamevals.pack: gameval group %d (%s) is written from no "
+                      "namespace and names no file(\"...\"): its bytes are the file its "
+                      "line states" % (src_rel, g, n))
+    gv_file = {g: f for g, f in gv_stated.items() if g in gv_raw}
     if pure:
         candidates += ["group 24 %d %s" % (g, n) for g, n in gv
                        if g not in inventory.get(24, {})]
         gv = [(g, n) for g, n in gv if g in inventory.get(24, {})]
-        # The cache's own gameval groups, stated in the pool by
-        # tools/pack_revision_statements.py (gamevals/<rev>/<name>.bin): Jagex's names
-        # are the cache's statement, not the tree's to derive.
+        # The cache's own gameval groups, each the file its line states
+        # (tools/pack_revision_statements.py writes them): Jagex's names are
+        # the cache's statement, not the tree's to derive.
         for g, n in gv:
-            if not os.path.isfile(os.path.join(content, "gamevals", rev_name, n + ".bin")):
-                raise Gap("gamevals/%s/%s.bin: a pure layout packs the cache's gameval "
-                          "group %d from it; run tools/pack_revision_statements.py --apply"
-                          % (rev_name, n, g))
-        gameval_names_check(content, rev_name, gv, cache_held)
-        gv_file = {g: "%s/%s" % (rev_name, n) for g, n in gv}
+            f = gv_stated.get(g)
+            if f is None or not os.path.isfile(os.path.join(content, "gamevals",
+                                                            *f.split("/")) + ".bin"):
+                raise Gap("%s/24_gamevals.pack: a pure layout packs the cache's gameval "
+                          "group %d (%s) from the file its line states (%s); run "
+                          "tools/pack_revision_statements.py --apply"
+                          % (src_rel, g, n, "gamevals/%s.bin" % f if f else "none"))
+        gv_file = {g: gv_stated[g] for g, _ in gv}
+        gameval_names_check(content, pack_dir, [(g, n, gv_file[g]) for g, n in gv],
+                            stated, cache_held)
+    members.update(file_stems(gv_file.values()))
     if gv:
         files["24_gamevals.pack"] = (
             header +
-            "; The gameval index. A line with a file(\"<rev>/<name>\") is that group's\n"
-            "; stored bytes, gamevals/<rev>/<name>.bin, raw; one without is written\n"
-            "; from its namespace's names.\n\n"
+            "; The gameval index. A line with a file(\"<folder>/<name>\") is that\n"
+            "; group's stored bytes, gamevals/<folder>/<name>.bin, raw; one without is\n"
+            "; written from its namespace's names.\n\n"
             + "\n".join(("%d = %s file(\"%s\")" % (g, n, gv_file[g])) if g in gv_file
                         else "%d = %s" % (g, n) for g, n in gv) + "\n")
         client_packs[24] = "24_gamevals.pack"
@@ -691,9 +773,7 @@ def generate(content, out_name, base, scripts=None, wire=None, client_revconfig=
                % (rel(content, out_dir), rev_name,
                   ("; sscompile's output: the scripts index's blobs and pack file.\n"
                    "scripts = %s\n" % stats["scripts"]) if have_scripts else ""))
-    out.append(statements_section(content, out_dir, rev_name, pack_dir, raw_configs,
-                                  os.path.join(content, "configs", rev_name),
-                                  [gv_file[g] for g, _ in gv if g in gv_file]))
+    out.append(statements_section(out_dir, rev_name, pack_dir, stated, members))
     out.append("[dat2_pack:client]\nmaster_index = 255\n" +
                "".join("%d = %s\n" % (i, client_packs[i]) for i in sorted(client_packs)))
     out.append("[dat2_pack:server]\nmaster_index = 255\n" +
@@ -707,7 +787,7 @@ def generate(content, out_name, base, scripts=None, wire=None, client_revconfig=
     files["server_revconfig_%s.ini" % out_name] = server_revconfig_text(
         out_name, wire or out_name, client_revconfig)
 
-    write_new(out_dir, files)
+    write_new(out_dir, files, replace)
     stats["files"] = len(files)
     return revconfig, stats
 
@@ -721,33 +801,37 @@ GAMEVAL_CHECKED = {3: ("varp", "varp_"), 4: ("varbit", "varbit_"), 15: ("varc", 
                    7: ("seq", ""), 8: ("spotanim", ""), 9: ("dbrow", "")}
 
 
-def gameval_names_check(content, out_name, gv, cache_held=None):
+def gameval_names_check(content, world_dir, gv, stated, cache_held=None):
     """Every name a stated gameval group gives an id is the tree's name for
     that id, its kind stripped; else a Gap naming both spellings. Needs no base
-    cache: the stated groups are files of the tree."""
+    cache: the stated groups are files of the tree. `gv` is [(group id, name,
+    file)], each group's bytes gamevals/<file>.bin and its file ids the
+    `<name>.memberpack` the revision states (`stated`, its [statements]);
+    `world_dir` the revision's world folder, whose id tables name the ids."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from pack_cache_compare import container_body, split
     from pack_client_records_compare import split_files
+    members = dict(stated or [])
     wrong = []
-    for g, n in gv:
+    for g, n, f in gv:
         if g not in GAMEVAL_CHECKED:
             continue
         ty, kind = GAMEVAL_CHECKED[g]
-        stem = os.path.join(content, "gamevals", out_name, n)
-        with open(stem + ".bin", "rb") as f:
-            stored = f.read()
-        ids = [i for i, _, _ in read_id_table(stem + ".memberpack", "memberpack")] \
-            if os.path.isfile(stem + ".memberpack") else [0]
-        stated = split_files(container_body(split(stored)[0]), ids)
+        with open(os.path.join(content, "gamevals", *f.split("/")) + ".bin", "rb") as fh:
+            stored = fh.read()
+        member = members.get(f.split("/")[-1] + ".memberpack")
+        ids = [i for i, _, _ in read_id_table(member, "memberpack")] \
+            if member and os.path.isfile(member) else [0]
+        stated_names = split_files(container_body(split(stored)[0]), ids)
         # The revision's id table's pins (a bare line is a server-only name).
-        table = os.path.join(content, "pack", out_name, "%s.pack" % ty)
+        table = os.path.join(world_dir, "%s.pack" % ty)
         tree = {i: nm for i, nm, _ in read_table_pins(table)} if os.path.isfile(table) else {}
-        for i in sorted(stated):
+        for i in sorted(stated_names):
             # A gameval name of an id the cache holds no record of names no
             # record, and the table lists records only.
             if cache_held is not None and ty in cache_held and i not in cache_held[ty]:
                 continue
-            name = stated[i].decode("latin-1")
+            name = stated_names[i].decode("latin-1")
             mine = tree.get(i)
             bare = mine[len(kind):] if mine is not None and kind and mine.startswith(kind) \
                 else mine
@@ -756,8 +840,8 @@ def gameval_names_check(content, out_name, gv, cache_held=None):
                              % (ty, i, name, mine))
     if wrong:
         raise Gap("%d gameval name(s) the tree spells differently from the cache it "
-                  "states (gamevals/%s/), first: %s" % (len(wrong), out_name,
-                                                         "; ".join(wrong[:5])))
+                  "states (%s/24_gamevals.pack), first: %s"
+                  % (len(wrong), rel(world_dir, content), "; ".join(wrong[:5])))
 
 
 def raw_gameval_ids(gv):
@@ -765,29 +849,29 @@ def raw_gameval_ids(gv):
     return {g for g, _ in gv if g not in GAMEVAL_TYPES and g not in GAMEVAL_ASSETS}
 
 
-def gameval_groups(content):
-    """[(group id, name)] of index 24. The raw groups (those no namespace
-    writes) are indexed by the tree revision's gamevals/<rev>/gamevals.filepack:
-    nothing of Jagex's sits at the top of gamevals/ (docs/PACK_REVCONFIG.md,
-    "First seen")."""
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import name_ids  # noqa: E402
+def gameval_groups(world_dir):
+    """[(group id, name, file or None)] of index 24: the namespaces' groups,
+    and every line of the world's 24_gamevals.pack (`world_dir`), with the
+    `file("<folder>/<name>")` it names, gamevals/<folder>/<name>.bin. A raw
+    group (one no namespace writes) is known only by its line there: nothing
+    of Jagex's sits at the top of gamevals/, and no folder is looked in
+    (docs/PACK_REVCONFIG.md, "First seen")."""
     out = {}
     for g, ns in GAMEVAL_TYPES.items():
-        out[g] = "gameval_%s" % ns
+        out[g] = ("gameval_%s" % ns, None)
     for g, ns in GAMEVAL_ASSETS.items():
-        out[g] = "gameval_%s" % ns
-    filepack = os.path.join(content, "gamevals", name_ids.tree_rev(content), "gamevals.filepack")
-    if os.path.isfile(filepack):
-        for gid, value, n in read_id_table(filepack, "filepack"):
-            name = value.split()[0]
-            if gid in out:
-                raise Gap("%s:%d: gameval group %d is both raw and written from a "
-                          "namespace" % (filepack, n, gid))
-            if not name_ok(name):
-                raise Gap("%s:%d: %r is not a pack revconfig name" % (filepack, n, name))
-            out[gid] = name
-    return sorted(out.items())
+        out[g] = ("gameval_%s" % ns, None)
+    path = os.path.join(world_dir, "24_gamevals.pack")
+    if os.path.isfile(path):
+        for gid, value, n in read_id_table(path, "pack"):
+            name, attr, file_ = split_pack_value(path, n, value, with_file=True)
+            if attr:
+                raise Gap("%s:%d: a gameval group with a name hash" % (path, n))
+            if gid in out and out[gid][0] != name:
+                raise Gap("%s:%d: gameval group %d is %s, written from its namespace as %s"
+                          % (path, n, gid, name, out[gid][0]))
+            out[gid] = (name, file_)
+    return [(g, n, f) for g, (n, f) in sorted(out.items())]
 
 
 def dat2_name_hash(text):
@@ -805,9 +889,11 @@ def dat2_name_hash(text):
 # A Jagex revision other than the tree's own (docs/PACK_REVCONFIG.md, "A second
 # revision: OS1"). `tools/content_assets.py` has filed its cache into the shared
 # asset folders and written, under pack/<rev>/, one pack file per asset index
-# (`id=name file("<path>")`), meta.ini and the map keys, and its config tables
-# under configs/<rev>/ (the group list groups.pack, each raw group's .bin and
-# .memberpack). Its records are the files its <type>.packsources name. Nothing
+# (`id=name file("<path>")`), the config group list 2_configs.pack (a raw
+# group's line names its bytes, `file("<folder>/<name>")`, configs/<folder>/
+# <name>.bin), meta.ini, the map keys and the unpack's revconfig stating what
+# else it wrote (`[statements]`: each raw group's .memberpack, the stored
+# orders). Its records are the files its <type>.packsources name. Nothing
 # else is read unless pack/<rev>/world.ini names it: nothing inherits.
 #
 # world.ini (hand-written) names the server half:
@@ -835,12 +921,18 @@ def read_world(path):
 def generate_revision(tree, out_name, wire=None, client_revconfig=None):
     """A revision filed into the shared folders (pack/<rev>/meta.ini): its
     pack folder's config, server and spawn pack files and revconfigs, written
-    once (refused when pack/<rev>/pack_revconfig_<rev>.ini exists). Its index
-    pack files are the unpack's sources, listed as they are."""
+    once (refused when pack/<rev>/pack_revconfig_<rev>.ini is a made world's;
+    the unpack's, which states what it wrote, is written whole). Its index
+    pack files, 2_configs.pack among them, are the unpack's sources, listed
+    as they are."""
     tree = os.path.abspath(tree)
     out_dir = os.path.join(tree, "pack", out_name)
     revconfig = os.path.join(out_dir, "pack_revconfig_%s.ini" % out_name)
-    refuse_existing(revconfig)
+    stated = refuse_existing(revconfig)
+    if stated is None:
+        raise Gap("%s: missing: cachepack unpack states there what it wrote besides the "
+                  "pack files (each raw group's .memberpack, the stored orders); file the "
+                  "revision with tools/content_assets.py" % revconfig)
     meta = os.path.join(out_dir, "meta.ini")
     ini = configparser.ConfigParser(inline_comment_prefixes=(";",), strict=False)
     ini.read(meta)
@@ -848,10 +940,11 @@ def generate_revision(tree, out_name, wire=None, client_revconfig=None):
     if revision is None or ini.get("cache", "epoch", fallback="2") != "2":
         raise Gap("%s: not a dat2 revision's meta.ini" % meta)
     rev_name = ini.get("cache", "rev_name", fallback=out_name)
-    cfg = os.path.join(tree, "configs", out_name)
-    groups = os.path.join(cfg, "groups.pack")
+    # The config groups: the unpack's list, the world's own index-2 source.
+    groups = os.path.join(out_dir, "2_configs.pack")
     if not os.path.isfile(groups):
-        raise Gap("%s: no config group list (tools/content_assets.py writes it)" % groups)
+        raise Gap("%s: no config group list (cachepack unpack writes it; "
+                  "tools/content_assets.py files it)" % groups)
     world = read_world(os.path.join(out_dir, WORLD_INI))
     src = world["sources"] if world.has_section("sources") else {}
     if src.get("configs") is not None:
@@ -874,9 +967,9 @@ def generate_revision(tree, out_name, wire=None, client_revconfig=None):
             client_packs[int(m.group(1))] = f
 
     # Config groups: the revision's own member indexes, whole.
-    lines, server_lines, raw_configs = [], [], []
+    lines, server_lines, members = [], [], set()
     for gid, value, n in read_id_table(groups, "pack"):
-        name, attr = split_pack_value(groups, n, value)
+        name, attr, file_ = split_pack_value(groups, n, value, with_file=True)
         stats["groups"] += 1
         # The type's id table, the revision's own (pack/<rev>/<type>.pack),
         # unless world.ini [names] names that file a server-only name table
@@ -884,23 +977,27 @@ def generate_revision(tree, out_name, wire=None, client_revconfig=None):
         table = os.path.join(out_dir, "%s.pack" % name)
         if name in names_tables:
             table = os.path.join(out_dir, "%s.none" % name)
-        if not os.path.isfile(table) and not os.path.isfile(
-                os.path.join(cfg, "%s.bin" % name)):
+        if not os.path.isfile(table) and not file_:
+            # Neither a table nor bytes: a group the profile lists that the
+            # cache does not have.
             stats["absent"] = stats.get("absent", []) + [name]
             continue
         if not os.path.isfile(table):
-            # A group no decoder claims: the client's bytes only, the
-            # revision's stored group (configs/<rev>/<name>.bin).
-            lines.append('%d = %s file("%s/%s")' % (gid, name, out_name, name))
-            raw_configs.append(name)
+            # A group no decoder claims: the client's bytes only, the stored
+            # group its line names (configs/<file>.bin).
+            if not os.path.isfile(os.path.join(tree, "configs", *file_.split("/")) + ".bin"):
+                raise Gap("%s:%d: raw config group %s has no configs/%s.bin"
+                          % (groups, n, name, file_))
+            lines.append('%d = %s file("%s")' % (gid, name, file_))
+            members.update(file_stems([file_]))
             continue
         stats["types"] += 1
         lines.append("%d = %s @ %s.pack" % (gid, name, name))
         server_lines.append("%d = %s @ %s.pack" % (gid, name, name))
-    files["2_configs.pack"] = header + "\n".join(lines) + "\n"
+    files[CONFIGS_CLIENT_PACK] = header + "\n".join(lines) + "\n"
     files["2_configs.server.pack"] = (header + "; The server's cache: every type, every "
                                       "table.\n\n" + "\n".join(server_lines) + "\n")
-    client_packs[2] = "2_configs.pack"
+    client_packs[2] = CONFIGS_CLIENT_PACK
     server_packs[2] = "2_configs.server.pack"
 
     # The server-only index: the fixed groups, then what world.ini names.
@@ -952,10 +1049,11 @@ def generate_revision(tree, out_name, wire=None, client_revconfig=None):
             "; --base` (the cache this unpacks).\n"
             "content = %s\n"
             "rev = %s\n"
-            "; The revision's names (pack files, member indexes, meta.ini) and tables are\n"
-            "; in pack/%s/ and configs/%s/, not the tree revision's.\n"
+            "; The revision's names (pack files, id tables, meta.ini) are this world's\n"
+            "; own, not the tree revision's; its other files are the ones its lines and\n"
+            "; [statements] name.\n"
             "names = revision\n"
-            % (rel(tree, out_dir), rev_name, rev_name, rev_name))
+            % (rel(tree, out_dir), rev_name))
     if src.get("registers"):
         text += ("; The engine's field registers (fields/<type>.ini), named: the revision's\n"
                  "; records state no server key, so each takes its register default.\n"
@@ -969,10 +1067,12 @@ def generate_revision(tree, out_name, wire=None, client_revconfig=None):
                  "scripts = %s\n" % (out_name, SCRIPT_SOURCES, rel(os.path.join(tree, scripts), out_dir)))
     out.append(text)
     # The map keys are a statement like the others: 5_maps.xteas.json, when the
-    # unpack wrote it beside 5_maps.pack.
-    gv_files = [f for _, f in pack_file_fields(os.path.join(out_dir, client_packs[24]))] \
-        if 24 in client_packs else []
-    out.append(statements_section(tree, out_dir, rev_name, out_dir, raw_configs, cfg, gv_files))
+    # unpack wrote it beside 5_maps.pack. The gameval groups the unpack carried
+    # as bytes are its 24_gamevals.pack lines' files.
+    if 24 in client_packs:
+        members.update(file_stems(f for _, f in pack_file_fields(
+            os.path.join(out_dir, client_packs[24]))))
+    out.append(statements_section(out_dir, rev_name, out_dir, stated, members))
     out.append("[dat2_pack:client]\nmaster_index = 255\n" +
                "".join("%d = %s\n" % (i, client_packs[i]) for i in sorted(client_packs)))
     out.append("[dat2_pack:server]\nmaster_index = 255\n" +
@@ -985,7 +1085,7 @@ def generate_revision(tree, out_name, wire=None, client_revconfig=None):
     files["server_revconfig_%s.ini" % out_name] = server_revconfig_text(
         out_name, wire or out_name, client_revconfig)
 
-    write_new(out_dir, files)
+    write_new(out_dir, files, (os.path.basename(revconfig),))
     stats["files"] = len(files)
     return revconfig, stats
 

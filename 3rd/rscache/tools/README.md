@@ -471,8 +471,8 @@ touched.
 ```sh
 make -C 3rd/rscache/tools cachepack
 
-cachepack unpack --cache DIR --rev NAME --src SRCDIR [--types a,b] [--binary[=1,2]]
-cachepack pack   --revconfig FILE --out DIR [--base DIR] [--rev NAME] [--types a,b] [--binary]
+cachepack unpack --cache DIR --rev NAME --src SRCDIR [--types a,b] [--assets]
+cachepack pack   --revconfig FILE --out DIR [--base DIR] [--rev NAME] [--types a,b] [--assets] [--gamevals]
 cachepack verify --cache DIR --rev NAME --revconfig FILE [--types a,b]
 cachepack --list
 ```
@@ -640,8 +640,9 @@ files inside really are separately addressed assets. The tree is 117,086 files.
 The round trip is exact at the **payload** level: unpack → pack → unpack over
 `cache.osrs239` returns the entire tree byte-identical, and the client's boot log
 against the repacked cache matches the original's line for line. The *container*
-bytes differ, because the payload is recompressed on the way in — use `--binary` if
-you need container-level byte-exactness.
+bytes are re-stated from the world's `<n>_<kind>.groups` statements, so a whole
+pack with no base is byte-exact too (`cachepack exact`, `make -C 3rd/rscache
+test-exact`).
 
 ### Readable forms for six of them
 
@@ -770,18 +771,10 @@ everything else.
 
 ### Raw containers
 
-`--binary` is the other half of the trade: the same tables as `binary/idx7/1234.bin`,
-never decompressed.
-
-```sh
-cachepack unpack --cache cache.osrs230 --rev osrs230 --src A --binary=7,8
-cachepack pack --revconfig A/pack/osrs230/pack_revconfig_osrs230.ini --base cache.osrs230 --out OUT --binary
-```
-
-Byte-exact with no encoder to be wrong, XTEA-encrypted map archives pass through
-untouched, and the bzip2 encoder's known non-identity to Jagex's (EXCEPTIONS.md A1)
-never enters the picture — at the cost of being unreadable. It also reaches tables
-the asset register does not name, which `--assets` skips.
+There is no raw-table mode any more. `--binary` wrote and read `binary/idx<N>/<id>.bin`,
+a folder found by its name, and `binary/` is the binary asset kind's folder now;
+`--assets` carries every table and a whole pack re-states every container from the
+world's `.groups` statements, byte for byte.
 
 One thing worth knowing if you touch either importer: **the reference table's CRC
 covers the container minus its 2-byte version trailer.** Measured, not assumed —

@@ -9,7 +9,9 @@
  * record, and some records state a field twice (the decoder keeps one; the other
  * is still in the bytes). Neither is a value the record's text can carry, so
  * unpack writes them with the revision's records, in
- * `configs/<rev>/all.<type>.order` (cp_order_path):
+ * `configs/<rev>/all.<type>.order`, and states each in the world's revconfig
+ * (`all.<type>.order = ../../configs/<rev>/all.<type>.order`); a pack reads the
+ * one its revconfig states (cp_order_path):
  *
  *     <id>=<token> <token> ...
  *
@@ -147,8 +149,10 @@ cp_order_unnamed(
 void
 cp_order_release(void);
 
-/** `<src>/configs/<rev>/all.<type>.order`: one revision's stored orders, with
- *  that revision's records. */
+/** A type's stored orders. A command given a revconfig: the file its
+ *  `[statements]` line `all.<type>.order` names, "" when none (no record has
+ *  an order of its own). An unpack: `<src>/configs/<rev>/all.<type>.order`,
+ *  the file it writes, stated in its world's revconfig once written. */
 void
 cp_order_path(
     const struct CP_Ctx* ctx,

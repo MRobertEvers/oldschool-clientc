@@ -38,6 +38,18 @@ exactly."
   while the file is as the server left it. A real outside edit still shows
   (`src/torirsmaped/torirs_maped_watch.c`, tested in `test-catalog-persist`).
 
+- **What a build reads beside the lists is stated too.** A raw config group is the
+  `file("<folder>/<name>")` on its `2_configs.pack` line; a raw gameval group the
+  `file()` on its `24_gamevals.pack` line; member lists and stored opcode orders are
+  `[statements]` lines (`config_18.memberpack = ../../configs/osrs243/...`,
+  `all.loc.order = ../../configs/osrs243/all.loc.order`). No tool finds
+  `configs/<rev>/`, `gamevals/<rev>/` or `binary/idx<N>/` by a revision's name.
+  `cachepack unpack` writes the lines and statements with the files.
+- **`minted`** (a record content made, not the cache): a bare row, or a pinned row
+  the world's stated gameval table does not name. Not read for varp, varbit and
+  dbrow: Jagex's table names fewer of those than its cache holds and nothing else
+  lists them, so their pinned rows read as the cache's.
+
 Never describe a world's own file as an override, a replacement or a copy. It is the
 world's file, named by the world's list.
 
@@ -46,12 +58,27 @@ world's file, named by the world's list.
 | | Code (`oldschool-clientc`) | Content (`OSRS-Content`) |
 |---|---|---|
 | `claude/maped-redesign` | `2a05c25f28` | `b2456b361c` |
-| `claude/maped-redesign-pk12` | the watcher fix and this file, on `2a05c25f28` (not merged) | `b2456b361c` |
+| `claude/maped-redesign-pk12` | the watcher fix, `config_complete`, and no folder found by a revision's name (`cachepack`, the new-world tools, `minted`), on `2a05c25f28` (not merged) | `749b906eab` |
 
-All pushed to GitHub. The content commit is also in the module store as
-`transfer/pk12-content`.
+All pushed to GitHub. The content commits are also in the module store as
+`transfer/pk12-content` and `transfer/pk12-content2`.
 
-## Proof (on `2a05c25f28` + `b2456b361c`)
+## Proof
+
+On `claude/maped-redesign-pk12` with content `749b906eab` (2026-12-16):
+
+- Four worlds built from nothing: clients 0 differences from the previous proof's
+  build (b1) in osrs1, osrs243, torirs and torirs_extras; osrs1 and osrs243 equal
+  Jagex's caches in every group; the behaviour checker finds 0 differences from b1
+  in all four.
+- `make -C 3rd/rscache test-exact`: cache.osrs1 16 of 16 tables identical,
+  cache.osrs243 23 of 23.
+- WSL `check-maped`: 130 of 130 pass, 0 unexpected (51,561 checks).
+- Windows table, alone: 128 pass, 1 skip (`test-live-editor`, POSIX only), 0
+  unexpected (50,727 checks); `test-catalog-persist` (the watcher on
+  ReadDirectoryChangesW) passes in it.
+
+On `2a05c25f28` + `b2456b361c`:
 
 - Clients: 0 differences from the reference build (pk11's c7) in all four worlds
   (osrs1, osrs243, torirs, torirs_extras: 39,799 / 121,692 / 121,697 / 123,896 groups).
@@ -77,21 +104,13 @@ All pushed to GitHub. The content commit is also in the module store as
    - Compact the WSL disk image (needs an administrator PowerShell and shuts WSL
      down): `notes/compact_wsl_disk.ps1`.
    - Optional: check old saves with `torirsserver --migrate-saves <dir> --dry-run`.
-3. **Small leftovers** (checked against the code on 2026-12-16):
-   - `cachepack pack --binary` and `--gamevals` still find folders by the revision's
-     name: `binary/idx<N>/`, `configs/<rev>/<name>.bin` and `gamevals/<rev>/`
-     (`cp_binary.c`, `cp_names.c` through `cp_tree_dir`). Only `make
-     torirsserver-cache` (the old baked cache) and `test-exact` use these modes; no
-     world build does. The tree's `binary/` now has `osrs1/` and `osrs243/` and no
-     `idx<N>/`, so `--binary` packs nothing from it.
-   - The tools for importing a new cache or starting a new world still find
-     `pack/<rev>/` or `configs/<rev>/` themselves: `content_assets.py`,
-     `pack_revconfig_init.py`, `pack_revision_statements.py`, `world_tables.py`.
-   - The `minted` flag: a pinned id is "minted" when the world's stated gameval
-     member pack does not name it. The gamevals name fewer varps, varbits and dbrows
-     than the cache holds (3,271 of 6,273; 13,930 of 19,925; 15,762 of 17,249), so
-     those cache ids read as minted. The only reader is the world selftest's loc
-     category check, so nothing behaves differently today.
+3. **`make torirsserver-cache` refuses osrs243.** The old baked-cache path (a tree
+   pack of the osrs243 world) stops on "osrs243 is a labelled revision ... client
+   config group 6 (loc), 9 (npc), 10 (obj) is not the cache's". The cachepack
+   from before this round refuses with the same CRCs, so it is older than this
+   work; it was hidden because its `check-design-panel` step could not find
+   the panel since the move. World builds (`torirspack build --exact`) are not
+   affected. Only that make target and its docs use the tree pack on a real world.
 
 ## Backlog, not started
 

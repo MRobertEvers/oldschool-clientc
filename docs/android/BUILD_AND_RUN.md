@@ -1063,9 +1063,9 @@ Turns an OldSchool cache into an editable tree and back. The bake step of the
 ```sh
 cachepack unpack --cache DIR --rev NAME --src DIR [--types a,b]
                  [--compare DIR] [--compare-rev NAME]
-                 [--assets[=models,songs]] [--binary[=1,2]]
+                 [--assets[=models,songs]]
 cachepack pack   --revconfig FILE --out DIR [--base DIR] [--rev NAME] [--types a,b]
-                 [--assets] [--binary] [--gamevals]
+                 [--assets] [--gamevals]
 cachepack pack   --revconfig FILE --server-only
 cachepack verify --cache DIR --rev NAME --revconfig FILE [--types a,b] [--assets] [--tmp DIR]
 cachepack membership --src DIR --rev NAME [--types a,b] [--check-only]
@@ -1075,8 +1075,8 @@ cachepack membership --src DIR --rev NAME [--types a,b] [--check-only]
 3rd/rscache/tools/cachepack/cachepack unpack \
     --cache cache.osrs239 --rev osrs239 --src OSRS-Content/osrs-content --assets
 3rd/rscache/tools/cachepack/cachepack pack \
-    --src OSRS-Content/osrs-content --out cache.mine --base cache.osrs239 \
-    --rev osrs239 --assets --binary --gamevals
+    --revconfig OSRS-Content/osrs-content/pack/osrs239/pack_revconfig_osrs239.ini \
+    --out cache.mine --base cache.osrs239 --rev osrs239 --assets --gamevals
 ```
 
 `verify` is the real gate: **byte-exact round-trip** is the validation, and the

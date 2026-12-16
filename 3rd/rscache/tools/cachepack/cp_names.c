@@ -147,11 +147,11 @@ cp_tree_dir(
         snprintf(out, out_size, "%s/%s/%s", srcdir, sub, g_names_rev);
         return;
     }
-    /* A tree's records and raw gameval groups are its revision's,
-     * configs/<rev>/ and gamevals/<rev>/; there is no configs/ or gamevals/
-     * root (docs/PACK_REVCONFIG.md, "First seen"). Every command knows its
-     * revision before it reads a tree (the revconfig's [sources] rev, or an
-     * unpack's), so a tree that names none is a caller's bug. */
+    /* Where an unpack WRITES a revision's records, stored orders and raw
+     * groups: configs/<rev>/ and gamevals/<rev>/ (there is no configs/ or
+     * gamevals/ root, docs/PACK_REVCONFIG.md, "First seen"). It states each
+     * file it writes there (a pack line's file(), a revconfig statement), and
+     * nothing reads by this folder: a pack reads what the world states. */
     if( strcmp(sub, "configs") == 0 || strcmp(sub, "gamevals") == 0 )
     {
         if( strcmp(g_tree_rev_srcdir, srcdir) != 0 )
@@ -1875,7 +1875,14 @@ cp_names_export_raw_gamevals(struct CP_Ctx* ctx)
     if( !rt )
         return 1;
 
-    /* gamevals/<rev>/ (cp_tree_dir): nothing of the cache's at the top. */
+    /* The bytes go into the folder this unpack writes its world's raw
+     * groups into, gamevals/<world>/ (nothing of the cache's at the top);
+     * the index is the world's own pack file, 24_gamevals.pack, each line
+     * naming its file there (`file("<world>/gameval_10")`), and each member
+     * list is stated in the world's revconfig. A pack reads all three from
+     * the world's files and finds no folder by a name. */
+    const char* folder;
+    char index_path[1300];
     {
         char top[1300];
 
@@ -1883,9 +1890,21 @@ cp_names_export_raw_gamevals(struct CP_Ctx* ctx)
         cp_mkdir(top);
     }
     cp_tree_dir(dir, sizeof(dir), ctx->srcdir, "gamevals");
-    snprintf(stem, sizeof(stem), "%s/gamevals", dir);
+    folder = strrchr(dir, '/');
+    assert(folder);
+    folder++;
     cp_mkdir(dir);
-    cp_member_pack_load(&index, stem, "filepack", "gameval");
+    cp_tree_dir(stem, sizeof(stem), ctx->srcdir, "pack");
+    snprintf(index_path, sizeof(index_path), "%s/24_gamevals.pack", stem);
+    if( !lc_pack_load(&index, index_path, "gameval", 1) )
+        return 0;
+    if( !index.preamble )
+        index.preamble = strdup(
+            "// The groups of cache index 24, the gameval table, this world carries as\n"
+            "// bytes: a line with file(\"<folder>/<name>\") is that group's stored\n"
+            "// bytes, gamevals/<folder>/<name>.bin. The rest are written from their\n"
+            "// namespaces' names (`cachepack pack --gamevals`).\n"
+            "\n");
 
     for( int a = 0; a < rt->id_count; a++ )
     {
@@ -1910,6 +1929,16 @@ cp_names_export_raw_gamevals(struct CP_Ctx* ctx)
                 return 0;
             }
             name = lc_pack_name(&index, archive_id);
+        }
+        {
+            char file[200];
+
+            snprintf(file, sizeof(file), "%s/%s", folder, name);
+            if( !lc_pack_set_file(&index, archive_id, file) )
+            {
+                lc_pack_free(&index);
+                return 0;
+            }
         }
 
         raw = cp_binary_read_raw(ctx, table_id, archive_id, &size);
@@ -1965,14 +1994,25 @@ cp_names_export_raw_gamevals(struct CP_Ctx* ctx)
                 lc_pack_free(&index);
                 return 0;
             }
+            {
+                char key[200];
+                char at[400];
+
+                snprintf(key, sizeof(key), "%s.memberpack", name);
+                snprintf(at, sizeof(at), "../../gamevals/%s/%s.memberpack", folder, name);
+                cp_unpack_state_at(ctx, key, at);
+            }
         }
         written++;
     }
 
-    int ok = cp_member_pack_save(&index, stem, "filepack");
+    int ok = lc_pack_save(&index, index_path);
     lc_pack_free(&index);
     if( !ok )
+    {
+        fprintf(stderr, "cachepack: failed to write %s\n", index_path);
         return 0;
+    }
     if( written )
         printf("  gamevals       %6d nested/keyed archive(s) as raw bytes\n", written);
     return 1;
@@ -2066,32 +2106,36 @@ cp_names_emit_gamevals(
     /*
      * The archives the flat emit cannot regenerate, from the raw passthrough.
      *
-     * `gamevals/<rev>/gamevals.filepack` (cp_tree_dir) indexes them and
-     * `unpack` wrote the bytes beside it, so a pack with no --base still lands
-     * a complete idx24. A tree from before the passthrough existed simply has
-     * no filepack, and this whole block is a no-op — the two skip messages
-     * above are then the final word, exactly as they were.
+     * The world's own `24_gamevals.pack` indexes them: a line with
+     * `file("<folder>/<name>")` is that group's stored bytes,
+     * gamevals/<folder>/<name>.bin, and its member list is the
+     * `<name>.memberpack` the world's revconfig states. So a pack with no
+     * --base still lands a complete idx24. A world with no such file, or
+     * no line with a file, has nothing to carry, and the two skip messages
+     * above are then the final word.
      */
     {
-        char gv_dir[1100];
-        char stem[1300];
+        char pack_dir[1100];
+        char index_path[1300];
         struct LC_Pack raw_index;
 
-        cp_tree_dir(gv_dir, sizeof(gv_dir), ctx->srcdir, "gamevals");
-        snprintf(stem, sizeof(stem), "%s/gamevals", gv_dir);
-        cp_member_pack_load(&raw_index, stem, "filepack", "gameval");
+        cp_tree_dir(pack_dir, sizeof(pack_dir), ctx->srcdir, "pack");
+        snprintf(index_path, sizeof(index_path), "%s/24_gamevals.pack", pack_dir);
+        if( !lc_pack_load(&raw_index, index_path, "gameval", 1) )
+            return 0;
         LC_PACK_FOR_EACH(&raw_index, id)
         {
             const char* name = lc_pack_name(&raw_index, id);
+            const char* file = lc_pack_file(&raw_index, id);
             char path[1600];
             char member_stem[1600];
             uint8_t* data;
             long size;
             FILE* in;
 
-            if( !name || gameval_archive_emitted(id) )
+            if( !name || !file || gameval_archive_emitted(id) )
                 continue;
-            snprintf(path, sizeof(path), "%s/%s.bin", gv_dir, name);
+            snprintf(path, sizeof(path), "%s/gamevals/%s.bin", ctx->srcdir, file);
             in = fopen(path, "rb");
             if( !in )
             {
@@ -2124,9 +2168,34 @@ cp_names_emit_gamevals(
                 lc_pack_free(&raw_index);
                 return 0;
             }
-            snprintf(member_stem, sizeof(member_stem), "%s/%s", gv_dir, name);
+            /* Its member list: the revconfig's `<name>.memberpack`. */
+            {
+                const char* base = strrchr(file, '/');
+                char key[200];
+
+                snprintf(key, sizeof(key), "%s.memberpack", base ? base + 1 : file);
+                cp_state_path(ctx, key, member_stem, sizeof(member_stem));
+                if( member_stem[0] )
+                {
+                    size_t length = strlen(member_stem);
+                    size_t suffix = strlen(".memberpack");
+
+                    if( length <= suffix ||
+                        strcmp(member_stem + length - suffix, ".memberpack") != 0 )
+                    {
+                        fprintf(stderr, "cachepack: [statements] %s names %s, not a "
+                                        ".memberpack file\n",
+                                key, member_stem);
+                        free(data);
+                        lc_pack_free(&raw_index);
+                        return 0;
+                    }
+                    member_stem[length - suffix] = '\0';
+                }
+            }
             int file_count = 0;
-            int* file_ids = raw_gameval_member_ids(member_stem, &file_count);
+            int* file_ids =
+                member_stem[0] ? raw_gameval_member_ids(member_stem, &file_count) : NULL;
             cp_reference_sync(ctx, table_id, id, data, (int)size, file_ids, file_count,
                               &dirty);
             free(file_ids);

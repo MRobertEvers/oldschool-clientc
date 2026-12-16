@@ -2809,10 +2809,10 @@ cp_exact_compare(
 /* ------------------------------------------------------------------------ */
 
 static int
-dir_exists(const char* path)
+file_exists(const char* path)
 {
     struct stat st;
-    return stat(path, &st) == 0 && S_ISDIR(st.st_mode);
+    return stat(path, &st) == 0 && S_ISREG(st.st_mode);
 }
 
 static int
@@ -2901,8 +2901,9 @@ cp_exact_command(
     remove_cache_files(out);
     if( !output )
     {
-        /* The tree's raw gameval groups are its revision's, gamevals/<rev>/
-         * (cp_tree_dir), the revision the world's revconfig states. */
+        /* The world's gameval groups are indexed by its own pack file,
+         * 24_gamevals.pack (an unpack writes one when the cache has the
+         * table): with one, the pack writes idx24. */
         struct CP_Ctx tree;
         char err[1600];
 
@@ -2912,12 +2913,17 @@ cp_exact_command(
             fprintf(stderr, "cachepack exact: %s\n", err);
             return 2;
         }
-        cp_tree_dir(gamevals, sizeof(gamevals), tree.srcdir, "gamevals");
+        {
+            char world[1100];
+
+            cp_tree_dir(world, sizeof(world), tree.srcdir, "pack");
+            snprintf(gamevals, sizeof(gamevals), "%s/24_gamevals.pack", world);
+        }
         free(tree.statement_names);
         free(tree.statement_paths);
         snprintf(command, sizeof(command),
                  "\"%s\" pack --revconfig \"%s\" --out \"%s\" --assets%s%s%s%s", argv[0],
-                 revconfig, out, dir_exists(gamevals) ? " --gamevals" : "", rev ? " --rev \"" : "",
+                 revconfig, out, file_exists(gamevals) ? " --gamevals" : "", rev ? " --rev \"" : "",
                  rev ? rev : "", rev ? "\"" : "");
     }
     else
