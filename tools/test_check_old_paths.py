@@ -37,12 +37,16 @@ class OldPaths(unittest.TestCase):
         for w in ("osrs243", "torirs", "torirs_extras"):
             os.makedirs(os.path.join(self.content, "pack", w))
         subprocess.run(["git", "init", "-q", self.repo], check=True)
-        # The real ALLOW names this repository's files; this one names the test's.
+        # The real ALLOW and PENDING name this repository's files (PENDING is
+        # empty once the move is applied); these name the test's.
         self.allow = cop.ALLOW
+        self.pending = cop.PENDING
         cop.ALLOW = {"tools/organize_data/**": "a test entry"}
+        cop.PENDING = ("src/editor/*",)
 
     def tearDown(self):
         cop.ALLOW = self.allow
+        cop.PENDING = self.pending
         shutil.rmtree(self.repo)
 
     def run_check(self, *extra):
@@ -61,7 +65,7 @@ class OldPaths(unittest.TestCase):
                      "roots = ['server', 'scripts']\n",
                      "# see %s\n" % OLD,
                      'p = "configs/torirs_extras/curses/curses.obj"\n',
-                     'p = "scripts/seasonal/halloween2026/torirs/halloween2026.npc"\n',
+                     'p = "configs/torirs/halloween2026.npc"\n',
                      'p = "configs/osrs239/all.npc"\n',
                      'p = "configs/torirs_extras/summoning/"\n'):
             self.assertEqual(len(self.hits(line)), 1, line)

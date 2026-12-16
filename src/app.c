@@ -564,6 +564,7 @@ app_editor_world_from_server(
     Editor_AllocAdoptWorld((enum Editor_AllocWorldKind)said.kind, said.world);
     if( said.tree_rev[0] )
         Editor_AllocAdoptTreeRev(said.tree_rev);
+    Editor_AllocAdoptWorlds(said.worlds);
     /* Said always (not developer narration): which world a window edits is
      * what its user needs to know first. */
     TORIRS_REPORT("app: map editor: the server says %s (tree %s at %s)\n", said.line,
