@@ -13,6 +13,9 @@
    size or mtime moved, a file it found absent appears, or a racy read's
    bytes moved under the same size and mtime. Units files of version 3 and 2
    are both read, and `torirspack dump-reads` prints them.
+4. `torirspack compiler-reads <path>`: a world's id table
+   (pack/<world>/<type>.pack) and the script inputs are read by sscompile, so
+   a trusted Submit listing one compiles again; an index layout is not.
 """
 import struct
 import os
@@ -145,6 +148,20 @@ def reads_unchanged(exe, scratch):
     check(not ok and "racy.txt" in said, "reads: a racy read's bytes moved under its size and mtime (%s)" % said)
 
 
+def compiler_reads(exe):
+    """4. `torirspack compiler-reads`: what a trusted Submit compiles the
+    scripts again for. A world's id table numbers every symbol (deleting a
+    name moves each server-only id after it); its index layouts do not."""
+    def reads(path):
+        return subprocess.run([exe, "compiler-reads", path], capture_output=True).returncode == 0
+    for path in ("osrs-content/pack/torirs/varp.pack", "osrs-content/pack/osrs243/dbrow.pack",
+                 "pack/torirs_extras/enum.pack", "server/scripts/x/y.rs2", "pack/torirs/varp.packsources"):
+        check(reads(path), "compiler-reads: %s" % path)
+    for path in ("osrs-content/pack/torirs/2_configs.server.pack", "pack/torirs/5_maps.pack",
+                 "gamevals/osrs243/gamevals.filepack", "models/osrs243/x.ob2", "pack/torirs/obj.packsources"):
+        check(not reads(path), "compiler-reads: not %s" % path)
+
+
 def main(argv):
     exe, content = os.path.abspath(argv[0]), argv[1]
     scratch = tempfile.mkdtemp(prefix="unchanged_stamp_")
@@ -220,6 +237,7 @@ def main(argv):
               "rerun with the input settled: both hold")
 
         reads_unchanged(exe, scratch)
+        compiler_reads(exe)
 
         for world in revconfig_new.worlds(content):
             if revconfig_new.is_labelled(world):

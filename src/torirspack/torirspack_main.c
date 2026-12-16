@@ -2956,7 +2956,7 @@ main(
     if( argc >= 2 && strcmp(argv[1], "submit") == 0 )
         return TorirsPack_Submit(argc, argv, torirspack_command);
     if( argc >= 2 && (strcmp(argv[1], "stamp-unchanged") == 0 || strcmp(argv[1], "reads-unchanged") == 0 ||
-                      strcmp(argv[1], "world-args") == 0) )
+                      strcmp(argv[1], "world-args") == 0 || strcmp(argv[1], "compiler-reads") == 0) )
         return TorirsPack_SubmitTool(argc, argv);
     /* The development store's build and its service (torirspack_gen.h). */
     if( argc >= 2 && strcmp(argv[1], "gen") == 0 )

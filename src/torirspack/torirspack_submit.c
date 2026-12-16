@@ -1080,6 +1080,34 @@ submit_now(void)
 #endif
 }
 
+int
+TorirsPack_SubmitCompilerReads(const char* path)
+{
+    size_t n;
+    const char* base;
+
+    assert(path);
+    n = strlen(path);
+    base = strrchr(path, '/');
+    base = base ? base + 1 : path;
+    /* What sscompile reads: scripts, constants, the column and varp
+     * declarations, the varbits whose bases its carrier rule reads, the lists
+     * that name them, and the world's id tables it numbers every symbol from
+     * (pack/<world>/<type>.pack: a deleted name moves every server-only id
+     * after it; an index layout <n>_<name>.pack is not one). */
+    return (n >= 4 && strcmp(path + n - 4, ".rs2") == 0) ||
+           (n >= 9 && strcmp(path + n - 9, ".constant") == 0) ||
+           (n >= 8 && strcmp(path + n - 8, ".dbtable") == 0) ||
+           (n >= 5 && strcmp(path + n - 5, ".varp") == 0) ||
+           (n >= 7 && strcmp(path + n - 7, ".varbit") == 0) ||
+           (n >= 18 && strcmp(path + n - 18, "varbit.packsources") == 0) ||
+           (n >= 18 && strcmp(path + n - 18, "script.packsources") == 0) ||
+           (n >= 19 && strcmp(path + n - 19, "dbtable.packsources") == 0) ||
+           (n >= 16 && strcmp(path + n - 16, "varp.packsources") == 0) ||
+           (n >= 5 && strcmp(path + n - 5, ".pack") == 0 && strstr(path, "pack/") &&
+            !(base[0] >= '0' && base[0] <= '9'));
+}
+
 static void
 submit_usage(void)
 {
@@ -1100,6 +1128,21 @@ TorirsPack_SubmitTool(
      * holds this check to python's). */
     if( strcmp(argv[1], "stamp-unchanged") == 0 && argc >= 3 )
         return TorirsPack_StampUnchanged(argv[2], argc - 3, (const char* const*)(argv + 3)) ? 0 : 1;
+    /* torirspack compiler-reads <path>...: exit 0 when sscompile reads every
+     * path (a trusted Submit listing one compiles the scripts again), 1 and
+     * the first it does not (tools/test_unchanged_stamp.py). */
+    if( strcmp(argv[1], "compiler-reads") == 0 && argc >= 3 )
+    {
+        for( int i = 2; i < argc; i++ )
+        {
+            if( !TorirsPack_SubmitCompilerReads(argv[i]) )
+            {
+                printf("not read: %s\n", argv[i]);
+                return 1;
+            }
+        }
+        return 0;
+    }
     /* torirspack reads-unchanged <state>.reads: the "no change" check of a
      * pair build's reads, alone (the same test holds it to the racy rule):
      * exit 0 when every file read is the same, 1 and the first that moved. */
@@ -2889,20 +2932,7 @@ TorirsPack_Submit(
         trusted_scripts_same = trusted_names_same;
         for( int i = 0; listed && i < count; i++ )
         {
-            size_t n = strlen(listed[i]);
-
-            /* What sscompile reads: scripts, constants, the column and varp
-             * declarations, the varbits whose bases its carrier rule reads,
-             * and the lists that name them. */
-            if( (n >= 4 && strcmp(listed[i] + n - 4, ".rs2") == 0) ||
-                (n >= 9 && strcmp(listed[i] + n - 9, ".constant") == 0) ||
-                (n >= 8 && strcmp(listed[i] + n - 8, ".dbtable") == 0) ||
-                (n >= 5 && strcmp(listed[i] + n - 5, ".varp") == 0) ||
-                (n >= 7 && strcmp(listed[i] + n - 7, ".varbit") == 0) ||
-                (n >= 18 && strcmp(listed[i] + n - 18, "varbit.packsources") == 0) ||
-                (n >= 18 && strcmp(listed[i] + n - 18, "script.packsources") == 0) ||
-                (n >= 19 && strcmp(listed[i] + n - 19, "dbtable.packsources") == 0) ||
-                (n >= 16 && strcmp(listed[i] + n - 16, "varp.packsources") == 0) )
+            if( TorirsPack_SubmitCompilerReads(listed[i]) )
                 trusted_scripts_same = 0;
         }
     }

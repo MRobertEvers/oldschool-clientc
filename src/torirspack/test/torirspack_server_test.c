@@ -581,6 +581,37 @@ test_build(void)
         CHECK(TorirsPack_ServerAddBody(server, "npc", 2, "guard", man, sizeof(man)));
         CHECK(!TorirsPack_ServerBuild(server, &stamp, other, &server_crc, &err));
         TorirsPack_ServerFree(server);
+        /* A name the tables list with no record refuses the build: the
+         * server-only bank_ghost (a bare line) stated by nothing... */
+        server = TorirsPack_ServerNew(&l.config, output);
+        CHECK(TorirsPack_ServerDeclare(server, "npc"));
+        CHECK(TorirsPack_ServerAddRegister(server, "npc", k_register, sizeof(k_register) - 1));
+        CHECK(TorirsPack_ServerAddBody(server, "npc", 0, "hans", hans, sizeof(hans)));
+        CHECK(TorirsPack_ServerAddBody(server, "npc", 1, "man", man, sizeof(man)));
+        CHECK(TorirsPack_ServerAddBody(server, "npc", 3, "guard", guard, sizeof(guard)));
+        CHECK(!TorirsPack_ServerBuild(server, &stamp, other, &server_crc, &err));
+        CHECK(strstr(err.message, "agree") != NULL);
+        TorirsPack_ServerFree(server);
+        /* ...and a pinned name (guard) stated by nothing */
+        server = TorirsPack_ServerNew(&l.config, output);
+        CHECK(TorirsPack_ServerDeclare(server, "npc"));
+        CHECK(TorirsPack_ServerAddRegister(server, "npc", k_register, sizeof(k_register) - 1));
+        CHECK(TorirsPack_ServerAddBody(server, "npc", 0, "hans", hans, sizeof(hans)));
+        CHECK(TorirsPack_ServerAddBody(server, "npc", 1, "man", man, sizeof(man)));
+        CHECK(TorirsPack_ServerAddBand(server, "npc", 0x01000000, "bank_ghost", &g_reg, &r));
+        CHECK(!TorirsPack_ServerBuild(server, &stamp, other, &server_crc, &err));
+        CHECK(strstr(err.message, "agree") != NULL);
+        TorirsPack_ServerFree(server);
+        /* ...while every name stated builds */
+        server = TorirsPack_ServerNew(&l.config, output);
+        CHECK(TorirsPack_ServerDeclare(server, "npc"));
+        CHECK(TorirsPack_ServerAddRegister(server, "npc", k_register, sizeof(k_register) - 1));
+        CHECK(TorirsPack_ServerAddBody(server, "npc", 0, "hans", hans, sizeof(hans)));
+        CHECK(TorirsPack_ServerAddBody(server, "npc", 1, "man", man, sizeof(man)));
+        CHECK(TorirsPack_ServerAddBody(server, "npc", 3, "guard", guard, sizeof(guard)));
+        CHECK(TorirsPack_ServerAddBand(server, "npc", 0x01000000, "bank_ghost", &g_reg, &r));
+        CHECK(TorirsPack_ServerBuild(server, &stamp, other, &server_crc, &err));
+        TorirsPack_ServerFree(server);
     }
     /* A register with no `fields` group to hold it refuses the build. */
     {

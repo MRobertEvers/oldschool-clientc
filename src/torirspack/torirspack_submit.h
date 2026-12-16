@@ -40,6 +40,10 @@ int TorirsPack_Submit(int argc, char** argv, TorirsPack_CommandFn command);
  *  python twins. */
 int TorirsPack_SubmitTool(int argc, char** argv);
 
+/* 1 when sscompile reads `path` (a content-relative or absolute path): a
+ * trusted Submit listing it compiles the scripts again. */
+int TorirsPack_SubmitCompilerReads(const char* path);
+
 /** 1 when the --unchanged-stamp file at `stamp_path` (tools/unchanged_stamp.py)
  *  was written by a run with exactly `argv` and every input it recorded is as
  *  recorded, none racy. Exposed for the test. */

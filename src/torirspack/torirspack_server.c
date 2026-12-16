@@ -1744,8 +1744,10 @@ ts_type_build(
                                              &t->file_sizes[at]);
         t->file_count++;
     }
-    /* A name a table lists with no block in the tree is left out, as today's
-     * pack leaves it out (docs/PACK_REVCONFIG.md, "Name tables"): counted. */
+    /* A table names records (docs/PACK_REVCONFIG.md, "One id table per world
+     * and type"): a name it lists with no block in any file the lists name
+     * fails the pack, server-only names included (cachepack's client output
+     * fails the client's the same way). */
     for( int i = 0; i < layout->record_count; i++ )
     {
         const struct RSCache_PackRevRecord* record = &layout->records[i];
@@ -1753,11 +1755,18 @@ ts_type_build(
         if( (record->outputs & server->bit) &&
             !bsearch(&record->id, t->file_ids, (size_t)t->file_count, sizeof(uint32_t),
                      id_order) )
+        {
             listed++;
+            build_error(errors, "%s [%s] (%u): %s line %d names it, and no file "
+                                "pack/<world>/%s.packsources names states it",
+                        layout->name, record->name, record->id,
+                        layout->tables[record->table].path, record->line, layout->name);
+        }
     }
     if( listed )
-        printf("  %-11s %d name(s) the output lists have no record in the tree: left out\n",
-               layout->name, listed);
+        build_error(errors, "%s: %d name(s) of the id tables with no record: delete the name or "
+                            "state the record",
+                    layout->name, listed);
     t->client_ids_size = 4 + 4 * (uint32_t)client_count;
     t->client_ids = malloc(t->client_ids_size);
     assert(t->client_ids);

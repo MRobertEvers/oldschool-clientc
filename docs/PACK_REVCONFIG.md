@@ -352,10 +352,11 @@ mock_zone_clock
   id pinned twice, is an error. Nothing overrides anything.
 - **A record is in a cache only if its name is in a table that cache's pack
   lists.** Records stay `[name]` blocks in the content tree. A listed name
-  with no block is an error; a block no table names is not packed.
-  *Today's tree has 23 such names* (22 in Jagex's tables with no record
-  anywhere, and one npc); until they are cleaned up the build leaves them
-  out, as today's bake does, and prints the count.
+  with no block is an error; a block no table names is not packed. Both
+  packs fail on such a name, naming its table's file and line: cachepack
+  for the client's (pinned) names, torirspack's server output for every
+  name, server-only ones included. Deleting a server-only (bare) name moves
+  every bare name after it down one id; saves keep names, not ids.
 - **Comments.** `;`, `#` and `//` start a comment line, and ` //` after
   whitespace ends a line: Jagex-derived tables carry notes that way
   (`388=trail_item_group  // cache: param_258`).
