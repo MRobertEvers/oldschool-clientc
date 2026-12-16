@@ -37,14 +37,14 @@ generated layer, a lane, an arrow line in a list), this section is the tree.
   what Jagex's cache states). A param only the server has is
   `server_param=<name>,<value>`: the server reads it as the record's param and no
   client body holds it. The packer refuses the wrong kind (docs/ORGANIZE.md part 4).
-- **A world's own records and copies.** A world's own records and name tables are
+- **A world's own records and files.** A world's own records and name tables are
   in `configs/<world>/`, its own scripts in `server/scripts/<world>/`, its own
-  assets in `<kind>/<world>/`. A world that changes an official script keeps a
-  whole copy under `server/scripts/<world>/replaces/<the official path below
-  server/scripts/<rev>/>`, and its list names the copy where the official file
-  would be, with a `// official-hash <hash> of <official path>` note above it
-  (the editor's Make copy writes both). The official file is never edited for a
-  world.
+  assets in `<kind>/<world>/`. A world that changes an official script has its
+  own version of it in its own tree, and its list names that file instead of
+  the official one, with a `// version of <official path> hash <hash>` note
+  directly above the line (the editor's Make copy writes both; the path is
+  editor_worldfile.h's). The official file is never edited for a world. There
+  is no `replaces/` folder: no folder means anything; only the list says.
 - **`_unpack`: an untracked working dump.** `cachepack unpack` writes the records
   of a cache no home states into `server/scripts/<rev>/_unpack/all.<type>` and its
   origin into `pack/<rev>/unpack.origin`. It is not committed, no list names it,
@@ -564,8 +564,8 @@ nothing of Jagex's sits at the top of `<kind>/`:
 <content>/configs/torirs/ torirs_extras/  a world's own records and name tables
 <content>/server/scripts/<rev>/        a revision's records (whole, in their homes),
                                        scripts and spawns, areas and features inside it
-<content>/server/scripts/torirs/ ...   a world's own scripts, and its copies of
-                                       official ones under replaces/
+<content>/server/scripts/torirs/ ...   a world's own scripts, its versions of
+                                       official ones included
 <content>/pack/<rev>/                  pack_revconfig_<rev>.ini and its pack files
 ```
 
@@ -1071,26 +1071,30 @@ aa4cd368a^) downloads 25 groups, 2,681,462 bytes, when the world moves:
   `server/scripts/torirs/halloween2026/`. Its spawn rows sit under
   `==== NPC event=halloween2026 ====` and stand only while the world event
   is on (`TORIRSSERVER_EVENTS=halloween2026`, `::event`).
-- **A world's copy of an official script** (the owner's ruling,
+- **A world's version of an official script** (the owner's ruling,
   2026-12-12: "Duplicate and manage by hand"). There are no seams. An
-  official script names nothing of ours; a world that changes it keeps its
-  own whole copy under `server/scripts/<world>/replaces/<the official
-  path below its revision folder>`, and its `script.packsources` names the
-  copy where the official file would be (the lists name every file, so the
-  official one is simply not listed):
+  official script names nothing of ours; a world that changes it has its
+  own version of the whole file in its own tree (the editor's Make copy
+  puts it at the official path with the world's folder in place of the
+  revision's), and its `script.packsources` names that file instead of the
+  official one (the lists name every file, so the official one is simply
+  not listed), under a version note:
 
   ```
-  // official-hash <hash> of server/scripts/osrs243/skill_cooking/scripts/cooking.rs2 when the copy was made
-  server/scripts/torirs/replaces/skill_cooking/scripts/cooking.rs2
+  // version of server/scripts/osrs243/skill_cooking/scripts/cooking.rs2 hash 42510cd20a6204c3
+  server/scripts/torirs/skill_cooking/scripts/cooking.rs2
   ```
 
-  A `.spawn` or a record file works the same way in its own list. The
-  `official-hash` note is how the editor tells that the official file changed
-  since the copy (its links' "changed upstream"). A change to the official
-  script is copied into each world's copy by hand.
-  torirs copies `cooking.rs2` and biohazard's `chemist.rs2` (Halloween
-  2026's sugar and chemist); torirs_extras's list restates those two and
-  adds its own (below).
+  The note is the only thing that says which file a world's file is a
+  version of (the links' arrows and the script language server read it; no
+  folder does). Its `hash` (FNV-1a 64 of the official file when the version
+  was made) is how the editor tells that the official file changed since
+  (its links' "changed upstream"). A record file works the same way in its
+  own list. A change to the official script is carried into each world's
+  version by hand.
+  torirs has its versions of `cooking.rs2` and biohazard's `chemist.rs2`
+  (Halloween 2026's sugar and chemist); torirs_extras's list names those two
+  and its own versions (below).
 - **Client keys in server sections: one list, only shrinking.** *(History: the
   records are whole now, and a param the client does not get is a
   `server_param` line; see the layout as it is.)* A server
@@ -1289,8 +1293,8 @@ configs/torirs_extras/            .revision; <ns>.names (one per namespace), the
                                   scripts, synth, textures, ...)
 server/scripts/torirs_extras/     .revision; summoning/, curses/, rs2012_qbd/,
                                   rs2012_tormented_demons/ (scripts and server
-                                  sections), replaces/ (its copies of official
-                                  scripts), torirs_extras.constant
+                                  sections), its versions of official scripts
+                                  at their own paths, torirs_extras.constant
 pack/torirs_extras/               generated: pack, server and client revconfigs,
                                   script.packsources (hand-written)
 revconfig/torirs_extras/          client_revconfig_torirs_extras.ini (+ _ui), a twin
@@ -1320,7 +1324,7 @@ revconfig/torirs_extras/          client_revconfig_torirs_extras.ini (+ _ui), a 
   `interfaces/torirs_extras/`. Clientscript 8950 is
   `scripts/torirs_extras/torirs_stat23_restricted.cs2`, the 243 script plus
   `case 24`.
-- **Its copies of official scripts** (`script.packsources` arrows):
+- **Its versions of official scripts** (`script.packsources` version notes):
   `areas/area_port_sarim/scripts/thurgo.rs2`,
   `general/scripts/misc/cheat_xp.rs2`,
   `interface_skill_guide/scripts/skill_guide.rs2`,
@@ -1386,9 +1390,9 @@ revconfig/torirs_extras/          client_revconfig_torirs_extras.ini (+ _ui), a 
   The rows are 66,557..66,769, past 16 bits: the client's config store holds
   db index row ids in 32 bits (`CfgStore_DbFindInt`; it held them in 16, and
   a release build read row 66,557 as 1,021, a clue-helper row).
-- **Royal dragonhide** is tanned by this world's copies of `tanner.rs2`,
-  `sbott.rs2` and `leatherworker.rs2` (`replaces/`, listed in
-  `script.packsources`): interface 324 has eight cells, so a player holding
+- **Royal dragonhide** is tanned by this world's versions of `tanner.rs2`,
+  `sbott.rs2` and `leatherworker.rs2` (listed in `script.packsources` under
+  version notes): interface 324 has eight cells, so a player holding
   the hide is asked first, then tans it at the dragonhide price.
 - **Constants.** The server reads `.constant` files from `server/scripts/`
   and, on a world's server cache, from every later directory line of
@@ -3367,7 +3371,7 @@ make -C src torirsserver-servcache-<name>                 # build it: no makefil
 
 - **A name** is lowercase a-z, digits and `_`, starts with a letter, 2 to 40
   characters; not `osrs<number>` (a labelled revision), not a Windows device
-  name, not `build`, `tables`, `replaces` or `edited`, and no folder of a
+  name, not `build`, `tables` or `edited`, and no folder of a
   world or asset kind (`pack/`, `configs/`, `server/scripts/`, every
   `<kind>/`, `revconfig/`) has it, compared without case.
   `revconfig_new.check_name()` is the same rule, for the editor.

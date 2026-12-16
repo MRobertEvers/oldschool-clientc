@@ -962,9 +962,10 @@ written, with the command line, and starts and writes nothing.
 A row is `{header, path, line, tier, origin, effective, note}`: `tier` is
 `specific` (`[t,name]`), `category` (`[t,_category]`), `global` (`[t,_]`)
 or `mention` (a config block, a spawn row, a coordinate literal); `origin` is
-`own`, `own copy` (the world's copy under replaces/), `official` (the
-revision's, compiled by every world on it that does not replace it) or
-`inherited` (another world's folder this world's list names); `effective` is
+`own` (a file in the world's own tree, its version of another world's
+file included), `official` (the revision's, compiled by every world whose
+list names it) or `inherited` (another world's file this world's list
+names); `effective` is
 the handler the engine runs for that trigger (SSVM_ProviderGetByTrigger's
 order; `opheldu` never asks `[opheldu,_]`), the rest are shadowed. Config
 rows carry `config_rank`: 1 the world's own record, 2 its own server
@@ -1001,7 +1002,7 @@ the record's file: configs/torirs/thistle.npc -> server/scripts/torirs/thistle/)
 3 an official entity with no `[trigger,name]` -> server/scripts/<world>/<feature>/scripts/<feature>.rs2
 (`feature=` picks it; the note says when it overrides a category); 4 an
 official entity that has one -> refused, `copy_of` names the file to Make
-this world's copy of; 5 `quest=<q>` with no entity ->
+this world's version of; 5 `quest=<q>` with no entity ->
 server/scripts/<world>/quests/quest_<q>/. On a labelled revision the note
 says every world on it compiles the file. Without `dry_run` the header and
 its starter body are appended through the document (one undo step) and
@@ -1009,19 +1010,30 @@ saved, then opened at the header line (Open in editor saves first). `trigger` de
 the type's first op.
 
 ### make_copy
-`make_copy entity=npc:tanner dry_run=true` (or `file=<official .rs2>`) ->
-`{official, copy, arrow, restate_in}`. Copies an official `.rs2` the world
-compiles to server/scripts/<world>/replaces/<path below the revision folder>
-and appends `// official-hash <fnv1a64> ...` and `<official> -> <copy>` to
-pack/<world>/script.packsources, through the documents (one undo step), then
-saves both and opens the copy at the same line: the user's editor reads the
-disk, and a copy saved without its arrow would be compiled beside the
-official file by the world's folder line. (On the web both stay unsaved: the
-Script panel opens the server's document.) Already copied: the
-copy opens. A `.spawn` is refused (the packer reads spawn roots by folder
-and no arrow lines), as is a file the world does not compile. `restate_in`
-names a world whose list names this world's folder (`torirs_extras` for
-`torirs`): `restate=true` appends the arrow there too.
+`make_copy entity=npc:tanner dry_run=true` (or `file=<.rs2>`) ->
+`{official, copy, rows}`. Makes this world's version of an `.rs2` it
+compiles that is not its own: the same path in the world's tree (the path
+comes from src/editor/editor_worldfile.h, the one place that knows the
+layout: server/scripts/osrs243/areas/area_alkharid/scripts/tanner.rs2 ->
+server/scripts/torirs/areas/area_alkharid/scripts/tanner.rs2). The server
+is told "this new file is the version of that one" (links op MAKE_COPY,
+never worked out from a folder); the save that creates the file puts its
+line in pack/<world>/script.packsources in place of the other file's, under
+a version note:
+
+    // version of server/scripts/osrs243/areas/area_alkharid/scripts/tanner.rs2 hash da5eff15e53177f9
+    server/scripts/torirs/areas/area_alkharid/scripts/tanner.rs2
+
+`hash` is the other file's FNV-1a 64 when the version was made: the
+Triggers panel says when that file has changed since. The bytes go in
+through the document (one undo step), then the version is saved and opened
+at the same line (the user's editor reads the disk). On the web it stays
+unsaved: the Script panel opens the server's document. When the list
+already names the world's version, it opens. Refused: a labelled revision
+(its scripts are its own), a `.spawn`, a file that is not `.rs2`, the
+world's own file, a file the world does not compile, and a file already at
+the version's path that the saved list does not name (name it in the list
+with the note, or move it).
 
 ### open_quest
 `open_quest dry_run=true`: the active quest's script (New quest, or Show:
@@ -1114,21 +1126,23 @@ live on RUN. A loc without `mapfunction=` is refused with the reason.
 ### minimap_recolour
 
 The floor at `x`, `z` on the active level and what recolouring it reaches:
-an underlay's `colour=` or an overlay's `blendcolour=` in the world's copy of
-the record, the count of tiles in the loaded window that use it, "and every
+an underlay's `colour=` or an overlay's `blendcolour=` in the world's version
+of the record's file, the count of tiles in the loaded window that use it, "and every
 other tile of this world that uses it", and that floor records need a server
 restart. `dry_run` defaults to true. `dry_run=false` WRITES it: `colour`
 (`#rrggbb`; default the panel's "minimap colour" field) as one CFG_FIELD on
 `underlay:<name>` / `overlay:<name>` (the name from pack/<type>.names, else
 the revision's index, else `<type>_<id>`), the Palette's record-edit path:
-the world's copy, configs/<world>/<name>.<type> on Save, one undo step.
+on Save, the world's own file if the record is in one, else the world's
+version of the revision's file (the same path in its tree, named in its
+list under a `// version of` note in place of that file), one undo step.
 #000000 is refused for an underlay (the client reads it as none).
 
 ### minimap_mapscene
 
 Scenery symbol: `mapscene=` of loc type `loc` (default: the selected loc's
-type) to `mapscene` (-1: `default`, none), in the world's copy of the loc
-record; the reply's message states the reach (the placements of that type in
+type) to `mapscene` (-1: `default`, none), in the world's version of the loc
+record's file (as minimap_recolour); the reply's message states the reach (the placements of that type in
 the loaded window and every other one in the world; loc records reload live
 on RUN). `dry_run` defaults to true.
 
